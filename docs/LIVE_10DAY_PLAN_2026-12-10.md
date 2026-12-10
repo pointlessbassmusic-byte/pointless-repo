@@ -3,6 +3,12 @@
 The user's ask: profitable live trading within ten days. This plan is what
 the evidence allows in that time.
 
+**Companion plan:** `docs/GO_LIVE_PLAN_2026-12-10.md` (#140) holds the $1
+maker test's day-by-day steps, venue (Polymarket US by default), stop rules
+and day-10 checkpoint. This plan adds the profit arm (promotion hedges), the
+outage alert and the Kalshi fixes. Where the two overlap, the maker test
+follows #140.
+
 ## Where we are (2026-12-10)
 
 - **The server has been unreachable since 2026-11-17.** The nightly

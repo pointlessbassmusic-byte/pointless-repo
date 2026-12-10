@@ -14,7 +14,8 @@ grep -qs '^mode: live' config/maker_test.local.yaml || { echo "config/maker_test
 if sudo -u sportsbot SPORTSBOT_LIVE=1 .venv/bin/sportsbot doctor -c config/maker_test.local.yaml | grep -q "overall: FAIL"; then
   echo "Preflight FAILS -- not going live. Run: bash $B/deploy/keys.sh"; exit 1
 fi
-read -rp "Type LIVE to place real \$1 orders on Kalshi: " OK
+VENUE=$(sed -n 's/^exchange: *\([a-z_]*\).*/\1/p' config/maker_test.local.yaml)
+read -rp "Type LIVE to place real \$1 orders on ${VENUE:-kalshi}: " OK
 [ "$OK" = "LIVE" ] || { echo "Not confirmed; nothing changed."; exit 1; }
 mkdir -p $D
 cat > $D/maker_test.conf <<EOF

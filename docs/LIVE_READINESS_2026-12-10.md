@@ -2,6 +2,9 @@
 
 Nothing is armed. This note records what stands between the repo and
 a live Kalshi order today. Plan context: `docs/LIVE_10DAY_PLAN_2026-12-10.md`.
+The maker test's default venue is Polymarket US (`docs/GO_LIVE_PLAN_2026-12-10.md`,
+#140: makers pay nothing there). This note covers the Kalshi path, which
+`keys.sh` selects when you choose it.
 
 ## Which live path
 
