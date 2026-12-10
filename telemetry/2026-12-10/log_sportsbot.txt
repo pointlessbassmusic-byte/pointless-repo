@@ -1,0 +1,22 @@
+Dec 10 01:20:46 localhost systemd[1]: Started sportsbot.service - sportsbot trading loop (paper by default).
+Dec 10 01:20:56 localhost sportsbot[576]: 2026-12-10 01:20:56,686 INFO sportsbot.bot.runner: loaded ratings for tennis_elo_markov_v1 from data/ratings/tennis.json
+Dec 10 01:20:56 localhost sportsbot[576]: 2026-12-10 01:20:56,729 INFO sportsbot.bot.runner: loaded ratings for mlb_elo_sp_v1 from data/ratings/baseball.json
+Dec 10 01:20:56 localhost sportsbot[576]: 2026-12-10 01:20:56,729 WARNING sportsbot.bot.runner: no ratings file at data/ratings/tabletennis.json — model tt_elo_markov_v1 starts cold (run `sportsbot fit` first)
+Dec 10 01:20:57 localhost sportsbot[576]: 2026-12-10 01:20:57,580 WARNING sportsbot.bot.runner: sharp: ODDS_API_KEY not set — recording market metadata only; no sportsbook lines will be collected
+Dec 10 01:20:57 localhost sportsbot[576]: 2026-12-10 01:20:57,723 INFO sportsbot.bot.runner: sportsbot runner starting: mode=paper venue=paper interval=300.0s
+Dec 10 01:21:10 localhost sportsbot[576]: 2026-12-10 01:21:10,948 WARNING sportsbot.bot.runner: cycle blocked by risk: kill switch: {'reason': 'max drawdown 25.68 >= 25.00', 'at': '2026-11-01T23:58:38.331689+00:00'}
+Dec 10 01:21:10 localhost sportsbot[576]: 2026-12-10 01:21:10,949 INFO sportsbot.bot.runner: cycle done: {'markets': 0, 'scanned': 0, 'dropped': 0, 'intents': 0, 'orders': 0, 'arbs': 0, 'settled': 0, 'exits': 0, 'blocked': "kill switch: {'reason': 'max drawdown 25.68 >= 25.00', 'at': '2026-11-01T23:58:38.331689+00:00'}", 'touch': {'posted': 0, 'vetoed': 0, 'skipped': {}}, 'sharp_closes': 0}
+Dec 10 01:25:53 localhost systemd[1]: Stopping sportsbot.service - sportsbot trading loop (paper by default)...
+Dec 10 01:25:53 localhost sportsbot[576]: 2026-12-10 01:25:53,856 INFO sportsbot.bot.runner: sportsbot runner stopping: 0 resting order(s) cancelled with their tape shadow
+Dec 10 01:25:54 localhost systemd[1]: sportsbot.service: Deactivated successfully.
+Dec 10 01:25:54 localhost systemd[1]: Stopped sportsbot.service - sportsbot trading loop (paper by default).
+Dec 10 01:25:54 localhost systemd[1]: sportsbot.service: Consumed 3.977s CPU time.
+-- Boot a60aa72d48434a9a8016326c4a1e8cbe --
+Dec 10 01:53:57 localhost systemd[1]: Started sportsbot.service - sportsbot trading loop (paper by default).
+Dec 10 01:54:16 localhost sportsbot[577]: 2026-12-10 01:54:16,192 INFO sportsbot.bot.runner: loaded ratings for tennis_elo_markov_v1 from data/ratings/tennis.json
+Dec 10 01:54:16 localhost sportsbot[577]: 2026-12-10 01:54:16,315 INFO sportsbot.bot.runner: loaded ratings for mlb_elo_sp_v1 from data/ratings/baseball.json
+Dec 10 01:54:16 localhost sportsbot[577]: 2026-12-10 01:54:16,315 WARNING sportsbot.bot.runner: no ratings file at data/ratings/tabletennis.json — model tt_elo_markov_v1 starts cold (run `sportsbot fit` first)
+Dec 10 01:54:17 localhost sportsbot[577]: 2026-12-10 01:54:17,478 WARNING sportsbot.bot.runner: sharp: ODDS_API_KEY not set — recording market metadata only; no sportsbook lines will be collected
+Dec 10 01:54:17 localhost sportsbot[577]: 2026-12-10 01:54:17,491 INFO sportsbot.bot.runner: sportsbot runner starting: mode=paper venue=paper interval=300.0s
+Dec 10 01:54:32 localhost sportsbot[577]: 2026-12-10 01:54:32,338 WARNING sportsbot.bot.runner: cycle blocked by risk: kill switch: {'reason': 'max drawdown 25.68 >= 25.00', 'at': '2026-11-01T23:58:38.331689+00:00'}
+Dec 10 01:54:32 localhost sportsbot[577]: 2026-12-10 01:54:32,338 INFO sportsbot.bot.runner: cycle done: {'markets': 0, 'scanned': 0, 'dropped': 0, 'intents': 0, 'orders': 0, 'arbs': 0, 'settled': 0, 'exits': 0, 'blocked': "kill switch: {'reason': 'max drawdown 25.68 >= 25.00', 'at': '2026-11-01T23:58:38.331689+00:00'}", 'touch': {'posted': 0, 'vetoed': 0, 'skipped': {}}, 'sharp_closes': 0}
