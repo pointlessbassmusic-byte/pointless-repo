@@ -81,3 +81,36 @@ up the measurement; it only raises the cost of a no.
    check-in reports the live book first, then the forward records.
 4. **No new study until day 10.** Twenty tests have said the same thing. The
    only open questions are answered by live fills and by the calendar.
+
+## Live readiness of the Fed/G10 rule (2026-12-10)
+
+**What the gate requires.** `pre-live-gate` asks, among its checks, for
+settled evidence that the signal beats the market baseline on a meaningful
+sample (n >= 100 resolved outcomes), a populated settlement record, and the
+operator's stated maximum loss. For this rule the binding check is the
+settled record: the rule is short volatility, so the quantity that matters
+is the surprise rate against the breakeven.
+
+**How far the record is from it.**
+- Settled: 6 meetings, 12 two-venue rows, 10 paid, 2 lost, mean −12.5% a row.
+- Breakeven surprise rate at the entries seen is about 4–8%. Observed: 1
+  surprise in 6 meetings (17%).
+- To bound the surprise rate under 5% with no further loss takes about 60
+  clean meetings (rule of three). At roughly 7 G10 meetings in a decision
+  month, that is most of a year of recording, not ten days.
+- The December FOMC (12-09, hike 25, last price 0.98) fell in the recorder's
+  gap. It would probably have fired and paid, and it cannot be counted.
+
+**Verdict.** Not ready. The record is negative and a sixth of the way to a
+sample that could clear the gate.
+
+**The smallest registered live test, if the operator asks for one.** Written
+before any order, as a pre-registration:
+- Kalshi only, the rule exactly as recorded (ask >= 0.90 within 7 days, the
+  other venue's mid >= 0.85), first fire per meeting, one contract-lot of
+  $5, placed by hand or by a separate, reviewed executor — none exists and
+  none is to be wired without that request.
+- Maximum loss stated up front: $5 a meeting, about $35 in a full month.
+- Its purpose would be to measure fills against the recorded ask, not to
+  earn: at $5 a meeting the expected profit is cents, and one surprise
+  costs the stake. It does not shorten the wait for the settled record.
