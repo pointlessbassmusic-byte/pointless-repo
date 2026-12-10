@@ -93,10 +93,25 @@ if hi > 1:   # recording gaps over 6 h: rows are written in time order, so a jum
             print(f"gap     last {fmt(a[1])}  resumed {fmt(b[1])}  ({(b[1] - a[1]) / 86400:.1f} days)")
 PY
 
+# The Kalshi LIP shadow recorder: health only, O(1) like the queue block (its
+# tables are written while this reads).
+[ -f "$APP/data/lip.sqlite" ] && run "$BIN/python" - "$APP/data/lip.sqlite" > "$OUT/lip_health.txt" 2>&1 <<'PY' || true
+import sqlite3, sys
+from datetime import datetime, timezone
+c = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True, timeout=1)
+fmt = lambda t: "-" if t is None else datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d %H:%MZ")
+one = lambda q: (c.execute(q).fetchone() or (None,))[0]
+for t in ("snapshots", "trades"):
+    print(f"{t:9s} {one(f'SELECT MAX(rowid) FROM {t}') or 0:10d}  "
+          f"{fmt(one(f'SELECT ts FROM {t} ORDER BY rowid LIMIT 1'))} .. "
+          f"{fmt(one(f'SELECT ts FROM {t} ORDER BY rowid DESC LIMIT 1'))}")
+print("settled markets:", one("SELECT MAX(rowid) FROM results") or 0)
+PY
+
 # Service health and the last lines of each recorder's log.
-systemctl --no-pager --type=service --state=running | grep -E "sportsbot|weather" > "$OUT/services.txt" 2>&1 || true
+systemctl --no-pager --type=service --state=running | grep -E "sportsbot|weather|arb-scanner|kalshi-engine|polymarket-edge" > "$OUT/services.txt" 2>&1 || true
 [ -f "$APP/data/update_status.json" ] && cp "$APP/data/update_status.json" "$OUT/update_status.json" || true
-for u in sportsbot-update sportsbot sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-queuelog sportsbot-reddit; do
+for u in sportsbot-update sportsbot sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-queuelog sportsbot-reddit arb-scanner kalshi-engine polymarket-edge kalshi-weather-calibrate; do
   journalctl -u "$u" -n 40 --no-pager > "$OUT/log_$u.txt" 2>/dev/null || true
 done
 

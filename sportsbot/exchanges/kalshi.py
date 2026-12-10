@@ -185,6 +185,13 @@ def _fp(raw: Any) -> Optional[float]:
         return None
 
 
+def trade_taker_side(t: dict) -> Optional[str]:
+    """yes|no for a /markets/trades row: `taker_outcome_side`, falling back to
+    `taker_side`, which Kalshi has deprecated (both served as of 2026-12-10)."""
+    side = t.get("taker_outcome_side") or t.get("taker_side")
+    return str(side).lower() if side else None
+
+
 def series_of(market_id: str) -> str:
     """Series ticker out of a market ticker (KXMLBGAME-26SEP...-SD)."""
     return str(market_id or "").split("-", 1)[0]
@@ -670,7 +677,7 @@ class KalshiClient(ExchangeClient):
                 if ts < since:
                     continue
                 out.append(TapePrint(ts=ts, price_yes=price, size=size,
-                                     taker_side=(r.get("taker_side") or None),
+                                     taker_side=trade_taker_side(r),
                                      trade_id=str(r.get("trade_id") or "")))
             cursor = data.get("cursor")
             if len(rows) < self.TAPE_PAGE or not cursor:

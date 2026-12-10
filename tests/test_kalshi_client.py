@@ -268,3 +268,11 @@ def test_signature_verifies_for_both_key_types(tmp_path, kind):
     else:
         key.public_key().verify(sig, msg)
     assert h["KALSHI-ACCESS-KEY"] == "kid"
+
+
+def test_trade_side_reads_the_new_field_and_falls_back_to_the_deprecated_one():
+    from sportsbot.exchanges.kalshi import trade_taker_side
+    assert trade_taker_side({"taker_outcome_side": "yes", "taker_side": "no"}) == "yes"
+    assert trade_taker_side({"taker_side": "NO"}) == "no"
+    assert trade_taker_side({"taker_outcome_side": "no"}) == "no"       # once taker_side is gone
+    assert trade_taker_side({}) is None
