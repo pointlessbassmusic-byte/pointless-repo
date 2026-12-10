@@ -289,9 +289,8 @@ def _category_report(cfg: dict, store, mode: str | None = None) -> dict:
 
 def _effective_mode(cfg: dict) -> str:
     """The book a config actually writes: live only with BOTH switches."""
-    import os
-    live = cfg.get("mode", "paper") == "live" and os.environ.get("SPORTSBOT_LIVE") == "1"
-    return "live" if live else "paper"
+    from sportsbot.bot.livegate import live_armed
+    return "live" if live_armed(cfg.get("mode", "paper"))[0] else "paper"
 
 
 @app.command()

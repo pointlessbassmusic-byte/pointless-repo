@@ -264,13 +264,19 @@ preflight and exits non-zero on any FAIL.
    NO order shows the price the log printed (the venue books it in YES
    terms). Check also that a maker order resting at the touch was not
    executed against on arrival (post-only). The daily update never
-   restarts `sportsbot`: after reading a change that reached the server,
-   `systemctl restart sportsbot` yourself.
+   restarts `sportsbot`, and `golive.sh` pins the commit it approved
+   (`SPORTSBOT_LIVE_COMMIT`, `sportsbot/bot/livegate.py`): a restart on any
+   other commit, after a crash or a reboot, trades paper and alerts
+   `LIVE REFUSED`. After reading a change that reached the server, re-run
+   `bash /opt/sportsbot/deploy/golive.sh` to approve it.
 5. **Read it out** with `sportsbot maker-report -c config/maker_test.local.yaml
    --mode live` at 200 fills or 30 days, per the section above. **Stop it**
    with `bash /opt/sportsbot/deploy/golive.sh stop`, or `touch
-   data/KILL_SWITCH` for an immediate halt of every book on the box
-   (`sportsbot reset-kill-switch` clears it).
+   data/KILL_SWITCH` for an immediate halt of every book whose database is
+   under `data/`: every cycle is blocked and resting orders are cancelled.
+   Removing the file resumes. It is separate from the latched drawdown
+   switch, which `sportsbot reset-kill-switch` clears. Until 2026-12-10
+   sportsbot did not read this file at all.
 
 ## Cost of the test
 

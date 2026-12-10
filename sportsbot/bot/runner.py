@@ -25,6 +25,7 @@ import yaml
 
 from sportsbot.bot.arb import find_bundle_arb
 from sportsbot.bot.executor import Executor
+from sportsbot.bot.livegate import live_armed
 from sportsbot.bot.positions import (
     PositionConfig,
     adaptive_overrides,
@@ -300,7 +301,7 @@ def build_exchange(cfg: dict):
             """Polymarket makers pay nothing; the 15% rebate they earn is
             ignored here (conservative)."""
             return 0.0
-    if mode == "live" and os.environ.get("SPORTSBOT_LIVE") == "1":
+    if live_armed(mode)[0]:
         return exec_client, data_client, fee_fn
     paper = PaperExchange(
         data_client=data_client,
@@ -350,9 +351,15 @@ class Runner:
         self.exchange, self.data_client, self.fee_fn = build_exchange(cfg)
         self.touch = TouchConfig.from_cfg(cfg)
         self.mode = cfg.get("mode", "paper")
-        if self.mode == "live" and os.environ.get("SPORTSBOT_LIVE") != "1":
-            log.warning("config mode=live but SPORTSBOT_LIVE!=1 — forcing paper mode")
-            self.mode = "paper"
+        if self.mode == "live":
+            armed, why = live_armed(self.mode)
+            if not armed:
+                log.warning("config mode=live but not armed (%s) — forcing paper mode", why)
+                if os.environ.get("SPORTSBOT_LIVE") == "1":   # armed on purpose, refused: say so loudly
+                    alerts.notify("halt", f"LIVE REFUSED, trading paper: {why}", dedupe_seconds=6 * 3600)
+                self.mode = "paper"
+            else:
+                log.warning("LIVE: %s", why)
 
         # The dashboard account this process writes to. `self.mode` is already
         # the EFFECTIVE mode — a live config without SPORTSBOT_LIVE=1 has been

@@ -80,7 +80,8 @@ class RiskManager:
 
     # ------------------------------------------------------------------
     def live_allowed(self) -> bool:
-        return self.mode == "live" and os.environ.get("SPORTSBOT_LIVE") == "1"
+        from sportsbot.bot.livegate import live_armed
+        return live_armed(self.mode)[0]
 
     def kill_switch_tripped(self) -> bool:
         return bool(self.store.get_kv(KILL_SWITCH_KEY, False))
