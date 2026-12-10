@@ -65,10 +65,7 @@ def check_mode(cfg: dict) -> list[Check]:
                          "force paper (the double gate, working as designed)"))
         if gate:
             armed, why = live_armed(mode)
-            pinned = bool(os.environ.get("SPORTSBOT_LIVE_COMMIT", "").strip())
-            out.append(Check("live.commit_pin", PASS if (armed and pinned) else (WARN if armed else FAIL),
-                             why if pinned or not armed else
-                             why + " — deploy/golive.sh pins the approved commit"))
+            out.append(Check("live.commit_pin", PASS if armed else FAIL, why))
         out.extend(_check_live_book(cfg))
     else:
         out.append(Check("config.live_gate", PASS, "paper mode"))

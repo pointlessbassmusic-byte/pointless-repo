@@ -57,7 +57,8 @@ Result 15 addendum 3 already showed does not survive the queue.
 
 | day | date | who | step | done when |
 |---|---|---|---|---|
-| 0 | Dec 10 | operator | Box health: it has pushed nothing since Nov 16 (telemetry, and two other push paths, stopped the same evening) | telemetry fresh |
+| 0 | Dec 10 | operator | Box health: it pushed nothing from Nov 16 until it was restored from an image on Dec 10 | telemetry fresh (**done**: export 2026-12-10T01:59Z, deployed 27cbed9, 11 units running) |
+| 0 | Dec 10 | operator | **Remove the units the image brought back:** `sportsbot-maker.service` (an old live maker unit: `SPORTSBOT_LIVE=1` on the maker config, started without `golive.sh`) and `sportsbot.service`'s paper loop on the sim database. Do this before `keys.sh` | `systemctl list-units 'sportsbot*'` shows neither |
 | 0–2 | Dec 10–12 | operator | Decide the queue study's broken window (below) | decision written down |
 | 0 | Dec 10 | Claude | This plan; venue fix in `keys.sh`/`golive.sh`; preflight probe of a live Polymarket US config (only the operator's steps fail) | merged |
 | 1 | Dec 11 | operator | Polymarket US account + API key (polymarket.us/developer); fund a dedicated account with only what may be lost; `bash deploy/keys.sh` (venue `polymarket_us`, deposit) | doctor shows only the US tape and live-gate items |
@@ -88,8 +89,11 @@ and is never skipped (`pre-live-gate` check 5). Until 2026-12-10 sportsbot
 did not read this file at all (only the engine suite did), so the drill
 would have passed with the bot still trading. It is read every cycle now.
 
-**Pinned code.** `golive.sh` records the commit it approves
-(`SPORTSBOT_LIVE_COMMIT`). If the daily update moves the checkout and the
+**Pinned code; `golive.sh` is the only way in.** `golive.sh` records the
+commit it approves (`SPORTSBOT_LIVE_COMMIT`). Since 2026-12-10 live trading
+requires that pin. Any process with `SPORTSBOT_LIVE=1` that did not come
+through `golive.sh`, such as the old `sportsbot-maker` unit the restored
+image brought back, trades paper and alerts `LIVE REFUSED`. If the daily update moves the checkout and the
 live unit then restarts (crash, reboot), it trades **paper** and alerts
 `LIVE REFUSED` until the operator reads the change and re-runs `golive.sh`.
 The doctor's `live.commit_pin` check shows the state.
