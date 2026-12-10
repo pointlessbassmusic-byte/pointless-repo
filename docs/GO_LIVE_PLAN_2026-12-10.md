@@ -149,3 +149,51 @@ All already in the repository; nothing here is new code.
 - `sudo -u sportsbot .venv/bin/sportsbot doctor -c config/maker_test.local.yaml`
 - `bash deploy/golive.sh`, and `bash deploy/golive.sh stop`
 - `sudo -u sportsbot .venv/bin/sportsbot maker-report -c config/maker_test.local.yaml --mode live`
+
+## Incident, 2026-12-10: a leftover live unit tried to trade on Kalshi
+
+**What ran.** The box was restored from an image on 2026-12-10 (booted
+01:20:39Z, rebooted 01:53:51Z). The image brought back
+`sportsbot-maker.service`, an old live maker unit:
+- `Environment=SPORTSBOT_LIVE=1`, running
+  `sportsbot run -c /opt/sportsbot/config/maker_test.local.yaml`;
+- that config read `mode: live`, `exchange: kalshi`;
+- `allocation.local.yaml` had a $30 learning budget;
+- `.env` held a Kalshi key.
+
+It started without `golive.sh`, on code that predated the commit pin, so
+it was armed to trade real money.
+
+**What it did.** `data/maker_test.sqlite` holds 3 order rows, all
+`rejected`, from 01:21:00Z to 01:24:58Z (first boot only), and no bets.
+No order row exists from the second boot. Its last visible cycles
+(07:23–07:27Z) posted nothing. These figures come from the operator's
+read-only counts, relayed by the parent research session.
+
+**What could have rejected them.** Two code paths set `rejected`:
+1. a local refusal before sending: `raw.error` = "venue expiry would
+   outlive the pre-game window". Nothing reached Kalshi.
+2. Kalshi or the transport: `raw.error` holds the exception text.
+   - A Kalshi 4xx is a refusal, and nothing rests.
+   - A timeout or 5xx is ambiguous: Kalshi may have accepted the order.
+     Every order carried `post_only` and an `expiration_time` 240 s out,
+     so an accepted one was gone by ~01:29Z whatever the cancel route
+     does.
+
+**Still open:** each row's `raw.error`, and Kalshi's own order and fill
+history for 01:20–01:30Z.
+
+**Closed by.**
+- The operator removed the unit, which is now inactive with its unit file
+  deleted, and disabled `sportsbot.service`.
+- PR #141 made the `data/KILL_SWITCH` file a real halt.
+- PR #142 made live trading require `golive.sh`'s commit pin, now
+  deployed (server HEAD 9795463). Any unit that sets `SPORTSBOT_LIVE=1`
+  without the pin, on any boot, trades paper and alerts `LIVE REFUSED`.
+  No other unit on the box carries a golive drop-in: `sportsbot.service`
+  ran the default paper config on both boots.
+
+**Lesson.** A box restored from an image runs whatever units the image
+held, before any review. After any restore, list the units before
+anything else (`systemctl list-units 'sportsbot*'`); `services.txt` in
+the telemetry now lists them too.
