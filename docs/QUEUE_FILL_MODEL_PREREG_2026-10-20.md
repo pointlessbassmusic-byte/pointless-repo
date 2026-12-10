@@ -87,3 +87,42 @@ fixes the details the text above leaves open:
   keep their recording order.
 - **CLV** is net of the Kalshi maker fee, as in `scripts/queue_join.py`.
   Intervals are game-clustered bootstraps, 2,000 draws, seed 19.
+
+## Amendment (2026-12-10, operator's choice, before the scorer has run): the holed window
+
+**What happened to the window.** The recorder ran from 2026-10-20 until the
+host shut down at **2026-11-17 17:47Z** (box journal). The server was then
+off until 2026-12-10, when it was restored from an image. So of the fixed
+window (days 0–29, 2026-10-20 → 2026-11-18):
+- days 0–27 are complete;
+- day 28 is partial, recorded up to 17:47Z;
+- day 29 was never recorded.
+
+**The operator's choice:** (a) score the window **as recorded**. This is
+written down on 2026-12-10, before `scripts/queue_fill_model.py` has run on
+this data and before anyone has seen a fill share, a quintile or a CLV from
+it.
+
+**What this changes:** nothing in the model, the join construction, the
+burn-in, the fitting rule, the quintile, the CLV definition, the intervals
+(2,000 draws, seed 19) or the PASS/FAIL rule.
+- The scored days are days 7–28, as recorded.
+- Day 28 contributes only the joins recorded before the shutdown.
+- Day 29 contributes nothing.
+- The scorer already excludes joins on day 30 or later, so everything
+  recorded after the 2026-12-10 restore (day 51 onward) stays out without
+  any code change.
+
+**What it costs:** about 1.3 of the 23 scored days are missing, roughly 6%
+of the planned scoring sample. Both the PASS and the FAIL bar stay where
+they were. A smaller sample widens the intervals, which can only make the
+CLV leg of PASS harder to meet, never easier.
+
+**What is run and recorded:**
+1. The operator runs, read-only, from `/opt/sportsbot`:
+   `sudo -u sportsbot .venv/bin/python scripts/queue_fill_model.py data/queue_forward.sqlite`
+2. The printed verdict and its numbers go into `docs/research_ledger.json`
+   as a new row, with a note in `docs/EDGE_VERDICT_2026-09-23.md`, exactly
+   as printed.
+3. A PASS remains only a proposal for the live $1 test (post only joins
+   above the top-quintile threshold); it changes nothing by itself.
