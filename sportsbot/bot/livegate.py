@@ -4,9 +4,14 @@ Three conditions, all required:
 
 1. `mode: live` in the config;
 2. `SPORTSBOT_LIVE=1` in the environment;
-3. when `SPORTSBOT_LIVE_COMMIT` is set (deploy/golive.sh sets it to the
-   commit the operator approved), the checkout this process runs from is at
-   exactly that commit.
+3. `SPORTSBOT_LIVE_COMMIT` (set only by deploy/golive.sh, to the commit the
+   operator approved after a passing preflight and a typed confirmation),
+   and the checkout this process runs from at exactly that commit.
+
+Condition 3 is required, not optional, since 2026-12-10: the restored box
+image brought back an old unit (sportsbot-maker) that set SPORTSBOT_LIVE=1
+on the maker config without golive.sh. Any live process that did not come
+through golive.sh now trades paper.
 
 Condition 3 exists because the live unit runs from the self-updating
 checkout: the daily `git pull` never restarts the live unit, but a crash
@@ -56,7 +61,8 @@ def live_armed(mode: str, repo: Optional[Path] = None) -> tuple[bool, str]:
         return False, "mode=live but SPORTSBOT_LIVE!=1"
     pin = os.environ.get("SPORTSBOT_LIVE_COMMIT", "").strip()
     if not pin:
-        return True, "armed (no SPORTSBOT_LIVE_COMMIT pin)"
+        return False, ("SPORTSBOT_LIVE=1 but no SPORTSBOT_LIVE_COMMIT: live starts only through "
+                       "deploy/golive.sh (preflight, typed confirmation, pinned commit)")
     head = checkout_head(repo)
     if head is None:
         return False, f"cannot read the checkout's HEAD to compare with the approved commit {pin[:10]}"
