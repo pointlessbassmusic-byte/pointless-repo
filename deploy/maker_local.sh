@@ -7,13 +7,15 @@
 MAKER_DIR=${MAKER_DIR:-/opt/sportsbot}   # overridable only for the test
 MAKER_LOCAL=$MAKER_DIR/config/maker_test.local.yaml
 
-maker_local_config() {   # $1 = dollars actually deposited
-  local B=$MAKER_DIR DEP=${1:-100} C=$MAKER_LOCAL A=$MAKER_DIR/config/allocation.local.yaml
+maker_local_config() {   # $1 = dollars actually deposited, $2 = venue (kalshi | polymarket_us; empty keeps the file's)
+  local B=$MAKER_DIR DEP=${1:-100} X=${2:-} C=$MAKER_LOCAL A=$MAKER_DIR/config/allocation.local.yaml
+  case "$X" in ""|kalshi|polymarket_us) ;; *) echo "!! unknown venue '$X' (kalshi | polymarket_us); nothing written"; return 1;; esac
   if [ ! -f "$C" ]; then
     cp "$B/config/maker_test.yaml" "$C"
     (cd "$B" && git checkout -- config/maker_test.yaml 2>/dev/null) || true
   fi
   sed -i 's/^mode: paper /mode: live  /' "$C"
+  if [ -n "$X" ]; then sed -i -E "s/^exchange: [a-z_]+/exchange: $X/" "$C"; fi
   sed -i "/^  real:/{n;s/starting_balance: [0-9.]*/starting_balance: $DEP/}" "$C"
   if awk -v d="$DEP" 'BEGIN{exit !(d<100)}'; then sed -i "s/^  amount: [0-9.]* /  amount: $DEP /" "$C"; fi
   if [ ! -f "$A" ]; then

@@ -233,8 +233,10 @@ preflight and exits non-zero on any FAIL.
    is never edited: the daily `deploy/update.sh` pulls with `--ff-only`
    and would stall on a hand edit. An earlier `keys.sh` did edit it in
    place; the next run carries those edits into the local copy and
-   resets the tracked file. Re-run `keys.sh` any time. For Polymarket US,
-   also set `exchange: polymarket_us` in the local copy.
+   resets the tracked file. Re-run `keys.sh` any time. It asks for the
+   venue (default `polymarket_us` when US keys were entered) and writes
+   `exchange:` into the local copy; since 2026-12-10 there is nothing to
+   edit by hand.
    (`deploy/apply_keys.sh` is the same step for keys uploaded from a
    Windows PC.)
 3. **Start the tape first** (Polymarket US only). Once the US keys are
