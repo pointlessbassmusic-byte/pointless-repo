@@ -146,6 +146,11 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `docs/PREMATCH_FORWARD_PREREG_2026-10-12.md`): `sportsbot prematch
   [--db data/prematch.sqlite]` prints the read-only report; the recorder runs
   as `sportsbot-prematch.service`.
+- Promotion hedges (the ten-day plan's profit arm, `docs/LIVE_10DAY_PLAN_2026-12-10.md`):
+  `sportsbot bonus-hedge --bonus 100` ranks today's NBA/NHL/NFL/MLB games by how
+  much of a sportsbook bonus bet a Kalshi / Polymarket US hedge locks (DraftKings
+  via ESPN, public reads); `--odds +276 --price 0.75 --venue kalshi` prices one
+  pair exactly (`core/hedge.py`). Operator-executed; log rows in `docs/PERKS_LEDGER.md`.
 - Maker fill-share test: `sportsbot maker-report` (offline; fill share vs
   the tape rule, CLV per fill, adverse selection by wait; `docs/MAKER_TEST.md`).
 - Polymarket US tape: `sportsbot us-tape` (needs the US keys; data only),

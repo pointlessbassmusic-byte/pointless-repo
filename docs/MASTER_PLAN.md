@@ -641,6 +641,12 @@ item names the measurement that would move it, and the standing rules apply
    - Build only if the operator wants it: a `docs/PERKS_LEDGER.md` with each
      offer's terms, cap, lock date and realised conversion, so the harvest is
      accounted like any other arm.
+   - **Built 2026-12-10** for the ten-day live plan
+     (`docs/LIVE_10DAY_PLAN_2026-12-10.md`): `core/hedge.py` (bonus / cash hedge
+     math), `sportsbot bonus-hedge` (ranks today's games by locked conversion from
+     DraftKings via ESPN against Kalshi and Polymarket US asks, each with its own
+     taker fee; first live scan: $54-65 locked per $100 bonus on NBA/NHL
+     longshots), `docs/PERKS_LEDGER.md`. Hedge capital is ~2.1x the bonus face.
 4. **Score-feed latency measurement** before any in-play code. **Closed
    for MLB, 2026-10-13 (EDGE_VERDICT Result 23):** on 873 scoring plays in
    200 games the venue's price covers half the move a median 6 s after the
