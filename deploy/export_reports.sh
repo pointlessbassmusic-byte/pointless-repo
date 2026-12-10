@@ -70,12 +70,33 @@ for t in ("samples", "prints"):
     print(f"{t:8s} {one(f'SELECT MAX(rowid) FROM {t}') or 0:10d}  "
           f"{fmt(one(f'SELECT ts FROM {t} ORDER BY rowid LIMIT 1'))} .. "
           f"{fmt(one(f'SELECT ts FROM {t} ORDER BY rowid DESC LIMIT 1'))}")
+
+
+def at(r):  # (rowid, ts) of the first sample row at or after rowid r: a primary-key seek
+    return c.execute("SELECT rowid, ts FROM samples WHERE rowid >= ? ORDER BY rowid LIMIT 1", (r,)).fetchone()
+
+
+def narrow(a, b):  # zoom into the largest jump between rows a < b until they are adjacent
+    while b[0] - a[0] > 1:
+        step = max(1, (b[0] - a[0]) // 64)
+        probes = [a] + [at(r) for r in range(a[0] + step, b[0], step)] + [b]
+        a, b = max(zip(probes, probes[1:]), key=lambda p: p[1][1] - p[0][1])
+    return a, b
+
+
+hi = one("SELECT MAX(rowid) FROM samples") or 0
+if hi > 1:   # recording gaps over 6 h: rows are written in time order, so a jump in ts is a gap
+    probes = [p for p in (at(1 + i * (hi - 1) // 2000) for i in range(2001)) if p]
+    for a, b in zip(probes, probes[1:]):
+        if b[1] - a[1] > 6 * 3600:
+            a, b = narrow(a, b)
+            print(f"gap     last {fmt(a[1])}  resumed {fmt(b[1])}  ({(b[1] - a[1]) / 86400:.1f} days)")
 PY
 
 # Service health and the last lines of each recorder's log.
 systemctl --no-pager --type=service --state=running | grep -E "sportsbot|weather" > "$OUT/services.txt" 2>&1 || true
 [ -f "$APP/data/update_status.json" ] && cp "$APP/data/update_status.json" "$OUT/update_status.json" || true
-for u in sportsbot-update sportsbot sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-queuelog sportsbot-reddit; do
+for u in sportsbot-update sportsbot sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-queuelog sportsbot-reddit; do
   journalctl -u "$u" -n 40 --no-pager > "$OUT/log_$u.txt" 2>/dev/null || true
 done
 

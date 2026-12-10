@@ -1,5 +1,43 @@
 # Box recovery checklist (server dark since 2026-11-16)
 
+## Status 2026-12-10 02:00Z: the box is back
+
+The Linode was restored from a recovery image onto the same address. The
+first telemetry export (01:59Z) shows the following.
+
+- **Code and update.** The box is on main's latest (27cbed9) and the daily
+  update reported ok. Telemetry reaches it again; GitHub reads the new host
+  key at run time.
+- **Queue data.** The queue recorder's database survived, from
+  2026-10-20 11:50Z on, and recording has resumed. The next export prints
+  the hole's exact edges ("gap last … resumed …").
+- **Two units the image brought back that must not stay.**
+  - `sportsbot-maker.service` is the old live maker unit, removed from the
+    repo in October. It runs `maker_test.local.yaml` with
+    `SPORTSBOT_LIVE=1`. It places nothing today: no keys, $0 budget. But
+    the moment `keys.sh` sets live mode and the learning budget, it would
+    trade real money without `golive.sh`'s typed confirmation, and beside
+    `golive.sh` it would make two live processes on one account.
+  - `sportsbot.service` is running its default paper config on the sim's
+    database. That duplicates `sportsbot-sim`. `golive.sh` starts this
+    unit itself, with the live drop-in, when you go live.
+
+Run these three blocks now, one at a time, and paste the last output back:
+
+```
+systemctl disable --now sportsbot-maker sportsbot
+```
+
+```
+rm -f /etc/systemd/system/sportsbot-maker.service && systemctl daemon-reload
+```
+
+```
+systemctl list-units 'sportsbot*' --no-pager
+```
+
+The rest of this page is the original checklist, kept for the next outage.
+
 The nightly telemetry job has failed at its first ssh contact
 (`ssh-keyscan`) every night since 2026-11-17, so GitHub cannot reach the
 box at all. Run these on the server as root, in Termius, one block at a
