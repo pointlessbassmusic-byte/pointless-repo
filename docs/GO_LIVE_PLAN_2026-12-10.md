@@ -180,8 +180,16 @@ read-only counts, relayed by the parent research session.
      so an accepted one was gone by ~01:29Z whatever the cancel route
      does.
 
-**Still open:** each row's `raw.error`, and Kalshi's own order and fill
-history for 01:20–01:30Z.
+**Confirmed cause (operator's paste, relayed 08:00Z).** All 3 rows are
+`KXNHLGAME-26DEC09SJLA-LA`, YES 1.61 @ 0.62, with
+`raw.error` = "Ed25519PrivateKey.sign() takes 1 positional arguments but 3
+were given". The Kalshi key in `.env` is Ed25519, and the deployed client
+signs RSA-PSS only, so each order failed while it was being signed. **No
+request reached Kalshi; nothing could rest or fill.** The only thing that
+stopped it was a key-type mismatch, not a safeguard. The safeguards are
+the pin and the unit's removal below. Note that PR #134 (open, from
+another session) adds Ed25519 signing, which would remove that accident;
+with the pin that no longer matters.
 
 **Closed by.**
 - The operator removed the unit, which is now inactive with its unit file
@@ -192,6 +200,17 @@ history for 01:20–01:30Z.
   without the pin, on any boot, trades paper and alerts `LIVE REFUSED`.
   No other unit on the box carries a golive drop-in: `sportsbot.service`
   ran the default paper config on both boots.
+
+**No window before LIVE.** `config/maker_test.local.yaml` on the box still
+reads `mode: live`, `exchange: kalshi`, and `.env` still holds the Ed25519
+Kalshi key. Neither can trade:
+- no remaining unit sets `SPORTSBOT_LIVE=1` on that config;
+- since PR #142 even one that did would need `golive.sh`'s pin, which only
+  the typed `LIVE` confirmation writes.
+
+`keys.sh` with venue `polymarket_us` rewrites `exchange:` in the same
+file. Removing the unused Kalshi key from `.env` is optional tidying, not
+a safeguard.
 
 **Lesson.** A box restored from an image runs whatever units the image
 held, before any review. After any restore, list the units before
