@@ -114,3 +114,20 @@ before any order, as a pre-registration:
 - Its purpose would be to measure fills against the recorded ask, not to
   earn: at $5 a meeting the expected profit is cents, and one surprise
   costs the stake. It does not shorten the wait for the settled record.
+
+## Meetings missed while the recorder slept (2026-11-14 .. 12-09)
+
+From Kalshi's settled markets, checked 2026-12-10. None can be added to the
+record: the rule stores the first price it sees, and none was seen.
+
+| bank | decision | outcome | last price |
+|---|---|---|---|
+| RBA | 12-08 | hold | 0.95 |
+| RBNZ | 12-09 | hike 25 | 0.99 |
+| Fed | 12-09 | hike 25 | 0.98 |
+| BoC | 12-09 | hike 25 | 0.99 |
+
+All four closed above the 0.90 bar and paid, so the gap probably cost four
+winning meetings (eight rows). That is a guess at what would have fired, not
+evidence, and it is not counted. ECB, BoE and BoJ had no decision in the gap;
+theirs fall on 12-17 / 12-18 and their 7-day windows open 12-11.
