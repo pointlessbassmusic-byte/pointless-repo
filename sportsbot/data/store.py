@@ -156,6 +156,7 @@ def event_of(market_id: str) -> str:
 
 class Store:
     def __init__(self, path: str = "data/sportsbot.sqlite") -> None:
+        self.path = path
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         self._lock = threading.Lock()
         self.conn = sqlite3.connect(path, check_same_thread=False)

@@ -56,12 +56,19 @@ def check_mode(cfg: dict) -> list[Check]:
                    exchange in ("polymarket", "kalshi", "polymarket_us", "paper"),
                    f"exchange={exchange}", f"unknown exchange {exchange!r}"))
     if mode == "live":
+        from sportsbot.bot.livegate import live_armed
         gate = os.environ.get("SPORTSBOT_LIVE") == "1"
         out.append(Check("config.live_gate", PASS if gate else WARN,
                          "mode=live and SPORTSBOT_LIVE=1: LIVE TRADING armed"
                          if gate else
                          "mode=live but SPORTSBOT_LIVE!=1 — runner will "
                          "force paper (the double gate, working as designed)"))
+        if gate:
+            armed, why = live_armed(mode)
+            pinned = bool(os.environ.get("SPORTSBOT_LIVE_COMMIT", "").strip())
+            out.append(Check("live.commit_pin", PASS if (armed and pinned) else (WARN if armed else FAIL),
+                             why if pinned or not armed else
+                             why + " — deploy/golive.sh pins the approved commit"))
         out.extend(_check_live_book(cfg))
     else:
         out.append(Check("config.live_gate", PASS, "paper mode"))

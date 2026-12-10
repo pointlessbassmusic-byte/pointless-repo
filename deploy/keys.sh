@@ -36,10 +36,10 @@ read -rp "Odds API key (Enter to skip): " ODDS
 if [ -n "$ODDS" ]; then setkey ODDS_API_KEY "$ODDS"; echo "Odds API saved."; fi
 
 echo "=== TEST CONFIG ==="
-DEFX=kalshi; [ -n "$PM" ] && DEFX=polymarket_us
+. $B/deploy/maker_local.sh
+DEFX=$(maker_default_venue)
 read -rp "Venue for the live test, kalshi or polymarket_us [$DEFX]: " VEN; VEN=${VEN:-$DEFX}
 read -rp "Dollars actually deposited on $VEN [100]: " DEP; DEP=${DEP:-100}
-. $B/deploy/maker_local.sh
 maker_local_config "$DEP" "$VEN" || exit 1
 
 chown -R sportsbot:sportsbot "$ENV" $B/secrets

@@ -25,6 +25,7 @@ import yaml
 
 from sportsbot.bot.arb import find_bundle_arb
 from sportsbot.bot.executor import Executor
+from sportsbot.bot.livegate import live_armed
 from sportsbot.bot.positions import (
     PositionConfig,
     adaptive_overrides,
@@ -300,7 +301,7 @@ def build_exchange(cfg: dict):
             """Polymarket makers pay nothing; the 15% rebate they earn is
             ignored here (conservative)."""
             return 0.0
-    if mode == "live" and os.environ.get("SPORTSBOT_LIVE") == "1":
+    if live_armed(mode)[0]:
         return exec_client, data_client, fee_fn
     paper = PaperExchange(
         data_client=data_client,
@@ -350,9 +351,15 @@ class Runner:
         self.exchange, self.data_client, self.fee_fn = build_exchange(cfg)
         self.touch = TouchConfig.from_cfg(cfg)
         self.mode = cfg.get("mode", "paper")
-        if self.mode == "live" and os.environ.get("SPORTSBOT_LIVE") != "1":
-            log.warning("config mode=live but SPORTSBOT_LIVE!=1 — forcing paper mode")
-            self.mode = "paper"
+        if self.mode == "live":
+            armed, why = live_armed(self.mode)
+            if not armed:
+                log.warning("config mode=live but not armed (%s) — forcing paper mode", why)
+                if os.environ.get("SPORTSBOT_LIVE") == "1":   # armed on purpose, refused: say so loudly
+                    alerts.notify("halt", f"LIVE REFUSED, trading paper: {why}", dedupe_seconds=6 * 3600)
+                self.mode = "paper"
+            else:
+                log.warning("LIVE: %s", why)
 
         # The dashboard account this process writes to. `self.mode` is already
         # the EFFECTIVE mode — a live config without SPORTSBOT_LIVE=1 has been
@@ -1040,6 +1047,15 @@ class Runner:
         if not ok:
             log.warning("cycle blocked by risk: %s", reason)
             summary["blocked"] = reason
+            # A halt (the KILL_SWITCH file, the latched switch, a loss limit)
+            # also pulls what is already resting: otherwise those orders sit on
+            # the book until their venue expiry. Only ever reduces risk.
+            try:
+                pulled = self.executor.cancel_all_resting(reason=f"halt: {reason}")
+                if pulled:
+                    log.warning("halt: cancelled %d resting order(s)", pulled)
+            except Exception:
+                log.exception("halt: cancelling resting orders failed")
             alerts.notify("halt", f"[{self.mode}] cycle blocked: {reason}", dedupe_seconds=6 * 3600)
             return summary
         staking_cfg, strategy_cfg = self._cycle_configs()

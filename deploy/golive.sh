@@ -1,7 +1,9 @@
 #!/bin/bash
 # Turn the $1 maker test on: points sportsbot.service at config/maker_test.local.yaml with
 # SPORTSBOT_LIVE=1 (the second of the two live gates), after a passing preflight
-# and a typed confirmation. Stop with: touch /opt/sportsbot/data/KILL_SWITCH
+# and a typed confirmation, pinned to the checkout's current commit. Halt with:
+# touch /opt/sportsbot/data/KILL_SWITCH (blocks every cycle and cancels resting orders;
+# rm it to resume)
 # or: bash /opt/sportsbot/deploy/golive.sh stop
 set -e
 B=/opt/sportsbot; D=/etc/systemd/system/sportsbot.service.d
@@ -11,16 +13,23 @@ if [ "$1" = "stop" ]; then
 fi
 cd $B
 grep -qs '^mode: live' config/maker_test.local.yaml || { echo "config/maker_test.local.yaml is not mode: live -- run keys.sh first"; exit 1; }
-if sudo -u sportsbot SPORTSBOT_LIVE=1 .venv/bin/sportsbot doctor -c config/maker_test.local.yaml | grep -q "overall: FAIL"; then
+# Pin the code: the live unit runs from the self-updating checkout, so a crash or
+# reboot would otherwise restart it on whatever the daily pull brought in. With the
+# pin, any other commit trades paper until this script is re-run (sportsbot/bot/livegate.py).
+SHA=$(sudo -u sportsbot .venv/bin/python -c "from sportsbot.bot.livegate import checkout_head; print(checkout_head() or '')")
+[ -n "$SHA" ] || { echo "Cannot read the checkout's commit -- not going live."; exit 1; }
+if sudo -u sportsbot SPORTSBOT_LIVE=1 SPORTSBOT_LIVE_COMMIT=$SHA .venv/bin/sportsbot doctor -c config/maker_test.local.yaml | grep -q "overall: FAIL"; then
   echo "Preflight FAILS -- not going live. Run: bash $B/deploy/keys.sh"; exit 1
 fi
 VENUE=$(sed -n 's/^exchange: *\([a-z_]*\).*/\1/p' config/maker_test.local.yaml)
-read -rp "Type LIVE to place real \$1 orders on ${VENUE:-kalshi}: " OK
+echo "Code to run live: $(sudo -u sportsbot git log -1 --format='%h %s' 2>/dev/null || echo ${SHA:0:10})"
+read -rp "Type LIVE to place real \$1 orders on ${VENUE:-kalshi} with this code: " OK
 [ "$OK" = "LIVE" ] || { echo "Not confirmed; nothing changed."; exit 1; }
 mkdir -p $D
 cat > $D/maker_test.conf <<EOF
 [Service]
 Environment=SPORTSBOT_LIVE=1
+Environment=SPORTSBOT_LIVE_COMMIT=$SHA
 ExecStart=
 ExecStart=$B/.venv/bin/sportsbot run -c $B/config/maker_test.local.yaml
 EOF
