@@ -264,13 +264,31 @@ preflight and exits non-zero on any FAIL.
    NO order shows the price the log printed (the venue books it in YES
    terms). Check also that a maker order resting at the touch was not
    executed against on arrival (post-only). The daily update never
-   restarts `sportsbot`: after reading a change that reached the server,
-   `systemctl restart sportsbot` yourself.
+   restarts `sportsbot`, and `golive.sh` pins the commit it approved
+   (`SPORTSBOT_LIVE_COMMIT`, `sportsbot/bot/livegate.py`): a restart on any
+   other commit, after a crash or a reboot, trades paper and alerts
+   `LIVE REFUSED`. After reading a change that reached the server, re-run
+   `bash /opt/sportsbot/deploy/golive.sh` to approve it.
 5. **Read it out** with `sportsbot maker-report -c config/maker_test.local.yaml
    --mode live` at 200 fills or 30 days, per the section above. **Stop it**
    with `bash /opt/sportsbot/deploy/golive.sh stop`, or `touch
-   data/KILL_SWITCH` for an immediate halt of every book on the box
-   (`sportsbot reset-kill-switch` clears it).
+   data/KILL_SWITCH` for an immediate halt of every book whose database is
+   under `data/`: every cycle is blocked and resting orders are cancelled.
+   Removing the file resumes. It is separate from the latched drawdown
+   switch, which `sportsbot reset-kill-switch` clears. Until 2026-12-10
+   sportsbot did not read this file at all.
+
+**Fee discrepancy (2026-12-10, open).** The Polymarket US gateway reports
+`feeCoefficient` 0.11 on every moneyline it lists (144 of 144 checked), while
+the client charges the documented API taker rate 0.0695
+(`TAKER_THETA`, `exchanges/polymarket_us.py`). The client stores the gateway
+value as `meta.fee_coefficient` but never uses it in fee math, and must not
+until the venue's own fee on a live fill shows which rate applies. Makers pay
+nothing either way, so this test is unaffected. Taker tests stay costed at
+0.0695 as registered; if 0.11 is the real rate they were costed generously.
+Polymarket US also announced a 70% rebate on API taker fees from 2026-11-21
+to 2026-12-31 (reported by a peer session, not yet checked here); the
+registered tests do not count it.
 
 ## Cost of the test
 
