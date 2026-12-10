@@ -44,6 +44,32 @@ There are also WARNs for a database not yet created, missing ratings files and
   paired opponents), order books (`orderbook_fp`), trades and series fees
   read correctly.
 
+## Polymarket US (the maker test's default venue), checked against its docs the same day
+
+- **Unchanged.** Create order (`POST /v1/orders`), cancel
+  (`POST /v1/order/{id}/cancel` with `marketSlug`), get order, open
+  orders and Ed25519 signing all match. No endpoint our client uses is
+  deprecated or removed.
+- **Fixed: no fill reports at placement.** The create response lists
+  executions (fills, a post-only rejection) only "if synchronous
+  execution was requested". The client now sends
+  `synchronousExecution: true`; before, a rejected maker order read as
+  OPEN until the next reconcile.
+- **Fixed: rounded positions.** Positions read `netPositionDecimal`
+  first. `netPosition` is deprecated and whole-contract, so it misstates
+  fractional $1 positions.
+- **Fees, conservative as modelled.**
+  - Makers pay no fee on single-game markets, and the rebate starts only
+    at Tier 2 (≥ $10M a month).
+  - The 0.0695 taker coefficient matches.
+  - Two published discounts are ignored, which only makes our fee figures
+    higher than reality: a 70% taker rebate for API traders through
+    Dec 31, and the docs' lack of the 0.10 table-tennis coefficient we
+    charge.
+- **Watch: a newer order API.** Orders v2 (`POST /v2/orders`, Nov 25)
+  exists alongside v1 and has no removal date. If v1 is ever retired,
+  the client moves.
+
 ## Pre-live-gate checklist, item by item (the maker test)
 
 | # | check | today | evidence / next step |
