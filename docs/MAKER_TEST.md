@@ -278,6 +278,18 @@ preflight and exits non-zero on any FAIL.
    switch, which `sportsbot reset-kill-switch` clears. Until 2026-12-10
    sportsbot did not read this file at all.
 
+**Fee discrepancy (2026-12-10, open).** The Polymarket US gateway reports
+`feeCoefficient` 0.11 on every moneyline it lists (144 of 144 checked), while
+the client charges the documented API taker rate 0.0695
+(`TAKER_THETA`, `exchanges/polymarket_us.py`). The client stores the gateway
+value as `meta.fee_coefficient` but never uses it in fee math, and must not
+until the venue's own fee on a live fill shows which rate applies. Makers pay
+nothing either way, so this test is unaffected. Taker tests stay costed at
+0.0695 as registered; if 0.11 is the real rate they were costed generously.
+Polymarket US also announced a 70% rebate on API taker fees from 2026-11-21
+to 2026-12-31 (reported by a peer session, not yet checked here); the
+registered tests do not count it.
+
 ## Cost of the test
 
 At $1 a side and $4 per market the worst case is bounded by the sport
