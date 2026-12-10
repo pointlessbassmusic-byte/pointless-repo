@@ -57,7 +57,8 @@ Result 15 addendum 3 already showed does not survive the queue.
 
 | day | date | who | step | done when |
 |---|---|---|---|---|
-| 0 | Dec 10 | operator | Box health. Read the queue study's verdict (`scripts/queue_fill_model.py`; its 30-day window closed Nov 19) | telemetry fresh; verdict line pasted |
+| 0 | Dec 10 | operator | Box health: it has pushed nothing since Nov 16 (telemetry, and two other push paths, stopped the same evening) | telemetry fresh |
+| 0–2 | Dec 10–12 | operator | Decide the queue study's broken window (below) | decision written down |
 | 0 | Dec 10 | Claude | This plan; venue fix in `keys.sh`/`golive.sh`; preflight probe of a live Polymarket US config (only the operator's steps fail) | merged |
 | 1 | Dec 11 | operator | Polymarket US account + API key (polymarket.us/developer); fund a dedicated account with only what may be lost; `bash deploy/keys.sh` (venue `polymarket_us`, deposit) | doctor shows only the US tape and live-gate items |
 | 1–2 | Dec 11–12 | box | `sportsbot-ustape` records the US tape for a few hours of games | `us-tape --verify` ends `OK` |
@@ -65,6 +66,19 @@ Result 15 addendum 3 already showed does not survive the queue.
 | 3 | Dec 13 | operator | `bash deploy/golive.sh`, type `LIVE`; hand-check the first order | first order correct on all three points |
 | 3–10 | Dec 13–20 | Claude daily | Read-out from telemetry; stop rules below | — |
 | 10 | Dec 20 | both | Checkpoint against the rules below | written to the ledger |
+
+**The queue study's window is broken.** `docs/QUEUE_FILL_MODEL_PREREG_2026-10-20.md`
+fixed a 30-day test window from the first recorded day (2026-10-20), so
+day 30 was 2026-11-19. The recorder's last sample is 2026-11-16 19:34Z, so
+roughly the last three days of the window were never recorded. The
+pre-registration does not say what happens to a window with a hole in it,
+so reading the verdict now would be a choice made after the fact. That
+choice is the operator's, and it is written down before the script runs:
+(a) score the 27 recorded days as an amendment that says so; or
+(b) treat the window as void and restart a fresh 30 days once the box is
+back.
+Either way it does not block the live test, which posts every join at $1
+regardless (a PASS would only narrow which joins it posts).
 
 **Kill-switch drill (day 2):** with the live config in place, run
 `touch /opt/sportsbot/data/KILL_SWITCH`, then one cycle; confirm nothing is
