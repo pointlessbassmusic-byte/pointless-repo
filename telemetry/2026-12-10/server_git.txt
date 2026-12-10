@@ -1,3 +1,3 @@
-server HEAD:  97954635057497b555cbd270bc018b3df14029a7 2026-12-10T02:19:41+00:00 Live requires golive.sh's pin: a leftover unit with SPORTSBOT_LIVE=1 trades paper (#142)
-origin/main:  97954635057497b555cbd270bc018b3df14029a7
+server HEAD:  7bf7b1e8d3897d5d0158f88921f224d4c1cdd399 2026-12-10T07:54:42+00:00 Go-live plan: record the 2026-12-10 leftover live unit incident (#143)
+origin/main:  7bf7b1e8d3897d5d0158f88921f224d4c1cdd399
 local changes (block the ff-only pull if a merged commit touches them):
