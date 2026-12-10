@@ -113,7 +113,7 @@ def test_record_settle_and_score_by_gate(tmp_path):
     assert settle(conn, {"KXCBDECISIONENGLAND-26NOV05-H25": "yes", "rba-yes": "no"}) == 3
     tv, sv = scorecard(conn, "two_venue"), scorecard(conn, "single_venue")
     assert (tv["fired"], tv["settled"], tv["paid"]) == (2, 2, 2)
-    assert tv["surprise_upper95"] == 1.5                        # rule of three on n = 2
+    assert tv["surprise_upper95"] == 1.0                        # rule of three on n = 2, capped at 100%
     assert (sv["fired"], sv["paid"], sv["mean_net_return"]) == (1, 0, -1.0)
     out = tmp_path / "cb.csv"
     assert export_csv(conn, out) == 3

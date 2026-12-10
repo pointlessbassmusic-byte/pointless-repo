@@ -388,6 +388,9 @@ the outcome and fabricates longshot edge.
   session: one slept 2026-11-13 .. 12-10 and the December FOMC went
   unrecorded). The live record is the two CSVs on the `records` branch;
   main's copies under `arb-scanner/docs/` are the seed.
+  One writer only: a second recorder with its own table gives a meeting a
+  second "first" price. The forward record's bar is pre-registered in
+  `docs/FED_G10_FORWARD_PREREG_2026-12-10.md`.
 - The Fed trade is short volatility: a surprise costs the stake, and one
   loss erases ~40 wins. Zero losses in 18 meetings bounds the surprise rate
   at ~16% (rule of three), six times the 2.4% breakeven, so the sample does
@@ -531,8 +534,9 @@ python -m src.cb_watch --report    # arb-scanner: the same rule for the six othe
   resolution before scoring a model with it.
 - Polymarket is not fee-free. Takers pay rate x p x (1 - p) per share, the
   rate set per market in Gamma's `feeSchedule` when `feesEnabled`: 0.03 NFL
-  and NBA, 0.05 most other sports, the Fed decision buckets, weather and
-  most politics, 0 where fees are off (most geopolitics) — 92.5% of
+  and NBA, 0.05 most other sports, weather and most politics, 0.01 on the
+  Fed and other central-bank decision buckets (every open one, read
+  2026-12-10; they showed 0.05 in October), 0 where fees are off (most geopolitics) — 92.5% of
   top-event volume pays (EDGE_VERDICT Result 11). Makers pay nothing and get
   a 15-25% rebate. Gamma's raw `takerBaseFee` is not the fee. arb-scanner and
   the Fed recorder read each market's own rate (`BinaryMarket.fee_rate`) and

@@ -1,133 +1,138 @@
-# Go-live plan, 2026-12-10 → 12-20
+# Go-live plan: real money within 10 days (2026-12-10 → 2026-12-20)
 
-The operator asked on 2026-12-10 for profitable live trading within 10 days.
-This is the plan, what the evidence allows it to promise, and who does what.
+Written and committed before any live order exists, so the day-10 reading
+cannot be argued with afterwards. Companion to `docs/MAKER_TEST.md` (the
+test design) and `docs/LIVE_PILOT_PLAN_2026-10-08.md` (the pilot's limits).
 
-## Where things stand
+## What can and cannot be promised in 10 days
 
-- **No strategy has passed.** `docs/research_ledger.json` holds 20 tests: one
-  PASS that its own queue-adjusted correction reversed, the rest FAIL or
-  INCONCLUSIVE. Nothing with a FAIL gets funded (repo rule).
-- **The Fed/G10 rule is negative so far.** Forward record 2026-10-22 .. 11-05:
-  12 rows, 10 paid, 2 lost, mean −12.5% per row. It stays a recorder.
-- **The touch-maker is unmeasured where it matters.** At the front of the
-  queue it earns +0.6 to +0.9c per fill; behind a real queue it earns about
-  zero. Only live fills show which one a $1 order gets. The live test was
-  built in October and has never started: it waits on the operator's Kalshi
-  key and funding.
-- **The server has been unreachable since 2026-11-17.** The nightly export
-  failed 23 days in a row at the ssh step and nobody was told. The last
-  export (11-16) showed 9 units running. Every forward record on the box
-  (pre-match, book-lines, queue study, paper sim) may have a 3.5-week hole.
-- **The Fed/G10 recorder slept too.** It ran from a chat session's routine,
-  which stopped firing after 2026-11-13. The December FOMC (12-09) passed
-  unrecorded; it cannot be backfilled, since the rule stores the first price
-  it sees.
+**Can:** real orders on a US-legal venue, at minimum size, behind every
+safety the repo already has (two live switches, own database, kill switch,
+daily loss stop, drawdown stop, post-only orders with venue-enforced expiry),
+with a daily read-out of what the fills actually do.
 
-## What 10 days can and cannot deliver
+**Cannot:** profit. Nothing in `docs/research_ledger.json` has passed. The
+latest readings, as of the 2026-11-16 telemetry:
 
-It **can** deliver real money live, at minimum size, with a hard loss cap,
-on the one arm whose open question only live fills answer.
+| candidate | evidence | status |
+|---|---|---|
+| Touch-maker (rest $1 at the best bid/ask) | +0.3 to +0.9c per fill **at the front of the queue**; a new order behind the queue filled 1.0% of the time and earned ≈ 0 (2026-10-19) | **the only arm whose open question needs live orders** |
+| Book-lines #7 (DraftKings line vs Polymarket US, T-15 taker) | −26.65 ± 8.57c per trade, t −3.11, 12/100 trades | collecting; negative so far |
+| Pre-match 7b (NO on US tennis longshots) | +1.31c, t 0.49, n 79/150 | pending |
+| Tennis / MLB Elo models | lose to the price on both venues (Results 8, 9) | closed |
+| Two-book lead-lag (taker) | gap too small to pay the spread | closed |
+| Weather | the market beats NWS on 40 of 42 dates | closed for trading |
+| Fed / G10 decision rule | first forward record: 12 rows, 2 lost, −12.5% per row | recorder only |
 
-It **cannot** deliver a demonstrated profit. Per-bet noise on these markets
-needs thousands of bets to show a 2% edge in PnL, and a few hundred fills to
-show it in closing-line value. Ten days at $1 a side gives perhaps 50–150
-fills. Day 10 is an interim read, not a verdict, and the money at risk is
-sized so that either answer is cheap.
+At $1 a side the best case (front-of-queue CLV on every fill) is cents a
+day. Ten days of live trading can answer **one** question: what share of
+the fills the tape says were available a real order actually gets. That
+number decides whether the touch arm is ever worth more than $1. Sizing up
+before it exists would be a bet on the front-of-queue upper bound, which
+Result 15 addendum 3 already showed does not survive the queue.
 
-Putting more money on an unmeasured arm to "get there faster" does not speed
-up the measurement; it only raises the cost of a no.
+## What changes in the process
+
+1. **The box comes first.** Its telemetry has been silent since
+   2026-11-16T19:35Z. Every live step runs on the box, so the first job is
+   to find out why (export timer, update timer, or the host).
+2. **The daily check-in becomes a live read-out.** It stops running a
+   sandbox paper cycle, the weather cohort, the two-book log and the tennis
+   caches every day. Those answer closed questions, and the sandbox has lost
+   its state twice. It reads the box's telemetry instead: preflight, tape
+   health, live fills, fill share, markout and the loss limits. The research
+   recorders keep running on the box, and their numbers come in the Monday
+   block.
+3. **Staleness is a failure.** Telemetry older than 36 h is reported as the
+   first line of every check-in, not a footnote.
+4. **The venue is a setting, not a hand edit.** `keys.sh` now asks for the
+   venue and writes `exchange:` into the local config (2026-12-10). The
+   runbook used to say "also set `exchange: polymarket_us` by hand", from a
+   phone with no editor.
+5. **One test runs live, and nothing else does.** Book-lines, pre-match,
+   queue, fresh-wallet, weather and Fed stay data-only until their own
+   pre-registered bars pass.
 
 ## The 10 days
 
-| Day | Date | Who | What |
-|---|---|---|---|
-| 0 | 12-10 | operator | Bring the server back: Linode dashboard → is it running? Reboot if not; then `ssh` in and run `systemctl list-units 'sportsbot*' --no-pager`. |
-| 0 | 12-10 | Claude | Recorders moved to a GitHub schedule (`.github/workflows/recorders.yml`); failure alerts on both scheduled jobs. Done on the branch; needs merging to main to start. |
-| 1 | 12-11 | operator | Create a Kalshi API key, type **RSA**. Fund Kalshi with $50–100. On the box: `bash /opt/sportsbot/deploy/keys.sh`. |
-| 1 | 12-11 | Claude | Read the queue study's pre-registered verdict (due 11-19, never read) from the box's export. It is the direct evidence on where a new $1 order sits in the queue. |
-| 2 | 12-12 | operator | Preflight shows no FAIL → `bash /opt/sportsbot/deploy/golive.sh`, type `LIVE`. Real $1 orders from here. |
-| 2–9 | 12-12 .. 12-19 | Claude | Daily: `maker-report` from the export — fills, fill share vs the tape rule, CLV per fill, markouts. Any error in the order path stops the test the same day. |
-| 7–8 | 12-17, 12-18 | recorders | ECB, BoE, BoJ decide. Their 7-day windows open 12-11; each fire and settlement extends the Fed/G10 record. Records only. |
-| 10 | 12-20 | both | Interim read against the rule below. |
+| day | date | who | step | done when |
+|---|---|---|---|---|
+| 0 | Dec 10 | operator | Box health: it has pushed nothing since Nov 16 (telemetry, and two other push paths, stopped the same evening) | telemetry fresh |
+| 0–2 | Dec 10–12 | operator | Decide the queue study's broken window (below) | decision written down |
+| 0 | Dec 10 | Claude | This plan; venue fix in `keys.sh`/`golive.sh`; preflight probe of a live Polymarket US config (only the operator's steps fail) | merged |
+| 1 | Dec 11 | operator | Polymarket US account + API key (polymarket.us/developer); fund a dedicated account with only what may be lost; `bash deploy/keys.sh` (venue `polymarket_us`, deposit) | doctor shows only the US tape and live-gate items |
+| 1–2 | Dec 11–12 | box | `sportsbot-ustape` records the US tape for a few hours of games | `us-tape --verify` ends `OK` |
+| 2 | Dec 12 | operator | Kill-switch drill (below); doctor on `config/maker_test.local.yaml` with no FAIL | drill passes |
+| 3 | Dec 13 | operator | `bash deploy/golive.sh`, type `LIVE`; hand-check the first order | first order correct on all three points |
+| 3–10 | Dec 13–20 | Claude daily | Read-out from telemetry; stop rules below | — |
+| 10 | Dec 20 | both | Checkpoint against the rules below | written to the ledger |
 
-## Limits already in the live config (do not loosen)
+**The queue study's window is broken.** `docs/QUEUE_FILL_MODEL_PREREG_2026-10-20.md`
+fixed a 30-day test window from the first recorded day (2026-10-20), so
+day 30 was 2026-11-19. The recorder's last sample is 2026-11-16 19:34Z, so
+roughly the last three days of the window were never recorded. The
+pre-registration does not say what happens to a window with a hole in it,
+so reading the verdict now would be a choice made after the fact. That
+choice is the operator's, and it is written down before the script runs:
+(a) score the 27 recorded days as an amendment that says so; or
+(b) treat the window as void and restart a fresh 30 days once the box is
+back.
+Either way it does not block the live test, which posts every join at $1
+regardless (a PASS would only narrow which joins it posts).
 
-- $1 a side, at most $4 per market; post-only, with a venue-side expiry.
-- Hockey and football only for now (baseball is out of season).
-- Day stops at a $10 realised loss; learning budget $30 with a $15 weekly
-  stop; kill switch at a $25 drawdown.
-- Two gates: `mode: live` in the local config **and** `SPORTSBOT_LIVE=1`,
-  set only by `golive.sh` after a passing preflight and a typed `LIVE`.
+**Kill-switch drill (day 2):** with the live config in place, run
+`touch /opt/sportsbot/data/KILL_SWITCH`, then one cycle; confirm nothing is
+posted and the log says blocked. Then remove the file. This is the manual
+off-switch and is never skipped (`pre-live-gate` check 5).
 
-## Day-10 rule (fixed now)
+**First-order hand check (day 3):**
+1. The order is in YES terms: a NO at 0.40 is sent as a short at 0.60.
+2. It is post-only (`participateDontInitiate: true`).
+3. It carries a `goodTillTime` one TTL-plus-a-minute ahead.
 
-- **Continue unchanged** to the test's own end (200 fills or 30 days) unless
-  one of the stops below fires. Size does not go up on day 10 whatever the
-  PnL shows.
-- **Stop early** if: the kill switch trips; the weekly stop trips twice; or
-  after at least 60 fills the mean CLV per fill is below −1.0c.
-- **Scale-up is decided only at 200 fills**: mean CLV per fill above zero
-  with its interval's lower bound above zero, per `docs/MAKER_TEST.md`. Then
-  it goes through `pre-live-gate`, and size rises in steps.
+Any one wrong: `bash deploy/golive.sh stop` and fix before the next order.
 
-## Process changes
+## Money
 
-1. **Nothing that must run daily lives in a chat session.** Recorders run on
-   GitHub's schedule and keep their record on the `records` branch.
-2. **Silent failure is an alert.** A failed export or recorder run opens one
-   GitHub issue, which emails the owner.
-3. **One daily read, one page.** The export is the single source; the daily
-   check-in reports the live book first, then the forward records.
-4. **No new study until day 10.** Twenty tests have said the same thing. The
-   only open questions are answered by live fills and by the calendar.
+The account holds only what the operator states, in their own words, they
+accept losing (`pre-live-gate` check 7). Tens of dollars is enough; $50–100
+is the design point. On a $60 deposit the config's fraction limits bind:
 
-## Live readiness of the Fed/G10 rule (2026-12-10)
+- **Daily stop:** 10% = $6 realised loss stops the day.
+- **Kill switch:** 25% drawdown = $15 latches it; only a manual reset
+  clears it.
+- **Learning budget:** $30 at risk at once across the three touch arms, and
+  each sport capped at 20% of the bankroll.
+- **Weekly stop:** a $15 seven-day loss pauses the arms.
+- **Stake:** $1 per order, at most $4 of cost basis per market.
 
-**What the gate requires.** `pre-live-gate` asks, among its checks, for
-settled evidence that the signal beats the market baseline on a meaningful
-sample (n >= 100 resolved outcomes), a populated settlement record, and the
-operator's stated maximum loss. For this rule the binding check is the
-settled record: the rule is short volatility, so the quantity that matters
-is the surprise rate against the breakeven.
+## Day-10 rules (pre-registered)
 
-**How far the record is from it.**
-- Settled: 6 meetings, 12 two-venue rows, 10 paid, 2 lost, mean −12.5% a row.
-- Breakeven surprise rate at the entries seen is about 4–8%. Observed: 1
-  surprise in 6 meetings (17%).
-- To bound the surprise rate under 5% with no further loss takes about 60
-  clean meetings (rule of three). At roughly 7 G10 meetings in a decision
-  month, that is most of a year of recording, not ten days.
-- The December FOMC (12-09, hike 25, last price 0.98) fell in the recorder's
-  gap. It would probably have fired and paid, and it cannot be counted.
+The test itself (`docs/MAKER_TEST.md`) runs to 200 fills or 30 days. Day 10
+is a checkpoint, not its verdict, and cannot promote anything.
 
-**Verdict.** Not ready. The record is negative and a sixth of the way to a
-sample that could clear the gate.
+**Stop at once** (`golive.sh stop`, written to the ledger) if any of these happen:
+- the kill switch trips;
+- any order is sent that is not post-only, not in YES terms, or rests past
+  its `goodTillTime`;
+- any fill is booked that the venue does not show, or the reverse;
+- the mean markout at +60 s is below −2c on at least 20 fills (the orders
+  are being picked off).
 
-**The smallest registered live test, if the operator asks for one.** Written
-before any order, as a pre-registration:
-- Kalshi only, the rule exactly as recorded (ask >= 0.90 within 7 days, the
-  other venue's mid >= 0.85), first fire per meeting, one contract-lot of
-  $5, placed by hand or by a separate, reviewed executor — none exists and
-  none is to be wired without that request.
-- Maximum loss stated up front: $5 a meeting, about $35 in a full month.
-- Its purpose would be to measure fills against the recorded ask, not to
-  earn: at $5 a meeting the expected profit is cents, and one surprise
-  costs the stake. It does not shorten the wait for the settled record.
+**Continue at $1** if none of the above: the read-out keeps running to the
+test's own end.
 
-## Meetings missed while the recorder slept (2026-11-14 .. 12-09)
+**Never in this window:** more than $1 a side, a second live arm, any taker
+order, or any arm whose ledger row is FAIL. Scaling waits for the test's
+own bar: ≥ 200 graded fills, CLV interval lower bound above zero, and fill
+share × Result 15's CLV clearing the maker fee.
 
-From Kalshi's settled markets, checked 2026-12-10. None can be added to the
-record: the rule stores the first price it sees, and none was seen.
+## Commands (operator, on the box, from `/opt/sportsbot`)
 
-| bank | decision | outcome | last price |
-|---|---|---|---|
-| RBA | 12-08 | hold | 0.95 |
-| RBNZ | 12-09 | hike 25 | 0.99 |
-| Fed | 12-09 | hike 25 | 0.98 |
-| BoC | 12-09 | hike 25 | 0.99 |
+All already in the repository; nothing here is new code.
 
-All four closed above the 0.90 bar and paid, so the gap probably cost four
-winning meetings (eight rows). That is a guess at what would have fired, not
-evidence, and it is not counted. ECB, BoE and BoJ had no decision in the gap;
-theirs fall on 12-17 / 12-18 and their 7-day windows open 12-11.
+- `bash deploy/keys.sh`: keys, venue, deposit, local config, learning budget, preflight
+- `sudo -u sportsbot .venv/bin/sportsbot us-tape --status` and `--verify`
+- `sudo -u sportsbot .venv/bin/sportsbot doctor -c config/maker_test.local.yaml`
+- `bash deploy/golive.sh`, and `bash deploy/golive.sh stop`
+- `sudo -u sportsbot .venv/bin/sportsbot maker-report -c config/maker_test.local.yaml --mode live`
