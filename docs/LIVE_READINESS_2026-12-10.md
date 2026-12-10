@@ -1,7 +1,7 @@
 # Live readiness: Kalshi, 2026-12-10
 
 Nothing is armed. This note records what stands between the repo and
-a live Kalshi order today. Plan context: `docs/LIVE_10DAY_PLAN_2026-12-10.md`.
+a live Kalshi order today. Plan context: `docs/GO_LIVE_PLAN_2026-12-10.md` (#140).
 The maker test's default venue is Polymarket US (`docs/GO_LIVE_PLAN_2026-12-10.md`,
 #140: makers pay nothing there). This note covers the Kalshi path, which
 `keys.sh` selects when you choose it.
@@ -43,6 +43,17 @@ There are also WARNs for a database not yet created, missing ratings files and
   discovery (40 NHL, 30 NBA, 31 NFL game markets, all with starts and
   paired opponents), order books (`orderbook_fp`), trades and series fees
   read correctly.
+
+## Executor: a fill before a cancel (both venues), fixed
+
+A fill that landed between a cycle's reconcile and a successful cancel
+(TTL expiry or shutdown) was never booked. The order was marked canceled
+and dropped, so the venue held a position the book did not know. #140's
+stop rule (a venue-versus-book fill mismatch) would have stopped the test
+on its first such fill. A cancelled live order now stays tracked until
+reconcile reads its final fill. A shutdown cancel books what the venue
+reports at once, and restore re-reads it without cancelling again. There
+are regression tests for both paths (`tests/test_restart_safety.py`).
 
 ## Polymarket US (the maker test's default venue), checked against its docs the same day
 
@@ -90,7 +101,7 @@ There are also WARNs for a database not yet created, missing ratings files and
 3. On the box, `systemctl start sportsbot-update`. Then check that
    `update_status.json` says ok.
 4. Fund Kalshi with what the test may lose (the $1 test needs well under
-   $100). Separately, fund the bonus-hedge capital.
+   $100).
 5. `bash /opt/sportsbot/deploy/keys.sh`: Key ID, private key (RSA or
    Ed25519), deposit. It ends with the doctor; nothing may say FAIL.
 6. State your maximum acceptable loss for the test (check 7).

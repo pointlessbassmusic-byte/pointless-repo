@@ -914,52 +914,6 @@ def book_lines(hours: float = typer.Option(0.0, help="how long to record; 0 = un
     bkl.Recorder(db).run(hours=hours, poll=poll)
 
 
-@app.command("bonus-hedge")
-def bonus_hedge(bonus: float = typer.Option(100.0, help="the promotion's face value / stake, $"),
-                odds: str = typer.Option("", help="your book's American odds for the team you bet "
-                                                  "(with --price: price one hedge exactly)"),
-                price: float = typer.Option(0.0, help="the exchange ask for the OTHER side, 0-1"),
-                venue: str = typer.Option("kalshi", help="kalshi | us (fee schedule for --price)"),
-                cash: bool = typer.Option(False, "--cash", help="a cash qualifying bet (stake returned)"),
-                hours: float = typer.Option(24.0, help="scan games starting within this many hours"),
-                sports: str = typer.Option("nba,nhl,nfl,mlb", help="comma-separated: nba,nhl,nfl,mlb"),
-                top: int = typer.Option(15, help="rows to show")):
-    """Lock a sportsbook promotion with a Kalshi / Polymarket US hedge.
-    Without --odds/--price: rank upcoming games by how much of a bonus bet
-    the hedge locks (DraftKings via ESPN stands in for your book). With
-    them: the exact order for one bet. Public reads only, no orders."""
-    from sportsbot.core.hedge import american_to_decimal, hedge
-
-    kind = "cash" if cash else "bonus"
-    if odds and price:
-        from sportsbot.bot.bonus_hedge import venue_fee
-        h = hedge(bonus, american_to_decimal(float(odds)), price, venue_fee(venue), kind=kind)
-        console.print(
-            f"{kind} bet ${bonus:.2f} at {odds}: buy {h.contracts:.2f} contracts of the OTHER side on "
-            f"{venue} at {h.price:.3f} (cost ${h.cost:.2f}, fee ${h.fee:.2f})\n"
-            f"locked: ${h.locked:.2f} whichever side wins ({h.conversion:.1%} of the stake); "
-            f"check: X wins ${h.outcome(True):.2f}, X loses ${h.outcome(False):.2f}")
-        return
-    from rich.table import Table
-
-    from sportsbot.bot.bonus_hedge import Scanner, venue_fee
-    rows = Scanner().candidates(bonus, hours=hours, sports=tuple(s.strip() for s in sports.split(",") if s.strip()))
-    if kind == "cash":
-        rows = [{**r, "hedge": hedge(bonus, r["hedge"].decimal, r["hedge"].price,
-                                     venue_fee(r["venue"], r["market"]), kind="cash")} for r in rows]
-        rows.sort(key=lambda r: -r["hedge"].locked)
-    t = Table(title=f"${bonus:.0f} {kind} bet, hedged (DraftKings odds via ESPN; re-price with your book's odds)")
-    for c in ("sport", "start (UTC)", "bet on", "odds", "hedge: buy", "venue", "at", "contracts", "locked", "of stake"):
-        t.add_column(c)
-    from datetime import datetime, timezone
-    for r in rows[:top]:
-        h = r["hedge"]
-        t.add_row(r["sport"], datetime.fromtimestamp(r["start"], timezone.utc).strftime("%m-%d %H:%M"),
-                  r["bet_on"], r["odds"], r["against"], r["venue"], f"{h.price:.3f}", f"{h.contracts:.2f}",
-                  f"${h.locked:.2f}", f"{h.conversion:.1%}")
-    console.print(t)
-
-
 @app.command("prematch")
 def prematch(db: str = typer.Option("data/prematch.sqlite", help="the recorder's database"),
              report: bool = typer.Option(True, "--report/--no-report",
