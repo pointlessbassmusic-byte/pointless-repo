@@ -547,6 +547,11 @@ Pipeline per cycle:
       ten winners average +5.0%. Six meetings cannot estimate a surprise rate (rule-of-
       three bound 25% on 12 rows); the pooled record is negative, so nothing here clears
       pre-live-gate. The recorders stay recorders.
+      2026-12-10: the session routine that ran the recorders stopped firing after 11-13;
+      the December FOMC (12-09) passed unrecorded and cannot be backfilled. Recorders now
+      run from `.github/workflows/recorders.yml` (`arb-scanner/scripts/record_daily.sh`:
+      retries Kalshi 429s, refuses a run that shrinks a CSV), record on the `records`
+      branch. Go-live plan: `docs/GO_LIVE_PLAN_2026-12-10.md`.
 - [x] Operationalise the Fed rule as a recorder (`arb-scanner/src/fed_watch.py`, runs in
       every arb-scanner cycle and as `python -m src.fed_watch --report`). Reads Kalshi's
       KXFEDDECISION series and Polymarket's fed-rates tag, pairs the five buckets per

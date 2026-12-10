@@ -1,0 +1,67 @@
+name: recorders
+
+# Daily Fed + G10 decision recorders (arb-scanner fed_watch / cb_watch).
+# Public reads only: no keys, no orders. They ran from a chat session's
+# routine until that session slept for four weeks (2026-11-13 .. 12-10) and
+# the December FOMC went unrecorded; a schedule here does not sleep.
+#
+# The record lives on the `records` branch (the two CSVs), seeded from main's
+# committed copies. Each run overlays the branch's CSVs, lets the recorders
+# restore their empty SQLite tables from them, and pushes what changed.
+
+on:
+  schedule:
+    - cron: "51 12 * * *"   # 12:51 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: recorders
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install
+        run: python -m pip install -q -r arb-scanner/requirements.txt
+      - name: overlay the record
+        run: |
+          if git fetch -q origin records 2>/dev/null; then
+            for f in fed_signals.csv cb_signals.csv; do
+              git show origin/records:$f > arb-scanner/docs/$f
+            done
+            echo "record overlaid from the records branch"
+          else
+            echo "no records branch yet: seeding from main"
+          fi
+      - name: run recorders
+        working-directory: arb-scanner
+        run: bash scripts/record_daily.sh
+      - name: push the record
+        run: |
+          cp arb-scanner/docs/fed_signals.csv arb-scanner/docs/cb_signals.csv "$RUNNER_TEMP"/
+          git config user.name recorder-bot
+          git config user.email recorder@sportsbot
+          git stash -u -q || true
+          git checkout -q records 2>/dev/null || { git checkout -q --orphan records && git rm -rfq . ; }
+          cp "$RUNNER_TEMP"/fed_signals.csv "$RUNNER_TEMP"/cb_signals.csv .
+          git add fed_signals.csv cb_signals.csv
+          if git diff --cached --quiet; then echo "record unchanged"; exit 0; fi
+          git commit -q -m "record $(date -u +%F)"
+          git push -q origin records
+          git show --stat --format=%s HEAD | head -5
+      - name: alert on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "recorders run failed in:title" --json number --jq length)
+          [ "$n" != "0" ] || gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "recorders run failed" \
+            --body "The daily Fed/G10 recorder run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. A missed day inside a meeting's 7-day window loses that meeting's first-fire price."

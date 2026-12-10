@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   sync:
@@ -68,3 +69,15 @@ jobs:
           git add telemetry
           git commit -m "telemetry $(date -u +%F)" || echo "nothing new"
           git push origin telemetry
+      # The box went unreachable on 2026-11-17 and this job failed every night
+      # for 23 days before anyone looked. A failed export now opens one issue
+      # (GitHub emails the owner); it is not reopened while one is open.
+      - name: alert on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "telemetry export failed in:title" --json number --jq length)
+          [ "$n" != "0" ] || gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "telemetry export failed: server unreachable or export broken" \
+            --body "The nightly export could not read the server: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Every forward record and the live book run on that box; check it is up (Linode dashboard, then ssh) before anything else."

@@ -384,6 +384,10 @@ the outcome and fabricates longshot edge.
   `single_venue`, needs a 1.5-day lead (Polymarket's endDate can trail the
   announcement by a day) and is scored apart. A failed Kalshi read skips the
   bank; it must never downgrade it to single-venue. Same rule: records only.
+  They run daily from `.github/workflows/recorders.yml` (never from a chat
+  session: one slept 2026-11-13 .. 12-10 and the December FOMC went
+  unrecorded). The live record is the two CSVs on the `records` branch;
+  main's copies under `arb-scanner/docs/` are the seed.
 - The Fed trade is short volatility: a surprise costs the stake, and one
   loss erases ~40 wins. Zero losses in 18 meetings bounds the surprise rate
   at ~16% (rule of three), six times the 2.4% breakeven, so the sample does
