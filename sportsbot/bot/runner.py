@@ -1040,6 +1040,15 @@ class Runner:
         if not ok:
             log.warning("cycle blocked by risk: %s", reason)
             summary["blocked"] = reason
+            # A halt (the KILL_SWITCH file, the latched switch, a loss limit)
+            # also pulls what is already resting: otherwise those orders sit on
+            # the book until their venue expiry. Only ever reduces risk.
+            try:
+                pulled = self.executor.cancel_all_resting(reason=f"halt: {reason}")
+                if pulled:
+                    log.warning("halt: cancelled %d resting order(s)", pulled)
+            except Exception:
+                log.exception("halt: cancelling resting orders failed")
             alerts.notify("halt", f"[{self.mode}] cycle blocked: {reason}", dedupe_seconds=6 * 3600)
             return summary
         staking_cfg, strategy_cfg = self._cycle_configs()
