@@ -7,6 +7,13 @@
 MAKER_DIR=${MAKER_DIR:-/opt/sportsbot}   # overridable only for the test
 MAKER_LOCAL=$MAKER_DIR/config/maker_test.local.yaml
 
+maker_default_venue() {  # the venue keys.sh proposes: the one already configured, else
+  local V=""                # polymarket_us when US keys were typed in this run ($PM set), else kalshi
+  [ -f "$MAKER_LOCAL" ] && V=$(sed -n 's/^exchange: *\([a-z_]*\).*/\1/p' "$MAKER_LOCAL")
+  if [ -n "${PM:-}" ]; then V=polymarket_us; fi
+  echo "${V:-kalshi}"
+}
+
 maker_local_config() {   # $1 = dollars actually deposited, $2 = venue (kalshi | polymarket_us; empty keeps the file's)
   local B=$MAKER_DIR DEP=${1:-100} X=${2:-} C=$MAKER_LOCAL A=$MAKER_DIR/config/allocation.local.yaml
   case "$X" in ""|kalshi|polymarket_us) ;; *) echo "!! unknown venue '$X' (kalshi | polymarket_us); nothing written"; return 1;; esac
