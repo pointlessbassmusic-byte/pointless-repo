@@ -27,8 +27,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
 - `sportsbot/exchanges/` — `polymarket.py` (Gamma discovery + CLOB;
   trading via the `polymarket-client` py-sdk — the old `py-clob-client` is
   archived/dead, never reintroduce it), `kalshi.py` (2026 API: dollar-string
-  prices, Create Order V2 bid/ask semantics, RSA-PSS signing — the key must be RSA; `doctor`
-  FAILs any other type),
+  prices, Create Order V2 bid/ask semantics and cancels on `/portfolio/events/orders/{id}`
+  with `market_ticker` (the legacy order routes are 410 Gone), RSA-PSS or Ed25519 signing —
+  Kalshi takes Ed25519 keys since 2026-09-24; `doctor` FAILs any other type),
   `polymarket_us.py` (the CFTC-regulated US exchange: public gateway for
   events/books/settlement, Ed25519-signed orders, prices in YES terms,
   post-only via `participateDontInitiate`, makers pay nothing; no keyless

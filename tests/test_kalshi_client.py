@@ -201,3 +201,70 @@ def test_team_sport_start_is_occurrence_minus_3h30_and_never_late():
                              "KXATPMATCH").start_time is None
     mlb = c._to_market_info(_raw("KXMLBGAME-26SEP222210SDLAD-LAD"), Sport.BASEBALL, "KXMLBGAME")
     assert mlb.meta["start_source"] == "ticker"
+
+
+# ---------------------------------------------------------------------------
+# Cancel Order V2 (2026-12-10): the legacy DELETE /portfolio/orders/{id}
+# returns 410 Gone, and V2 auto-routes only with market_ticker.
+# ---------------------------------------------------------------------------
+class _Recording(KalshiClient):
+    def __init__(self, reads=None):
+        super().__init__(api_key_id="k", env="prod")
+        self.calls, self.reads = [], reads or {}
+
+    def _request_once(self, method, path, params=None, json_body=None, auth=False):
+        self.calls.append((method, path, params))
+        if method == "POST":
+            return {"order_id": "o1", "fill_count": "0"}
+        if method == "GET":
+            return self.reads[path]
+        return {"order_id": path.rsplit("/", 1)[1], "reduced_by": "1"}
+
+
+def test_cancel_uses_the_v2_route_with_the_placed_orders_ticker():
+    from sportsbot.core.types import Order
+    c = _Recording()
+    placed = c.place_order(Order(market_id="KXNHLGAME-26DEC14VANSJ-SJ", side=Side.YES, price=0.42, size=2.38))
+    assert c.cancel_order(placed.order_id)
+    method, path, params = c.calls[-1]
+    assert (method, path) == ("DELETE", "/trade-api/v2/portfolio/events/orders/o1")
+    assert params == {"market_ticker": "KXNHLGAME-26DEC14VANSJ-SJ"}
+    assert not any(p == "/trade-api/v2/portfolio/orders/o1" and m == "DELETE" for m, p, _ in c.calls)
+
+
+def test_cancel_of_a_previous_process_order_reads_its_ticker_first():
+    c = _Recording(reads={"/trade-api/v2/portfolio/orders/o9": {"order": {
+        "order_id": "o9", "ticker": "KXNBAGAME-26DEC11SASBOS-BOS", "status": "resting",
+        "outcome_side": "yes", "initial_count_fp": "1.00", "remaining_count_fp": "1.00",
+        "fill_count_fp": "0.00", "yes_price_dollars": "0.4100"}}})
+    assert c.cancel_order("o9")
+    assert c.calls[0][:2] == ("GET", "/trade-api/v2/portfolio/orders/o9")
+    assert c.calls[-1] == ("DELETE", "/trade-api/v2/portfolio/events/orders/o9",
+                           {"market_ticker": "KXNBAGAME-26DEC11SASBOS-BOS"})
+
+
+@pytest.mark.parametrize("kind", ["rsa", "ed25519"])
+def test_signature_verifies_for_both_key_types(tmp_path, kind):
+    """RSA-PSS/SHA-256 for RSA; Ed25519 signs the message directly (Kalshi
+    takes Ed25519 API keys since 2026-09-24). Message: ts + METHOD + path
+    without the query string."""
+    import base64
+
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ed25519, padding, rsa
+
+    key = (rsa.generate_private_key(public_exponent=65537, key_size=2048) if kind == "rsa"
+           else ed25519.Ed25519PrivateKey.generate())
+    pem = tmp_path / "k.pem"
+    pem.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                      serialization.NoEncryption()))
+    c = KalshiClient(api_key_id="kid", private_key_path=str(pem), env="prod")
+    h = c._auth_headers("delete", "/trade-api/v2/portfolio/events/orders/o1?market_ticker=T")
+    msg = f"{h['KALSHI-ACCESS-TIMESTAMP']}DELETE/trade-api/v2/portfolio/events/orders/o1".encode()
+    sig = base64.b64decode(h["KALSHI-ACCESS-SIGNATURE"])
+    if kind == "rsa":
+        key.public_key().verify(sig, msg, padding.PSS(mgf=padding.MGF1(hashes.SHA256()),
+                                                      salt_length=padding.PSS.DIGEST_LENGTH), hashes.SHA256())
+    else:
+        key.public_key().verify(sig, msg)
+    assert h["KALSHI-ACCESS-KEY"] == "kid"

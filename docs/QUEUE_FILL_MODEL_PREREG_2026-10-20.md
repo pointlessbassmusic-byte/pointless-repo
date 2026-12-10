@@ -110,3 +110,37 @@ that would have filled. The fill shares are therefore lower bounds, in
 the same direction as ignoring cancellations ahead. The book samples
 lose at most one 30 s pass per restart, which `GAP_S` (90 s) already
 spans. Nothing in the model or the decision changes.
+
+## Amendment 3 (2026-12-10, before any read of the data): the window has a hole
+
+**What happened.** The server stopped pushing anything on 2026-11-16 after
+19:35Z: telemetry, the paper journal and the capture status all went quiet
+the same evening. The last export shows the queue recorder's newest sample
+at 2026-11-16 19:34Z. Day 0 is 2026-10-20, so the record ends partway
+through **day 27** of the 30-day window (days 0..29 = 10-20..11-18). Days
+27 (partly), 28 and 29 are missing. Whether the database on the box
+survived is unknown until the box is back.
+
+**What the document already says.** The test window is the 30 calendar
+days from the first recorded day; days 0..6 are burn-in, fitted only; the
+scored days are 7..29. Nothing is said about an outage. Read literally, the
+window is closed (it ended 2026-11-18) and the read uses whatever it holds.
+
+**Proposed (the user decides):**
+
+- **(a) Read once on what the window holds: scored days 7..26 plus the
+  part of 27, and no extension.** Recommended. It follows the text: the
+  window is fixed in calendar days, and the rule (top-quintile lift > 3x,
+  CLV not worse) needs no minimum count. Days lost to the outage lose
+  joins uniformly in time, not selectively by outcome. The read happens
+  once, when the database is recovered, and its ledger row says
+  "20.x of 23 scored days".
+- **(b) Extend the window by the missing days after the box returns.**
+  Not recommended: the extension days would come after a three-week gap,
+  in a later part of the season (NFL/NBA/NHL in December, no MLB),
+  and choosing to extend after an outage is a choice made with the window
+  half-known.
+- **(c) If the database is lost:** the test has no data and is recorded
+  as **VOID (data lost)**, not FAIL or PASS. A fresh 30-day window could
+  be pre-registered from the day the recorder restarts, under this same
+  document.

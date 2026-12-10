@@ -12,7 +12,10 @@ Breaking changes this client is built for (verified 2026-09):
   (fixed-point strings) with Decimal, never float.
 * ``POST /portfolio/orders`` is 410 Gone — orders go to
   ``POST /portfolio/events/orders`` with side "bid"(=long YES) / "ask"
-  (=long NO) and a YES-terms dollar-string price.
+  (=long NO) and a YES-terms dollar-string price. Cancels moved the same
+  way: ``DELETE /portfolio/events/orders/{id}?market_ticker=...`` (the
+  legacy ``DELETE /portfolio/orders/{id}`` is 410 too; checked against the
+  docs 2026-12-10). Reads stay on ``GET /portfolio/orders[/{id}]``.
 
 Sports series (verified): tennis KXATPMATCH / KXWTAMATCH (+challenger,
 doubles, slams), MLB KXMLBGAME (fee_multiplier 0.5), table tennis
@@ -298,6 +301,12 @@ class KalshiClient(ExchangeClient):
         self.http = httpx.Client(timeout=timeout, headers={"User-Agent": "sportsbot/1.0"})
         self._private_key = None
 
+    @property
+    def _order_tickers(self) -> dict[str, str]:
+        """order_id -> ticker. Cancel Order V2 routes on market_ticker (an
+        order id alone cannot name the exchange shard the order rests on)."""
+        return self.__dict__.setdefault("_order_tickers_map", {})
+
     # ------------------------------------------------------------------
     # Signing
     # ------------------------------------------------------------------
@@ -320,13 +329,21 @@ class KalshiClient(ExchangeClient):
 
         if not self.api_key_id:
             raise RuntimeError("KALSHI_API_KEY_ID not set")
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+
         ts = str(int(time.time() * 1000))
         msg = f"{ts}{method.upper()}{path.split('?')[0]}".encode()
-        sig = self._load_key().sign(
-            msg,
-            padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),
-            hashes.SHA256(),
-        )
+        key = self._load_key()
+        if isinstance(key, ed25519.Ed25519PrivateKey):
+            # API keys may be Ed25519 since 2026-09-24; they sign the message
+            # directly, no hash or padding (docs: quick start, authenticated requests)
+            sig = key.sign(msg)
+        else:
+            sig = key.sign(
+                msg,
+                padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),
+                hashes.SHA256(),
+            )
         return {
             "KALSHI-ACCESS-KEY": self.api_key_id,
             "KALSHI-ACCESS-TIMESTAMP": ts,
@@ -718,6 +735,8 @@ class KalshiClient(ExchangeClient):
             )
             payload = resp.get("order", resp)
             order.order_id = str(payload.get("order_id", ""))
+            if order.order_id:
+                self._order_tickers[order.order_id] = order.market_id
             fill = payload.get("fill_count")
             order.filled = float(Decimal(str(fill))) if fill not in (None, "") else 0.0
             order.status = (
@@ -775,8 +794,20 @@ class KalshiClient(ExchangeClient):
                 "fee": round(fee, 4)}
 
     def cancel_order(self, order_id: str) -> bool:
+        """Cancel Order V2. The legacy DELETE /portfolio/orders/{id} returns
+        410 Gone (deprecated_v1_order_endpoint) since 2026, and V2 auto-routes
+        only with `market_ticker`: without it the venue looks on shard 0 and
+        answers 404 for an order resting elsewhere. The ticker comes from the
+        order this client placed or read, else from a read of the order (a
+        previous process's order at restore)."""
+        ticker = self._order_tickers.get(order_id)
+        if not ticker:
+            o = self.get_order(order_id)
+            ticker = o.market_id if o is not None else None
+        params = {"market_ticker": ticker} if ticker else None
         try:
-            self._request("DELETE", f"{API_ROOT}/portfolio/orders/{order_id}", auth=True)
+            self._request("DELETE", f"{API_ROOT}/portfolio/events/orders/{order_id}",
+                          params=params, auth=True)
             return True
         except Exception as exc:
             log.error("kalshi cancel failed: %s", exc)
@@ -829,6 +860,8 @@ class KalshiClient(ExchangeClient):
         return [self._parse_order(o) for o in data.get("orders", [])]
 
     def _parse_order(self, o: dict) -> Order:
+        if o.get("order_id") and o.get("ticker"):
+            self._order_tickers[str(o["order_id"])] = str(o["ticker"])
         outcome = self._order_outcome(o)
         size = self._num(o, "initial_count_fp", "initial_count", "count_fp", "count")
         remaining = self._num(o, "remaining_count_fp", "remaining_count")

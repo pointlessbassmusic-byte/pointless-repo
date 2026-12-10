@@ -130,10 +130,11 @@ def test_fee_floor_rejects_an_edge_bar_the_venue_eats():
 # ----------------------------------------------- Kalshi key validity (2026-10-13)
 def _write_key(tmp_path, kind):
     from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.primitives.asymmetric import ed25519, rsa
+    from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
 
-    key = (rsa.generate_private_key(public_exponent=65537, key_size=2048) if kind == "rsa"
-           else ed25519.Ed25519PrivateKey.generate())
+    key = {"rsa": lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048),
+           "ed25519": ed25519.Ed25519PrivateKey.generate,
+           "ec": lambda: ec.generate_private_key(ec.SECP256R1())}[kind]()
     path = tmp_path / f"{kind}.pem"
     path.write_bytes(key.private_bytes(serialization.Encoding.PEM,
                                        serialization.PrivateFormat.PKCS8,
@@ -142,17 +143,18 @@ def _write_key(tmp_path, kind):
     return str(path)
 
 
-@pytest.mark.parametrize("kind,level", [("rsa", PASS), ("ed25519", FAIL)])
-def test_live_kalshi_key_must_be_rsa(tmp_path, monkeypatch, kind, level):
-    """The 2026-10-13 incident: an Ed25519 key (another tool's) passed as
-    'present' and would have failed on the first order."""
+@pytest.mark.parametrize("kind,level", [("rsa", PASS), ("ed25519", PASS), ("ec", FAIL)])
+def test_live_kalshi_key_must_be_one_kalshi_signs_with(tmp_path, monkeypatch, kind, level):
+    """The 2026-10-13 incident: a key Kalshi could not verify passed as
+    'present' and would have failed on the first order. Kalshi takes RSA and,
+    since 2026-09-24, Ed25519; anything else still FAILs."""
     monkeypatch.setenv("KALSHI_API_KEY_ID", "id")
     monkeypatch.setenv("KALSHI_PRIVATE_KEY_PATH", _write_key(tmp_path, kind))
     monkeypatch.setenv("KALSHI_ENV", "prod")
     checks = by_name(check_secrets({"mode": "live", "exchange": "kalshi"}))
     assert checks["secrets.kalshi_key_type"].level == level
-    if kind == "ed25519":
-        assert "RSA" in checks["secrets.kalshi_key_type"].detail
+    if kind == "ec":
+        assert "RSA or Ed25519" in checks["secrets.kalshi_key_type"].detail
 
 
 def test_unloadable_kalshi_key_fails_live(tmp_path, monkeypatch):

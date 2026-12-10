@@ -304,13 +304,14 @@ def check_secrets(cfg: dict) -> list[Check]:
 
 
 def _check_kalshi_key_type(key_path: str, bad_level: str) -> Check:
-    """Kalshi signs with RSA-PSS, so the file must hold an RSA private key.
-    Other venues' and tools' keys (Ed25519, ~120 bytes) load fine and then
-    fail on the first signed request, which in a live run is the first
-    order. Only the key's TYPE is reported, never its contents."""
+    """Kalshi signs with an RSA key (RSA-PSS) or, since 2026-09-24, an Ed25519
+    key. Anything else loads and then fails on the first signed request,
+    which in a live run is the first order. Only the key's TYPE is reported,
+    never its contents; `net.kalshi_auth` then proves the key with a real
+    signed read."""
     try:
         from cryptography.hazmat.primitives import serialization
-        from cryptography.hazmat.primitives.asymmetric import rsa
+        from cryptography.hazmat.primitives.asymmetric import ed25519, rsa
 
         with open(key_path, "rb") as fh:
             key = serialization.load_pem_private_key(fh.read(), password=None)
@@ -320,9 +321,11 @@ def _check_kalshi_key_type(key_path: str, bad_level: str) -> Check:
                      f"({type(exc).__name__})")
     if isinstance(key, rsa.RSAPrivateKey):
         return Check("secrets.kalshi_key_type", PASS, f"RSA {key.key_size}-bit")
+    if isinstance(key, ed25519.Ed25519PrivateKey):
+        return Check("secrets.kalshi_key_type", PASS, "Ed25519")
     return Check("secrets.kalshi_key_type", bad_level,
-                 f"{type(key).__name__.replace('PrivateKey', '')} key — Kalshi needs the "
-                 "RSA key from its API-keys page (this one cannot sign Kalshi requests)")
+                 f"{type(key).__name__.replace('PrivateKey', '')} key — Kalshi needs an RSA or "
+                 "Ed25519 key from its API-keys page (this one cannot sign Kalshi requests)")
 
 
 def check_tape(cfg: dict) -> list[Check]:
