@@ -552,6 +552,12 @@ Pipeline per cycle:
       run from `.github/workflows/recorders.yml` (`arb-scanner/scripts/record_daily.sh`:
       retries Kalshi 429s, refuses a run that shrinks a CSV), record on the `records`
       branch. Go-live plan: `docs/GO_LIVE_PLAN_2026-12-10.md`.
+      **2026-12-10, first rows of the registered sample**
+      (`docs/FED_G10_FORWARD_PREREG_2026-12-10.md`), all two_venue at 7.0 days: ECB Dec 17
+      hike-25, Kalshi ask 0.99 / Polymarket ask 0.993 (+0.9% / +0.7% if it pays); BoE Dec 17
+      hike-25, Polymarket ask 0.90 with Kalshi mid 0.88 (+11.0% if it pays). BoE's Kalshi
+      ask did not fire: Kalshi prices that hike under 0.90, so the venues disagree by
+      about 2c on a contested meeting. BoJ's window opens 12-11.
 - [x] Operationalise the Fed rule as a recorder (`arb-scanner/src/fed_watch.py`, runs in
       every arb-scanner cycle and as `python -m src.fed_watch --report`). Reads Kalshi's
       KXFEDDECISION series and Polymarket's fed-rates tag, pairs the five buckets per
