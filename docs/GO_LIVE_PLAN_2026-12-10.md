@@ -81,9 +81,18 @@ Either way it does not block the live test, which posts every join at $1
 regardless (a PASS would only narrow which joins it posts).
 
 **Kill-switch drill (day 2):** with the live config in place, run
-`touch /opt/sportsbot/data/KILL_SWITCH`, then one cycle; confirm nothing is
-posted and the log says blocked. Then remove the file. This is the manual
-off-switch and is never skipped (`pre-live-gate` check 5).
+`touch /opt/sportsbot/data/KILL_SWITCH`, then one cycle. Confirm nothing is
+posted, any resting order is cancelled, and the log says `manual halt`.
+Then remove the file; it is not latched. This is the manual off-switch
+and is never skipped (`pre-live-gate` check 5). Until 2026-12-10 sportsbot
+did not read this file at all (only the engine suite did), so the drill
+would have passed with the bot still trading. It is read every cycle now.
+
+**Pinned code.** `golive.sh` records the commit it approves
+(`SPORTSBOT_LIVE_COMMIT`). If the daily update moves the checkout and the
+live unit then restarts (crash, reboot), it trades **paper** and alerts
+`LIVE REFUSED` until the operator reads the change and re-runs `golive.sh`.
+The doctor's `live.commit_pin` check shows the state.
 
 **First-order hand check (day 3):**
 1. The order is in YES terms: a NO at 0.40 is sent as a short at 0.60.

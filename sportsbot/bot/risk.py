@@ -26,6 +26,7 @@ from sportsbot.data.store import Store
 log = logging.getLogger(__name__)
 
 KILL_SWITCH_KEY = "kill_switch_tripped"
+HALT_FILE_NAME = "KILL_SWITCH"   # the file form of the switch, read every cycle
 
 
 @dataclass
@@ -79,10 +80,18 @@ class RiskManager:
 
     # ------------------------------------------------------------------
     def live_allowed(self) -> bool:
-        return self.mode == "live" and os.environ.get("SPORTSBOT_LIVE") == "1"
+        from sportsbot.bot.livegate import live_armed
+        return live_armed(self.mode)[0]
 
     def kill_switch_tripped(self) -> bool:
         return bool(self.store.get_kv(KILL_SWITCH_KEY, False))
+
+    def halt_file(self) -> str:
+        """The operator's manual off-switch: a file named KILL_SWITCH beside
+        this book's database (`touch /opt/sportsbot/data/KILL_SWITCH` for
+        the books under data/). Not latched: removing it resumes."""
+        return os.path.join(os.path.dirname(getattr(self.store, "path", "") or "") or "data",
+                            HALT_FILE_NAME)
 
     def trip_kill_switch(self, reason: str) -> None:
         log.critical("KILL SWITCH TRIPPED: %s", reason)
@@ -95,6 +104,8 @@ class RiskManager:
     def check_global(self) -> tuple[bool, str]:
         """Can the bot bet at all right now?"""
         try:
+            if os.path.exists(self.halt_file()):
+                return False, f"manual halt: {self.halt_file()} exists (KILL_SWITCH file; remove it to resume)"
             if self.kill_switch_tripped():
                 return False, f"kill switch: {self.store.get_kv(KILL_SWITCH_KEY)}"
 

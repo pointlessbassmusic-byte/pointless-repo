@@ -46,3 +46,20 @@ def test_an_unknown_venue_is_refused(tmp_path):
                        env={"MAKER_DIR": str(tmp_path), "PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
     assert r.returncode != 0
     assert not (tmp_path / "config" / "maker_test.local.yaml").exists()
+
+
+def test_a_rerun_defaults_to_the_venue_already_configured(tmp_path):
+    """Re-running keys.sh to change only the deposit (key prompts skipped)
+    defaulted the venue to kalshi, silently moving a Polymarket US test to
+    Kalshi (peer audit, 2026-12-10). The default now comes from the local
+    copy; typing US keys in the run still defaults to polymarket_us."""
+    _run(tmp_path, "50", "polymarket_us")
+    env = {"MAKER_DIR": str(tmp_path), "PATH": "/usr/bin:/bin"}
+    pre = f'. "{ROOT}/deploy/maker_local.sh"; '
+    out = lambda cmd: subprocess.run(["bash", "-c", pre + cmd], env=env, capture_output=True,  # noqa: E731
+                                     text=True, check=True).stdout.strip()
+    assert out("maker_default_venue") == "polymarket_us"          # re-run, no keys typed
+    assert out("PM=1 maker_default_venue") == "polymarket_us"
+    (tmp_path / "config" / "maker_test.local.yaml").unlink()
+    assert out("maker_default_venue") == "kalshi"                 # fresh box, no US keys
+    assert out("PM=1 maker_default_venue") == "polymarket_us"     # fresh box, US keys typed
