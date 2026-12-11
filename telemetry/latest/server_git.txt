@@ -1,3 +1,3 @@
-server HEAD:  7bf7b1e8d3897d5d0158f88921f224d4c1cdd399 2026-12-10T07:54:42+00:00 Go-live plan: record the 2026-12-10 leftover live unit incident (#143)
-origin/main:  7bf7b1e8d3897d5d0158f88921f224d4c1cdd399
+server HEAD:  c681e741ba70b4664ed65e0999c1124fb3307709 2026-12-10T22:43:52+00:00 Queue pre-registration: amendment for the holed window, operator chose (a) score as recorded (#145)
+origin/main:  c681e741ba70b4664ed65e0999c1124fb3307709
 local changes (block the ff-only pull if a merged commit touches them):

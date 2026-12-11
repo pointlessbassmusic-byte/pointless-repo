@@ -1,15 +1,15 @@
 {
- "n_obs": 1779,
+ "n_obs": 1787,
  "cells": {
   "polymarket_us/tennis/LONG-NO": {
-   "n": 85,
-   "mean_cents": -0.38,
-   "t": -0.13
+   "n": 86,
+   "mean_cents": -0.32,
+   "t": -0.11
   },
   "polymarket_us/tennis/DOG": {
-   "n": 85,
-   "mean_cents": -1.83,
-   "t": -0.63
+   "n": 86,
+   "mean_cents": -1.89,
+   "t": -0.65
   },
   "polymarket_us/tennis/FAV": {
    "n": 144,
@@ -19,20 +19,20 @@
  },
  "calibration": {
   "polymarket_us/tennis/<.65": {
-   "n": 806,
-   "diff_cents": 4.25
+   "n": 809,
+   "diff_cents": 4.4
   },
   "polymarket_us/tennis/<.85": {
-   "n": 382,
-   "diff_cents": -4.45
+   "n": 385,
+   "diff_cents": -4.71
   },
   "polymarket_us/tennis/<.35": {
-   "n": 352,
-   "diff_cents": -2.74
+   "n": 353,
+   "diff_cents": -2.79
   },
   "polymarket_us/tennis/<.15": {
-   "n": 85,
-   "diff_cents": -0.69
+   "n": 86,
+   "diff_cents": -0.75
   },
   "polymarket_us/tennis/>=.85": {
    "n": 144,
