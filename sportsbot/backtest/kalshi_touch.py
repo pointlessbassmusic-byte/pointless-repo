@@ -39,6 +39,7 @@ from typing import Optional
 
 from sportsbot.backtest.kalshi_market import MarketGame
 from sportsbot.core.books import print_crosses
+from sportsbot.exchanges.kalshi import trade_taker_side
 from sportsbot.core.types import Side
 from sportsbot.signals.sharp import cluster_bootstrap_mean
 
@@ -85,7 +86,7 @@ def fetch_tape(client, ticker: str, max_pages: int = 200) -> list[Print]:
                 p = r.get("yes_price_dollars")
                 p = float(p) if p not in (None, "") else (
                     float(r["yes_price"]) / 100.0 if r.get("yes_price") is not None else None)
-                side = str(r.get("taker_side") or "").lower()
+                side = trade_taker_side(r) or ""
                 ts = r.get("created_time")
                 if p is None or side not in ("yes", "no") or not ts:
                     continue

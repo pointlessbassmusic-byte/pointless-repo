@@ -41,6 +41,10 @@ class _Tracked:
     booked_fill: float = 0.0   # fill size already recorded as a bet
     lookups_failed: int = 0    # get_order failures after it left the book
     first_fill_at: Optional[datetime] = None
+    # Set when WE cancelled a live order: it stays tracked until reconcile
+    # reads its final fill, because a fill can land between the last
+    # reconcile and the cancel, and the venue's order reads lag a cancel.
+    canceled_at: Optional[datetime] = None
 
 
 MAX_FINAL_LOOKUPS = 10         # cycles to keep asking the venue for a final fill
@@ -377,8 +381,9 @@ class Executor:
                                         if final and final >= tracked.order.size - 1e-9
                                         else OrderStatus.CANCELED)
                 # The tape shadow is taken now, while the window it rested
-                # in is still recent (the maker test's fill-share denominator).
-                self._tape_shadow(tracked)
+                # in is still recent (the maker test's fill-share denominator);
+                # an order we cancelled rested only until the cancel.
+                self._tape_shadow(tracked, tracked.canceled_at)
                 self._persist_order(tracked.order, tracked.intent)
                 log.info("reconcile: order %s left the book (final fill %s)",
                          tracked.order.order_id, final)
@@ -440,10 +445,15 @@ class Executor:
                                   Side(row["side"]), float(row["price"]))
             status = "filled"
             if final is None or final < float(row.get("size") or 0.0) - 1e-9:
-                ok = self.exchange.cancel_order(order_id or row["client_id"])
-                status = "canceled" if ok else "open"   # retried next start
-                if not ok:
-                    log.warning("restore: cancel failed for %s", order_id)
+                if raw.get("venue_canceled"):
+                    # cancelled by the previous process: only the fill was
+                    # pending; an unreadable order is asked again next start
+                    status = "canceled" if final is not None else "open"
+                else:
+                    ok = self.exchange.cancel_order(order_id or row["client_id"])
+                    status = "canceled" if ok else "open"   # retried next start
+                    if not ok:
+                        log.warning("restore: cancel failed for %s", order_id)
             self.store.record_order(
                 client_id=row["client_id"], order_id=order_id,
                 market_id=row["market_id"], side=row["side"], price=row["price"],
@@ -452,21 +462,41 @@ class Executor:
             log.info("restore: order %s -> %s (filled %.2f)", order_id, status, booked)
         return n
 
+    def _canceled(self, client_id: str, tracked: _Tracked, now: datetime,
+                  reason: Optional[str] = None) -> None:
+        """A cancel the venue accepted. Paper books close at once (the paper
+        venue settles its own fills synchronously). A live order stays
+        tracked with `canceled_at` set and keeps its resting status in the
+        store: reconcile books its final fill once it has left the venue's
+        book, and a process that stops first leaves the row for
+        `restore_open_orders`, which reads the fill and knows not to cancel
+        it again (`raw.venue_canceled`)."""
+        order = tracked.order
+        order.raw = {**(order.raw or {}), "venue_canceled": True,
+                     **({"canceled_reason": reason} if reason else {})}
+        self._tape_shadow(tracked, now)
+        if isinstance(self.exchange, PaperExchange):
+            order.status = OrderStatus.CANCELED
+            self._persist_order(order, tracked.intent)
+            self._open.pop(client_id, None)
+            return
+        tracked.canceled_at = now
+        self._persist_order(order, tracked.intent)
+
     def expire_stale_orders(self) -> int:
         """Cancel resting orders older than the TTL. Returns count canceled.
         A failed cancel keeps the order tracked so it is retried next cycle."""
         now = datetime.now(timezone.utc)
         n = 0
         for client_id, tracked in list(self._open.items()):
+            if tracked.canceled_at is not None:
+                continue            # cancelled already; reconcile reads its final fill
             if now - tracked.placed_at < timedelta(seconds=self.order_ttl):
                 continue
             order = tracked.order
             ok = self.exchange.cancel_order(order.order_id or client_id)
             if ok:
-                order.status = OrderStatus.CANCELED
-                self._tape_shadow(tracked, now)
-                self._persist_order(order, tracked.intent)
-                self._open.pop(client_id, None)
+                self._canceled(client_id, tracked, now)
                 n += 1
             else:
                 log.warning("cancel failed for %s; will retry next cycle",
@@ -480,21 +510,27 @@ class Executor:
         (`raw.canceled_reason`). The run loop calls this on SIGTERM so a
         restart never strands a paper order in memory or a live order on
         the venue. Each order still gets its tape shadow for the window it
-        actually rested. A failed cancel stays tracked and is reported."""
+        actually rested. A failed cancel stays tracked and is reported.
+        Live orders also get a best-effort final-fill read now; the row stays
+        resting so the next start re-reads the fill once the venue settles."""
         now = datetime.now(timezone.utc)
         n = 0
         for client_id, tracked in list(self._open.items()):
             order = tracked.order
-            ok = self.exchange.cancel_order(order.order_id or client_id)
-            if not ok:
-                log.warning("shutdown cancel failed for %s", order.order_id or client_id)
-                continue
-            order.status = OrderStatus.CANCELED
-            order.raw = {**(order.raw or {}), "canceled_reason": reason}
-            self._tape_shadow(tracked, now)
-            self._persist_order(order)
-            self._open.pop(client_id, None)
-            n += 1
+            if tracked.canceled_at is None:
+                ok = self.exchange.cancel_order(order.order_id or client_id)
+                if not ok:
+                    log.warning("shutdown cancel failed for %s", order.order_id or client_id)
+                    continue
+                self._canceled(client_id, tracked, now, reason)
+                n += 1
+            if client_id in self._open:            # live: book what the venue reports now
+                final = self._final_fill(order)
+                if final is not None and final > order.filled:
+                    order.filled = final
+                    self._note_fill(tracked)
+                    self._book_fill(tracked, final)
+                    self._persist_order(order, tracked.intent)
         return n
 
     def sweep_orphans(self) -> int:

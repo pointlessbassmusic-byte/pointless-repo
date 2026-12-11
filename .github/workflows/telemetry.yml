@@ -68,3 +68,19 @@ jobs:
           git add telemetry
           git commit -m "telemetry $(date -u +%F)" || echo "nothing new"
           git push origin telemetry
+      # A failed export means the server is down or unreachable: say so where
+      # the operator looks. The box was unreachable 2026-11-17 .. 12-10 and
+      # only a red run in the Actions tab recorded it.
+      - name: alert on failure
+        if: failure()
+        env:
+          HOOK: ${{ secrets.SPORTSBOT_DISCORD_WEBHOOK }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning title=no alert sent::set the SPORTSBOT_DISCORD_WEBHOOK repository secret to be told when telemetry fails"
+            exit 0
+          fi
+          curl -sS -H "Content-Type: application/json" \
+            -d "{\"content\": \"sportsbot telemetry FAILED: the server did not export tonight (down or unreachable). $RUN\"}" \
+            "$HOOK"
