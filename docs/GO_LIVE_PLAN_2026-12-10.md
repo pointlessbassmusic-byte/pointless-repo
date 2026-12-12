@@ -69,13 +69,15 @@ Result 15 addendum 3 already showed does not survive the queue.
 | 10 | Dec 20 | both | Checkpoint against the rules below | written to the ledger |
 
 **The queue study's window is broken.** `docs/QUEUE_FILL_MODEL_PREREG_2026-10-20.md`
-fixed a 30-day test window from the first recorded day (2026-10-20), so
-day 30 was 2026-11-19. The recorder's last sample is 2026-11-16 19:34Z, so
-roughly the last three days of the window were never recorded. The
+fixed a 30-day test window from the first recorded day (2026-10-20): days
+0–29, through 2026-11-18. The host shut down at 2026-11-17 17:47Z (box
+journal), so days 0–27 are complete, day 28 is partial, and day 29 was
+never recorded. (An earlier version of this plan said the last sample was
+2026-11-16 19:34Z. That was the last telemetry export, not the recorder.) The
 pre-registration does not say what happens to a window with a hole in it,
 so reading the verdict now would be a choice made after the fact. That
 choice is the operator's, and it is written down before the script runs:
-(a) score the 27 recorded days as an amendment that says so; or
+(a) score days 0–28 as recorded, as an amendment that says so; or
 (b) treat the window as void and restart a fresh 30 days once the box is
 back.
 Either way it does not block the live test, which posts every join at $1
