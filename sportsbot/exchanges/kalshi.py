@@ -170,6 +170,10 @@ FEE_RATE = 0.07
 # used if the lookup fails; 1.0 is the conservative default for an unknown
 # series, since overstating a fee costs a skipped bet while understating one
 # books a loser as a winner.
+# MLB: the API reported 0.5 for KXMLBGAME through the 2026 regular season and
+# 1 on 2026-12-14 (every sports series read 1 with maker fees that day). The
+# 0.5 stays here because the backtests that use this table score games settled
+# while 0.5 applied; live and paper books read the API's current value first.
 _FEE_MULTIPLIERS: dict[str, float] = {}
 KNOWN_FEE_MULTIPLIERS: dict[str, float] = {"KXMLBGAME": 0.5}
 
