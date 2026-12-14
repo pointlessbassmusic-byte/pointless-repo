@@ -207,3 +207,82 @@ def test_drain_with_a_short_max_wait_cancels_the_rest_with_shadow(tmp_path, monk
     assert out["still_resting"] == 0
     row = {x["client_id"]: x for x in r.store.all_orders()}[o.client_id]
     assert row["status"] == "canceled" and row["raw"]["canceled_reason"] == "drain_end"
+
+
+class _LiveVenue(ExchangeClient):
+    """A live venue whose resting book and fill counts the test drives."""
+    exchange = Exchange.KALSHI
+
+    def __init__(self):
+        self.resting, self.filled, self.cancels = {}, {}, []
+
+    def list_sports_markets(self, s):
+        return []
+
+    def get_quote(self, m):
+        raise RuntimeError
+
+    def place_order(self, order):
+        order.order_id = f"v-{len(self.filled) + 1}"
+        order.status = OrderStatus.OPEN
+        self.resting[order.order_id], self.filled[order.order_id] = order, 0.0
+        return order
+
+    def cancel_order(self, order_id):
+        self.cancels.append(order_id)
+        return self.resting.pop(order_id, None) is not None
+
+    def get_open_orders(self):
+        return [o.model_copy(update={"filled": self.filled[i]}) for i, o in self.resting.items()]
+
+    def get_order(self, order_id):
+        return Order(order_id=order_id, filled=self.filled[order_id], status=OrderStatus.CANCELED)
+
+    def get_positions(self):
+        return []
+
+    def get_balance(self):
+        return 100.0
+
+    def get_resolution(self, market_id):
+        return None
+
+
+def _bets(store):
+    return tuple(store.conn.execute("SELECT COUNT(*), COALESCE(SUM(size), 0) FROM bets").fetchone())
+
+
+def test_a_fill_landing_between_reconcile_and_cancel_is_booked(tmp_path):
+    """Audit 2026-12-10: the venue filled the order after the cycle's
+    reconcile read and before the TTL cancel; the executor marked it
+    canceled and dropped it, so the fill was never booked."""
+    venue, store = _LiveVenue(), Store(str(tmp_path / "t.sqlite"))
+    ex = Executor(venue, store, mode="live", order_ttl_seconds=0.0)
+    order = _rest_one(ex)
+    ex.reconcile_open_orders()                       # nothing filled yet
+    venue.filled[order.order_id] = 2.0               # ...then a taker hits it
+    assert ex.expire_stale_orders() == 1             # the cancel succeeds
+    assert ex.expire_stale_orders() == 0             # and is never sent twice
+    assert venue.cancels == [order.order_id]
+    assert _bets(store)[0] == 0                      # not booked yet: the venue read lags a cancel
+    ex.reconcile_open_orders()                       # next cycle: the order left the book
+    assert _bets(store) == (1, 2.0)
+    assert ex._open == {}
+    row = {o["client_id"]: o for o in store.all_orders()}[order.client_id]
+    assert row["status"] in ("canceled", "filled") and row["filled"] == 2.0
+
+
+def test_shutdown_cancel_books_the_fill_and_restore_never_cancels_again(tmp_path):
+    venue, store = _LiveVenue(), Store(str(tmp_path / "t.sqlite"))
+    ex = Executor(venue, store, mode="live", order_ttl_seconds=600.0)
+    order = _rest_one(ex)
+    venue.filled[order.order_id] = 1.0
+    assert ex.cancel_all_resting("shutdown") == 1
+    assert _bets(store) == (1, 1.0)                  # the best-effort read booked it now
+    venue.filled[order.order_id] = 1.5               # the venue's read settles later, higher
+    ex2 = Executor(venue, store, mode="live", order_ttl_seconds=600.0)
+    assert ex2.restore_open_orders() == 1
+    assert _bets(store) == (2, 1.5)                  # only the increment is booked
+    assert venue.cancels == [order.order_id]         # no second cancel of a cancelled order
+    row = {o["client_id"]: o for o in store.all_orders()}[order.client_id]
+    assert row["status"] == "canceled" and row["filled"] == 1.5

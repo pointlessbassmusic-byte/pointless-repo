@@ -35,6 +35,8 @@ from typing import Iterable, Optional
 
 import httpx
 
+from sportsbot.exchanges.kalshi import trade_taker_side
+
 log = logging.getLogger(__name__)
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
@@ -220,7 +222,7 @@ class Recorder:
             for t in d.get("trades", []):
                 self.db.execute("INSERT OR IGNORE INTO trades VALUES (?,?,?,?,?,?)",
                                 (t["trade_id"], ticker, _ts(t["created_time"]),
-                                 float(t["yes_price_dollars"]), float(t["count_fp"]), t["taker_side"]))
+                                 float(t["yes_price_dollars"]), float(t["count_fp"]), trade_taker_side(t)))
             cur = d.get("cursor")
             if not cur or not d.get("trades"):
                 break
