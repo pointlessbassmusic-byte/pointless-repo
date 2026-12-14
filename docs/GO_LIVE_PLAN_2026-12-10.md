@@ -31,6 +31,31 @@ number decides whether the touch arm is ever worth more than $1. Sizing up
 before it exists would be a bet on the front-of-queue upper bound, which
 Result 15 addendum 3 already showed does not survive the queue.
 
+## The exception: money locked by arithmetic (promotion hedges)
+
+A sportsbook bonus bet whose stake is not returned, placed on team X, can
+be hedged by buying the other side on Kalshi or Polymarket US. Buy
+N = B·(d−1) contracts for a bonus of face B at decimal odds d. The pair
+then pays the same whichever team wins: N·(1−q) minus the exchange fee at
+hedge price q. `sportsbot bonus-hedge --bonus 100` ranks upcoming
+NBA/NHL/NFL/MLB games by that locked amount, using DraftKings via ESPN
+against both venues' asks. With `--odds … --price … --venue …` it prices
+one pair exactly before placing.
+
+- **It is not an edge.** It is finite: one offer per identity per book.
+  It is operator-executed: the bot never touches a sportsbook. It does not
+  need the maker test's answer.
+- **What it converts.** About 55–70% of bonus face on underdog bonus bets;
+  the first live scan, 2026-12-10, showed $54–65 locked per $100.
+- **What it ties up.** About 2× the face value on the exchange, until
+  settlement.
+- **The rules.**
+  - Always hedge the full N, immediately.
+  - Moneylines only (a draw breaks the lock).
+  - Read each book's terms first; a limited account is the normal end
+    state.
+  - One row per pair in `docs/PERKS_LEDGER.md`.
+
 ## What changes in the process
 
 1. **The box comes first.** Its telemetry has been silent since
