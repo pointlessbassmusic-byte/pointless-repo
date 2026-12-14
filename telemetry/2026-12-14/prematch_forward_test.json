@@ -1,0 +1,51 @@
+{
+ "n_obs": 1877,
+ "cells": {
+  "polymarket_us/tennis/LONG-NO": {
+   "n": 93,
+   "mean_cents": -3.04,
+   "t": -0.95
+  },
+  "polymarket_us/tennis/DOG": {
+   "n": 93,
+   "mean_cents": 0.85,
+   "t": 0.27
+  },
+  "polymarket_us/tennis/FAV": {
+   "n": 154,
+   "mean_cents": 2.77,
+   "t": 1.56
+  }
+ },
+ "calibration": {
+  "polymarket_us/tennis/<.65": {
+   "n": 845,
+   "diff_cents": 4.68
+  },
+  "polymarket_us/tennis/<.85": {
+   "n": 405,
+   "diff_cents": -3.66
+  },
+  "polymarket_us/tennis/<.35": {
+   "n": 370,
+   "diff_cents": -2.68
+  },
+  "polymarket_us/tennis/<.15": {
+   "n": 93,
+   "diff_cents": 1.98
+  },
+  "polymarket_us/tennis/>=.85": {
+   "n": 154,
+   "diff_cents": 3.85
+  },
+  "polymarket_us/baseball/<.65": {
+   "n": 5,
+   "diff_cents": -8.35
+  },
+  "kalshi/baseball/<.65": {
+   "n": 5,
+   "diff_cents": 8.1
+  }
+ },
+ "verdict": "PENDING"
+}
