@@ -167,6 +167,7 @@ def test_order_body_prices_in_yes_terms_and_sends_the_maker_only_flag():
     assert b["participateDontInitiate"] is True and b["tif"] == "TIME_IN_FORCE_GOOD_TILL_CANCEL"
     assert b["quantity"] == 2.04 and b["marketSlug"] == "aec-nhl-nj-det"
     assert b["manualOrderIndicator"] == "MANUAL_ORDER_INDICATOR_AUTOMATIC"
+    assert b["synchronousExecution"] is True        # else the response carries no executions
     no = Order(market_id="aec-nhl-nj-det", side=Side.NO, price=0.50, size=2.0, order_type=OrderType.IOC)
     nb = c.order_body(no)
     assert nb["intent"] == "ORDER_INTENT_BUY_SHORT" and nb["price"]["value"] == "0.5000"   # 1 - 0.50
@@ -225,12 +226,14 @@ def test_venue_orders_and_positions_map_to_engine_terms():
     http = FakeHttp({"/v1/portfolio/positions": (200, {"positions": {
         "aec-x": {"netPosition": "-3", "avgPx": {"value": "0.47"}},
         "aec-y": {"netPosition": "2", "avgPx": {"value": "0.40"}},
-        "aec-z": {"netPosition": "0"}}}),
+        "aec-z": {"netPosition": "0"},
+        "aec-w": {"netPosition": "2", "netPositionDecimal": "2.38", "avgPx": {"value": "0.42"}}}}),
         "/v1/account/balances": (200, {"balances": [{"currency": "USD", "currentBalance": 50.0, "buyingPower": 42.5}]})})
     c = PolymarketUSClient(key_id="k", secret_key=SECRET, http=http)
     pos = {p.market_id: p for p in c.get_positions()}
     assert pos["aec-x"].side == Side.NO and pos["aec-x"].size == 3 and pos["aec-x"].avg_price == pytest.approx(0.53)
     assert pos["aec-y"].side == Side.YES and "aec-z" not in pos
+    assert pos["aec-w"].size == pytest.approx(2.38)    # the decimal field wins over the rounded one
     assert c.get_balance() == 42.5
     assert all(g[2].get("X-PM-Signature") for g in http.gets)       # authenticated reads are signed
 

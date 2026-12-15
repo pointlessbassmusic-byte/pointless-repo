@@ -411,6 +411,10 @@ class PolymarketUSClient(ExchangeClient):
             "tif": _TIF[order.order_type],
             "participateDontInitiate": bool(getattr(order, "post_only", False)),
             "manualOrderIndicator": "MANUAL_ORDER_INDICATOR_AUTOMATIC",
+            # the response carries `executions` (fills, a post-only rejection)
+            # only "if synchronous execution was requested" (create-order docs,
+            # checked 2026-12-10); without it a rejected maker order read as OPEN
+            "synchronousExecution": True,
         }
         # Venue-enforced expiry (EDGE_VERDICT Result 23): GTD + goodTillTime.
         # The docs type it only as a string (date-time on responses); sent as
@@ -517,7 +521,10 @@ class PolymarketUSClient(ExchangeClient):
             return []
         out = []
         for slug, p in (data.get("positions") or {}).items():
-            net = _px(p.get("netPosition")) or 0.0
+            # netPosition is deprecated and whole-contract; the venue trades
+            # fractional quantities, so read netPositionDecimal first
+            net = _px(p.get("netPositionDecimal"))
+            net = _px(p.get("netPosition")) or 0.0 if net is None else net
             if abs(net) < 1e-9:
                 continue
             avg = _px(p.get("avgPx")) or 0.0

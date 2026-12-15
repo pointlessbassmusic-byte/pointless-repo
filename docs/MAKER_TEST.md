@@ -192,9 +192,9 @@ preflight and exits non-zero on any FAIL.
 1. **Fund the venue.** A dedicated account holding only what the test may
    lose (the risk block stops the day at a $10 realised loss and kills the
    bot at $25; tens of dollars is the expected cost). On Kalshi create an
-   API key and pick **RSA**: an Ed25519 key (what some other Kalshi tools
-   use, ~120 bytes) cannot sign these requests, and both the key script
-   and `doctor` refuse it. For Polymarket US create a key at
+   API key, RSA or Ed25519 (Kalshi accepts Ed25519 keys since 2026-09-24;
+   the client signs with either). Any other key type is refused by both the
+   key script and `doctor`. For Polymarket US create a key at
    polymarket.us/developer. `ODDS_API_KEY` is optional: it gives the
    read-out a sharp close to grade against.
 2. **Keys and config, in one prompt** (as root; works from a phone, no

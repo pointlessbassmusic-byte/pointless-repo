@@ -2,7 +2,7 @@
 # Server half of the one-paste Windows setup (docs/MAKER_TEST.md). PowerShell
 # uploads /root/env.upload (KEY=VALUE lines) and, optionally,
 # /root/kalshi.pem.upload, then runs: bash apply_keys.sh <deposit_usd>.
-# Updates the code, installs the keys (Kalshi key must be RSA), sets the maker
+# Updates the code, installs the keys (Kalshi key must be RSA or Ed25519), sets the maker
 # test to live with the deposit, gives the touch arms the learning budget in
 # config/allocation.local.yaml, deletes the uploads and runs the preflight.
 # Real orders still need deploy/golive.sh and a typed LIVE.
@@ -27,10 +27,10 @@ if [ -s /root/kalshi.pem.upload ]; then
   sed -i 's/\r$//' /root/kalshi.pem.upload
   if ! openssl pkey -in /root/kalshi.pem.upload -noout 2>/dev/null; then
     echo "!! Kalshi key file is not a valid private key -- Kalshi NOT updated"
-  elif openssl pkey -in /root/kalshi.pem.upload -noout -text 2>/dev/null | head -1 | grep -qi ed25519; then
-    echo "!! Kalshi key is Ed25519 -- the bot needs RSA (create a new Kalshi key, pick RSA). Kalshi NOT updated"
+  elif ! openssl pkey -in /root/kalshi.pem.upload -noout -text 2>/dev/null | grep -qiE "^ED25519|modulus:"; then
+    echo "!! Kalshi key is neither RSA nor Ed25519 -- Kalshi cannot verify it. Kalshi NOT updated"
   else
-    mv /root/kalshi.pem.upload "$PEM"; KOK=1; echo "Kalshi RSA key installed"
+    mv /root/kalshi.pem.upload "$PEM"; KOK=1; echo "Kalshi key installed"
   fi
 fi
 PM=""

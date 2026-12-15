@@ -8,7 +8,7 @@ B=/opt/sportsbot; ENV=$B/.env; PEM=$B/secrets/kalshi.pem
 mkdir -p $B/secrets; touch "$ENV"; cp -p "$ENV" "$ENV.bak.$(date +%s)"
 setkey() { grep -v "^$1=" "$ENV" > "$ENV.tmp"; printf '%s=%s\n' "$1" "$2" >> "$ENV.tmp"; mv "$ENV.tmp" "$ENV"; }
 
-echo "=== KALSHI: kalshi.com/account/profile > API Keys > Create New API Key > choose RSA ==="
+echo "=== KALSHI: kalshi.com/account/profile > API Keys > Create New API Key (RSA or Ed25519) ==="
 read -rp "Kalshi Key ID (Enter to skip): " KID
 if [ -n "$KID" ]; then
   echo "Paste the Kalshi PRIVATE key (all lines, BEGIN to END), then press Enter:"
@@ -16,11 +16,11 @@ if [ -n "$KID" ]; then
   while IFS= read -r line; do printf '%s\n' "$line" >> "$PEM.new"; [[ $line == *"-----END"* ]] && break; done
   if ! openssl pkey -in "$PEM.new" -noout 2>/dev/null; then
     echo "!! Not a valid private key. Kalshi NOT updated."; rm -f "$PEM.new"
-  elif openssl pkey -in "$PEM.new" -noout -text 2>/dev/null | head -1 | grep -qi ed25519; then
-    echo "!! Ed25519 key. The bot signs with RSA: delete it on Kalshi, create a new key, pick RSA. Kalshi NOT updated."; rm -f "$PEM.new"
+  elif ! openssl pkey -in "$PEM.new" -noout -text 2>/dev/null | grep -qiE "^ED25519|modulus:"; then
+    echo "!! Not an RSA or Ed25519 key: Kalshi cannot verify it. Kalshi NOT updated."; rm -f "$PEM.new"
   else
     mv "$PEM.new" "$PEM"; setkey KALSHI_API_KEY_ID "$KID"; setkey KALSHI_PRIVATE_KEY_PATH "$PEM"; setkey KALSHI_ENV prod
-    echo "Kalshi saved (RSA key OK)."
+    echo "Kalshi saved (key type OK)."
   fi
 fi
 

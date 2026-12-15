@@ -239,18 +239,26 @@ class KalshiClient:
         return data.get("balance", 0) / 100.0
 
     def place_limit_order(self, ticker: str, side: str, price_prob: float, count: int) -> dict:
-        """Buy `count` contracts of yes/no at a limit price (probability 0-1 → cents)."""
+        """Buy `count` contracts of yes/no at a limit price (probability 0-1).
+
+        Create Order V2 (the legacy POST /portfolio/orders is 410 Gone,
+        checked against docs.kalshi.com 2026-12-10): the book is in YES terms,
+        so buying YES is a `bid` at p and buying NO at p is an `ask` (sell YES)
+        at 1 - p; count and price are fixed-point strings. The V2 response is
+        flat ({order_id, fill_count, ...}); it is also returned under "order"
+        for the executor, which reads resp["order"]["order_id"]."""
         assert side in ("yes", "no")
         cents = max(1, min(99, round(price_prob * 100)))
+        yes_cents = cents if side == "yes" else 100 - cents
         body = {
             "ticker": ticker,
             "client_order_id": str(uuid.uuid4()),
-            "action": "buy",
-            "side": side,
-            "type": "limit",
-            "count": count,
-            f"{side}_price": cents,
+            "side": "bid" if side == "yes" else "ask",
+            "count": f"{int(count)}",
+            "price": f"{yes_cents / 100:.4f}",
+            "time_in_force": "good_till_canceled",
+            "self_trade_prevention_type": "maker",
         }
-        resp = self._request("POST", "/portfolio/orders", auth=True, json=body)
-        log.info("placed kalshi order: %s", resp.get("order", {}).get("order_id"))
-        return resp
+        resp = self._request("POST", "/portfolio/events/orders", auth=True, json=body)
+        log.info("placed kalshi order: %s", resp.get("order_id"))
+        return {**resp, "order": {"order_id": resp.get("order_id")}}
