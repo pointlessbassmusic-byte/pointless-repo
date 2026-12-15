@@ -151,5 +151,5 @@ def test_kalshi_fee_multiplier_falls_back_without_network(monkeypatch):
         raise RuntimeError("offline")
 
     monkeypatch.setattr(c, "_request", boom)
-    assert c.fee_multiplier("KXMLBGAME-26SEP24-SD") == 0.5     # known fallback
+    assert c.fee_multiplier("KXMLBGAME-26SEP24-SD") == 1.0     # full rate: the venue went 0.5 -> 1
     assert c.fee_multiplier("KXUNKNOWN-1") == 1.0              # conservative

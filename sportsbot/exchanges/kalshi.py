@@ -173,7 +173,8 @@ FEE_RATE = 0.07
 # MLB: the API reported 0.5 for KXMLBGAME through the 2026 regular season and
 # 1 on 2026-12-14 (every sports series read 1 with maker fees that day). The
 # 0.5 stays here because the backtests that use this table score games settled
-# while 0.5 applied; live and paper books read the API's current value first.
+# while 0.5 applied; live and paper books read the API's current value, and
+# fall back to 1.0 (not this table) when it is unreachable.
 _FEE_MULTIPLIERS: dict[str, float] = {}
 KNOWN_FEE_MULTIPLIERS: dict[str, float] = {"KXMLBGAME": 0.5}
 
@@ -520,7 +521,10 @@ class KalshiClient(ExchangeClient):
             return 1.0
         if ser in _FEE_MULTIPLIERS:
             return _FEE_MULTIPLIERS[ser]
-        mult = KNOWN_FEE_MULTIPLIERS.get(ser, 1.0)
+        # Unreachable API: full rate, never the backtests' historical table.
+        # MLB's 0.5 there turned into 1 on the venue by 2026-12-14, and an
+        # understated fee books a loser as a winner.
+        mult = 1.0
         try:
             data = self._request("GET", f"{API_ROOT}/series/{ser}")
             raw = (data.get("series") or data).get("fee_multiplier")

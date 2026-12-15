@@ -26,6 +26,25 @@ on:
         default: main
 
 jobs:
+  # The box's daily self-update (deploy/update.sh) pulls this ref, never main:
+  # only a head of main whose `tests` run passed reaches the server unattended.
+  # Runs whether or not the server secrets are set.
+  mark-green:
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: advance main-green (fast-forward only)
+        run: |
+          git push origin HEAD:refs/heads/main-green && exit 0
+          # rejected: fine only if a later green run already moved it past this commit
+          git fetch -q origin main-green
+          git merge-base --is-ancestor HEAD FETCH_HEAD && echo "main-green is already past this commit"
   deploy:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest

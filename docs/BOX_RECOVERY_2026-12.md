@@ -1,5 +1,24 @@
 # Box recovery checklist (server dark since 2026-11-16)
 
+## Correction 2026-12-15: what was lost, and when
+
+This page dated the outage from the last telemetry export. That export
+was 2026-11-16 19:35Z: the delayed GitHub schedule's last run before the
+shutdown. The host itself ran until **2026-11-17 17:47Z**. The box journal
+(`docs/SIGNALS_2026-09-17.md`, 2026-12-10 entry; #144) shows the recorder
+units Stopped 2026-11-17 17:47:32Z and Started 2026-12-10 01:20:46Z.
+
+- **The hole every recorder shares:** 2026-11-17 17:47Z → 2026-12-10
+  01:20Z, about 22.3 days. It covers queue, pre-match, book-lines, LIP,
+  fresh-watch, weather snapshots and the sim book. Nothing is backfilled.
+- **Not lost:** the databases from before the hole, including the
+  queue recorder's from 2026-10-20. They came back with the restored image.
+- **The fill-share test's window:** it ends partway through day 28, not
+  day 27 as the Status section below says. Day 29 is missing. The
+  amendment in #145 uses these figures.
+
+The status section below is left as written on 2026-12-10.
+
 ## Status 2026-12-10 02:00Z: the box is back
 
 The Linode was restored from a recovery image onto the same address. The

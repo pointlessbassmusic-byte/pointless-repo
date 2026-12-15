@@ -5,8 +5,7 @@ and cached for the process in `kalshi._FEE_MULTIPLIERS`. Unisolated, a test
 on a machine with network fetched today's value (MLB 1.0 since late 2026,
 0.5 before) and every later test read it from the cache, so four fee tests
 failed outside CI (2026-12-14). Every test now starts with an empty cache,
-and the series lookup is offline: it falls back to the known-values table,
-exactly as when the API is unreachable.
+and the series lookup is offline, exactly as when the API is unreachable.
 """
 
 import pytest
