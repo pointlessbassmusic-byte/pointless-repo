@@ -61,10 +61,14 @@ def box(tmp_path):
         env = dict(os.environ, SPORTSBOT_APP_DIR=str(app), PATH=f"{bin_}:{os.environ['PATH']}")
         return subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
 
-    def push(text):
+    def push(text, green=True):
+        """A commit on main; `green` also moves main-green to it, as deploy.yml
+        does once main's tests pass."""
         (seed / "app.txt").write_text(text)
         _git(seed, "commit", "-qam", text.strip())
         _git(seed, "push", "-q", str(origin), "main")
+        if green:
+            _git(seed, "push", "-q", str(origin), "main:main-green")
 
     def status():
         return json.loads((app / "data" / "update_status.json").read_text())
@@ -132,3 +136,28 @@ def test_nothing_new_leaves_the_units_running(box):
     assert "no new commits" in res.stdout
     assert not box["log"].exists() or "restart" not in box["log"].read_text()
     assert box["status"]()["status"] == "ok"
+
+
+def test_a_red_main_never_reaches_the_box(box):
+    """2026-12-14: main went red (f387a1e) and the daily pull took main
+    regardless. The box now follows origin/main-green, which only a green
+    tests run on main moves."""
+    box["push"]("v2\n")                                   # green: deployed
+    assert box["run"]().returncode == 0
+    green = box["head"]()
+    box["push"]("v3 red\n", green=False)                  # on main, tests failed
+    res = box["run"]()
+    assert res.returncode == 0, res.stderr
+    assert box["head"]() == green and box["status"]()["deployed"] == green
+    box["push"]("v4\n")                                   # a later green head
+    assert box["run"]().returncode == 0
+    assert (box["app"] / "app.txt").read_text() == "v4\n"
+
+
+def test_no_green_ref_yet_stays_put(box):
+    before = box["head"]()
+    box["push"]("v2\n", green=False)
+    res = box["run"]()
+    assert res.returncode == 0, res.stderr
+    assert "no origin/main-green yet" in res.stdout
+    assert box["head"]() == before

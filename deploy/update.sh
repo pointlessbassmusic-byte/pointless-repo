@@ -38,7 +38,22 @@ step=pull
 # daily run 2026-10-30..11-02 died here), and that refusal is right: the
 # repo's owner could plant config or hooks that root would then execute.
 # Never answer it with safe.directory.
-sudo -u sportsbot git pull --ff-only --quiet origin main
+#
+# Only commits main's `tests` workflow passed: deploy.yml moves origin/main-green
+# to each green head of main, and this pulls that ref, never main itself. A
+# red main (2026-12-14: f387a1e) waits here until a later commit is green.
+# No main-green yet means nothing has been marked: stay on what is deployed.
+if sudo -u sportsbot git ls-remote --exit-code --heads origin main-green >/dev/null; then
+  sudo -u sportsbot git fetch --quiet origin main-green
+  sudo -u sportsbot git merge --ff-only --quiet FETCH_HEAD
+else
+  rc=$?
+  if [ "$rc" -ne 2 ]; then
+    echo "update: cannot read origin (git ls-remote exit $rc)" >&2
+    false
+  fi
+  echo "update: no origin/main-green yet (no green tests run has marked one); staying on the deployed code"
+fi
 head=$(sudo -u sportsbot git rev-parse HEAD)
 deployed=$(cat "$DEPLOYED" 2>/dev/null || echo none)
 if [ "$head" != "$deployed" ]; then

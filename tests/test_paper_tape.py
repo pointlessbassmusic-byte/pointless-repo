@@ -344,12 +344,17 @@ def test_kalshi_tape_reads_the_2026_string_fields():
 def test_build_exchange_charges_the_kalshi_maker_fee_on_paper_tape_fills(monkeypatch):
     from sportsbot.bot.runner import build_exchange
 
+    from sportsbot.exchanges import kalshi
+
     monkeypatch.delenv("KALSHI_MAKER_FEE_PER_CONTRACT", raising=False)
+    monkeypatch.setitem(kalshi._FEE_MULTIPLIERS, "KXMLBGAME", 0.5)   # what the venue reported in-season
     paper, data, fee = build_exchange({"exchange": "kalshi", "mode": "paper",
                                        "bankroll": {"amount": 100.0}})
     assert isinstance(paper, PaperExchange) and paper.data_client is data
-    # MLB series carries the 0.5 multiplier: 0.0025 x 0.5 per contract
+    # the series' multiplier is applied: 0.0025 x 0.5 per contract
     assert paper.maker_fee_fn(0.45, 10.0, "KXMLBGAME-26OCT102000CWSCLE-CWS") == pytest.approx(0.0125)
+    # a series the API cannot be asked about is charged the full rate
+    assert paper.maker_fee_fn(0.45, 10.0, "KXNHLGAME-26DEC14VANSJ-SJ") == pytest.approx(0.025)
     pm, _, _ = build_exchange({"exchange": "polymarket", "mode": "paper"})
     assert pm.maker_fee_fn(0.45, 10.0, "0xabc") == 0.0
 
