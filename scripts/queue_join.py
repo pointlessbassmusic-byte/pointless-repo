@@ -19,6 +19,7 @@ the side's frame, minus the fill price, minus the Kalshi maker fee.
 
 from __future__ import annotations
 
+import bisect
 import random
 import sqlite3
 import sys
@@ -41,6 +42,7 @@ def joins_for_game(samples, prints, start, ticker):
     if last[1] is None or last[2] is None:
         return []
     close = (last[1] + last[2]) / 2.0
+    pts = [p[0] for p in prints]
     out = []
     for side in ("bid", "ask"):
         last_join = {"JOIN-QUEUE": -1e18, "NEW-PRICE": -1e18}
@@ -60,7 +62,8 @@ def joins_for_game(samples, prints, start, ticker):
                 last_join["NEW-PRICE"] = ts
             prev_level = level
             for kind, queue in kinds:
-                filled = _fills(prints, ts, min(ts + DEADLINE_S, start), side, level, queue)
+                filled = _fills(prints, ts, min(ts + DEADLINE_S, start), side, level, queue,
+                                first=bisect.bisect_right(pts, ts))
                 row = {"kind": kind, "filled": filled, "clv": None,
                        "ts": ts, "side": side, "level": level, "queue": queue}
                 if filled:
@@ -75,9 +78,11 @@ def joins_for_game(samples, prints, start, ticker):
     return out
 
 
-def _fills(prints, t0, t1, side, level, queue):
+def _fills(prints, t0, t1, side, level, queue, first=0):
+    """`first`: index of the first print after t0 (a bisect by the caller), so
+    a join does not rescan the game's earlier prints; the result is the same."""
     cum = 0.0
-    for ts, price, size in prints:
+    for ts, price, size in prints[first:]:
         if ts <= t0:
             continue
         if ts >= t1:
