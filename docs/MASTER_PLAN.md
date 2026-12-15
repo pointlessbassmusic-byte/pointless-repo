@@ -547,6 +547,23 @@ Pipeline per cycle:
       ten winners average +5.0%. Six meetings cannot estimate a surprise rate (rule-of-
       three bound 25% on 12 rows); the pooled record is negative, so nothing here clears
       pre-live-gate. The recorders stay recorders.
+      2026-12-10: the session routine that ran the recorders stopped firing after 11-13;
+      the December FOMC (12-09) passed unrecorded and cannot be backfilled. Recorders now
+      run from `.github/workflows/recorders.yml` (`arb-scanner/scripts/record_daily.sh`:
+      retries Kalshi 429s, refuses a run that shrinks a CSV), record on the `records`
+      branch. Go-live plan: `docs/GO_LIVE_PLAN_2026-12-10.md`.
+      **2026-12-10, first rows of the registered sample**
+      (`docs/FED_G10_FORWARD_PREREG_2026-12-10.md`), all two_venue at 7.0 days: ECB Dec 17
+      hike-25, Kalshi ask 0.99 / Polymarket ask 0.993 (+0.9% / +0.7% if it pays); BoE Dec 17
+      hike-25, Polymarket ask 0.90 with Kalshi mid 0.88 (+11.0% if it pays). BoE's Kalshi
+      ask did not fire: Kalshi prices that hike under 0.90, so the venues disagree by
+      about 2c on a contested meeting. BoJ's window opens 12-11.
+      2026-12-12: BoJ Dec 18 hike-25 fired (two_venue), Kalshi ask 0.99 / Polymarket ask
+      0.998 at 5.5 days (+0.9% / +0.2% if it pays). **Late first sight:** its window opened
+      12-11, but that day's routine run reached the session a day late and was not run,
+      so the entry is the 12-12 price, not the first day's. Counted per the
+      pre-registration (a later run inside the window, at the price that run saw). The
+      session routine has now missed a day twice; the GitHub schedule is still unmerged.
 - [x] Operationalise the Fed rule as a recorder (`arb-scanner/src/fed_watch.py`, runs in
       every arb-scanner cycle and as `python -m src.fed_watch --report`). Reads Kalshi's
       KXFEDDECISION series and Polymarket's fed-rates tag, pairs the five buckets per

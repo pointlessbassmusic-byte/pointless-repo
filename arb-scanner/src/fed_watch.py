@@ -315,7 +315,7 @@ def scorecard(conn: sqlite3.Connection) -> Record:
     if n == 0:
         upper = None
     elif len(paid) == n:
-        upper = 3 / n
+        upper = min(1.0, 3 / n)        # a rate cannot exceed 100% (n < 3)
     else:
         upper = (n - len(paid)) / n
     return Record(n_fired=n_fired, n_settled=n, n_paid=len(paid),

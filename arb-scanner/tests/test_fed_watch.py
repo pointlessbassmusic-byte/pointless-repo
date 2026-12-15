@@ -136,7 +136,7 @@ def test_scorecard_counts_losses_as_the_whole_stake_and_bounds_the_surprise_rate
     rows = w.evaluate([kalshi("H25", 0.95, 0.96), poly(HIKE_Q, 0.95, 0.96)], now=NOW)
     record(clean, rows[:1])
     settle(clean, {"KXFEDDECISION-26OCT-H25": "yes"})
-    assert scorecard(clean).surprise_upper95 == 3.0
+    assert scorecard(clean).surprise_upper95 == 1.0   # rule of three on n = 1, capped at 100%
     assert scorecard(sqlite3.connect(":memory:")).surprise_upper95 is None
 
 

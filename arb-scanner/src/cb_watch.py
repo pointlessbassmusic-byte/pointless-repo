@@ -229,7 +229,7 @@ def scorecard(conn: sqlite3.Connection, gate: str) -> dict:
     paid = [r for r, res in rows if res == "yes"]
     mean = sum(r if res == "yes" else -1.0 for r, res in rows) / n if n else 0.0
     win = sum(paid) / len(paid) if paid else 0.0
-    upper = None if n == 0 else (3 / n if len(paid) == n else (n - len(paid)) / n)
+    upper = None if n == 0 else (min(1.0, 3 / n) if len(paid) == n else (n - len(paid)) / n)
     return {"gate": gate, "fired": n_fired, "settled": n, "paid": len(paid),
             "mean_net_return": round(mean, 4),
             "breakeven_surprise": round(win / (1 + win), 4) if win > 0 else 0.0,
@@ -253,7 +253,7 @@ def export_csv(conn: sqlite3.Connection, path: Path) -> int:
     return len(rows)
 
 
-def fetch(kalshi, poly, pause: float = 1.0,
+def fetch(kalshi, poly, pause: float = 3.0,
           sleep=None) -> tuple[list[BinaryMarket], dict[str, str]]:
     """Open markets on both venues and every Kalshi settlement for the six
     series. A bank whose Kalshi read FAILS this cycle is dropped entirely:
@@ -268,6 +268,7 @@ def fetch(kalshi, poly, pause: float = 1.0,
     for bank, (series, _) in BANKS.items():
         try:
             markets += kalshi.series_markets(series)
+            sleep(pause)                   # the open and settled reads are two calls
             results.update(kalshi.series_results(series))
         except Exception as exc:  # noqa: BLE001 — one series must not sink the rest
             log.warning("cb watch: kalshi %s unavailable this cycle (%s); %s skipped",

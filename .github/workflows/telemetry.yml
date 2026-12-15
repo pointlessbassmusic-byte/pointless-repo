@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   sync:
@@ -84,3 +85,14 @@ jobs:
           curl -sS -H "Content-Type: application/json" \
             -d "{\"content\": \"sportsbot telemetry FAILED: the server did not export tonight (down or unreachable). $RUN\"}" \
             "$HOOK"
+      # The webhook secret may be unset, so a failed export also opens one
+      # issue (GitHub emails the owner); none is opened while one is open.
+      - name: open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "telemetry export failed in:title" --json number --jq length)
+          [ "$n" != "0" ] || gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "telemetry export failed: server unreachable or export broken" \
+            --body "The nightly export could not read the server: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Every forward record and the live book run on that box; check it is up (Linode dashboard, then ssh) before anything else."
