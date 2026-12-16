@@ -107,8 +107,9 @@ def test_read_stamps_the_read_and_never_raises():
     bad = rate_refs.read("boe", "2026-12", Http(exc=TimeoutError("slow")), now=NOW)
     assert bad.source == "failed" and bad.rate is None and bad.read_at == NOW.isoformat()
     http = Http()
-    none = rate_refs.read("rbnz", "2027-02", http, now=NOW)
-    assert none.source == "none" and http.calls == 0
+    for bank in ("rbnz", "ecb", "boj", "boc"):           # boc: its page refuses scripts
+        assert rate_refs.read(bank, "2027-02", http, now=NOW).source == "none"
+    assert http.calls == 0
 
 
 def test_the_reference_is_written_at_the_fire_and_never_again(tmp_path):

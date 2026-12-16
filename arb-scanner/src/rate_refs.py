@@ -7,20 +7,28 @@ here on `cb_watch.record` stores the bank's reference as read at the moment
 of a fire. It is stamped with the read time and the source's own date, and
 it is never backfilled or updated: a later read knows the decision.
 
-Sources that answer a keyless script (checked 2026-12-16):
+Sources (checked 2026-12-16):
 * boe  — Bank of England daily OIS curve (zip of xlsx, published the next
          business day, so `as_of` trails the read by a day or more): the
-         instantaneous forward one month ahead.
-* boc  — Montreal Exchange one-month CORRA futures (COA), delayed quotes.
-* rba  — ASX 30-day interbank cash rate futures (IB), delayed quotes.
-For the two futures the stored rate is 100 - price of the contract for the
-month AFTER the meeting, the first month that averages only post-decision
-days (unless the bank meets again that month). The meeting month's own
-contract is kept in `detail`.
+         instantaneous forward one month ahead. The Bank licenses its
+         statistics under the UK Open Government Licence v3 (reuse allowed,
+         attribution: "Bank of England, Open Government Licence v3"). Its
+         CDN answers 403 to a client that names itself python-requests, so
+         the read sends a browser-like User-Agent, as the MLB Stats CDN read
+         does (CLAUDE.md, compliance notes).
+* rba  — ASX 30-day interbank cash rate futures (IB), the delayed quotes
+         behind ASX's public rate-tracker page; answers a plain script.
+         For it the stored rate is 100 - price of the contract for the month
+         AFTER the meeting, the first month that averages only post-decision
+         days (unless the bank meets again that month). The meeting month's
+         own contract is kept in `detail`.
 
-No free machine-readable source was found for the ECB (Eurex pages are
-script-rendered), the BoJ or the RBNZ: those rows store `none`. A source that
-fails stores `failed`; neither blocks the fire from being recorded.
+Not used: the Montreal Exchange quote page (one-month CORRA futures) parses
+fine but refuses a self-identified script and its terms could not be read,
+so the BoC stores `none` (`parse_mx` is kept for a licensed feed). No free
+machine-readable source was found for the ECB (Eurex pages are
+script-rendered), the BoJ or the RBNZ either. A source that fails stores
+`failed` with the reason and no rate; neither blocks the fire.
 
 Nothing here feeds a gate. The reference is a column for a later test.
 """
@@ -34,10 +42,9 @@ from datetime import date, datetime, timedelta, timezone
 
 BOE_URL = ("https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/"
            "latest-yield-curve-data.zip")
-MX_URL = "https://www.m-x.ca/en/trading/data/quotes?symbol=COA"
 ASX_URL = ("https://asx.api.markitdigital.com/asx-research/1.0/derivatives/interest-rate/"
            "IB/futures?days=1&height=179&width=179")
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
+BOE_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
 TIMEOUT = 30
 
 _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
@@ -46,7 +53,7 @@ _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augu
 
 @dataclass
 class RateRef:
-    source: str            # boe_ois | mx_corra_1m | asx_ib | none | failed
+    source: str            # boe_ois | asx_ib | none | failed
     detail: str = ""
     rate: float | None = None      # implied policy-rate level, percent
     as_of: str = ""        # the source's own date for the number, when it gives one
@@ -85,7 +92,8 @@ def _futures_ref(source: str, contracts: dict[str, tuple], meeting: str) -> Rate
 
 
 def parse_mx(html: str) -> dict[str, tuple]:
-    """Rows of the Montreal Exchange quote table: Month, bid, ask, settle, ..."""
+    """Rows of the Montreal Exchange quote table: Month, bid, ask, settle, ...
+    Not called by `read` (see the module note)."""
     cells = [re.sub(r"<[^>]+>", "", c).strip()
              for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", html, re.S)]
     out: dict[str, tuple] = {}
@@ -158,16 +166,12 @@ def read(bank: str, meeting: str, http, now: datetime | None = None) -> RateRef:
     stamp = (now or datetime.now(timezone.utc)).isoformat()
     try:
         if bank == "boe":
-            r = http.get(BOE_URL, headers=UA, timeout=TIMEOUT)
+            r = http.get(BOE_URL, headers=BOE_UA, timeout=TIMEOUT)
             r.raise_for_status()
             as_of, fwd = parse_boe(r.content)
             ref = RateRef("boe_ois", "instantaneous OIS forward, 1 month ahead", fwd, as_of)
-        elif bank == "boc":
-            r = http.get(MX_URL, headers=UA, timeout=TIMEOUT)
-            r.raise_for_status()
-            ref = _futures_ref("mx_corra_1m", parse_mx(r.text), meeting)
         elif bank == "rba":
-            r = http.get(ASX_URL, headers=UA, timeout=TIMEOUT)
+            r = http.get(ASX_URL, timeout=TIMEOUT)
             r.raise_for_status()
             ref = _futures_ref("asx_ib", parse_asx(r.json()), meeting)
         else:
