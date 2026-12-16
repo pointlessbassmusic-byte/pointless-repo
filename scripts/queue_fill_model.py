@@ -21,6 +21,7 @@ the window.
 
 from __future__ import annotations
 
+import bisect
 import importlib.util
 import math
 import sqlite3
@@ -117,33 +118,48 @@ def day_stats(samples, prints, side):
 
 
 class Fit:
-    """Per-(day, sport) inputs, fitted only from days strictly before."""
+    """Per-(day, sport) inputs, fitted only from days strictly before.
+
+    Each day keeps sums (through size, seen seconds, print-size sum and
+    count) and its touch lifetimes; `params` pools the earlier days once per
+    (day, sport) and caches the answer. (The first version rebuilt the list
+    of every earlier print size for every join: hours on the box's 1.5M
+    prints. Same numbers, computed once.)"""
 
     def __init__(self):
-        self.by_day = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, [], []]))
+        self.by_day = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0, 0, []]))
+        self._cache = {}
 
     def add(self, day, sport, stats):
+        size, seen, prints, runs = stats
         acc = self.by_day[day][sport]
-        acc[0] += stats[0]
-        acc[1] += stats[1]
-        acc[2] += stats[2]
-        acc[3] += stats[3]
+        acc[0] += size
+        acc[1] += seen
+        acc[2] += sum(prints)
+        acc[3] += len(prints)
+        acc[4] += runs
+        self._cache.clear()
 
     def params(self, day, sport):
         """(lambda, tau, sbar) for `sport` from days < `day`; pooled fallback."""
+        key = (day, sport)
+        if key not in self._cache:
+            self._cache[key] = self._params(day, sport)
+        return self._cache[key]
+
+    def _params(self, day, sport):
         for pick in (lambda sp: sp == sport, lambda sp: True):
-            size = seen = 0.0
-            prints, runs = [], []
+            size = seen = psum = 0.0
+            pn, runs = 0, []
             for d, sports in self.by_day.items():
                 if d >= day:
                     continue
-                for sp, (a, b, c, r) in sports.items():
+                for sp, (a, b, c, n, r) in sports.items():
                     if pick(sp):
-                        size, seen = size + a, seen + b
-                        prints += c
+                        size, seen, psum, pn = size + a, seen + b, psum + c, pn + n
                         runs += r
-            if prints and runs and seen > 0:
-                return size / seen, statistics.median(runs), sum(prints) / len(prints)
+            if pn and runs and seen > 0:
+                return size / seen, statistics.median(runs), psum / pn
         return None
 
 
@@ -180,6 +196,8 @@ def score(games):
     out = []
     for gid, sport, start, ticker, samples, prints in games:
         first = samples[0][0]
+        sts = [x[0] for x in samples]
+        pts = [x[0] for x in prints]
         for j in qj.joins_for_game(samples, prints, start, ticker):
             if j["kind"] != "JOIN-QUEUE":
                 continue
@@ -191,8 +209,9 @@ def score(games):
                 continue
             lam, tau, sbar = p
             if j["ts"] - first >= TRAIL_S:
-                window = [s for s in samples if j["ts"] - TRAIL_S <= s[0] <= j["ts"]]
-                lam = through_size(window, prints, j["side"], j["ts"] - TRAIL_S, j["ts"]) / TRAIL_S
+                window = samples[bisect.bisect_left(sts, j["ts"] - TRAIL_S):bisect.bisect_right(sts, j["ts"])]
+                near = prints[bisect.bisect_right(pts, j["ts"] - TRAIL_S):bisect.bisect_right(pts, j["ts"])]
+                lam = through_size(window, near, j["side"], j["ts"] - TRAIL_S, j["ts"]) / TRAIL_S
             out.append({"game": gid, "sport": sport, "day": day, "filled": j["filled"], "clv": j["clv"],
                         "p": fill_prob(lam, tau, sbar, j["queue"])})
     return [r for r in out if r["p"] is not None]

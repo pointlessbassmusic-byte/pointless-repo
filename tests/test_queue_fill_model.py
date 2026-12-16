@@ -96,3 +96,23 @@ def test_decide_needs_the_lift_and_no_worse_clv():
     rep = qf.decide(base + bad + meh)
     assert rep["share_top"] > 3 * rep["share_all"]
     assert rep["verdict"] == "FAIL"                             # the predictable fills are the adverse ones
+
+
+def test_fit_pools_earlier_days_once_and_matches_a_brute_force_pool():
+    """The first scorer rebuilt every earlier print-size list for every join
+    (hours on the box). The cached pool must give the same numbers and see a
+    later add."""
+    import statistics
+    fit = qf.Fit()
+    days = {0: [("nhl", (10.0, 100.0, [2.0, 4.0], [30.0, 60.0]))],
+            1: [("nhl", (6.0, 50.0, [6.0], [90.0])), ("nba", (1.0, 10.0, [1.0], [10.0]))]}
+    for d, rows in days.items():
+        for sport, stats in rows:
+            fit.add(d, sport, stats)
+    lam, tau, sbar = fit.params(2, "nhl")
+    assert lam == pytest.approx(16.0 / 150.0)
+    assert tau == statistics.median([30.0, 60.0, 90.0]) and sbar == pytest.approx(12.0 / 3)
+    assert fit.params(2, "nhl") is fit.params(2, "nhl")          # cached
+    assert fit.params(1, "nba") == pytest.approx((10.0 / 100.0, 45.0, 3.0))   # pooled fallback, day 0 only
+    fit.add(1, "nhl", (0.0, 50.0, [12.0], [120.0]))
+    assert fit.params(2, "nhl")[0] == pytest.approx(16.0 / 200.0)  # the add is seen
