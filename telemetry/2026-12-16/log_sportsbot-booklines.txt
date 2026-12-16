@@ -1,13 +1,3 @@
-Dec 11 06:11:15 localhost systemd[1]: sportsbot-booklines.service: Deactivated successfully.
-Dec 11 06:11:15 localhost systemd[1]: Stopped sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
-Dec 11 06:11:15 localhost systemd[1]: sportsbot-booklines.service: Consumed 20.595s CPU time, 329.5M memory peak, 0B memory swap peak.
-Dec 11 06:11:15 localhost systemd[1]: Started sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
-Dec 11 06:14:10 localhost systemd[1]: Stopping sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders)...
-Dec 11 06:14:10 localhost systemd[1]: sportsbot-booklines.service: Deactivated successfully.
-Dec 11 06:14:10 localhost systemd[1]: Stopped sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
-Dec 11 06:14:10 localhost systemd[1]: Started sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
-Dec 11 06:14:44 localhost systemd[1]: Stopping sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders)...
-Dec 11 06:14:44 localhost systemd[1]: sportsbot-booklines.service: Deactivated successfully.
 Dec 11 06:14:44 localhost systemd[1]: Stopped sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
 Dec 11 06:14:44 localhost systemd[1]: Started sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
 Dec 11 06:15:04 localhost systemd[1]: Stopping sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders)...
@@ -38,3 +28,13 @@ Dec 15 14:18:02 localhost systemd[1]: sportsbot-booklines.service: Deactivated s
 Dec 15 14:18:02 localhost systemd[1]: Stopped sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
 Dec 15 14:18:02 localhost systemd[1]: sportsbot-booklines.service: Consumed 2.671s CPU time, 38.6M memory peak, 0B memory swap peak.
 Dec 15 14:18:02 localhost systemd[1]: Started sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
+Dec 16 06:09:38 localhost systemd[1]: Stopping sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders)...
+Dec 16 06:09:38 localhost systemd[1]: sportsbot-booklines.service: Deactivated successfully.
+Dec 16 06:09:38 localhost systemd[1]: Stopped sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
+Dec 16 06:09:38 localhost systemd[1]: sportsbot-booklines.service: Consumed 11.425s CPU time, 185.2M memory peak, 0B memory swap peak.
+Dec 16 06:09:38 localhost systemd[1]: Started sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
+Dec 16 14:19:04 localhost systemd[1]: Stopping sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders)...
+Dec 16 14:19:04 localhost systemd[1]: sportsbot-booklines.service: Deactivated successfully.
+Dec 16 14:19:04 localhost systemd[1]: Stopped sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
+Dec 16 14:19:04 localhost systemd[1]: sportsbot-booklines.service: Consumed 2.794s CPU time, 39.0M memory peak, 0B memory swap peak.
+Dec 16 14:19:04 localhost systemd[1]: Started sportsbot-booklines.service - sportsbot sportsbook-line forward record (ESPN live lines vs Polymarket US/main; public reads, no orders).
