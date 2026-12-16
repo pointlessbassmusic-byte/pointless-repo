@@ -18,16 +18,18 @@ Sources (checked 2026-12-16):
          does (CLAUDE.md, compliance notes).
 * rba  — ASX 30-day interbank cash rate futures (IB), the delayed quotes
          behind ASX's public rate-tracker page; answers a plain script.
-         For it the stored rate is 100 - price of the contract for the month
-         AFTER the meeting, the first month that averages only post-decision
-         days (unless the bank meets again that month). The meeting month's
-         own contract is kept in `detail`.
+* boc  — Montreal Exchange one-month CORRA futures (COA), the public delayed
+         quote page. It also answers 403 to python-requests and is read with
+         the same browser-like User-Agent, on the owner's decision of
+         2026-12-16; its terms of use could not be found and read. One page
+         per fire, a handful of reads a year.
+For the two futures the stored rate is 100 - price of the contract for the
+month AFTER the meeting, the first month that averages only post-decision
+days (unless the bank meets again that month). The meeting month's own
+contract is kept in `detail`.
 
-Not used: the Montreal Exchange quote page (one-month CORRA futures) parses
-fine but refuses a self-identified script and its terms could not be read,
-so the BoC stores `none` (`parse_mx` is kept for a licensed feed). No free
-machine-readable source was found for the ECB (Eurex pages are
-script-rendered), the BoJ or the RBNZ either. A source that fails stores
+No free machine-readable source was found for the ECB (Eurex pages are
+script-rendered), the BoJ or the RBNZ: those rows store `none`. A source that fails stores
 `failed` with the reason and no rate; neither blocks the fire.
 
 Nothing here feeds a gate. The reference is a column for a later test.
@@ -42,9 +44,10 @@ from datetime import date, datetime, timedelta, timezone
 
 BOE_URL = ("https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/"
            "latest-yield-curve-data.zip")
+MX_URL = "https://www.m-x.ca/en/trading/data/quotes?symbol=COA"
 ASX_URL = ("https://asx.api.markitdigital.com/asx-research/1.0/derivatives/interest-rate/"
            "IB/futures?days=1&height=179&width=179")
-BOE_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
+BROWSER_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
 TIMEOUT = 30
 
 _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
@@ -53,7 +56,7 @@ _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augu
 
 @dataclass
 class RateRef:
-    source: str            # boe_ois | asx_ib | none | failed
+    source: str            # boe_ois | mx_corra_1m | asx_ib | none | failed
     detail: str = ""
     rate: float | None = None      # implied policy-rate level, percent
     as_of: str = ""        # the source's own date for the number, when it gives one
@@ -92,8 +95,7 @@ def _futures_ref(source: str, contracts: dict[str, tuple], meeting: str) -> Rate
 
 
 def parse_mx(html: str) -> dict[str, tuple]:
-    """Rows of the Montreal Exchange quote table: Month, bid, ask, settle, ...
-    Not called by `read` (see the module note)."""
+    """Rows of the Montreal Exchange quote table: Month, bid, ask, settle, ..."""
     cells = [re.sub(r"<[^>]+>", "", c).strip()
              for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", html, re.S)]
     out: dict[str, tuple] = {}
@@ -166,10 +168,14 @@ def read(bank: str, meeting: str, http, now: datetime | None = None) -> RateRef:
     stamp = (now or datetime.now(timezone.utc)).isoformat()
     try:
         if bank == "boe":
-            r = http.get(BOE_URL, headers=BOE_UA, timeout=TIMEOUT)
+            r = http.get(BOE_URL, headers=BROWSER_UA, timeout=TIMEOUT)
             r.raise_for_status()
             as_of, fwd = parse_boe(r.content)
             ref = RateRef("boe_ois", "instantaneous OIS forward, 1 month ahead", fwd, as_of)
+        elif bank == "boc":
+            r = http.get(MX_URL, headers=BROWSER_UA, timeout=TIMEOUT)
+            r.raise_for_status()
+            ref = _futures_ref("mx_corra_1m", parse_mx(r.text), meeting)
         elif bank == "rba":
             r = http.get(ASX_URL, timeout=TIMEOUT)
             r.raise_for_status()
