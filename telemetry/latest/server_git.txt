@@ -1,3 +1,3 @@
-server HEAD:  9622b0cd445cd2537b89afd7bd9739dc8169b910 2026-12-16T19:35:34+00:00 Queue fill model: PASS as printed (Result 29), predictable but not profitable (#150)
-origin/main:  9622b0cd445cd2537b89afd7bd9739dc8169b910
+server HEAD:  181ec715569a090fa6eabbdbf2eb0e8cec5e2f33 2026-12-16T22:57:16+00:00 Telemetry: count HTTP statuses per host per recorder over 24 h (#152)
+origin/main:  181ec715569a090fa6eabbdbf2eb0e8cec5e2f33
 local changes (block the ff-only pull if a merged commit touches them):
