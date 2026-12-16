@@ -115,6 +115,17 @@ for u in sportsbot-update sportsbot sportsbot-maker sportsbot-prematch sportsbot
   journalctl -u "$u" -n 40 --no-pager > "$OUT/log_$u.txt" 2>/dev/null || true
 done
 
+# HTTP status per host over the last 24 h, per recorder. Kalshi prices its
+# public reads in tokens (2026-12-16: /markets/trades costs 50 of a 600 budget,
+# headers x-ratelimit-*), so a recorder can be rate limited for hours while its
+# last 40 log lines look fine. A 429 count here is a hole in that record.
+for u in sportsbot-queuelog sportsbot-lip sportsbot-prematch sportsbot-booklines sportsbot-ustape sportsbot; do
+  echo "== $u"
+  journalctl -u "$u" --since "-24h" --no-pager -o cat 2>/dev/null \
+    | sed -nE 's#.*HTTP Request: [A-Z]+ https?://([^/" ]+)[^"]*"HTTP/[0-9.]+ ([0-9]{3}).*#\1 \2#p' \
+    | sort | uniq -c | sort -rn
+done > "$OUT/http_status_24h.txt" 2>&1 || true
+
 # v3 paper logs, if the fair-value bot still runs on this box.
 for f in edge_log.csv fv_trades.csv; do
   [ -f "/root/sports-bot-v2/$f" ] && tail -n 20000 "/root/sports-bot-v2/$f" > "$OUT/v3_$f"
