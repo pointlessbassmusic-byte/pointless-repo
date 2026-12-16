@@ -300,9 +300,11 @@ def test_grade_bets_writes_the_sharp_close_in_the_side_frame(tmp_path):
     assert grader.grade_bets("paper", write=True, only_missing=True) == []
 
 
-def test_paper_fills_are_charged_the_quoted_venues_fee(tmp_path):
+def test_paper_fills_are_charged_the_quoted_venues_fee(tmp_path, monkeypatch):
     """Paper bets record exchange='paper'; a Kalshi paper book must still
     be graded with Kalshi's fee, which the market metadata remembers."""
+    from sportsbot.exchanges import kalshi
+    monkeypatch.setitem(kalshi._FEE_MULTIPLIERS, "KXMLBGAME", 0.5)   # as the venue reported in-season
     store = _store(tmp_path)
     _seed(store)
     store.conn.execute("UPDATE market_meta SET exchange='kalshi'")

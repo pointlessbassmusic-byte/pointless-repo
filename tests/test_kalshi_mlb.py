@@ -153,3 +153,20 @@ def test_kalshi_fee_multiplier_falls_back_without_network(monkeypatch):
     monkeypatch.setattr(c, "_request", boom)
     assert c.fee_multiplier("KXMLBGAME-26SEP24-SD") == 1.0     # full rate: the venue went 0.5 -> 1
     assert c.fee_multiplier("KXUNKNOWN-1") == 1.0              # conservative
+
+
+def test_fee_multiplier_follows_kalshis_dated_schedule():
+    """Kalshi's own log (/series/fee_changes, show_historical): KXMLBGAME 1 from
+    2025-10-04, 0.5 from 2026-08-07, 1 again from 2026-12-14. A fixed 0.5
+    mispriced every game outside that window."""
+    from datetime import date, datetime, timezone
+
+    from sportsbot.exchanges.kalshi import fee_multiplier_at, kalshi_fee_multiplier
+    assert fee_multiplier_at("KXMLBGAME", date(2026, 6, 1)) == 1.0
+    assert fee_multiplier_at("KXMLBGAME", date(2026, 8, 6)) == 1.0       # evening games trade before the 04:59Z change
+    assert fee_multiplier_at("KXMLBGAME", date(2026, 8, 7)) == 0.5
+    assert fee_multiplier_at("KXMLBGAME-26OCT102000CWSCLE-CWS", date(2026, 10, 10)) == 0.5
+    assert fee_multiplier_at("KXMLBGAME", datetime(2026, 12, 14, 2, tzinfo=timezone.utc)) == 1.0
+    assert fee_multiplier_at("KXMLBGAME", date(2027, 4, 1)) == 1.0
+    assert fee_multiplier_at("KXNHLGAME", date(2026, 10, 10)) == 1.0     # unlisted series
+    assert kalshi_fee_multiplier("KXMLBGAME-27APR01-NYY") == fee_multiplier_at("KXMLBGAME")   # live: today's rate

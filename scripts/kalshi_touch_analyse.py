@@ -6,15 +6,18 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, "/home/user/pointless-repo")
-from sportsbot.exchanges.kalshi import KNOWN_FEE_MULTIPLIERS  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+
+from sportsbot.exchanges.kalshi import fee_multiplier_at  # noqa: E402
 
 DB = sys.argv[1]
 TICK = 0.01
 DEADLINES = (("120 s", 120.0), ("30 min", 1800.0), ("to cut", float("inf")))
 
 
-def maker_fee(price, ticker):
-    mult = KNOWN_FEE_MULTIPLIERS.get(ticker.split("-")[0], 1.0)
+def maker_fee(price, ticker, ts):
+    """The series' multiplier in force when the order rested (MLB 0.5 only 2026-08-07..12-14)."""
+    mult = fee_multiplier_at(ticker, datetime.fromtimestamp(ts, timezone.utc))
     return 0.0175 * mult * price * (1 - price)
 
 
@@ -63,7 +66,7 @@ def fills_for(tk):
         price = level if side == "yes" else 1 - level        # cost in the side's own terms
         clv = (close - level) if side == "yes" else (level - close)
         won = result if side == "yes" else 1 - result
-        ret = (won - price - maker_fee(price, tk)) / price
+        ret = (won - price - maker_fee(price, tk, t0)) / price
         out.append({"game": ev, "wait": wait, "clv": clv, "ret": ret, "cut": cut})
     return out
 
