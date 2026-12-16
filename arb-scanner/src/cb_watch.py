@@ -72,9 +72,16 @@ CREATE TABLE IF NOT EXISTS cb_signals (
     stake_usd REAL NOT NULL,
     result TEXT,
     settled_at TEXT,
+    ref_source TEXT,                -- rate-market reference read AT THE FIRE (rate_refs.py):
+    ref_detail TEXT,                --   never backfilled, never updated; empty on rows
+    ref_rate REAL,                  --   recorded before 2026-12-16
+    ref_as_of TEXT,
+    ref_read_at TEXT,
     UNIQUE (bank, meeting, bucket, platform)
 );
 """
+REF_COLUMNS = {"ref_source": "TEXT", "ref_detail": "TEXT", "ref_rate": "REAL",
+               "ref_as_of": "TEXT", "ref_read_at": "TEXT"}
 
 _MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 _MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august",
@@ -150,13 +157,21 @@ def evaluate(watcher: FedWatcher, markets: list[BinaryMarket],
 
 def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    have = {r[1] for r in conn.execute("PRAGMA table_info(cb_signals)")}
+    for col, kind in REF_COLUMNS.items():
+        if col not in have:
+            conn.execute(f"ALTER TABLE cb_signals ADD COLUMN {col} {kind}")
     conn.commit()
 
 
-def record(conn: sqlite3.Connection, signals: list[FedSignal]) -> int:
-    """First fires only, as in fed_watch."""
+def record(conn: sqlite3.Connection, signals: list[FedSignal], ref_reader=None) -> int:
+    """First fires only, as in fed_watch. `ref_reader(bank, meeting)` returns
+    the bank's rate-market reference (`rate_refs.RateRef`); it is read once per
+    meeting, only when a row is actually inserted, and written to that row
+    alone, so a reference is always the one read at the fire."""
     ensure_schema(conn)
     n = 0
+    refs: dict[tuple[str, str], object] = {}
     for s in signals:
         bank, ym = split_meeting(s.meeting)
         gate = "two_venue" if s.other_mid is not None else "single_venue"
@@ -168,6 +183,17 @@ def record(conn: sqlite3.Connection, signals: list[FedSignal]) -> int:
              s.ask, s.other_mid, s.lead_days, s.net_return, s.stake_usd))
         if cur.rowcount:
             n += 1
+            if ref_reader is not None:
+                if (bank, ym) not in refs:
+                    refs[bank, ym] = ref_reader(bank, ym)
+                ref = refs[bank, ym]
+                conn.execute(
+                    "UPDATE cb_signals SET ref_source=?, ref_detail=?, ref_rate=?, ref_as_of=?,"
+                    " ref_read_at=? WHERE id=?",
+                    (ref.source, ref.detail, ref.rate, ref.as_of or None, ref.read_at,
+                     cur.lastrowid))
+                log.info("reference at the fire: %s %s %s rate=%s as_of=%s", bank, ym,
+                         ref.source, ref.rate, ref.as_of or "-")
             log.info("CB rule fired (%s): %s %s %s YES@%.3f on %s, %.1fd out, +%.2f%% if it "
                      "pays", gate, bank, ym, s.bucket, s.ask, s.platform, s.lead_days,
                      s.net_return * 100)
@@ -238,7 +264,7 @@ def scorecard(conn: sqlite3.Connection, gate: str) -> dict:
 
 EXPORT_FIELDS = ["detected_at", "bank", "meeting", "bucket", "platform", "market_id",
                  "kalshi_ticker", "gate", "ask", "other_mid", "lead_days", "net_return",
-                 "stake_usd", "result", "settled_at"]
+                 "stake_usd", "result", "settled_at", *REF_COLUMNS]
 
 
 def export_csv(conn: sqlite3.Connection, path: Path) -> int:
@@ -287,8 +313,8 @@ def fetch(kalshi, poly, pause: float = 3.0,
 
 
 def run_cycle(conn: sqlite3.Connection, watcher: FedWatcher, markets: list[BinaryMarket],
-              settled: dict[str, str]) -> tuple[int, int]:
-    return record(conn, evaluate(watcher, markets)), settle(conn, settled)
+              settled: dict[str, str], ref_reader=None) -> tuple[int, int]:
+    return record(conn, evaluate(watcher, markets), ref_reader), settle(conn, settled)
 
 
 def main() -> None:
@@ -315,7 +341,9 @@ def main() -> None:
         print(f"restored {restored} row(s) from {args.export} into an empty signal table")
     if not args.report:
         settled.update(poly_results(poly.http, open_poly_tokens(conn)))
-        new, done = run_cycle(conn, watcher, markets, settled)
+        from . import rate_refs
+        new, done = run_cycle(conn, watcher, markets, settled,
+                              lambda bank, ym: rate_refs.read(bank, ym, poly.http))
         n = export_csv(conn, ROOT / args.export)
         print(f"recorded {new} new fire(s), settled {done} row(s); {n} row(s) exported to "
               f"{args.export}")

@@ -396,7 +396,12 @@ the outcome and fabricates longshot edge.
   main's copies under `arb-scanner/docs/` are the seed.
   One writer only: a second recorder with its own table gives a meeting a
   second "first" price. The forward record's bar is pre-registered in
-  `docs/FED_G10_FORWARD_PREREG_2026-12-10.md`.
+  `docs/FED_G10_FORWARD_PREREG_2026-12-10.md`. From 2026-12-16 each new
+  `cb_watch` row also stores the bank's free rate-market reference as read at
+  the fire (`arb-scanner/src/rate_refs.py`: BoE OIS forward, Montreal Exchange
+  one-month CORRA futures, ASX cash-rate futures; `none` for ECB, BoJ and
+  RBNZ, `failed` on a bad read). A column for a later test: it gates nothing,
+  and it is never backfilled or updated, since a later read knows the decision.
 - The Fed trade is short volatility: a surprise costs the stake, and one
   loss erases ~40 wins. Zero losses in 18 meetings bounds the surprise rate
   at ~16% (rule of three), six times the 2.4% breakeven, so the sample does
