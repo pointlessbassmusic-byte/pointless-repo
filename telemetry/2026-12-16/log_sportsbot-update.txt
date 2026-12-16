@@ -1,0 +1,40 @@
+Dec 15 14:17:56 localhost bash[84207]: 2026-12-15 14:17:56,371 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2024-07-24&endDate=2024-08-22&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:56 localhost bash[84207]: 2026-12-15 14:17:56,652 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2024-08-23&endDate=2024-09-21&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:56 localhost bash[84207]: 2026-12-15 14:17:56,856 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2024-09-22&endDate=2024-10-21&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:56 localhost bash[84207]: 2026-12-15 14:17:56,957 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2024-10-22&endDate=2024-11-20&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:57 localhost bash[84207]: 2026-12-15 14:17:57,025 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2024-11-21&endDate=2024-12-20&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:57 localhost bash[84207]: 2026-12-15 14:17:57,093 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2024-12-21&endDate=2025-01-19&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:57 localhost bash[84207]: 2026-12-15 14:17:57,161 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-01-20&endDate=2025-02-18&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:57 localhost bash[84207]: 2026-12-15 14:17:57,384 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-02-19&endDate=2025-03-20&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:57 localhost bash[84207]: 2026-12-15 14:17:57,664 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-03-21&endDate=2025-04-19&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:57 localhost bash[84207]: 2026-12-15 14:17:57,889 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-04-20&endDate=2025-05-19&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:58 localhost bash[84207]: 2026-12-15 14:17:58,152 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-05-20&endDate=2025-06-18&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:58 localhost bash[84207]: 2026-12-15 14:17:58,359 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-06-19&endDate=2025-07-18&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:58 localhost bash[84207]: 2026-12-15 14:17:58,615 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-07-19&endDate=2025-08-17&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:58 localhost bash[84207]: 2026-12-15 14:17:58,953 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-08-18&endDate=2025-09-16&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:59 localhost bash[84207]: 2026-12-15 14:17:59,270 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-09-17&endDate=2025-10-16&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:59 localhost bash[84207]: 2026-12-15 14:17:59,388 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-10-17&endDate=2025-11-15&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:59 localhost bash[84207]: 2026-12-15 14:17:59,455 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-11-16&endDate=2025-12-15&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:59 localhost bash[84207]: 2026-12-15 14:17:59,524 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2025-12-16&endDate=2026-01-14&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:59 localhost bash[84207]: 2026-12-15 14:17:59,596 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-01-15&endDate=2026-02-13&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:17:59 localhost bash[84207]: 2026-12-15 14:17:59,822 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-02-14&endDate=2026-03-15&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:00 localhost bash[84207]: 2026-12-15 14:18:00,132 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-03-16&endDate=2026-04-14&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:00 localhost bash[84207]: 2026-12-15 14:18:00,410 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-04-15&endDate=2026-05-14&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:00 localhost bash[84207]: 2026-12-15 14:18:00,663 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-05-15&endDate=2026-06-13&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:00 localhost bash[84207]: 2026-12-15 14:18:00,983 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-06-14&endDate=2026-07-13&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:01 localhost bash[84207]: 2026-12-15 14:18:01,279 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-07-14&endDate=2026-08-12&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:01 localhost bash[84207]: 2026-12-15 14:18:01,569 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-08-13&endDate=2026-09-11&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:01 localhost bash[84207]: 2026-12-15 14:18:01,838 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-09-12&endDate=2026-10-11&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:01 localhost bash[84207]: 2026-12-15 14:18:01,987 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-10-12&endDate=2026-11-10&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:02 localhost bash[84207]: 2026-12-15 14:18:02,073 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-11-11&endDate=2026-12-10&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:02 localhost bash[84207]: 2026-12-15 14:18:02,143 INFO httpx: HTTP Request: GET http://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=2026-12-11&endDate=2026-12-15&hydrate=probablePitcher "HTTP/1.1 200 OK"
+Dec 15 14:18:02 localhost bash[84207]: training on 9904 games
+Dec 15 14:18:02 localhost bash[84207]: saved 31 team ratings -> data/ratings/baseball.json
+Dec 15 14:18:02 localhost sudo[84206]: pam_unix(sudo:session): session closed for user sportsbot
+Dec 15 14:18:03 localhost bash[84146]: update: paper units restarted
+Dec 15 14:18:03 localhost sudo[84240]:     root : PWD=/opt/sportsbot ; USER=sportsbot ; COMMAND=/usr/bin/git -C /opt/sportsbot rev-parse --verify -q HEAD
+Dec 15 14:18:03 localhost sudo[84240]: pam_unix(sudo:session): session opened for user sportsbot(uid=999) by (uid=0)
+Dec 15 14:18:03 localhost sudo[84240]: pam_unix(sudo:session): session closed for user sportsbot
+Dec 15 14:18:03 localhost systemd[1]: sportsbot-update.service: Deactivated successfully.
+Dec 15 14:18:03 localhost systemd[1]: Finished sportsbot-update.service - sportsbot daily unattended update of the paper stack (never the live unit).
+Dec 15 14:18:03 localhost systemd[1]: sportsbot-update.service: Consumed 4.353s CPU time.

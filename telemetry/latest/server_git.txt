@@ -1,3 +1,3 @@
-server HEAD:  1eaca9585ace9cd61458ce12fa41b20c589c7c38 2026-12-15T05:59:01-07:00 Merge pull request #148 from pointlessbassmusic-byte/claude/optimize-chats-to-code-qvrxca
-origin/main:  1eaca9585ace9cd61458ce12fa41b20c589c7c38
+server HEAD:  8e22dc9f70608abd55ef5dbc31d1caea7c7faf94 2026-12-15T17:15:53-07:00 Merge pull request #147 from pointlessbassmusic-byte/claude/sports-betting-engine-consolidate-m5x0m9
+origin/main:  8e22dc9f70608abd55ef5dbc31d1caea7c7faf94
 local changes (block the ff-only pull if a merged commit touches them):
