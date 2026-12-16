@@ -1,5 +1,5 @@
 {
- "n_obs": 1982,
+ "n_obs": 1985,
  "cells": {
   "polymarket_us/tennis/LONG-NO": {
    "n": 104,
@@ -12,9 +12,9 @@
    "t": -0.12
   },
   "polymarket_us/tennis/FAV": {
-   "n": 167,
-   "mean_cents": 2.1,
-   "t": 1.16
+   "n": 168,
+   "mean_cents": 2.13,
+   "t": 1.18
   }
  },
  "calibration": {
@@ -23,20 +23,20 @@
    "diff_cents": 4.27
   },
   "polymarket_us/tennis/<.85": {
-   "n": 435,
-   "diff_cents": -3.67
+   "n": 436,
+   "diff_cents": -3.62
   },
   "polymarket_us/tennis/<.35": {
-   "n": 387,
-   "diff_cents": -2.06
+   "n": 388,
+   "diff_cents": -2.1
   },
   "polymarket_us/tennis/<.15": {
    "n": 104,
    "diff_cents": 0.77
   },
   "polymarket_us/tennis/>=.85": {
-   "n": 167,
-   "diff_cents": 3.18
+   "n": 168,
+   "diff_cents": 3.21
   },
   "polymarket_us/baseball/<.65": {
    "n": 5,
