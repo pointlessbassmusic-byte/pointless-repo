@@ -2675,3 +2675,57 @@ when the edge is ≥ 0.05, net of Kalshi's fee, errors clustered by event.
 
 **What changes.** Nothing trades. The ledger, CLAUDE.md and the plan record
 it.
+
+## Result 29 (2026-12-16): which Kalshi touch joins fill — predictable, and the predictable fills still lose
+
+Pre-registered 2026-10-20 (`docs/QUEUE_FILL_MODEL_PREREG_2026-10-20.md`),
+with Amendment 1 (the scoring script) and the 2026-12-10 amendment (the
+operator's choice (a): score the holed window as recorded, written before the
+scorer ran). Data: `data/queue_forward.sqlite` (the box's `sportsbot-queuelog`,
+30 s Kalshi books and Kalshi's public tape). The operator ran the scorer
+read-only on the box on 2026-12-16; output exactly as printed:
+
+```
+scored joins 377548 on days 7..28 (window days 7..29)
+all joins   377548  fill share 4.03%  fills 15234 games 1148  net CLV/fill -0.60c [-0.73, -0.48]
+top quintile 75510  fill share 12.11%  fills 9146 games 935  net CLV/fill -0.51c [-0.68, -0.36]  (p >= 0.0000)
+VERDICT: PASS
+```
+
+(The scorer is the PR #147 speed fix of the registered script. On
+2026-12-15 it was checked against the original on six random synthetic
+databases, 1,096–1,428 scored joins each: identical rows, probabilities and
+decision. The model and rule are unchanged.)
+
+**Verdict: PASS**, as registered. Both legs hold:
+- **Lift:** the top quintile fills 12.11% against 4.03% overall, 3.002× the
+  overall share. The bar is > 3×, so it needed more than 9,140.4 fills; it
+  had 9,146. It passes by six fills.
+- **CLV leg:** −0.51c is not worse than −0.60c.
+
+**Reading.**
+1. **The fills can be predicted.** A Poisson queue model with rates fitted
+   only on earlier days picks out the joins that fill about 3× as often. The
+   threshold prints as 0.0000 to four decimals: most joins are scored near
+   zero, and the ranking does its work in the tail.
+2. **It is not an edge.** Net of Kalshi's maker fee, every interval is
+   entirely below zero: −0.60c [−0.73, −0.48] for all fills and
+   −0.51c [−0.68, −0.36] for the top quintile. The registered CLV leg only
+   asks that the predictable fills are *no worse* than the rest. They are
+   not, but both lose. On Kalshi a $1 order behind the queue loses about
+   half a cent per fill, filtered or not. This agrees with Result 24
+   addendum 3 and the 2026-10-19 queue result (−0.19c [−1.01, +0.04]),
+   now on 15,234 fills instead of 17.
+3. **Polymarket US is a different venue.** This is Kalshi's book and tape.
+   On Polymarket US makers pay no fee. Kalshi's maker fee is about 0.4c at
+   mid prices, so before the fee the top quintile is roughly zero (an
+   estimate, not measured here). Whether US fills behave the same is what
+   the live $1 test measures; the US tape it needs does not exist yet.
+
+**What changes.** Nothing trades. Per the pre-registration, a PASS is a
+proposal to the operator: post only joins above the top-quintile threshold,
+at $1. That needs a Polymarket US version of the model (fitted on its own
+tape, which starts with the operator's keys), new code and a new `golive.sh`
+approval. It is not adopted before the first live orders. The live $1 test
+stays the unfiltered touch arm as written in `docs/MAKER_TEST.md`. Rule
+variants tried this session: 18 (this one).

@@ -140,6 +140,13 @@
       "verdict": "FAIL",
       "result": "382 graded fades across 90 markets (626 signals, 157 markets): fade P&L at +10 min -23.0 +- 11.2 pt per share (t -2.05); killed by its own rule. Confirms the 2026-10-14 holdout FAIL. Record gap 2026-11-02 to 11-03 14:17Z (Data API v1 retired), not backfilled.",
       "doc": "docs/EDGE_VERDICT_2026-09-23.md"
+    },
+    {
+      "date": "2026-12-16",
+      "test": "Kalshi touch-join fill model: which back-of-queue joins fill (pre-registered, docs/QUEUE_FILL_MODEL_PREREG_2026-10-20.md + 2026-12-10 amendment (a), holed window scored as recorded; scripts/queue_fill_model.py on data/queue_forward.sqlite)",
+      "verdict": "PASS",
+      "result": "As printed: 377,548 scored joins on days 7..28; all joins fill share 4.03% (15,234 fills, 1,148 games), net CLV/fill -0.60c [-0.73, -0.48]; top quintile 75,510 joins fill share 12.11% (9,146 fills, 935 games), net CLV/fill -0.51c [-0.68, -0.36] (p >= 0.0000). Lift 3.002x against the > 3x bar (six fills to spare); CLV leg holds (not worse). Predictable, not profitable: both CLV intervals are below zero net of Kalshi's maker fee. A PASS is only a proposal (post only above the threshold, at $1); not adopted before the first live orders, which stay the unfiltered $1 touch arm on Polymarket US.",
+      "doc": "docs/EDGE_VERDICT_2026-09-23.md"
     }
   ]
 }
