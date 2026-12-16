@@ -162,3 +162,31 @@ def test_tennis_walk_forward_cannot_learn_from_the_same_day(monkeypatch):
     swapped = probs([hist[1], hist[0]] + hist[2:])
     assert forward == swapped
     assert len(forward) == 2
+
+
+def test_mlb_backtest_charges_the_multiplier_in_force_on_each_games_date(monkeypatch):
+    """KXMLBGAME was 1 until 2026-08-07 and 0.5 after (Kalshi's fee change log).
+    The backtest used one run-wide value, latterly today's live lookup, so a
+    rerun charged every game the current rate."""
+    import sportsbot.backtest.kalshi_market as km
+    from sportsbot.data.mlb_data import GameResult
+
+    seen = {}
+
+    def capture(**kw):
+        seen[kw["date"].date().isoformat()] = kw["fee_multiplier"]
+        return None
+
+    monkeypatch.setattr(km, "quote_at_lead", lambda *a, **k: (0.49, 0.51, 0.50))
+    monkeypatch.setattr(km, "live_policy_bet", capture)
+    days = [datetime(2026, 7, 15, tzinfo=timezone.utc), datetime(2026, 9, 15, tzinfo=timezone.utc)]
+    hist = [GameResult(date=d, home="new york yankees", away="boston red sox", home_score=3, away_score=2)
+            for d in days]
+    games = [km.MarketGame(date=d, home="new york yankees", away="boston red sox",
+                           home_ticker=f"KXMLBGAME-{i}-NYY", close_ts=0, home_won=True, start_ts=0)
+             for i, d in enumerate(days)]
+    km.run_backtest(hist, games, client=None)
+    assert seen == {"2026-07-15": 1.0, "2026-09-15": 0.5}
+    seen.clear()
+    km.run_backtest(hist, games, client=None, fee_multiplier=0.7)      # an explicit value still wins
+    assert set(seen.values()) == {0.7}

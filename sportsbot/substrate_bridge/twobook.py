@@ -30,6 +30,7 @@ import statistics
 import time
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Optional
 
 from sportsbot.substrate_bridge.queue_study import MATCH_START_TOLERANCE_H, kalshi_close_matches
@@ -267,7 +268,7 @@ def report(db_path: str = "data/twobook.sqlite", step: float = 20.0,
            horizons=(1, 3, 6, 15), thetas=(0.01, 0.02, 0.03),
            kalshi_fee_multiplier: Optional[float] = None) -> dict:
     """Lead-lag and executable mark-out from the logged books."""
-    from sportsbot.exchanges.kalshi import KNOWN_FEE_MULTIPLIERS, kalshi_fee_per_share
+    from sportsbot.exchanges.kalshi import fee_multiplier_at, kalshi_fee_per_share
 
     conn = sqlite3.connect(db_path)
     pairs = conn.execute("SELECT pair_id, sport, kalshi_ticker FROM pairs").fetchall()
@@ -281,11 +282,12 @@ def report(db_path: str = "data/twobook.sqlite", step: float = 20.0,
     if not grids:
         return out
 
-    def mult(sport, ticker):
+    def mult(sport, ticker, ts=None):
+        """The rate in force when the books were logged (FEE_MULTIPLIER_HISTORY)."""
         if kalshi_fee_multiplier is not None:
             return kalshi_fee_multiplier
-        series = ticker.split("-")[0]
-        return KNOWN_FEE_MULTIPLIERS.get(series, 1.0)
+        when = datetime.fromtimestamp(ts, timezone.utc) if ts is not None else None
+        return fee_multiplier_at(ticker, when)
 
     # ---- lead-lag: move of one venue's mid over k steps on the gap now
     for k in horizons:
@@ -309,7 +311,7 @@ def report(db_path: str = "data/twobook.sqlite", step: float = 20.0,
         for theta in thetas:
             cells = {"buy_pm": ([], []), "buy_kalshi": ([], [])}
             for pid, (sport, ticker, g) in grids.items():
-                fm = mult(sport, ticker)
+                fm = mult(sport, ticker, g[0][0])        # the pair's first logged book
                 for i in range(len(g) - k):
                     _, kb, ka, pb, pa = g[i]
                     _, kb2, ka2, pb2, pa2 = g[i + k]
