@@ -1,4 +1,3 @@
-Traceback (most recent call last):
-  File "<stdin>", line 7, in <module>
-  File "<stdin>", line 5, in <lambda>
-sqlite3.OperationalError: database is locked
+snapshots    3998848  2026-10-21 20:51Z .. 2026-12-17 20:29Z
+trades        264702  2026-10-21 21:05Z .. 2026-12-17 19:56Z
+settled markets: 1178
