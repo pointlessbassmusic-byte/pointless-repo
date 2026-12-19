@@ -1,13 +1,3 @@
-Dec 18 23:28:56 localhost python[113762]: 2026-12-18 23:28:56,380 INFO lip: 9825 active liquidity programs
-Dec 19 00:03:05 localhost python[113762]: 2026-12-19 00:03:05,449 INFO lip: 9846 active liquidity programs
-Dec 19 00:33:47 localhost python[113762]: 2026-12-19 00:33:47,049 INFO lip: 9846 active liquidity programs
-Dec 19 01:09:11 localhost python[113762]: 2026-12-19 01:09:11,732 INFO lip: 9975 active liquidity programs
-Dec 19 01:42:39 localhost python[113762]: 2026-12-19 01:42:39,919 INFO lip: 9975 active liquidity programs
-Dec 19 02:15:14 localhost python[113762]: 2026-12-19 02:15:14,309 INFO lip: 9980 active liquidity programs
-Dec 19 02:48:08 localhost python[113762]: 2026-12-19 02:48:08,035 INFO lip: 9980 active liquidity programs
-Dec 19 03:23:00 localhost python[113762]: 2026-12-19 03:23:00,717 INFO lip: 9981 active liquidity programs
-Dec 19 03:57:31 localhost python[113762]: 2026-12-19 03:57:31,609 INFO lip: 9981 active liquidity programs
-Dec 19 04:30:34 localhost python[113762]: 2026-12-19 04:30:34,808 INFO lip: 10014 active liquidity programs
 Dec 19 05:02:52 localhost python[113762]: 2026-12-19 05:02:52,500 INFO lip: 9905 active liquidity programs
 Dec 19 05:36:30 localhost python[113762]: 2026-12-19 05:36:30,936 INFO lip: 9908 active liquidity programs
 Dec 19 06:07:02 localhost python[113762]: 2026-12-19 06:07:02,646 INFO lip: 9908 active liquidity programs
@@ -38,3 +28,13 @@ Dec 19 12:55:59 localhost python[121216]: 2026-12-19 12:55:59,469 INFO lip: 9938
 Dec 19 13:29:21 localhost python[121216]: 2026-12-19 13:29:21,840 INFO lip: 9938 active liquidity programs
 Dec 19 14:03:51 localhost python[121216]: 2026-12-19 14:03:51,715 INFO lip: 9938 active liquidity programs
 Dec 19 14:35:34 localhost python[121216]: 2026-12-19 14:35:34,324 INFO lip: 9938 active liquidity programs
+Dec 19 15:10:19 localhost python[121216]: 2026-12-19 15:10:19,956 INFO lip: 9927 active liquidity programs
+Dec 19 15:40:25 localhost python[121216]: 2026-12-19 15:40:25,315 INFO lip: 9936 active liquidity programs
+Dec 19 16:10:48 localhost python[121216]: 2026-12-19 16:10:48,178 INFO lip: 9935 active liquidity programs
+Dec 19 16:43:07 localhost python[121216]: 2026-12-19 16:43:07,980 INFO lip: 10031 active liquidity programs
+Dec 19 17:13:52 localhost python[121216]: 2026-12-19 17:13:52,494 INFO lip: 10035 active liquidity programs
+Dec 19 17:47:16 localhost python[121216]: 2026-12-19 17:47:16,091 INFO lip: 10037 active liquidity programs
+Dec 19 18:19:14 localhost python[121216]: 2026-12-19 18:19:14,276 INFO lip: 10054 active liquidity programs
+Dec 19 18:49:21 localhost python[121216]: 2026-12-19 18:49:21,261 INFO lip: 10098 active liquidity programs
+Dec 19 19:24:23 localhost python[121216]: 2026-12-19 19:24:23,968 INFO lip: 10120 active liquidity programs
+Dec 19 19:58:48 localhost python[121216]: 2026-12-19 19:58:48,606 INFO lip: 10120 active liquidity programs
