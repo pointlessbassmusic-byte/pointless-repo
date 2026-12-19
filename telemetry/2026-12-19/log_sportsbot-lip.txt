@@ -1,0 +1,40 @@
+Dec 18 23:28:56 localhost python[113762]: 2026-12-18 23:28:56,380 INFO lip: 9825 active liquidity programs
+Dec 19 00:03:05 localhost python[113762]: 2026-12-19 00:03:05,449 INFO lip: 9846 active liquidity programs
+Dec 19 00:33:47 localhost python[113762]: 2026-12-19 00:33:47,049 INFO lip: 9846 active liquidity programs
+Dec 19 01:09:11 localhost python[113762]: 2026-12-19 01:09:11,732 INFO lip: 9975 active liquidity programs
+Dec 19 01:42:39 localhost python[113762]: 2026-12-19 01:42:39,919 INFO lip: 9975 active liquidity programs
+Dec 19 02:15:14 localhost python[113762]: 2026-12-19 02:15:14,309 INFO lip: 9980 active liquidity programs
+Dec 19 02:48:08 localhost python[113762]: 2026-12-19 02:48:08,035 INFO lip: 9980 active liquidity programs
+Dec 19 03:23:00 localhost python[113762]: 2026-12-19 03:23:00,717 INFO lip: 9981 active liquidity programs
+Dec 19 03:57:31 localhost python[113762]: 2026-12-19 03:57:31,609 INFO lip: 9981 active liquidity programs
+Dec 19 04:30:34 localhost python[113762]: 2026-12-19 04:30:34,808 INFO lip: 10014 active liquidity programs
+Dec 19 05:02:52 localhost python[113762]: 2026-12-19 05:02:52,500 INFO lip: 9905 active liquidity programs
+Dec 19 05:36:30 localhost python[113762]: 2026-12-19 05:36:30,936 INFO lip: 9908 active liquidity programs
+Dec 19 06:07:02 localhost python[113762]: 2026-12-19 06:07:02,646 INFO lip: 9908 active liquidity programs
+Dec 19 06:10:44 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
+Dec 19 06:10:44 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
+Dec 19 06:10:44 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 19 06:10:44 localhost systemd[1]: sportsbot-lip.service: Consumed 3min 54.173s CPU time, 161.9M memory peak, 1.3M memory swap peak.
+Dec 19 06:10:44 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 19 06:10:51 localhost python[121014]: 2026-12-19 06:10:51,909 INFO lip: 9908 active liquidity programs
+Dec 19 06:11:05 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
+Dec 19 06:11:05 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
+Dec 19 06:11:05 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 19 06:11:05 localhost systemd[1]: sportsbot-lip.service: Consumed 1.728s CPU time, 160.2M memory peak, 0B memory swap peak.
+Dec 19 06:11:05 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 19 06:11:10 localhost python[121216]: 2026-12-19 06:11:10,529 INFO lip: 9908 active liquidity programs
+Dec 19 06:43:02 localhost python[121216]: 2026-12-19 06:43:02,524 INFO lip: 9918 active liquidity programs
+Dec 19 07:18:51 localhost python[121216]: 2026-12-19 07:18:51,269 INFO lip: 9918 active liquidity programs
+Dec 19 07:52:36 localhost python[121216]: 2026-12-19 07:52:36,645 INFO lip: 9918 active liquidity programs
+Dec 19 08:26:12 localhost python[121216]: 2026-12-19 08:26:12,569 INFO lip: 9918 active liquidity programs
+Dec 19 08:58:46 localhost python[121216]: 2026-12-19 08:58:46,003 INFO lip: 9918 active liquidity programs
+Dec 19 09:34:39 localhost python[121216]: 2026-12-19 09:34:39,584 INFO lip: 9918 active liquidity programs
+Dec 19 10:09:59 localhost python[121216]: 2026-12-19 10:09:59,573 INFO lip: 9918 active liquidity programs
+Dec 19 10:40:35 localhost python[121216]: 2026-12-19 10:40:35,503 INFO lip: 9923 active liquidity programs
+Dec 19 11:15:01 localhost python[121216]: 2026-12-19 11:15:01,426 INFO lip: 9923 active liquidity programs
+Dec 19 11:48:03 localhost python[121216]: 2026-12-19 11:48:03,821 INFO lip: 9923 active liquidity programs
+Dec 19 12:20:43 localhost python[121216]: 2026-12-19 12:20:43,137 INFO lip: 9923 active liquidity programs
+Dec 19 12:55:59 localhost python[121216]: 2026-12-19 12:55:59,469 INFO lip: 9938 active liquidity programs
+Dec 19 13:29:21 localhost python[121216]: 2026-12-19 13:29:21,840 INFO lip: 9938 active liquidity programs
+Dec 19 14:03:51 localhost python[121216]: 2026-12-19 14:03:51,715 INFO lip: 9938 active liquidity programs
+Dec 19 14:35:34 localhost python[121216]: 2026-12-19 14:35:34,324 INFO lip: 9938 active liquidity programs
