@@ -1,5 +1,5 @@
 {
- "n_obs": 2044,
+ "n_obs": 2050,
  "cells": {
   "polymarket_us/tennis/LONG-NO": {
    "n": 109,
@@ -19,16 +19,16 @@
  },
  "calibration": {
   "polymarket_us/tennis/<.65": {
-   "n": 900,
-   "diff_cents": 4.36
+   "n": 901,
+   "diff_cents": 4.4
   },
   "polymarket_us/tennis/<.85": {
-   "n": 449,
-   "diff_cents": -3.66
+   "n": 453,
+   "diff_cents": -3.39
   },
   "polymarket_us/tennis/<.35": {
-   "n": 401,
-   "diff_cents": -1.58
+   "n": 402,
+   "diff_cents": -1.63
   },
   "polymarket_us/tennis/<.15": {
    "n": 109,
