@@ -63,3 +63,22 @@ def test_a_rerun_defaults_to_the_venue_already_configured(tmp_path):
     (tmp_path / "config" / "maker_test.local.yaml").unlink()
     assert out("maker_default_venue") == "kalshi"                 # fresh box, no US keys
     assert out("PM=1 maker_default_venue") == "polymarket_us"     # fresh box, US keys typed
+
+
+def test_an_env_file_live_line_is_found_and_removed(tmp_path):
+    """systemd reads EnvironmentFile after Environment=, so the template's
+    SPORTSBOT_LIVE=0 in .env beat golive.sh's drop-in: the first go-live
+    (2026-12-21) printed "Live" and traded paper. golive.sh now removes the
+    line after the typed confirmation; every other line stays."""
+    env = tmp_path / ".env"
+    pre = f'. "{ROOT}/deploy/maker_local.sh"; '
+    for line in ("SPORTSBOT_LIVE=0", "  export SPORTSBOT_LIVE=0"):
+        env.write_text(f"# switch\n{line}\nPOLYMARKET_US_KEY_ID=abc\nSPORTSBOT_LIVE_NOTE=x\n")
+        r = subprocess.run(["bash", "-c", pre + f'env_live_override "{env}"'],
+                           capture_output=True, text=True)
+        assert r.stdout.strip() == "0"
+        subprocess.run(["bash", "-c", pre + f'clear_env_live_override "{env}"'], check=True)
+        assert env.read_text() == "# switch\nPOLYMARKET_US_KEY_ID=abc\nSPORTSBOT_LIVE_NOTE=x\n"
+        assert subprocess.run(["bash", "-c", pre + f'env_live_override "{env}"'],
+                              capture_output=True, text=True).stdout.strip() == ""
+    assert len(list(tmp_path.glob(".env.bak.*"))) >= 1

@@ -7,6 +7,15 @@
 MAKER_DIR=${MAKER_DIR:-/opt/sportsbot}   # overridable only for the test
 MAKER_LOCAL=$MAKER_DIR/config/maker_test.local.yaml
 
+env_live_override() {    # $1 = .env path. Prints the value a SPORTSBOT_LIVE line there sets, if any.
+  # systemd applies EnvironmentFile AFTER Environment=, so such a line beats golive.sh's
+  # drop-in: with the template's SPORTSBOT_LIVE=0 the unit starts, says "Live", and trades
+  # paper (2026-12-21, the first go-live). An "export " prefix or leading blanks count too.
+  sed -n 's/^[[:space:]]*\(export[[:space:]]\+\)\?SPORTSBOT_LIVE=//p' "$1" 2>/dev/null | tail -1
+}
+clear_env_live_override() {  # $1 = .env path. Removes those lines, keeping a backup beside it.
+  cp -p "$1" "$1.bak.$(date +%s)" && sed -i '/^[[:space:]]*\(export[[:space:]]\+\)\?SPORTSBOT_LIVE=/d' "$1"
+}
 maker_default_venue() {  # the venue keys.sh proposes: the one already configured, else
   local V=""                # polymarket_us when US keys were typed in this run ($PM set), else kalshi
   [ -f "$MAKER_LOCAL" ] && V=$(sed -n 's/^exchange: *\([a-z_]*\).*/\1/p' "$MAKER_LOCAL")

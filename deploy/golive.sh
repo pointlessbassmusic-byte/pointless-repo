@@ -25,6 +25,14 @@ VENUE=$(sed -n 's/^exchange: *\([a-z_]*\).*/\1/p' config/maker_test.local.yaml)
 echo "Code to run live: $(sudo -u sportsbot git log -1 --format='%h %s' 2>/dev/null || echo ${SHA:0:10})"
 read -rp "Type LIVE to place real \$1 orders on ${VENUE:-kalshi} with this code: " OK
 [ "$OK" = "LIVE" ] || { echo "Not confirmed; nothing changed."; exit 1; }
+# .env is read after the drop-in below, so a SPORTSBOT_LIVE line in it wins. The typed
+# LIVE above is the operator's decision; the template's SPORTSBOT_LIVE=0 must not undo it.
+. $B/deploy/maker_local.sh
+OVR=$(env_live_override $B/.env)
+if [ -n "$OVR" ]; then
+  clear_env_live_override $B/.env
+  echo "Removed SPORTSBOT_LIVE=$OVR from .env (backup kept): it overrode this script's switch."
+fi
 mkdir -p $D
 cat > $D/maker_test.conf <<EOF
 [Service]
@@ -34,5 +42,12 @@ ExecStart=
 ExecStart=$B/.venv/bin/sportsbot run -c $B/config/maker_test.local.yaml
 EOF
 systemctl daemon-reload && systemctl restart sportsbot
-sleep 5; systemctl --no-pager status sportsbot | head -5
-echo "Live. Follow it: journalctl -u sportsbot -f   Stop: bash $B/deploy/golive.sh stop"
+sleep 8; systemctl --no-pager status sportsbot | head -5
+# Say "Live" only when the bot itself says so: the runner logs "LIVE: armed at approved
+# commit ..." when all three gates hold, and "forcing paper mode" with the reason otherwise.
+START=$(journalctl -u sportsbot --no-pager --since "-40s" 2>/dev/null | grep -E "LIVE: armed|forcing paper mode" | tail -1)
+case "$START" in
+  *"LIVE: armed"*) echo "Live. Follow it: journalctl -u sportsbot -f   Stop: bash $B/deploy/golive.sh stop" ;;
+  *"forcing paper mode"*) echo "NOT LIVE -- the bot started in PAPER mode:"; echo "  ${START##*runner: }"; exit 1 ;;
+  *) echo "NOT CONFIRMED -- no start line from the bot yet. Check: journalctl -u sportsbot -n 30 | grep -E 'LIVE|paper'"; exit 1 ;;
+esac
