@@ -1,41 +1,40 @@
-Dec 15 14:18:05 localhost sportsbot[84231]: record
-Dec 15 14:18:05 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
-Dec 16 14:19:04 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 16 14:19:06 localhost sportsbot[94143]: us-tape: POLYMARKET_US_KEY_ID / POLYMARKET_US_SECRET_KEY not set; nothing to
-Dec 16 14:19:06 localhost sportsbot[94143]: record
-Dec 16 14:19:06 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
-Dec 17 14:17:27 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 17 14:17:28 localhost sportsbot[106591]: us-tape: POLYMARKET_US_KEY_ID / POLYMARKET_US_SECRET_KEY not set; nothing to
-Dec 17 14:17:28 localhost sportsbot[106591]: record
-Dec 17 14:17:29 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
-Dec 21 02:11:52 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 21 03:04:06 localhost sportsbot[137163]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 21 03:49:34 localhost sportsbot[137163]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 21 03:59:58 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
-Dec 21 03:59:58 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
-Dec 21 03:59:58 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 21 03:59:58 localhost systemd[1]: sportsbot-ustape.service: Consumed 19.456s CPU time, 55.2M memory peak, 17.0M memory swap peak.
-Dec 21 03:59:58 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 21 04:09:13 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
-Dec 21 04:09:13 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
-Dec 21 04:09:13 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 21 04:09:13 localhost systemd[1]: sportsbot-ustape.service: Consumed 2.578s CPU time.
--- Boot 9a39f97ecf6d4fe9836669fd866aad65 --
-Dec 21 04:11:41 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 21 04:13:20 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:13:28 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:13:39 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:14:12 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:15:55 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:20:34 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:21:42 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:22:05 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:23:22 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:24:35 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:57:26 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 04:58:22 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
-Dec 21 05:14:41 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
 Dec 21 05:20:04 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
 Dec 21 05:23:53 localhost sportsbot[571]: us-tape: connection failed: no close frame received or sent
 Dec 21 06:30:58 localhost sportsbot[571]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 21 06:49:54 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 07:03:39 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 07:11:37 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 07:13:49 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 07:15:34 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 07:33:38 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 07:43:07 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:08:24 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:16:01 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:22:17 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:23:52 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:30:59 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:33:56 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:41:40 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 08:48:43 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:24:05 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:28:08 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:31:45 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:34:23 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:36:41 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:38:15 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:47:23 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 09:49:14 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:03:10 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:04:45 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:09:33 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:12:19 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:20:54 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:24:31 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:26:06 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:31:00 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:33:18 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 10:50:49 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 11:02:24 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 11:04:02 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 11:06:09 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
+Dec 21 11:12:03 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
