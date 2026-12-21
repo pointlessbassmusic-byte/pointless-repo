@@ -130,18 +130,22 @@ def test_maker_fills_are_not_free():
     assert DEFAULT_MAKER_FEE > 0
 
 
-def test_maker_fee_carries_the_series_multiplier():
+def test_maker_fee_carries_the_series_multiplier(monkeypatch):
+    from sportsbot.exchanges import kalshi
+    monkeypatch.setitem(kalshi._FEE_MULTIPLIERS, "KXMLBGAME", 0.5)   # as the venue reported in-season
     atp = kalshi_maker_fee_per_share("KXATPMATCH-X")
     mlb = kalshi_maker_fee_per_share("KXMLBGAME-X")
     assert abs(mlb - atp * 0.5) < 1e-12
 
 
-def test_maker_fee_is_quarter_of_taker_when_priced():
+def test_maker_fee_is_quarter_of_taker_when_priced(monkeypatch):
     """With a price the maker fee is 0.0175·mult·p(1−p): a quarter of the
     taker coefficient, shaped the same way."""
     for p in (0.1, 0.5, 0.85):
         maker = kalshi_maker_fee_per_share("KXATPMATCH-X", price=p)
         assert abs(maker - kalshi_fee_per_share(p, 1.0) / 4) < 1e-12
+    from sportsbot.exchanges import kalshi
+    monkeypatch.setitem(kalshi._FEE_MULTIPLIERS, "KXMLBGAME", 0.5)
     assert abs(kalshi_maker_fee_per_share("KXMLBGAME-X", price=0.5)
                - 0.0175 * 0.5 * 0.25) < 1e-12
 

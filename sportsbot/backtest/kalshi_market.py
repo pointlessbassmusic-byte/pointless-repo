@@ -385,18 +385,13 @@ def run_backtest(history, games: list[MarketGame], client,
     from sportsbot.core.types import Sport
     from sportsbot.engine.base import EventInput
     from sportsbot.engine.baseball import BaseballModel
-    from sportsbot.exchanges.kalshi import KNOWN_FEE_MULTIPLIERS, kalshi_taker_fee
+    from sportsbot.exchanges.kalshi import fee_multiplier_at, kalshi_taker_fee
 
-    # Charge the series' real rate. MLB runs 0.5, and defaulting to 1.0 here
-    # would price every bet against a fee twice the one the live executor
-    # pays — which suppresses bets and makes the strategy look worse than it
-    # is, the same way it did in the live path before it was fixed.
-    if fee_multiplier is None:
-        fee_multiplier = KNOWN_FEE_MULTIPLIERS.get(series, 1.0)
-        try:
-            fee_multiplier = client.fee_multiplier(f"{series}-x")
-        except Exception:  # noqa: BLE001 — offline: keep the known value
-            pass
+    # Charge the rate in force on each game's date (FEE_MULTIPLIER_HISTORY):
+    # MLB was 1, then 0.5 from 2026-08-07, then 1 again from 2026-12-14. One
+    # run-wide value (formerly today's live lookup) mispriced every game on
+    # the other side of a change. An explicit `fee_multiplier` still wins.
+    fixed_multiplier = fee_multiplier
 
     model = BaseballModel(home_advantage=home_advantage, prob_shrink=prob_shrink)
     by_key = {_match_key(g.date, g.home, g.away): g for g in games}
@@ -414,6 +409,8 @@ def run_backtest(history, games: list[MarketGame], client,
                     break
         if mg is not None:
             res.considered += 1
+            fee_multiplier = (fixed_multiplier if fixed_multiplier is not None
+                              else fee_multiplier_at(series, g.date))
             quote = quote_at_lead(client, series, mg.home_ticker,
                                   mg.close_ts, lead_hours,
                                   start_ts=mg.start_ts)

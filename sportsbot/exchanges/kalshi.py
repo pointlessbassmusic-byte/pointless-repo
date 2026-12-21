@@ -18,7 +18,7 @@ Breaking changes this client is built for (verified 2026-09):
   docs 2026-12-10). Reads stay on ``GET /portfolio/orders[/{id}]``.
 
 Sports series (verified): tennis KXATPMATCH / KXWTAMATCH (+challenger,
-doubles, slams), MLB KXMLBGAME (fee_multiplier 0.5), table tennis
+doubles, slams), MLB KXMLBGAME (fee_multiplier 0.5 2026-08-07..12-14, else 1; FEE_MULTIPLIER_HISTORY), table tennis
 KXTABLETENNISMATCH / KXWTABLETENNISMATCH.
 """
 
@@ -170,13 +170,38 @@ FEE_RATE = 0.07
 # used if the lookup fails; 1.0 is the conservative default for an unknown
 # series, since overstating a fee costs a skipped bet while understating one
 # books a loser as a winner.
-# MLB: the API reported 0.5 for KXMLBGAME through the 2026 regular season and
-# 1 on 2026-12-14 (every sports series read 1 with maker fees that day). The
-# 0.5 stays here because the backtests that use this table score games settled
-# while 0.5 applied; live and paper books read the API's current value, and
-# fall back to 1.0 (not this table) when it is unreachable.
 _FEE_MULTIPLIERS: dict[str, float] = {}
-KNOWN_FEE_MULTIPLIERS: dict[str, float] = {"KXMLBGAME": 0.5}
+
+# Every multiplier change on record, from Kalshi's own log
+# (GET /series/fee_changes?series_ticker=<S>&show_historical=true, read
+# 2026-12-16): (in force from, multiplier). A series not listed has been 1.0.
+# KXMLBGAME was 1 from 2025-10-04, 0.5 from 2026-08-07, 1 again from
+# 2026-12-14: a fixed 0.5 (the old KNOWN_FEE_MULTIPLIERS) was right only in
+# between, so a backtest prices each game at its own date.
+FEE_MULTIPLIER_HISTORY: dict[str, tuple[tuple[datetime, float], ...]] = {
+    "KXMLBGAME": (
+        (datetime(2025, 10, 4, 7, 0, 0, tzinfo=timezone.utc), 1.0),
+        (datetime(2026, 8, 7, 4, 59, 45, tzinfo=timezone.utc), 0.5),
+        (datetime(2026, 12, 14, 1, 16, 0, tzinfo=timezone.utc), 1.0),
+    ),
+}
+
+
+def fee_multiplier_at(market_or_series: str, when=None) -> float:
+    """The series' fee multiplier in force at `when` (a datetime, or a date
+    meaning the end of that UTC day, when the evening's games trade); now if
+    omitted. 1.0 before the first recorded change and for unlisted series."""
+    if when is None:
+        when = datetime.now(timezone.utc)
+    elif not isinstance(when, datetime):
+        when = datetime(when.year, when.month, when.day, 23, 59, 59, tzinfo=timezone.utc)
+    elif when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    mult = 1.0
+    for since, m in FEE_MULTIPLIER_HISTORY.get(series_of(market_or_series), ()):
+        if since <= when:
+            mult = m
+    return mult
 
 
 def _fp(raw: Any) -> Optional[float]:
@@ -204,12 +229,12 @@ def series_of(market_id: str) -> str:
 
 def kalshi_fee_multiplier(market_id: str) -> float:
     """Cached multiplier without a client. Exact on a series already looked
-    up by `KalshiClient.fee_multiplier`, otherwise the known-values table;
-    unknown series pay full rate rather than assume a discount."""
+    up by `KalshiClient.fee_multiplier`, otherwise the recorded schedule as of
+    now (`fee_multiplier_at`); unknown series pay full rate."""
     ser = series_of(market_id)
     if ser in _FEE_MULTIPLIERS:
         return _FEE_MULTIPLIERS[ser]
-    return KNOWN_FEE_MULTIPLIERS.get(ser, 1.0)
+    return fee_multiplier_at(ser)
 
 
 def kalshi_taker_fee(price: float, contracts: float, fee_multiplier: float = 1.0) -> float:
