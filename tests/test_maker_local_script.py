@@ -82,3 +82,15 @@ def test_an_env_file_live_line_is_found_and_removed(tmp_path):
         assert subprocess.run(["bash", "-c", pre + f'env_live_override "{env}"'],
                               capture_output=True, text=True).stdout.strip() == ""
     assert len(list(tmp_path.glob(".env.bak.*"))) >= 1
+
+
+def test_env_backups_are_never_committable():
+    """golive.sh's clear_env_live_override keeps `.env.bak.<epoch>` beside
+    `.env` in the server checkout (first written 2026-12-21). `.env` was
+    ignored but the copy was not, so a `git add -A` there would commit the
+    venue keys. The template stays tracked."""
+    def ignored(name):
+        return subprocess.run(["git", "check-ignore", "-q", name], cwd=ROOT).returncode == 0
+
+    assert ignored(".env") and ignored(".env.bak.1797830000") and ignored(".env.local")
+    assert not ignored(".env.example")
