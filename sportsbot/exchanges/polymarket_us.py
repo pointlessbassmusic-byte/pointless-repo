@@ -377,7 +377,9 @@ class PolymarketUSClient(ExchangeClient):
             self._tape_store = default_store()
         return self._tape_store
 
-    def get_resolution(self, market_id: str) -> Optional[bool]:
+    def _settlement(self, market_id: str) -> Optional[float]:
+        """The YES settlement value (outcomes[0]), or None while unsettled
+        (the gateway answers 404 "Settlement not found") or unreadable."""
         try:
             data = self._get(f"/v1/markets/{market_id}/settlement")
         except httpx.HTTPError:
@@ -385,14 +387,39 @@ class PolymarketUSClient(ExchangeClient):
         if not isinstance(data, dict) or "settlement" not in data:
             return None
         try:
-            v = float(data["settlement"])
+            return float(data["settlement"])
         except (TypeError, ValueError):
+            return None
+
+    def get_resolution(self, market_id: str) -> Optional[bool]:
+        v = self._settlement(market_id)
+        if v is None:
             return None
         if v >= 0.999:
             return True
         if v <= 0.001:
             return False
-        return None
+        return None                          # settled with no winner: get_payout
+
+    def get_payout(self, market_id: str) -> Optional[float]:
+        """A settlement strictly between 0 and 1. The markets' rules text
+        (read 2026-12-21): an NFL tie settles at $0.50, and a game or match
+        that never starts, or is rescheduled more than 48 h / two days out,
+        settles at "the last fair market price" (WTA matches settled 0.56,
+        0.71, 0.72, 0.75 that way in Oct-Nov 2026)."""
+        v = self._settlement(market_id)
+        if v is None or v >= 0.999 or v <= 0.001:
+            return None
+        # A fraction books real PnL and frees exposure, so it also needs the
+        # market itself to read resolved; anything else keeps the bet open.
+        try:
+            m = self._get(f"/v1/market/slug/{market_id}")
+        except httpx.HTTPError:
+            return None
+        m = m.get("market", m) if isinstance(m, dict) else {}
+        if m.get("status") != "MARKET_STATUS_RESOLVED":
+            return None
+        return v
 
     # --------------------------------------------------------------- trading
     def order_body(self, order: Order) -> dict:

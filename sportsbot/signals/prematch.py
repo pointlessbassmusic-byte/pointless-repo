@@ -44,9 +44,15 @@ CREATE TABLE IF NOT EXISTS results (
     market_id TEXT NOT NULL,
     settle INTEGER,
     settled_ts INTEGER,
+    payout REAL,
     PRIMARY KEY (venue, market_id)
 );
 """
+# `payout`: what a YES share paid when the venue settled the market with NO
+# winner (a tie, or the "last fair market price" of a match that never
+# started); `settle` stays NULL on those rows. The pre-registered test scores
+# win/lose settlements only, as it always has (2026-12-21: before this column
+# such markets were simply re-asked every pass, forever, and never stored).
 FEES = {"polymarket_us": 0.0695, "kalshi": 0.07}
 CUT_S = 1800          # the pre-registered observation point: T - 30 min
 TOL_S = 600           # nearest snapshot within +-10 min of it
@@ -59,6 +65,10 @@ class Recorder:
         self.conn = sqlite3.connect(db_path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(results)")}
+        if "payout" not in cols:
+            self.conn.execute("ALTER TABLE results ADD COLUMN payout REAL")
+            self.conn.commit()
         self.clients = clients            # venue name -> ExchangeClient (public reads)
         self.sports = tuple(sports)
         self.interval = interval
@@ -120,12 +130,21 @@ class Recorder:
             except Exception as exc:
                 log.debug("resolution failed %s %s: %s", r["venue"], r["market_id"], exc)
                 continue
+            payout = None
             if res is None:
-                continue
+                payout_of = getattr(client, "get_payout", None)
+                try:
+                    payout = payout_of(r["market_id"]) if payout_of is not None else None
+                except Exception as exc:
+                    log.debug("payout failed %s %s: %s", r["venue"], r["market_id"], exc)
+                    continue
+                if payout is None:
+                    continue                   # still unsettled: ask again next pass
             with self._lock:
                 self.conn.execute(
-                    "INSERT OR REPLACE INTO results (venue, market_id, settle, settled_ts) VALUES (?,?,?,?)",
-                    (r["venue"], r["market_id"], int(bool(res)), now))
+                    "INSERT OR REPLACE INTO results (venue, market_id, settle, settled_ts, payout)"
+                    " VALUES (?,?,?,?,?)",
+                    (r["venue"], r["market_id"], None if res is None else int(bool(res)), now, payout))
             n += 1
         with self._lock:
             self.conn.commit()
@@ -158,7 +177,8 @@ def observations(conn) -> list[dict]:
     rows = conn.execute(
         "SELECT s.venue, s.market_id, s.sport, s.start_ts, s.ts, s.bid, s.ask, r.settle"
         " FROM snapshots s JOIN results r ON r.venue = s.venue AND r.market_id = s.market_id"
-        " WHERE s.start_ts IS NOT NULL AND s.bid IS NOT NULL AND s.ask IS NOT NULL").fetchall()
+        " WHERE s.start_ts IS NOT NULL AND s.bid IS NOT NULL AND s.ask IS NOT NULL"
+        " AND r.settle IS NOT NULL").fetchall()
     best: dict[tuple, dict] = {}
     for r in rows:
         d = dict(r)
@@ -202,6 +222,12 @@ def forward_test(conn, min_n: int = 150) -> dict:
              else "<.85" if d["mid"] < 0.85 else ">=.85")
         buckets[(d["venue"], d["sport"], b)].append(s - d["mid"])
     out = {"n_obs": len(obs), "cells": {}, "calibration": {}, "verdict": "PENDING"}
+    # Descriptive only: markets the venue settled with no winner, which the
+    # test does not score (see SCHEMA).
+    # A record from before the column (the report never migrates) has none.
+    if "payout" in {r[1] for r in conn.execute("PRAGMA table_info(results)")}:
+        out["no_winner_settled"] = conn.execute(
+            "SELECT COUNT(*) FROM results WHERE settle IS NULL AND payout IS NOT NULL").fetchone()[0]
     for key, xs in cells.items():
         n, mu, t = _stats(xs)
         out["cells"]["/".join(key)] = {"n": n, "mean_cents": round(mu * 100, 2), "t": round(t, 2)}

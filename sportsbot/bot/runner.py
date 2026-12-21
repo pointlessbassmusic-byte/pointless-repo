@@ -599,18 +599,25 @@ class Runner:
             except Exception:
                 log.exception("resolution check failed for %s", market_id)
                 continue
-            void = False
+            yes_payout = None
             if yes_won is None:
-                # No winner flag can also mean a void (50/50) resolution,
-                # which never sets one: without this the bet stays open for
-                # good and its exposure is never released (Nov 5 walkover).
+                # No winner flag can also mean a settlement with no winner:
+                # a void (50/50, the Nov 5 walkover), a tie, or a venue's
+                # "last fair market price" for a game that never started
+                # (Polymarket US). Without this the bet stays open for good
+                # and its exposure is never released.
                 try:
-                    void = bool(self.data_client.get_void(market_id))
+                    payout_of = getattr(self.data_client, "get_payout", None)
+                    if payout_of is not None:
+                        yes_payout = payout_of(market_id)
+                    elif self.data_client.get_void(market_id):
+                        yes_payout = VOID_PAYOUT
                 except Exception:
                     log.exception("void check failed for %s", market_id)
                     continue
-                if not void:
+                if yes_payout is None or not (0.0 <= yes_payout <= 1.0):
                     continue
+            void = yes_payout is not None
             # Partial early closes banked proceeds and shrank the venue
             # position; settlement pays only the remainder.
             side_sizes: dict[str, float] = {}
@@ -625,7 +632,10 @@ class Runner:
                 bank = banks[b["side"]]
                 frac_remaining = max(0.0, total - bank["closed"]) / total
                 bank_share = bank["proceeds"] * b["size"] / total
-                per_share = VOID_PAYOUT if void else (1.0 if side_won else 0.0)
+                if void:
+                    per_share = yes_payout if b["side"] == "yes" else 1.0 - yes_payout
+                else:
+                    per_share = 1.0 if side_won else 0.0
                 payout = b["size"] * frac_remaining * per_share
                 pnl = round(bank_share + payout - b["stake"], 2)
                 # The close is the last book seen AFTER this entry. The quote
@@ -649,8 +659,9 @@ class Runner:
                 if bank["closed"]:
                     self.store.set_kv(f"partial_close:{market_id}:{s}", None)
             if void:
-                self.executor.settle_paper_void(market_id)
-                log.info("settled %s: VOID, %.2f a share (%d bets)", market_id, VOID_PAYOUT, len(bets))
+                self.executor.settle_paper_void(market_id, yes_payout)
+                log.info("settled %s: no winner, YES pays %.2f a share (%d bets)",
+                         market_id, yes_payout, len(bets))
             else:
                 self.executor.settle_paper(market_id, yes_won)
                 log.info("settled %s: yes_won=%s (%d bets)", market_id, yes_won, len(bets))

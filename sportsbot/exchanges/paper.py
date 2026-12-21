@@ -85,6 +85,12 @@ class PaperExchange(ExchangeClient):
             return False
         return bool(self.data_client.get_void(market_id))
 
+    def get_payout(self, market_id: str) -> Optional[float]:
+        fn = getattr(self.data_client, "get_payout", None)
+        if fn is None:                       # no venue, or one that only knows voids
+            return super().get_payout(market_id)
+        return fn(market_id)
+
     # --- simulated execution -------------------------------------------
     def place_order(self, order: Order, quote: Optional[MarketQuote] = None,
                     market: Optional[MarketInfo] = None,

@@ -200,3 +200,58 @@ class TestVoidSettlement:
         before = runner.data_client.balance
         runner._settle_resolved()
         assert runner.data_client.balance == pytest.approx(before + 50.0)
+
+
+class TestNoWinnerSettlement:
+    """Polymarket US pays a market with no winner at a price of its own: an
+    NFL tie at 0.50, a game that never starts (or is rescheduled past 48 h)
+    at its "last fair market price" (WTA walkovers settled 0.56-0.75 in
+    Oct-Nov 2026). Its client had no void answer, so such a bet stayed open
+    for good: exposure never released, PnL never booked. Book it at the
+    venue's payout, like a void (outcome NULL: no win/lose observation)."""
+
+    def _runner(self, tmp_path, settlement):
+        import httpx
+
+        from sportsbot.bot.runner import Runner
+        from sportsbot.exchanges.polymarket_us import PolymarketUSClient
+
+        class _Http:
+            def get(self, url, params=None, headers=None):
+                req = httpx.Request("GET", url)
+                if url.endswith("/m1/settlement"):
+                    return httpx.Response(200, json={"slug": "m1", "settlement": settlement}, request=req)
+                if url.endswith("/market/slug/m1"):
+                    return httpx.Response(200, json={"market": {"status": "MARKET_STATUS_RESOLVED"}},
+                                          request=req)
+                return httpx.Response(404, json={"code": 5}, request=req)
+
+        runner = Runner.__new__(Runner)
+        runner.store = Store(str(tmp_path / "t.sqlite"))
+        runner.data_client = PaperExchange(
+            data_client=PolymarketUSClient(key_id="", secret_key="", http=_Http()),
+            starting_balance=1000.0)
+        runner.executor = Executor(runner.data_client, runner.store)
+        return runner
+
+    def test_last_fair_price_settlement_books_and_releases_exposure(self, tmp_path):
+        runner = self._runner(tmp_path, 0.56)
+        runner.executor.submit(_intent(side=Side.NO, price=0.40, size=100.0),
+                               quote=_quote(bid=0.60, ask=0.62, depth=100.0))
+        assert runner.store.exposure_by()["total"] > 0
+        before = runner.data_client.balance
+        assert runner._settle_resolved() == 1
+        assert runner.store.open_bets() == []
+        assert runner.store.exposure_by()["total"] == 0.0
+        (b,) = runner.store.settled_bets()
+        assert b["outcome"] is None and b["status"] == "closed"
+        assert b["pnl"] == pytest.approx(100 * (1 - 0.56) - b["stake"], abs=0.01)
+        assert runner.data_client.balance == pytest.approx(before + 100 * 0.44)
+
+    def test_a_decided_market_still_settles_as_a_result(self, tmp_path):
+        runner = self._runner(tmp_path, 1)
+        runner.executor.submit(_intent(side=Side.YES, price=0.50, size=100.0),
+                               quote=_quote(ask=0.50, depth=100.0))
+        assert runner._settle_resolved() == 1
+        (b,) = runner.store.settled_bets()
+        assert b["outcome"] == 1

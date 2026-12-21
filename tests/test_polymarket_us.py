@@ -143,6 +143,28 @@ def test_book_and_settlement_parsing():
     assert c.get_resolution("open-market") is None                  # 404 "Settlement not found"
 
 
+def test_a_settlement_with_no_winner_is_a_payout_not_a_result():
+    """Polymarket US settles a game that never starts (or is rescheduled past
+    48 h) at its "last fair market price" and an NFL tie at 0.50 (the markets'
+    rules text). aec-wta-laupig-katsco-2026-11-01 settled 0.56: it is neither
+    won nor lost, and get_resolution's None left it unsettled for good."""
+    resolved = {"market": {"status": "MARKET_STATUS_RESOLVED"}}
+    http = FakeHttp({"walkover/settlement": (200, {"slug": "walkover", "settlement": 0.56}),
+                     "slug/walkover": (200, resolved),
+                     "tie/settlement": (200, {"slug": "tie", "settlement": 0.5}),
+                     "slug/tie": (200, resolved),
+                     "pending/settlement": (200, {"slug": "pending", "settlement": 0.5}),
+                     "slug/pending": (200, {"market": {"status": "MARKET_STATUS_OPEN"}}),
+                     "won/settlement": (200, {"slug": "won", "settlement": 1})})
+    c = PolymarketUSClient(key_id="", secret_key="", http=http)
+    assert c.get_resolution("walkover") is None
+    assert c.get_payout("walkover") == pytest.approx(0.56)
+    assert c.get_payout("tie") == pytest.approx(0.5)
+    assert c.get_payout("pending") is None                    # market not resolved: keep it open
+    assert c.get_payout("won") is None and c.get_resolution("won") is True   # decided: a result
+    assert c.get_payout("open-market") is None                                # 404: unsettled
+
+
 def test_bbo_reads_the_running_trade_counter_and_last_print():
     bbo = {"marketData": {"marketSlug": "aec-nhl-nj-det", "currentPx": {"value": "0.4950"},
                           "lastTradePx": {"value": "0.4900", "currency": "USD"},

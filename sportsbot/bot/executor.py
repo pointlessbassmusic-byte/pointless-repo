@@ -583,7 +583,7 @@ class Executor:
             return self.exchange.settle(market_id, yes_won)
         return 0.0
 
-    def settle_paper_void(self, market_id: str) -> float:
+    def settle_paper_void(self, market_id: str, yes_payout: float = VOID_PAYOUT) -> float:
         if isinstance(self.exchange, PaperExchange):
-            return self.exchange.settle_payout(market_id, VOID_PAYOUT)
+            return self.exchange.settle_payout(market_id, yes_payout)
         return 0.0
