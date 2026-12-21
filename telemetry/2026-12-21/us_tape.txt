@@ -1,9 +1,9 @@
 {
-    'prints': 26423,
+    'prints': 27456,
     'slugs_with_prints': 27,
     'slugs_subscribed': 28,
     'sessions': 2,
-    'last_seen': 1797824081.903722,
+    'last_seen': 1797824261.0419288,
     'alive': True
 }
 {
@@ -11,11 +11,11 @@
     'trade_samples': 50,
     'parsed': 50,
     'frame': {
-        'agree': 18,
+        'agree': 17,
         'flipped': 0,
         'other_trade': 3,
         'not_covered': 5,
-        'near_half': 1
+        'near_half': 2
     },
     'slugs_checked': 27,
     'problems': ['unknown taker intents: ORDER_INTENT_UNDEFINED']
