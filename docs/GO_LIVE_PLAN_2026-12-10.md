@@ -243,3 +243,82 @@ a safeguard.
 held, before any review. After any restore, list the units before
 anything else (`systemctl list-units 'sportsbot*'`); `services.txt` in
 the telemetry now lists them too.
+
+## Checkpoint, 2026-12-20: the window closed without live orders
+
+Read on 2026-12-21 at 01:33Z from a fresh telemetry export. The day-10
+check-in was due at 20:30Z on Dec 20 and ran five hours late, after the
+session's worker restarted. Nothing is backfilled.
+
+**State.**
+- **Not live.** The maker book has posted 0 orders. The kill switch is
+  clear.
+- **No US tape yet.** The box reports `no tape at
+  /opt/sportsbot/data/us_tape.sqlite`.
+- **Units.** Exactly the nine data and paper units are running: board,
+  boardserve, booklines, freshwatch, lip, prematch, queuelog, sim and
+  weather-snapshot. There is no `sportsbot-ustape`, no `sportsbot`, and
+  no leftover unit.
+- **Code.** The server is at 181ec71 and the daily update ran OK at
+  14:17Z.
+- **Merges since then.** Main has since merged #149 (Kalshi fee
+  multipliers by date) and #153 (BoC rate reference). Neither touches the
+  Polymarket US path. The daily update deploys them, and no live pin
+  exists yet to invalidate.
+
+**Why.** The operator's steps from day 1 on are outstanding:
+1. A Polymarket US API key and a funded dedicated account.
+2. The maximum loss, stated in the operator's own words.
+3. `bash deploy/keys.sh` with venue `polymarket_us`.
+4. An hour of games on the US tape, then `us-tape --verify` ending `OK`.
+5. The kill-switch drill and a doctor run with no FAIL.
+6. `bash deploy/golive.sh`, typing `LIVE`, then the first-order hand check.
+
+None of these is a code blocker. Nothing failed, so nothing is promoted
+or demoted, and no stop rule applies because no order was sent. The
+research ledger gets no row, because no test ran and there is nothing to
+grade.
+
+**Done in the window.**
+- This plan (PRs #140–#144).
+- The `data/KILL_SWITCH` file is a real halt, read every cycle (#141).
+- Live trading requires `golive.sh`'s commit pin, `SPORTSBOT_LIVE_COMMIT`
+  (#142). Without it a live unit trades paper and alerts `LIVE REFUSED`.
+- `keys.sh` asks for the venue and writes it into the config.
+- The daily update deploys only green main (#146).
+- The queue window decision, option (a) (#145), and its verdict:
+  Result 29, PASS as printed (#150). The PASS is a proposal only and is
+  not adopted before live.
+- Per-host HTTP status counts in telemetry (#152).
+- An API smoke test on 8e22dc9 (Dec 16).
+- Kalshi accepts Ed25519 keys (#134, another session). The pin above,
+  not a key-type accident, keeps a leftover unit from trading.
+
+**Box traffic over 24 h.**
+- All Polymarket hosts returned only 200s:
+  - US gateway: 97,000 from queuelog and 14,005 from prematch;
+  - CLOB: 48,330;
+  - data-api: 4,554;
+  - Gamma: 449.
+- Kalshi returned 429s at:
+  - 0.5% for queuelog (252 of 51,951);
+  - 4.7% for prematch (100 of 2,116).
+- Prematch skips a throttled read and retries it on the next pass, so its
+  429s cost samples, not correctness. Watch the 4.7%. If it persists, it
+  means the two recorders share Kalshi's per-IP token budget (measured
+  Dec 16: a 600-token limit, 50 tokens per `/markets/trades` call).
+
+**Caveat from a peer session, checked here.** The "Polymarket's book
+follows Kalshi's" result (t 5.3, the reinstated maker experiment) was
+measured on the international CLOB: `twobook.py` reads it through
+`PolymarketClient`. The only Polymarket US measurement is
+`docs/PMUS_KALSHI_RESULT_2026-10-14.md`, from a quiet pre-game hour. It
+found each book closing 1–2% of the gap over 3 minutes. The follow is
+venue- and session-specific. It supports nothing on Polymarket US until a
+test there in active sessions shows it. This does not affect the touch
+test, which takes no Kalshi input.
+
+**Next.** The steps are unchanged and the date slips with no new
+deadline. The limits stay at $1 per order, $4 per market and $30 at risk.
+The test still runs to 200 fills or 30 days from its first order, and the
+day-10 rules above apply counting from that first order.
