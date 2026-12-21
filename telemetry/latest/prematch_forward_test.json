@@ -47,5 +47,6 @@
    "diff_cents": 8.1
   }
  },
- "verdict": "PENDING"
+ "verdict": "PENDING",
+ "no_winner_settled": 45
 }

@@ -1,1 +1,23 @@
-no tape at /opt/sportsbot/data/us_tape.sqlite
+{
+    'prints': 26423,
+    'slugs_with_prints': 27,
+    'slugs_subscribed': 28,
+    'sessions': 2,
+    'last_seen': 1797824081.903722,
+    'alive': True
+}
+{
+    'ok': False,
+    'trade_samples': 50,
+    'parsed': 50,
+    'frame': {
+        'agree': 18,
+        'flipped': 0,
+        'other_trade': 3,
+        'not_covered': 5,
+        'near_half': 1
+    },
+    'slugs_checked': 27,
+    'problems': ['unknown taker intents: ORDER_INTENT_UNDEFINED']
+}
+us-tape verify: CHECK — unknown taker intents: ORDER_INTENT_UNDEFINED
