@@ -1,23 +1,24 @@
 {
-    'prints': 27456,
+    'prints': 28831,
     'slugs_with_prints': 27,
     'slugs_subscribed': 28,
     'sessions': 2,
-    'last_seen': 1797824261.0419288,
+    'last_seen': 1797824426.2569182,
     'alive': True
 }
 {
-    'ok': False,
+    'ok': True,
     'trade_samples': 50,
     'parsed': 50,
+    'no_side': 8,
     'frame': {
-        'agree': 17,
+        'agree': 16,
         'flipped': 0,
-        'other_trade': 3,
+        'other_trade': 4,
         'not_covered': 5,
         'near_half': 2
     },
     'slugs_checked': 27,
-    'problems': ['unknown taker intents: ORDER_INTENT_UNDEFINED']
+    'problems': []
 }
-us-tape verify: CHECK — unknown taker intents: ORDER_INTENT_UNDEFINED
+us-tape verify: OK
