@@ -276,3 +276,29 @@ def test_trade_side_reads_the_new_field_and_falls_back_to_the_deprecated_one():
     assert trade_taker_side({"taker_side": "NO"}) == "no"
     assert trade_taker_side({"taker_outcome_side": "no"}) == "no"       # once taker_side is gone
     assert trade_taker_side({}) is None
+
+
+def test_a_scalar_settlement_is_a_payout_not_a_result():
+    """Kalshi settles a market with no yes/no winner as result "scalar" with
+    settlement_value_dollars: an NFL tie (KXNFLGAME-26DEC20BALPIT, 0.50) and
+    tennis walkovers at a fair price (5-10% of settled ATP/WTA markets). The
+    client answered None and had no payout, so the bet stayed open for good."""
+    markets = {
+        "TIE": {"status": "finalized", "result": "scalar", "settlement_value_dollars": "0.5000"},
+        "WO": {"status": "finalized", "result": "scalar", "settlement_value_dollars": "0.3400"},
+        "WON": {"status": "finalized", "result": "yes", "settlement_value_dollars": "1.0000"},
+        "OPEN": {"status": "active", "result": "", "settlement_value_dollars": None},
+        "BAD": {"status": "finalized", "result": "scalar", "settlement_value_dollars": None},
+    }
+
+    class C(KalshiClient):
+        def _request_once(self, method, path, **kw):
+            return {"market": markets[path.rsplit("/", 1)[-1]]}
+
+    c = C(env="prod")
+    assert c.get_resolution("TIE") is None
+    assert c.get_payout("TIE") == pytest.approx(0.5)
+    assert c.get_payout("WO") == pytest.approx(0.34)
+    assert c.get_payout("WON") is None and c.get_resolution("WON") is True
+    assert c.get_payout("OPEN") is None
+    assert c.get_payout("BAD") is None                     # unreadable: the bet stays open

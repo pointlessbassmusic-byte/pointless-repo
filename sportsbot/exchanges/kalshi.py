@@ -733,7 +733,29 @@ class KalshiClient(ExchangeClient):
             return True
         if result == "no":
             return False
-        return None
+        return None                          # e.g. "scalar": see get_payout
+
+    def get_payout(self, market_id: str) -> Optional[float]:
+        """A settlement with no yes/no winner: Kalshi marks it result "scalar"
+        and pays `settlement_value_dollars` a YES contract. Measured
+        2026-12-21: an NFL tie (KXNFLGAME-26DEC20BALPIT, 0.50) and tennis
+        walkovers at a fair price (KXATPMATCH 34 of 684 settled markets,
+        KXWTAMATCH 70 of 736, 0.16-0.84). Anything unreadable stays None,
+        so the bet stays open."""
+        try:
+            data = self._request("GET", f"{API_ROOT}/markets/{market_id}")
+        except httpx.HTTPError:
+            return None
+        m = data.get("market", data)
+        if m.get("status") not in ("settled", "finalized", "determined"):
+            return None
+        if (m.get("result") or "").lower() != "scalar":
+            return None
+        try:
+            v = float(m.get("settlement_value_dollars"))
+        except (TypeError, ValueError):
+            return None
+        return v if 0.0 <= v <= 1.0 else None
 
     # ------------------------------------------------------------------
     # Trading (Create Order V2)
