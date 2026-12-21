@@ -557,6 +557,9 @@ Pipeline per cycle:
       source for ECB, BoJ, RBNZ or the Fed; the Montreal Exchange page, like the BoE's, is
       read with a browser-like User-Agent on the owner's decision of 2026-12-16). Data only, no gate, not
       part of the registered bar; rows fired before this date keep the columns empty.
+      2026-12-21: both recorders store the firing venue's bid and spread at the fire and
+      report narrow (< 5c) and wide books apart. Data only, no filter, not part of the bar;
+      earlier rows are reported as "not recorded".
       **2026-12-10, first rows of the registered sample**
       (`docs/FED_G10_FORWARD_PREREG_2026-12-10.md`), all two_venue at 7.0 days: ECB Dec 17
       hike-25, Kalshi ask 0.99 / Polymarket ask 0.993 (+0.9% / +0.7% if it pays); BoE Dec 17

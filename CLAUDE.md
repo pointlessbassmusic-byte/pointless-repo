@@ -402,6 +402,9 @@ the outcome and fabricates longshot edge.
   one-month CORRA futures, ASX cash-rate futures; `none` for ECB, BoJ and
   RBNZ, `failed` on a bad read). A column for a later test: it gates nothing,
   and it is never backfilled or updated, since a later read knows the decision.
+  From 2026-12-21 both recorders also store the firing venue's best bid and
+  spread at the fire (`bid`, `book_spread`); the reports score books under
+  5c and 5c or wider apart. Same status: a column, not a filter.
 - The Fed trade is short volatility: a surprise costs the stake, and one
   loss erases ~40 wins. Zero losses in 18 meetings bounds the surprise rate
   at ~16% (rule of three), six times the 2.4% breakeven, so the sample does

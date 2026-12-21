@@ -38,7 +38,9 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .fed_watch import FedSignal, FedWatcher, restore_csv, state_lines
+from .fed_watch import (
+    BOOK_COLUMNS, FedSignal, FedWatcher, add_columns, book_split, restore_csv, state_lines,
+)
 from .feeds import BinaryMarket
 
 log = logging.getLogger(__name__)
@@ -77,6 +79,8 @@ CREATE TABLE IF NOT EXISTS cb_signals (
     ref_rate REAL,                  --   recorded before 2026-12-16
     ref_as_of TEXT,
     ref_read_at TEXT,
+    bid REAL,                       -- the firing venue's best bid at the fire and ask - bid
+    book_spread REAL,               --   (fed_watch.BOOK_COLUMNS); empty before 2026-12-21
     UNIQUE (bank, meeting, bucket, platform)
 );
 """
@@ -157,10 +161,7 @@ def evaluate(watcher: FedWatcher, markets: list[BinaryMarket],
 
 def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
-    have = {r[1] for r in conn.execute("PRAGMA table_info(cb_signals)")}
-    for col, kind in REF_COLUMNS.items():
-        if col not in have:
-            conn.execute(f"ALTER TABLE cb_signals ADD COLUMN {col} {kind}")
+    add_columns(conn, "cb_signals", {**REF_COLUMNS, **BOOK_COLUMNS})
     conn.commit()
 
 
@@ -177,10 +178,10 @@ def record(conn: sqlite3.Connection, signals: list[FedSignal], ref_reader=None) 
         gate = "two_venue" if s.other_mid is not None else "single_venue"
         cur = conn.execute(
             "INSERT OR IGNORE INTO cb_signals (detected_at, bank, meeting, bucket, platform,"
-            " market_id, kalshi_ticker, gate, ask, other_mid, lead_days, net_return, stake_usd)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " market_id, kalshi_ticker, gate, ask, other_mid, lead_days, net_return, stake_usd,"
+            " bid, book_spread) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (s.detected_at, bank, ym, s.bucket, s.platform, s.market_id, s.kalshi_ticker, gate,
-             s.ask, s.other_mid, s.lead_days, s.net_return, s.stake_usd))
+             s.ask, s.other_mid, s.lead_days, s.net_return, s.stake_usd, s.bid, s.book_spread))
         if cur.rowcount:
             n += 1
             if ref_reader is not None:
@@ -264,7 +265,7 @@ def scorecard(conn: sqlite3.Connection, gate: str) -> dict:
 
 EXPORT_FIELDS = ["detected_at", "bank", "meeting", "bucket", "platform", "market_id",
                  "kalshi_ticker", "gate", "ask", "other_mid", "lead_days", "net_return",
-                 "stake_usd", "result", "settled_at", *REF_COLUMNS]
+                 "stake_usd", "result", "settled_at", *REF_COLUMNS, *BOOK_COLUMNS]
 
 
 def export_csv(conn: sqlite3.Connection, path: Path) -> int:
@@ -354,6 +355,7 @@ def main() -> None:
         print(f"\nrecord ({gate}): fired {r['fired']}, settled {r['settled']}, paid {r['paid']}, "
               f"mean net return {r['mean_net_return']:+.2%}, breakeven surprise rate "
               f"{r['breakeven_surprise']:.2%}, surprise-rate upper bound {bound}")
+        print("\n".join(book_split(conn, "cb_signals", "gate = ?", (gate,))))
 
 
 if __name__ == "__main__":
