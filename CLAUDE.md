@@ -363,6 +363,23 @@ the outcome and fabricates longshot edge.
   the book's 0.087 at close - 2 h and its taker side loses 6c per contract
   (t -4.9). The crowd prices tomorrow's print from live pump prices; a
   once-a-day published number does not lead it.
+- Three more weekly data-release ladders failed on 2026-12-21. All were
+  pre-registered, tested at the ask net of fees, and recorded in the
+  ledger. The ninth to eleventh non-members:
+  - **Mortgage rates** (FRM / KX30YMORTW vs Optimal Blue's daily index):
+    149 events, book Brier 0.133 vs model 0.174, taker t 1.2, later half
+    negative.
+  - **TSA check-ins** (TSAW vs the published days plus a forecast of the
+    rest): 201 weeks, Brier 0.098 vs 0.142, taker −2.9c (t −1.55).
+  - **Weekly gas** (KXAAAGASW vs AAA daily): 38 events, Brier 0.122 vs
+    0.221, taker −2.6c.
+
+  The pattern holds: a free number the crowd can read itself, partial sums
+  included, is already in the price. Every reference that cleared the bar
+  was a deep market on the identical event. Conviction sizing is ruled out
+  too: across every model-vs-price source, return does not rise with the
+  gap, and on DraftKings vs Polymarket US it falls
+  (`docs/EDGE_BUCKETS_2026-12-21.md`).
 - Favorites in news and geopolitics markets are overpriced (-10% to -37%
   with real losses). Do not buy certainty there.
 - In-house models lose to the price too. sportsbot's MLB Elo, walk-forward on
@@ -535,6 +552,17 @@ python -m src.cb_watch --report    # arb-scanner: the same rule for the six othe
   (so the in-play latency studies) and polymarket-edge's `cb_study` / `calibration_study` /
   `crypto_study`. Still v1 and failing until ported: `wallet_review`, `wallet_scan`,
   `fresh_wallet`, `updown_maker` and the `research/` scripts.
+- Polymarket's CLOB `/prices-history` is retired too (`410 Gone`, found
+  2026-12-21). The replacement is `data-api.polymarket.com/v2/prices-history`:
+  `token_id` plus `start`/`end`, `interval` or `as_of`; `market` is
+  rejected. It downsamples old history: a game four months back returns
+  only 3-hour (`as_of`) or 12-hour (`interval=max`) buckets, and minute
+  buckets come back empty. Past pre-start prices at minute resolution are
+  gone. `espn-lines`, `backtest/polymarket_market.py`, `wallet_review`,
+  `fresh_wallet` and polymarket-edge's `calibration_study` cannot be re-run
+  as built. The forward recorders (prematch, book-lines, queue-log,
+  us-tape) are now the only fine-grained Polymarket price record, so never
+  let them lapse (`docs/EDGE_BUCKETS_2026-12-21.md`).
 - Polymarket's `closedTime` on sports markets is resolution time, not kickoff:
   on tennis it trails `gameStartTime` by a median 14h (p90 21h). Anchor
   every pre-match measurement on `gameStartTime`, skip markets whose start
