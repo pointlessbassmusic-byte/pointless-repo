@@ -1,3 +1,3 @@
-server HEAD:  4e4880a3dfdcba5baa14802d4a873d8c08166685 2026-12-20T22:22:46-07:00 Merge pull request #159 from pointlessbassmusic-byte/claude/optimize-chats-to-code-qvrxca
-origin/main:  4e4880a3dfdcba5baa14802d4a873d8c08166685
+server HEAD:  ffae780aeffcd28e5b3be4a23b7664a008442a3a 2026-12-21T05:31:16+00:00 .gitignore: never commit a copy of .env (golive.sh's .env.bak.<epoch>) (#160)
+origin/main:  ffae780aeffcd28e5b3be4a23b7664a008442a3a
 local changes (block the ff-only pull if a merged commit touches them):
