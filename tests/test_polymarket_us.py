@@ -240,6 +240,50 @@ def test_cancel_uses_the_remembered_slug_or_looks_it_up():
     assert PolymarketUSClient(key_id="", secret_key="", http=FakeHttp()).cancel_order("ord-1") is False
 
 
+def test_get_order_reads_the_final_fill():
+    http = FakeHttp({"/v1/order/ord-5": (200, {"order": {
+        "id": "ord-5", "marketSlug": "aec-x", "intent": "ORDER_INTENT_BUY_SHORT",
+        "price": {"value": "0.5800"}, "quantity": 2.38, "cumQuantity": 2.38,
+        "state": "ORDER_STATE_FILLED"}}),
+        "/v1/order/ord-6": (200, {})})
+    c = PolymarketUSClient(key_id="k", secret_key=SECRET, http=http)
+    o = c.get_order("ord-5")
+    assert o.status == OrderStatus.FILLED and o.filled == pytest.approx(2.38)
+    assert o.side == Side.NO and o.price == pytest.approx(0.42)
+    assert http.gets[-1][2].get("X-PM-Signature")                  # authenticated
+    assert c.get_order("ord-6") is None                            # no order in the answer
+    with pytest.raises(httpx.HTTPStatusError):                     # a failed read is not "no fill"
+        c.get_order("ord-404")
+    assert PolymarketUSClient(key_id="", secret_key="", http=FakeHttp()).get_order("ord-5") is None
+
+
+def test_executor_books_a_fill_that_left_the_polymarket_us_book(tmp_path):
+    """Until 2026-12-21 the client had no get_order, so a resting order that
+    filled between cycles was persisted as cancelled with no bet booked."""
+    from sportsbot.bot.executor import Executor
+    from sportsbot.core.types import BetIntent
+    from sportsbot.data.store import Store
+
+    http = FakeHttp(post_body={"id": "ord-7", "executions": []}, routes={
+        "/v1/orders/open": (200, {"orders": []}),
+        "/v1/order/ord-7": (200, {"order": {
+            "id": "ord-7", "marketSlug": "aec-nhl-a-b", "intent": "ORDER_INTENT_BUY_LONG",
+            "price": {"value": "0.5700"}, "quantity": 1.75, "cumQuantity": 1.75,
+            "state": "ORDER_STATE_FILLED"}})})
+    store = Store(str(tmp_path / "s.sqlite"))
+    ex = Executor(PolymarketUSClient(key_id="k", secret_key=SECRET, http=http), store, mode="live")
+    market = MarketInfo(exchange=Exchange.POLYMARKET_US, market_id="aec-nhl-a-b", question="A vs B",
+                        slug="aec-nhl-a-b", sport=Sport.HOCKEY, home="A", away="B",
+                        start_time=datetime.now(timezone.utc) + timedelta(hours=6))
+    ex.submit(BetIntent(intent_id="i7", market=market, side=Side.YES, prob=0.575, price=0.57,
+                        size=1.75, edge=0.005, kelly_fraction=0.0, reason="touch join", maker=True))
+    assert store.open_orders_rows()                               # resting
+    ex.reconcile_open_orders()                                    # gone from /orders/open
+    bets = store.open_bets(mode="live")
+    assert len(bets) == 1 and bets[0]["size"] == pytest.approx(1.75) and bets[0]["stake"] == 1.0
+    assert store.open_orders_rows() == []
+
+
 def test_venue_orders_and_positions_map_to_engine_terms():
     o = PolymarketUSClient.order_from_venue({"id": "a", "marketSlug": "aec-x", "intent": "ORDER_INTENT_BUY_SHORT",
                                              "price": {"value": "0.4700"}, "quantity": 2, "cumQuantity": 1,

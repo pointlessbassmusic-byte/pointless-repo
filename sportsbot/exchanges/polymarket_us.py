@@ -522,6 +522,23 @@ class PolymarketUSClient(ExchangeClient):
             raw={"venue": o},
         )
 
+    def get_order(self, order_id: str) -> Optional[Order]:
+        """One order's final state (`GET /v1/order/{id}`). The executor asks for
+        it once an order has left `/v1/orders/open`: without it a resting order
+        that filled between cycles was booked as cancelled with no fill (every
+        live order until 2026-12-21). A failed read raises, so the executor
+        retries instead of guessing; an answer with no order id is None."""
+        if not self.has_credentials or not order_id:
+            return None
+        detail = self._get(f"/v1/order/{order_id}", auth=True) or {}
+        o = detail.get("order") if isinstance(detail.get("order"), dict) else detail
+        if not o.get("id"):
+            return None
+        order = self.order_from_venue(o)
+        if order.market_id:
+            self._slug_by_order[order.order_id] = order.market_id
+        return order
+
     def get_open_orders(self) -> list[Order]:
         if not self.has_credentials:
             return []
