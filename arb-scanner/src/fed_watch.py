@@ -54,9 +54,41 @@ CREATE TABLE IF NOT EXISTS fed_signals (
     stake_usd REAL NOT NULL,
     result TEXT,                    -- yes | no once settled
     settled_at TEXT,
+    bid REAL,                       -- the firing venue's best bid AT THE FIRE, and
+    book_spread REAL,               --   ask - bid; empty on rows before 2026-12-21
     UNIQUE (meeting, bucket, platform)
 );
 """
+# Book quality at the fire, a column for a later test (it gates nothing). A fire
+# already needs both a bid and an ask, so every row is two-sided; "narrow" is a
+# spread under NARROW_SPREAD. Written once at the insert, never backfilled:
+# a later book is not the book the rule saw.
+BOOK_COLUMNS = {"bid": "REAL", "book_spread": "REAL"}
+NARROW_SPREAD = 0.05
+
+
+def add_columns(conn: sqlite3.Connection, table: str, columns: dict[str, str]) -> None:
+    have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+    for col, kind in columns.items():
+        if col not in have:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {kind}")
+
+
+def book_split(conn: sqlite3.Connection, table: str, where: str = "1=1",
+               args: tuple = ()) -> list[str]:
+    """Report lines scoring narrow and wide books apart; rows from before the
+    column are counted on their own line and never assigned to either."""
+    lines = []
+    for label, cond in ((f"narrow (< {NARROW_SPREAD * 100:.0f}c)", f"book_spread < {NARROW_SPREAD}"),
+                        (f"wide (>= {NARROW_SPREAD * 100:.0f}c)", f"book_spread >= {NARROW_SPREAD}"),
+                        ("not recorded", "book_spread IS NULL")):
+        fired, settled, paid = conn.execute(
+            f"SELECT COUNT(*), COALESCE(SUM(result IS NOT NULL), 0),"
+            f" COALESCE(SUM(result = 'yes'), 0) FROM {table} WHERE ({where}) AND {cond}",
+            args).fetchone()
+        lines.append(f"  book at the fire {label}: fired {fired}, settled {settled}, paid {paid},"
+                     f" lost {settled - paid}")
+    return lines
 
 _MONTHS = {m: i + 1 for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])}
@@ -132,6 +164,11 @@ class FedSignal:
     net_return: float
     stake_usd: float
     detected_at: str = ""
+    bid: float | None = None        # the firing venue's best bid at the fire
+
+    @property
+    def book_spread(self) -> float | None:
+        return None if self.bid is None else round(self.ask - self.bid, 4)
 
     def __post_init__(self):
         if not self.detected_at:
@@ -241,12 +278,14 @@ class FedWatcher:
                     ask=venue.yes_ask, other_mid=other_mid, lead_days=round(lead, 2),
                     net_return=round(self.net_return(venue.platform, venue.yes_ask, venue.fee_rate), 4),
                     stake_usd=self.stake_usd, detected_at=now.isoformat(),
+                    bid=venue.yes_bid,
                 ))
         return signals
 
 
 def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    add_columns(conn, "fed_signals", BOOK_COLUMNS)
     conn.commit()
 
 
@@ -258,10 +297,10 @@ def record(conn: sqlite3.Connection, signals: list[FedSignal]) -> int:
     for s in signals:
         cur = conn.execute(
             "INSERT OR IGNORE INTO fed_signals (detected_at, meeting, bucket, platform,"
-            " market_id, kalshi_ticker, ask, other_mid, lead_days, net_return, stake_usd)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            " market_id, kalshi_ticker, ask, other_mid, lead_days, net_return, stake_usd,"
+            " bid, book_spread) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (s.detected_at, s.meeting, s.bucket, s.platform, s.market_id, s.kalshi_ticker,
-             s.ask, s.other_mid, s.lead_days, s.net_return, s.stake_usd))
+             s.ask, s.other_mid, s.lead_days, s.net_return, s.stake_usd, s.bid, s.book_spread))
         if cur.rowcount:
             n += 1
             log.info("FED rule fired: %s %s YES@%.3f on %s (other venue %.2f, %.1fd out, "
@@ -345,7 +384,7 @@ def state_lines(markets: list[BinaryMarket], now: datetime | None = None,
 
 EXPORT_FIELDS = ["detected_at", "meeting", "bucket", "platform", "market_id", "kalshi_ticker",
                  "ask", "other_mid", "lead_days", "net_return", "stake_usd", "result",
-                 "settled_at"]
+                 "settled_at", *BOOK_COLUMNS]
 
 
 def export_csv(conn: sqlite3.Connection, path: Path) -> int:
@@ -421,6 +460,7 @@ def main() -> None:
           f"mean net return {rec.mean_net_return:+.2%}, breakeven surprise rate "
           f"{rec.breakeven_surprise:.2%}, surprise-rate upper bound "
           f"{'n/a' if rec.surprise_upper95 is None else f'{rec.surprise_upper95:.1%}'}")
+    print("\n".join(book_split(conn, "fed_signals")))
     for row in conn.execute(
             "SELECT detected_at, meeting, bucket, platform, ask, other_mid, lead_days,"
             " net_return, result FROM fed_signals ORDER BY meeting, bucket, platform"):

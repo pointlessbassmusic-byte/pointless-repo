@@ -172,3 +172,39 @@ def test_a_fresh_sandbox_restores_the_committed_record_and_never_refires_it(tmp_
     assert fresh.execute("SELECT MIN(ask) FROM cb_signals").fetchone()[0] == 0.92
     # a table that already has rows is never re-seeded
     assert restore_csv(fresh, out, "cb_signals", EXPORT_FIELDS) == 0
+
+
+def test_the_book_at_the_fire_is_recorded_once_and_scored_apart(tmp_path):
+    """Mandel's book-quality column (2026-12-21): the firing venue's bid and
+    spread, written at the insert only. A later, tighter book never rewrites
+    it; rows from before the column are reported apart, never as narrow."""
+    from src.cb_watch import ensure_schema
+    from src.fed_watch import book_split, restore_csv
+
+    conn = sqlite3.connect(":memory:")
+    w = FedWatcher({})
+    wide = evaluate(w, [k("KXCBDECISIONENGLAND-26NOV05-H25", 0.84, 0.92),      # 8c wide
+                        p(BOE_HIKE, 0.92, 0.93, BOE_P_END)], now=NOW)            # 1c
+    assert record(conn, wide) == 2
+    rows = dict(conn.execute("SELECT platform, book_spread FROM cb_signals"))
+    assert rows == {"kalshi": 0.08, "polymarket": 0.01}
+    later = evaluate(w, [k("KXCBDECISIONENGLAND-26NOV05-H25", 0.97, 0.98),
+                         p(BOE_HIKE, 0.97, 0.98, BOE_P_END)], now=NOW + timedelta(days=1))
+    assert record(conn, later) == 0
+    assert dict(conn.execute("SELECT platform, bid FROM cb_signals")) == {
+        "kalshi": 0.84, "polymarket": 0.92}
+    settle(conn, {"KXCBDECISIONENGLAND-26NOV05-H25": "no"})
+    conn.execute("INSERT INTO cb_signals (detected_at, bank, meeting, bucket, platform, market_id,"
+                 " gate, ask, lead_days, net_return, stake_usd, result) VALUES"
+                 " ('2026-10-01', 'ecb', '2026-10', 'hold', 'kalshi', 'T', 'two_venue', 0.97, 3,"
+                 " 0.03, 25, 'yes')")                         # a row from before the column
+    lines = book_split(conn, "cb_signals", "gate = ?", ("two_venue",))
+    assert "narrow (< 5c): fired 1, settled 1, paid 0, lost 1" in lines[0]
+    assert "wide (>= 5c): fired 1, settled 1, paid 0, lost 1" in lines[1]
+    assert "not recorded: fired 1, settled 1, paid 1, lost 0" in lines[2]
+    out = tmp_path / "cb.csv"
+    export_csv(conn, out)
+    fresh = sqlite3.connect(":memory:")
+    ensure_schema(fresh)
+    restore_csv(fresh, out, "cb_signals", EXPORT_FIELDS)
+    assert fresh.execute("SELECT COUNT(*) FROM cb_signals WHERE book_spread IS NULL").fetchone()[0] == 1

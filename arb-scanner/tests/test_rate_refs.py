@@ -150,7 +150,7 @@ def test_rows_from_before_the_column_stay_empty(tmp_path):
     out = tmp_path / "cb.csv"
     export_csv(old, out)
     lines = out.read_text().splitlines()
-    cut = len(rate_refs.RateRef.__dataclass_fields__)       # five reference columns
+    cut = len(rate_refs.RateRef.__dataclass_fields__) + 2   # five reference + two book columns
     out.write_text("\n".join(",".join(ln.split(",")[:-cut]) for ln in lines) + "\n")
     fresh = sqlite3.connect(":memory:")
     fresh.execute("CREATE TABLE cb_signals (id INTEGER PRIMARY KEY, detected_at TEXT NOT NULL,"
