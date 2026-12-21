@@ -41,3 +41,28 @@ inside that window); what is dropped is the days-ahead table-tennis queue
 that would have grown the database by hundreds of megabytes a month, and
 Kalshi tennis markets, whose tickers carry no start time and therefore can
 never be placed at T − 30. Kalshi's descriptive leg of this test is MLB only.
+
+## Amendment 2 (2026-12-21): matches settled with no winner are excluded
+
+**Decided by:** the operator, on 2026-12-21. The primary cell stood at
+n = 109 of the 150 the verdict needs, so the decision came before any
+verdict.
+
+Polymarket US settles a match that never starts (walkover, withdrawal,
+cancellation) at "the last fair market price", or one rescheduled more
+than two days out. It is a fraction, not 1 or 0: WTA matches settled
+0.56, 0.71, 0.72 and 0.75 in Oct–Nov 2026. This document never said how
+to score such a settlement. Until PR #155 the recorder could not read
+one, so these matches were left out without anyone deciding it.
+
+**Rule:** the primary cell scores only matches decided one way or the
+other (settlement 1 or 0). Matches settled with no winner are excluded,
+which is how every observation so far was scored. The recorder still
+stores their payout (`results.payout`) and the report counts them
+(`no_winner_settled`). That count is descriptive only and is never part
+of the verdict.
+
+**Why this costs little:** a T−30 snapshot is taken before the match
+starts, so a walkover is decided by something no price at T−30 could
+know. Excluding these matches changes which matches are scored, not how
+any scored match is priced.
