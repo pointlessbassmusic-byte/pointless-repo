@@ -257,6 +257,21 @@ def test_verify_flags_a_flipped_frame_unknown_fields_and_intents(tmp_path):
     assert "ORDER_INTENT_SOMETHING_NEW" in text and "not in YES terms" in text
 
 
+def test_verify_accepts_the_enums_undefined_intent_as_no_side(tmp_path):
+    """The first keyed session (2026-12-21) read `verify: CHECK — unknown taker
+    intents: ORDER_INTENT_UNDEFINED`. Its frame was confirmed (18 covered prints
+    equal the venue's last trade, 0 flipped), yet doctor FAILs a live config on
+    any verify problem, so the zero value of the venue's enum alone blocked
+    go-live. It means the venue did not say: store no side (the fill rules read
+    price only), count it, and keep failing on any genuinely new intent."""
+    und = _trade(slug="a", px="0.300", t=T, tid="1", intent="ORDER_INTENT_UNDEFINED")
+    ok = _trade(slug="b", px="0.700", t=T, tid="2")
+    res = ust.verify(_tape_with(tmp_path, [und, ok], [und, ok], covered=("a", "b")),
+                     _bbo({"a": 0.30, "b": 0.70}))
+    assert res["ok"] and res["no_side"] == 1 and res["frame"]["agree"] == 2
+    assert ust.parse_trade(und)[1].taker_side is None
+
+
 def test_verify_only_trusts_covered_prints_away_from_one_half(tmp_path):
     near = _trade(slug="c", px="0.505", t=T)
     res = ust.verify(_tape_with(tmp_path, [near], [near], covered=("c",)), _bbo({"c": 0.495}))

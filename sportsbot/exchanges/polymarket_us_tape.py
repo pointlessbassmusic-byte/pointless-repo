@@ -68,6 +68,11 @@ TAKER_SIDE = {
     "ORDER_INTENT_BUY_LONG": "yes", "ORDER_INTENT_SELL_SHORT": "yes",
     "ORDER_INTENT_SELL_LONG": "no", "ORDER_INTENT_BUY_SHORT": "no",
 }
+# The enum's zero value: the venue did not say (its enums all start with one:
+# SIDE_UNDEFINED, QUOTE_STATUS_UNDEFINED, OUTCOME_SIDE_UNSPECIFIED in the
+# official SDK's types). Seen on the first keyed session (2026-12-21). Such a
+# print is stored with taker_side None; the fill rules read price only.
+NO_SIDE_INTENTS = {"ORDER_INTENT_UNDEFINED"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS prints (
@@ -200,6 +205,7 @@ def verify(store: TapeStore, bbo: Callable[[str], dict], max_slugs: int = 40) ->
     trades = parsed = 0
     unparsed: set[str] = set()
     intents: set[str] = set()
+    no_side = 0
     for (body,) in store.conn.execute("SELECT body FROM raw_samples").fetchall():
         try:
             msg = json.loads(body)
@@ -215,7 +221,9 @@ def verify(store: TapeStore, bbo: Callable[[str], dict], max_slugs: int = 40) ->
             parsed += 1
         taker = _get(t, "taker")
         intent = _get(taker, "intent") if isinstance(taker, dict) else None
-        if intent is not None and str(intent) not in TAKER_SIDE:
+        if intent is not None and str(intent) in NO_SIDE_INTENTS:
+            no_side += 1
+        elif intent is not None and str(intent) not in TAKER_SIDE:
             intents.add(str(intent))
     frame = {"agree": 0, "flipped": 0, "other_trade": 0, "not_covered": 0, "near_half": 0}
     latest = store.conn.execute(
@@ -253,7 +261,8 @@ def verify(store: TapeStore, bbo: Callable[[str], dict], max_slugs: int = 40) ->
     if trades and not frame["agree"]:
         problems.append("price frame unconfirmed: no covered print matched the venue's last trade yet "
                         "(run it while the recorder is live)")
-    return {"ok": not problems, "trade_samples": trades, "parsed": parsed, "frame": frame,
+    return {"ok": not problems, "trade_samples": trades, "parsed": parsed, "no_side": no_side,
+            "frame": frame,
             "slugs_checked": len(latest), "problems": problems}
 
 
