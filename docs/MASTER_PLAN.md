@@ -553,8 +553,9 @@ Pipeline per cycle:
       retries Kalshi 429s, refuses a run that shrinks a CSV), record on the `records`
       branch. Go-live plan: `docs/GO_LIVE_PLAN_2026-12-10.md`.
       2026-12-16: each new G10 row now stores the bank's free rate-market reference read
-      at the fire (`arb-scanner/src/rate_refs.py`; BoE and RBA only — no usable free
-      source for ECB, BoJ, RBNZ or the Fed, and the Montreal Exchange page refuses scripts). Data only, no gate, not
+      at the fire (`arb-scanner/src/rate_refs.py`; BoE, BoC and RBA — no usable free
+      source for ECB, BoJ, RBNZ or the Fed; the Montreal Exchange page, like the BoE's, is
+      read with a browser-like User-Agent on the owner's decision of 2026-12-16). Data only, no gate, not
       part of the registered bar; rows fired before this date keep the columns empty.
       **2026-12-10, first rows of the registered sample**
       (`docs/FED_G10_FORWARD_PREREG_2026-12-10.md`), all two_venue at 7.0 days: ECB Dec 17
