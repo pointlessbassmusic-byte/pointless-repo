@@ -240,6 +240,23 @@ def test_cancel_uses_the_remembered_slug_or_looks_it_up():
     assert PolymarketUSClient(key_id="", secret_key="", http=FakeHttp()).cancel_order("ord-1") is False
 
 
+def test_get_order_reads_one_orders_fill_back():
+    """Live 2026-12-21: the client had no get_order, so the executor could
+    not read the fill of an order that had left the book and recorded it as
+    expired; the venue held four positions the bot's book did not."""
+    http = FakeHttp({"/v1/order/ord-7": (200, {"order": {
+        "id": "ord-7", "marketSlug": "aec-nhl-was-tor-2026-12-21", "intent": "ORDER_INTENT_BUY_SHORT",
+        "price": {"value": "0.5800"}, "quantity": 2.38, "cumQuantity": 2.38,
+        "state": "ORDER_STATE_FILLED"}})})
+    c = PolymarketUSClient(key_id="k", secret_key=SECRET, http=http)
+    o = c.get_order("ord-7")
+    assert o is not None and o.filled == pytest.approx(2.38) and o.status == OrderStatus.FILLED
+    assert o.side == Side.NO and o.price == pytest.approx(0.42) and o.market_id.startswith("aec-nhl")
+    assert http.gets[-1][2].get("X-PM-Signature")                    # an authenticated read
+    assert c.get_order("missing") is None                           # 404: unknown, asked again later
+    assert PolymarketUSClient(key_id="", secret_key="", http=FakeHttp()).get_order("ord-7") is None
+
+
 def test_venue_orders_and_positions_map_to_engine_terms():
     o = PolymarketUSClient.order_from_venue({"id": "a", "marketSlug": "aec-x", "intent": "ORDER_INTENT_BUY_SHORT",
                                              "price": {"value": "0.4700"}, "quantity": 2, "cumQuantity": 1,
@@ -253,7 +270,8 @@ def test_venue_orders_and_positions_map_to_engine_terms():
         "/v1/account/balances": (200, {"balances": [{"currency": "USD", "currentBalance": 50.0, "buyingPower": 42.5}]})})
     c = PolymarketUSClient(key_id="k", secret_key=SECRET, http=http)
     pos = {p.market_id: p for p in c.get_positions()}
-    assert pos["aec-x"].side == Side.NO and pos["aec-x"].size == 3 and pos["aec-x"].avg_price == pytest.approx(0.53)
+    # avgPx is the held side's own price (live 2026-12-21: NO bought at 0.42 read back as 0.42)
+    assert pos["aec-x"].side == Side.NO and pos["aec-x"].size == 3 and pos["aec-x"].avg_price == pytest.approx(0.47)
     assert pos["aec-y"].side == Side.YES and "aec-z" not in pos
     assert pos["aec-w"].size == pytest.approx(2.38)    # the decimal field wins over the rounded one
     assert c.get_balance() == 42.5

@@ -2,6 +2,8 @@
 SIGTERM cancels resting orders with their shadow; startup sweeps orphans."""
 
 import time
+
+import pytest
 from datetime import datetime, timedelta, timezone
 
 from sportsbot.bot.executor import Executor
@@ -270,6 +272,78 @@ def test_a_fill_landing_between_reconcile_and_cancel_is_booked(tmp_path):
     assert ex._open == {}
     row = {o["client_id"]: o for o in store.all_orders()}[order.client_id]
     assert row["status"] in ("canceled", "filled") and row["filled"] == 2.0
+
+
+def test_every_live_venue_client_can_read_a_fill_back():
+    """The executor books a fill that left the book through get_order;
+    a live client without it records every such fill as an expiry."""
+    from sportsbot.exchanges.kalshi import KalshiClient
+    from sportsbot.exchanges.polymarket_us import PolymarketUSClient
+    for cls in (KalshiClient, PolymarketUSClient):
+        assert callable(getattr(cls, "get_order", None)), cls.__name__
+
+
+def test_a_polymarket_us_order_that_filled_and_left_the_book_is_booked(tmp_path, monkeypatch):
+    """Live 2026-12-21: orders filled on Polymarket US, left the book, and
+    the executor (no get_order on the client) recorded them as canceled
+    with nothing filled — $6.32 on the venue, $0 in the bot's book."""
+    import base64
+
+    import httpx
+
+    from sportsbot.exchanges.polymarket_us import PolymarketUSClient
+
+    class _Http:
+        def __init__(self):
+            self.state = {"orders": []}
+
+        def get(self, url, params=None, headers=None):
+            req = httpx.Request("GET", url)
+            if "/v1/orders/open" in url:
+                return httpx.Response(200, json=self.state, request=req)
+            if "/v1/order/ord-1" in url:
+                return httpx.Response(200, request=req, json={"order": {
+                    "id": "ord-1", "marketSlug": "m1", "intent": "ORDER_INTENT_BUY_LONG",
+                    "price": {"value": "0.4400"}, "quantity": 2.27, "cumQuantity": 2.27,
+                    "state": "ORDER_STATE_FILLED"}})
+            return httpx.Response(404, json={}, request=req)
+
+        def post(self, url, json=None, headers=None):
+            return httpx.Response(200, json={"id": "ord-1", "executions": []},
+                                  request=httpx.Request("POST", url))
+
+    monkeypatch.delenv("SPORTSBOT_US_TAPE_DB", raising=False)
+    client = PolymarketUSClient(key_id="k", secret_key=base64.b64encode(bytes(range(32))).decode(),
+                                http=_Http(), tape=None)
+    store = Store(str(tmp_path / "t.sqlite"))
+    ex = Executor(client, store, mode="live", order_ttl_seconds=600.0)
+    order = _rest_one(ex, _market(exchange=Exchange.POLYMARKET_US))
+    assert order.order_id == "ord-1"
+    ex.reconcile_open_orders()                       # not in /orders/open: it left the book, filled
+    assert _bets(store)[0] == 1 and _bets(store)[1] == order.size
+    row = {o["client_id"]: o for o in store.all_orders()}[order.client_id]
+    assert row["status"] == "filled" and row["filled"] == order.size
+
+
+def test_recover_fills_books_what_the_venue_filled_once_and_lists_without_apply(tmp_path):
+    venue, store = _LiveVenue(), Store(str(tmp_path / "t.sqlite"))
+    store.record_order(client_id="c1", order_id="v-1", market_id="m1", side="no", price=0.42,
+                       size=2.38, filled=0.0, status="canceled",
+                       raw={"arm": "hockey/touch/maker",
+                            "intent": {"sport": "hockey", "prob": 0.42, "edge": 0.005}})
+    store.record_order(client_id="c2", order_id="v-2", market_id="m2", side="yes", price=0.35,
+                       size=2.86, filled=0.0, status="canceled", raw={})
+    venue.filled.update({"v-1": 2.38, "v-2": 0.0})
+    ex = Executor(venue, store, mode="live")
+    listed = ex.recover_fills("2026-01-01")
+    assert [f["order_id"] for f in listed] == ["v-1"] and _bets(store)[0] == 0   # a dry run writes nothing
+    booked = ex.recover_fills("2026-01-01", apply=True)
+    assert booked[0]["increment"] == pytest.approx(2.38) and _bets(store) == (1, 2.38)
+    bet = store.conn.execute("SELECT sport, side, entry_price, mode, arm FROM bets").fetchone()
+    assert tuple(bet) == ("hockey", "no", 0.42, "live", "hockey/touch/maker")
+    assert ex.recover_fills("2026-01-01", apply=True) == []                       # never twice
+    assert ex.recover_fills("2099-01-01") == []                                   # `since` bounds it
+    assert venue.cancels == []                                                    # reads only
 
 
 def test_shutdown_cancel_books_the_fill_and_restore_never_cancels_again(tmp_path):

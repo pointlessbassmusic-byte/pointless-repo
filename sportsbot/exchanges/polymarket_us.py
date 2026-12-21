@@ -522,6 +522,30 @@ class PolymarketUSClient(ExchangeClient):
             raw={"venue": o},
         )
 
+    def get_order(self, order_id: str) -> Optional[Order]:
+        """One order's venue state with its fill count (`cumQuantity`).
+
+        The executor books a fill from this once the order has left the
+        book; without it every order that filled and left was recorded as
+        expired with nothing filled (live, 2026-12-21: four NHL markets'
+        fills on the venue, none in the bot's book). None when the order
+        cannot be read, which the executor asks again next cycle."""
+        if not self.has_credentials or not order_id:
+            return None
+        try:
+            detail = self._get(f"/v1/order/{order_id}", auth=True) or {}
+        except Exception as exc:                       # noqa: BLE001
+            log.error("polymarket-us get_order %s failed: %s", order_id, exc)
+            return None
+        venue = detail.get("order") or detail
+        if not isinstance(venue, dict) or not (venue.get("id") or venue.get("marketSlug")):
+            return None
+        order = self.order_from_venue(venue)
+        order.order_id = order.order_id or order_id
+        if order.market_id:
+            self._slug_by_order[order_id] = order.market_id
+        return order
+
     def get_open_orders(self) -> list[Order]:
         if not self.has_credentials:
             return []
@@ -554,10 +578,13 @@ class PolymarketUSClient(ExchangeClient):
             net = _px(p.get("netPosition")) or 0.0 if net is None else net
             if abs(net) < 1e-9:
                 continue
+            # avgPx is the held side's own price, NO included: live NO fills
+            # at 0.42 and 0.49 (YES-frame order prices 0.58 / 0.51) came back
+            # as avgPx 0.42 / 0.49 (2026-12-21), so it is not flipped here.
             avg = _px(p.get("avgPx")) or 0.0
             side = Side.YES if net > 0 else Side.NO
             out.append(Position(market_id=str(slug), side=side, size=abs(net),
-                                avg_price=round(avg if side == Side.YES else 1.0 - avg, 6),
+                                avg_price=round(avg, 6),
                                 realized_pnl=_px(p.get("realized")) or 0.0))
         return out
 
