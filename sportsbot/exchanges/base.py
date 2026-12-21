@@ -69,6 +69,14 @@ class ExchangeClient(abc.ABC):
         False when decided, unresolved, or the venue can't tell."""
         return False
 
+    def get_payout(self, market_id: str) -> Optional[float]:
+        """What each YES share paid when the market settled with NO winner
+        (NO shares pay 1 minus it): VOID_PAYOUT for a void, or a venue's own
+        price, e.g. Polymarket US settles a tie at 0.50 and a game that never
+        started at its "last fair market price". None when decided (see
+        get_resolution), unresolved, or the venue can't tell."""
+        return VOID_PAYOUT if self.get_void(market_id) else None
+
     def recent_trades(self, market: MarketInfo, since: datetime) -> list[TapePrint]:
         """Public taker prints on `market` at or after `since`, YES frame,
         newest first. [] when the venue exposes no tape: the paper venue

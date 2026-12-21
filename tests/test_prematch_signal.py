@@ -106,3 +106,53 @@ def test_cli_prematch_report_reads_a_record_and_never_creates_one(tmp_path):
     conn.close()
     res = CliRunner().invoke(app, ["prematch", "--db", str(db)])
     assert res.exit_code == 0 and '"verdict": "PENDING"' in res.output
+
+
+class _PayoutClient(_Client):
+    def __init__(self, *a, payouts=None):
+        super().__init__(*a)
+        self.payouts, self.payout_calls = payouts or {}, 0
+
+    def get_payout(self, market_id):
+        self.payout_calls += 1
+        return self.payouts.get(market_id)
+
+
+def test_a_no_winner_settlement_is_stored_once_and_not_scored(tmp_path):
+    """Polymarket US settled WTA walkovers at their last fair price (0.56,
+    0.71, ...). get_resolution answers None for those, so the recorder asked
+    for them again every 5 minutes, forever, and never stored them. Store the
+    payout once; the pre-registered test still scores win/lose rows only."""
+    t0 = 1_000_000
+    markets = [_m("won", t0 + CUT_S), _m("walkover", t0 + CUT_S)]
+    quotes = {"won": (0.08, 0.10), "walkover": (0.08, 0.10)}
+    client = _PayoutClient(markets, quotes, {"won": False}, payouts={"walkover": 0.56})
+    rec = Recorder(str(tmp_path / "p.sqlite"), {"polymarket_us": client})
+    rec.snapshot_once(now=t0)
+    assert rec.settle_once(now=t0 + 10 * 3600) == 2
+    calls = client.payout_calls
+    assert rec.settle_once(now=t0 + 11 * 3600) == 0 and client.payout_calls == calls   # never re-asked
+    assert [o["market_id"] for o in observations(rec.conn)] == ["won"]
+    rep = forward_test(rec.conn, min_n=1)
+    assert rep["cells"]["polymarket_us/tennis/LONG-NO"]["n"] == 1
+    assert rep["no_winner_settled"] == 1
+
+
+def test_a_record_from_before_the_payout_column_is_migrated(tmp_path):
+    import sqlite3
+
+    db = str(tmp_path / "old.sqlite")
+    conn = sqlite3.connect(db)
+    from sportsbot.signals.prematch import SCHEMA
+
+    old = SCHEMA.replace("    payout REAL,\n", "")
+    assert "payout" not in old
+    conn.executescript(old + "INSERT INTO results VALUES ('polymarket_us', 'x', 1, 5);")
+    conn.commit()
+    conn.row_factory = sqlite3.Row
+    assert "no_winner_settled" not in forward_test(conn)      # the report reads it as it is
+    conn.close()
+    rec = Recorder(db, {})
+    cols = {r[1] for r in rec.conn.execute("PRAGMA table_info(results)")}
+    assert "payout" in cols
+    assert forward_test(rec.conn)["no_winner_settled"] == 0
