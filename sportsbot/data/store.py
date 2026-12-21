@@ -293,8 +293,17 @@ class Store:
 
     def open_orders_rows(self) -> list[dict]:
         """Orders persisted as resting (open/partial), raw JSON decoded."""
-        rows = self.conn.execute(
-            "SELECT * FROM orders WHERE status IN ('open', 'partial')").fetchall()
+        return self.orders_rows(("open", "partial"))
+
+    def orders_rows(self, statuses: tuple[str, ...], since: str | None = None) -> list[dict]:
+        """Orders in `statuses` placed at or after `since` (ISO), oldest
+        first, raw JSON decoded."""
+        sql = f"SELECT * FROM orders WHERE status IN ({','.join('?' * len(statuses))})"
+        args: list = list(statuses)
+        if since:
+            sql += " AND ts >= ?"
+            args.append(since)
+        rows = self.conn.execute(sql + " ORDER BY ts, client_id", args).fetchall()
         out = []
         for r in rows:
             d = dict(r)

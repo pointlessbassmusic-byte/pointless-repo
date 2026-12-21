@@ -411,7 +411,6 @@ class Executor:
         n = 0
         for row in self.store.open_orders_rows():
             raw = row.get("raw") or {}
-            intent = raw.get("intent") or {}
             order_id = row.get("order_id") or ""
             final = None
             if order_id:
@@ -423,22 +422,7 @@ class Executor:
                     log.exception("restore: get_order failed for %s", order_id)
             booked = float(row.get("filled") or 0.0)
             if final is not None and final > booked:
-                inc = final - booked
-                if not intent:
-                    # Pre-upgrade row with no intent: the exposure is real
-                    # whatever we know about why it was placed, so book it
-                    # with unknown provenance rather than lose it.
-                    log.error("restore: order %s filled %.2f beyond booked with no stored "
-                              "intent; booking as sport=unknown", order_id, inc)
-                bet_id = self.store.record_bet(
-                    market_id=row["market_id"], sport=intent.get("sport", "unknown"),
-                    side=row["side"], model_prob=float(intent.get("prob") or 0.0),
-                    entry_price=float(row["price"]),
-                    stake=round(float(row["price"]) * inc, 2), size=inc,
-                    edge=float(intent.get("edge") or 0.0),
-                    exchange=self.exchange.exchange.value, mode=self.mode,
-                    arm=raw.get("arm") or arm_of_intent(intent.get("sport", "unknown"),
-                                                        raw.get("reason")))
+                bet_id = self._book_row_fill(row, final - booked)
                 booked = final
                 self._notify_fill(bet_id, MarketInfo(exchange=self.exchange.exchange,
                                                      market_id=row["market_id"]),
@@ -461,6 +445,69 @@ class Executor:
             n += 1
             log.info("restore: order %s -> %s (filled %.2f)", order_id, status, booked)
         return n
+
+    def _book_row_fill(self, row: dict, inc: float) -> int:
+        """A bets row for `inc` contracts filled on a persisted order row
+        (the in-memory tracker is gone, so sport/prob/edge come from the
+        intent stored on the row)."""
+        raw = row.get("raw") or {}
+        intent = raw.get("intent") or {}
+        if not intent:
+            # Pre-upgrade row with no intent: the exposure is real
+            # whatever we know about why it was placed, so book it
+            # with unknown provenance rather than lose it.
+            log.error("order %s filled %.2f beyond booked with no stored "
+                      "intent; booking as sport=unknown", row.get("order_id"), inc)
+        return self.store.record_bet(
+            market_id=row["market_id"], sport=intent.get("sport", "unknown"),
+            side=row["side"], model_prob=float(intent.get("prob") or 0.0),
+            entry_price=float(row["price"]),
+            stake=round(float(row["price"]) * inc, 2), size=inc,
+            edge=float(intent.get("edge") or 0.0),
+            exchange=self.exchange.exchange.value, mode=self.mode,
+            arm=raw.get("arm") or arm_of_intent(intent.get("sport", "unknown"),
+                                                raw.get("reason")))
+
+    def recover_fills(self, since: str, apply: bool = False) -> list[dict]:
+        """Fills the venue shows on orders this book closed without one.
+
+        Every order persisted as canceled/filled since `since` is read back
+        from the venue; a fill beyond what the row booked is listed and, with
+        `apply`, booked as a bets row and written to the order row. Reads the
+        venue only: nothing is placed or cancelled. For a book whose orders
+        left the venue's book while no final-fill read existed (Polymarket
+        US until 2026-12-21). Run it with the trading unit stopped."""
+        get_order = getattr(self.exchange, "get_order", None)
+        if get_order is None or isinstance(self.exchange, PaperExchange):
+            raise ValueError("recover_fills needs a live venue client with get_order")
+        found = []
+        for row in self.store.orders_rows(("canceled", "filled"), since=since):
+            order_id = row.get("order_id") or ""
+            if not order_id:
+                continue
+            venue = get_order(order_id)
+            if venue is None:
+                log.warning("recover: order %s unreadable; skipped", order_id)
+                continue
+            booked, final = float(row.get("filled") or 0.0), float(venue.filled)
+            if final <= booked + 1e-9:
+                continue
+            item = {"order_id": order_id, "market_id": row["market_id"], "side": row["side"],
+                    "price": float(row["price"]), "booked": booked, "venue_filled": final,
+                    "increment": round(final - booked, 6), "placed": row.get("ts")}
+            found.append(item)
+            if not apply:
+                continue
+            item["bet_id"] = self._book_row_fill(row, final - booked)
+            raw = {**(row.get("raw") or {}), "recovered_fill_at":
+                   datetime.now(timezone.utc).isoformat()}
+            self.store.record_order(
+                client_id=row["client_id"], order_id=order_id, market_id=row["market_id"],
+                side=row["side"], price=row["price"], size=row["size"], filled=final,
+                status=("filled" if final >= float(row.get("size") or 0.0) - 1e-9
+                        else row["status"]),
+                raw=raw)
+        return found
 
     def _canceled(self, client_id: str, tracked: _Tracked, now: datetime,
                   reason: Optional[str] = None) -> None:

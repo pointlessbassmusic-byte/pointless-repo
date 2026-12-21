@@ -483,6 +483,51 @@ def board_serve(directory: str = typer.Option("data", help="where board.html is 
     serve(directory=directory, port=port, host=host)
 
 
+@app.command("recover-fills")
+def recover_fills_cmd(config: str = CONFIG_OPT,
+                      since: str = typer.Option(..., help="ISO time: orders placed from here on"),
+                      apply: bool = typer.Option(False, "--apply",
+                                                 help="book what it finds (default: list only)")):
+    """Fills the venue shows on orders this live book closed without one
+    (2026-12-21: the Polymarket US client had no single-order read, so
+    filled orders were recorded as expired). Reads the venue only: places
+    and cancels nothing. Run it with the live unit stopped."""
+    cfg = _setup(config)
+    from sportsbot.bot.executor import Executor
+    from sportsbot.data.store import Store
+
+    if cfg.get("mode") != "live":
+        console.print("[red]recover-fills is for a live config's book (mode: live)")
+        raise typer.Exit(code=1)
+    venue = cfg.get("exchange")
+    if venue == "polymarket_us":
+        from sportsbot.exchanges.polymarket_us import PolymarketUSClient
+        client = PolymarketUSClient()
+    elif venue == "kalshi":
+        from sportsbot.exchanges.kalshi import KalshiClient
+        client = KalshiClient()
+    else:
+        console.print(f"[red]no live order read-back for exchange {venue!r}")
+        raise typer.Exit(code=1)
+    if not getattr(client, "has_credentials", True):
+        console.print("[red]venue keys not set: the order read-back needs them")
+        raise typer.Exit(code=1)
+    store = Store(cfg.get("storage", {}).get("sqlite_path", "data/sportsbot.sqlite"))
+    found = Executor(client, store, mode="live").recover_fills(since, apply=apply)
+    for f in found:
+        console.print(f"{f['placed']}  {f['order_id']}  {f['market_id']}  {f['side']} @ "
+                      f"{f['price']:.3f}  booked {f['booked']:.2f} -> venue {f['venue_filled']:.2f}")
+    by_market: dict[str, float] = {}
+    for f in found:
+        key = f"{f['market_id']} {f['side']}"
+        by_market[key] = by_market.get(key, 0.0) + f["increment"]
+    for key, size in sorted(by_market.items()):
+        console.print(f"  {key}: +{size:.2f} contracts")
+    console.print(f"{len(found)} order(s) with unbooked fills, "
+                  f"${sum(f['increment'] * f['price'] for f in found):.2f} at cost; "
+                  + ("booked." if apply else "nothing written (add --apply to book them)."))
+
+
 @app.command("maker-report")
 def maker_report_cmd(config: str = CONFIG_OPT,
                      mode: str = typer.Option("paper", help="bets book to grade (paper | live)"),

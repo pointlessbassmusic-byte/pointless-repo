@@ -322,3 +322,53 @@ test, which takes no Kalshi input.
 deadline. The limits stay at $1 per order, $4 per market and $30 at risk.
 The test still runs to 200 fills or 30 days from its first order, and the
 day-10 rules above apply counting from that first order.
+
+## 2026-12-21: live, then stopped on a fill mismatch
+
+**Go-live.** The operator ran `deploy/golive.sh` at 05:27:43Z on commit
+4e4880a. The runner logged "LIVE: armed". The operator's stated maximum
+loss for this test: "accept up to 97". The first $1 orders went out on
+NHL games that afternoon. They were post-only, joined the best bid, and
+expired 120 s after posting (venue `goodTillTime`, confirmed: each order
+left the book by itself). At 18:34Z the operator re-armed on fcef775. The
+diff since 4e4880a touched no trading-loop code.
+
+**Stop rule hit.** 384 orders had been posted by 18:14Z. The bot's
+book showed 0 fills. The venue showed four positions:
+- Blue Jackets–Flyers NO 2.04 at 0.49
+- Blues–Panthers YES 6.6 at 0.351
+- Utah–Vancouver NO 7.4 at 0.27
+- Capitals–Leafs NO 2.38 at 0.42
+
+That is about $6.32 at cost. "A fill the venue shows that the bot did not
+book" is a stop rule. The operator ran `golive.sh stop` at 19:43Z; the
+runner cancelled its 5 resting orders. Nothing was left resting. The
+positions were left to settle (selling them would cross the spread).
+
+**Cause.** `PolymarketUSClient` had no `get_order`. When an order left
+the book, the executor asked for its final fill. With no way to read
+one, it recorded every such order as expired with 0 filled, so the risk
+limits never saw the exposure. Tests passed because the executor's fake
+venue had `get_order` and the real client did not. Pre-live check 4 in
+`docs/POLYMARKET_US_CLIENT_2026-10-09.md` (fill read-back) would have
+caught it. A second finding: the venue's position `avgPx` is the held
+side's own price, so the client's NO conversion was inverted. That is
+display only; no trading path reads it.
+
+**Fix.**
+- `get_order` added (`GET /v1/order/{id}`, `cumQuantity`).
+- A test that every live client has it.
+- A regression test that a Polymarket US order filling and leaving the
+  book is booked. It fails on the old code.
+- `sportsbot recover-fills --since ... [--apply]`. It reads the venue
+  only and books today's missed fills into the live book. Run it first
+  without `--apply`: its per-market totals must equal the venue's
+  positions above. That check is the read-back's first live test.
+
+**Before re-arming:**
+1. The `recover-fills` totals match the venue.
+2. The fills are applied.
+3. The operator reads the diff and runs `golive.sh`.
+
+Limits are unchanged. The day-10 count starts from the first live order,
+2026-12-21.
