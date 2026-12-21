@@ -10,6 +10,9 @@ venv/
 
 # Secrets and local config — NEVER commit keys
 .env
+# copies of it, e.g. golive.sh's .env.bak.<epoch> (they hold the same keys)
+.env.*
+!.env.example
 *.pem
 *.key
 config/local.yaml
