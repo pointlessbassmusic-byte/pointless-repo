@@ -32,7 +32,11 @@ mode; Kalshi client implements the same interface for the US-legal path.
   Kalshi takes Ed25519 keys since 2026-09-24; `doctor` FAILs any other type),
   `polymarket_us.py` (the CFTC-regulated US exchange: public gateway for
   events/books/settlement, Ed25519-signed orders, prices in YES terms,
-  post-only via `participateDontInitiate`, makers pay nothing; no keyless
+  post-only via `participateDontInitiate`, makers pay nothing (no rebate below
+  $10M/month); takers: API flat 0.0695 (70% rebated through 2026-12-31), app/web
+  tiered by 30-day taker volume, 0.11 below $10k down to 0.0695 at $250k+; the
+  `feeCoefficient` 0.11 on every gateway market is that app tier-1 rate, not the
+  API's (docs.polymarket.us/fees.md, read 2026-12-21); no keyless
   trade tape: `polymarket_us_tape.py` records it from the authenticated
   markets websocket (`sportsbot us-tape`, `sportsbot-ustape.service`), and
   `recent_trades` raises `TapeGap` for a window the record does not cover;
