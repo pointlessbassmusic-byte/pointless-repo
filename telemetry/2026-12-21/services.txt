@@ -7,4 +7,5 @@
   sportsbot-queuelog.service   loaded active running sportsbot venue queue recorder (data only; public reads, no keys, no orders)
   sportsbot-sim.service        loaded active running sportsbot $100 sim book (paper mode; scans live markets, simulated fills)
   sportsbot-ustape.service     loaded active running sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)
+  sportsbot.service            loaded active running sportsbot trading loop (paper by default)
   weather-snapshot.service     loaded active running substrate milestone 2: Kalshi weather-dailies decision-time snapshots (read-only)
