@@ -22,6 +22,12 @@ from sportsbot.signals.book_lines import SPORTS, Recorder, current_line, side_pr
 
 log = logging.getLogger(__name__)
 VENUES = ("kalshi", "us")
+# The operator places these hedges by hand, so Polymarket US charges its
+# app/web taker coefficient, not the API's 0.0695 (docs.polymarket.us/fees.md,
+# read 2026-12-21): tiered by trailing 30-day taker volume, 0.11 below
+# $10,000, which is also the `feeCoefficient` every market carries. A new
+# account pays 0.0695 for its first 7 days; 0.11 is the conservative default.
+US_APP_TAKER_THETA = 0.11
 
 
 def venue_fee(venue: str, market_id: str = "") -> Callable[[float, float], float]:
@@ -29,8 +35,7 @@ def venue_fee(venue: str, market_id: str = "") -> Callable[[float, float], float
         from sportsbot.exchanges.kalshi import kalshi_fee_multiplier, kalshi_taker_fee
         mult = kalshi_fee_multiplier(market_id)
         return lambda p, n: kalshi_taker_fee(p, n, mult)
-    from sportsbot.exchanges.polymarket_us import taker_fee_us
-    return lambda p, n: taker_fee_us(p, n)
+    return lambda p, n: round(US_APP_TAKER_THETA * n * p * (1.0 - p), 6)
 
 
 class Scanner:

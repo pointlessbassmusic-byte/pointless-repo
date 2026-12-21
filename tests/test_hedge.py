@@ -88,3 +88,12 @@ def test_scanner_hedges_each_bet_with_the_other_team_at_its_buy_price():
 def test_scanner_skips_games_outside_the_window():
     from sportsbot.bot.bonus_hedge import Scanner
     assert Scanner(recorder=_FakeRecorder(), clock=lambda: 5000.0).candidates(100, hours=1) == []
+
+
+def test_a_hand_placed_polymarket_us_hedge_is_charged_the_app_taker_rate():
+    """Hedges are placed in the app: Polymarket US's app/web tier-1 taker
+    coefficient is 0.11 (the API's flat 0.0695 does not apply)."""
+    from sportsbot.bot.bonus_hedge import venue_fee
+    assert venue_fee("us")(0.5, 100.0) == pytest.approx(0.11 * 100 * 0.25)
+    h = hedge(100, 4.0, 0.74, venue_fee("us"))
+    assert h.fee == pytest.approx(round(0.11 * 300 * 0.74 * 0.26, 2))
