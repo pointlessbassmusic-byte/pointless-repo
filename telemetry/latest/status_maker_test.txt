@@ -1,5 +1,21 @@
- open exposure: $11.00 across 4 positions {'hockey': 11.0}
-{'n_bets': 0, 'n_settled': 0, 'n_closed_early': 0, 'total_staked': 0}
-max drawdown: $0.00
-effective Kelly multiplier: 0.2500 (drawdown $0.00 below peak)
+ open exposure: $10.00 across 3 positions {'hockey': 10.0}
+{
+    'n_bets': 1,
+    'n_settled': 1,
+    'n_closed_early': 0,
+    'total_staked': 1.0,
+    'pnl': -1.0,
+    'roi': -1.0,
+    'hit_rate': 0.0,
+    'brier': 0.1806,
+    'log_loss': 0.5534
+}
+max drawdown: $1.00
+                    per category (adaptive layer state)                     
+┏━━━━━━━━┳━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ sport  ┃ bets ┃ PnL    ┃ mean CLV ┃ hit  ┃ state  ┃ min edge ┃ stake cap ┃
+┡━━━━━━━━╇━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ hockey │ 1    │ $-1.00 │ —        │ 0.0% │ normal │ 0.030    │ $4        │
+└────────┴──────┴────────┴──────────┴──────┴────────┴──────────┴───────────┘
+effective Kelly multiplier: 0.2400 (drawdown $1.00 below peak)
 kill switch: clear
