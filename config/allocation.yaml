@@ -50,3 +50,6 @@ arms:
   cricket/touch/maker:     {weight: null, learn: false}
   table_tennis/model/maker: {weight: 0.0, learn: false, enabled: false}   # no sharp line, integrity record: off
   table_tennis/model/taker: {weight: 0.0, learn: false, enabled: false}
+  baseball/underdog/maker: {weight: null, learn: false}   # the touch, side < 0.35, $0.50; fund with budget_usd (fixed $)
+  hockey/underdog/maker:   {weight: null, learn: false}
+  football/underdog/maker: {weight: null, learn: false}

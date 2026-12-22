@@ -372,3 +372,51 @@ display only; no trading path reads it.
 
 Limits are unchanged. The day-10 count starts from the first live order,
 2026-12-21.
+
+## 2026-12-22: stake ladder and the $10 underdog bucket (operator's request)
+
+The operator asked for sizes from $0.25 to $8 that scale up as certainty
+grows and down as it fades, plus a $10 bucket of $0.25–0.50 bets on
+underdogs under 35% and on combos.
+
+**What shipped.**
+
+- **Stake ladder** (`sportsbot/bot/ladder.py`). Order size follows the
+  arm's *measured* closing-line value on its own real fills. It never
+  follows a model's confidence in one bet, because that sizing rule
+  failed on 2026-12-21: return falls as the model-price gap grows
+  (`docs/EDGE_BUCKETS_2026-12-21.md`).
+  - Size stays at the arm's base until 200 CLV-graded fills. It then
+    rises through $2, $3, $5, $6, $7 and $8 at 200, 300, 400, 500, 650
+    and 800 fills, provided the CLV 95% lower bound is above zero and
+    realised PnL is not negative.
+  - It steps down one level when the lower bound, or the mean of the
+    last 200 fills, falls to zero or below. It switches off when mean
+    CLV is zero or below.
+  - A stepped-down or switched-off arm quotes only the side that shrinks
+    what it holds. It does so with a maker order, never by crossing.
+  - The per-market cap scales with the stake but stays within
+    `bankroll.max_fraction_per_market`. Budgets and every config cap
+    still bind.
+  - At 12 fills the touch arm is at its $1 base, so nothing about the
+    live test's sizing changes before its own 200-fill end.
+- **Underdog bucket** (`underdog:` block, arm `<sport>/underdog/maker`).
+  It places the same join-the-touch maker order, only on the side whose
+  own price is under 0.35, at $0.50 (at most $1 per market). Its budget is
+  fixed at $5 NHL plus $5 NFL (`budget_usd` in `allocation.local.yaml`),
+  separate from the touch arm's $30 learning budget.
+  - The basis is Result 15's maker edge, which was measured on every
+    pre-start print.
+  - Taker underdog buying is a measured loss (Results 6 and 21, ledger
+    2026-10-12) and is never done.
+  - Its fills sit outside the touch test's maker report:
+    `sportsbot maker-report --signal underdog` reads them alone.
+- **Combos: not built.** The ledger's 2026-10-14 row finds Kalshi combo
+  buyers fairly priced: 15,224 settled, YES settled 20.1% at a 19.5c
+  price, NO side −3.7% net. There is no edge on either side to fund.
+
+**Turning it on (box).** Pull the code with `systemctl start
+sportsbot-update`, run `bash deploy/enable_ladder_underdog.sh`, then
+re-run `bash deploy/golive.sh` at the new commit. The live loss bound
+rises by the bucket's $10: $30 touch plus $10 underdog at risk, inside
+the operator's $97.

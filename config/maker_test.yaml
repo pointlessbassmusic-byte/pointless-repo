@@ -58,6 +58,26 @@ touch:                           # THE test: bot/touch.py, Result 15 and its NHL
   min_minutes_to_start: 10
   max_hours_to_start: 8
 
+underdog:                        # the $10 underdog bucket (2026-12-22): the SAME join-the-touch
+  enabled: true                  # maker order, only on the side whose own price is < 0.35, at
+  sports: [baseball, hockey, football]   # $0.50 (Result 15's maker edge; taker underdogs are a
+  improve: false                 # measured loss and are never placed). Arm <sport>/underdog/maker,
+  min_spread_ticks: 1            # funded only by `budget_usd` in allocation.local.yaml.
+  max_spread: 0.10
+  sides: both                    # whichever side qualifies
+  stake_usd: 0.5
+  max_stake_per_market: 1.0
+  max_side_price: 0.35
+  min_minutes_to_start: 10
+  max_hours_to_start: 8
+
+ladder:                          # bot/ladder.py: order size follows the arm's MEASURED CLV, never a
+  enabled: true                  # model's confidence (docs/EDGE_BUCKETS_2026-12-21.md). Base until
+  max_stake: 8.0                 # 200 graded fills; $2/3/5/6/7/8 at 200/300/400/500/650/800 with the
+                                 # CLV lower bound > 0 and realised PnL >= 0; down a step (and only
+                                 # reducing what it holds) when the bound or the last 200 fills turn
+                                 # <= 0; off when mean CLV <= 0. Config caps still bound every order.
+
 positions:
   manage: true
   exit_edge: -0.05

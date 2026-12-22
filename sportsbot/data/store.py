@@ -560,13 +560,26 @@ class Store:
         by_sport: dict[str, float] = {}
         by_market: dict[str, float] = {}
         by_event: dict[str, float] = {}
+        by_arm: dict[str, float] = {}
+        by_arm_market: dict[str, dict[str, float]] = {}
+        # Contracts held per arm, market and side: what a stepped-down arm
+        # quotes against to reduce its own position (bot/ladder.py).
+        held: dict[str, dict[str, dict[str, float]]] = {}
         for r in rows:
             stake = r["stake"] or 0.0
             by_sport[r["sport"]] = by_sport.get(r["sport"], 0.0) + stake
             by_market[r["market_id"]] = by_market.get(r["market_id"], 0.0) + stake
             ev = event_of(r["market_id"])
             by_event[ev] = by_event.get(ev, 0.0) + stake
+            arm = r.get("arm") or f"{r.get('sport') or 'unknown'}/model/taker"
+            by_arm[arm] = by_arm.get(arm, 0.0) + stake
+            am = by_arm_market.setdefault(arm, {})
+            am[r["market_id"]] = am.get(r["market_id"], 0.0) + stake
+            side = str(r.get("side") or "").lower()
+            if side in ("yes", "no"):
+                pos = held.setdefault(arm, {}).setdefault(r["market_id"], {"yes": 0.0, "no": 0.0})
+                pos[side] += float(r.get("size") or 0.0)
         return {"total": total, "by_sport": by_sport, "by_market": by_market,
-                "by_event": by_event,
+                "by_event": by_event, "by_arm": by_arm, "by_arm_market": by_arm_market, "held": held,
                 # positions are events: two tickers on one game are one bet
                 "open_positions": len(by_event)}
