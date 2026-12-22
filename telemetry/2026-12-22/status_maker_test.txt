@@ -1,4 +1,4 @@
- open exposure: $0.00 across 0 positions {}
+ open exposure: $1.00 across 1 positions {'hockey': 1.0}
 {
     'n_bets': 12,
     'n_settled': 12,
@@ -21,10 +21,11 @@ max drawdown: $3.22
 │ hockey   │ 11   │ $7.68 │ -0.0020  │ 54.5%  │ normal │ 0.030    │ $4        │
 └──────────┴──────┴───────┴──────────┴────────┴────────┴──────────┴───────────┘
 effective Kelly multiplier: 0.2500 (drawdown $0.00 below peak)
-        fill markouts (cents/share after our fills; 1 fills)         
+        fill markouts (cents/share after our fills; 2 fills)         
 ┏━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport    ┃ +5s         ┃ +1m         ┃ +5m         ┃ +30m         ┃
 ┡━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
 │ football │ -0.12 (n 1) │ -0.12 (n 1) │ -0.12 (n 1) │ +22.62 (n 1) │
+│ hockey   │ +0.50 (n 1) │ -0.50 (n 1) │ -0.50 (n 1) │ -0.50 (n 1)  │
 └──────────┴─────────────┴─────────────┴─────────────┴──────────────┘
 kill switch: clear
