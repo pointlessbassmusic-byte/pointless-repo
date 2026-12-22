@@ -632,9 +632,12 @@ def test_every_match_gets_one_one_share_order_that_never_blocks_the_rule(tmp_pat
     v.q[SLUG] = {"bid": 0.40, "ask": 0.42}
     s._one(dict(m), T0)
     assert v.bought == []                                         # just anchored: the model IS the price, no side yet
-    m["score"] = "6-4, 2-2:0-0"                                   # the other player won a game, the price did not move
+    m["score"] = "6-4, 2-2:0-0"                                   # one game later
+    f = fair(s.S["anchor"][SLUG]["d"], parse_score(m["score"]), True)
+    bid = round(f + 0.01, 2)                                      # the price sits a little above the model: no 3c edge
+    v.q[SLUG] = {"bid": bid, "ask": round(bid + 0.02, 2)}
     s._one(dict(m), T0 + 10)
-    assert v.bought == [(SLUG, "short", 0.6, 1)]                  # one share, the side the model leans to
+    assert v.bought == [(SLUG, "short", pytest.approx(1 - bid), 1)]   # one share, the side the model leans to
     o = store.orders("live")[0]
     assert o["purpose"] == "explore" and o["raw"]["signal"]["rule"] == "explore" and s.naps == []
     s._one(dict(m), T0 + 15)

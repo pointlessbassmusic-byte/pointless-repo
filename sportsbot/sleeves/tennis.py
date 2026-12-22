@@ -446,7 +446,7 @@ class TennisSleeve:
             self._exit(row, act[1], now)
         M = self.S["m"].get(slug, {})
         if self.explore and not M.get("explored") and st and f is not None and ok_book and (games_since or 0) >= 1 \
-                and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter") and not self._pending(slug):
+                and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter") and not self._pending(slug) and not self._pos(slug):
             side = "long" if f >= (bid + ask) / 2 else "short"
             M["explored"] = t                              # one try a match, filled or not
             self._enter(row, st, side, ask if side == "long" else 1 - bid, now=now, explore=True)
