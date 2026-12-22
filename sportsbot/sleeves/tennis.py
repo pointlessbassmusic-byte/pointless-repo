@@ -364,6 +364,7 @@ class TennisSleeve:
         for M in self.S.get("m", {}).values():
             M.pop("want", None)
         self._mismatch_seen: Optional[str] = None
+        self._in_play: Optional[set] = None              # matches the last listing had in play
         self._last_reconcile = 0.0
 
     # ------------------------------------------------------------------ book
@@ -384,6 +385,7 @@ class TennisSleeve:
         seen = set()
         self._resolve(now)
         ms = self.venue.matches(now)
+        self._in_play = {m["slug"] for m in ms if m["live"] and not (m["ended"] or m["closed"])}
         if hasattr(self.venue, "watch"):                   # the live book for every match in play or about to be
             self.venue.watch([m["slug"] for m in ms if not (m["ended"] or m["closed"])]
                              + [p["market"] for p in self.store.positions(self.mode, open_only=True)])
@@ -907,6 +909,12 @@ class TennisSleeve:
             ours[p["market"]] = ours.get(p["market"], 0.0) + (p["size"] if p["side"] == "long" else -p["size"])
         diffs = [f"{s}: venue {venue.get(s, 0.0):+.2f} book {ours.get(s, 0.0):+.2f}"
                  for s in set(venue) | set(ours) if not self._pending(s) and abs(venue.get(s, 0.0) - ours.get(s, 0.0)) > 1e-6]
+        if self._in_play is not None:
+            # The venue clears a finished match's position minutes before it publishes the result (seen live
+            # 2026-12-22: 7 minutes, and every new entry was blocked). Flat there, held here and no longer in
+            # play is a settlement under way, not a disagreement.
+            diffs = [d for d in diffs if not (abs(venue.get(d.split(": ")[0], 0.0)) < 1e-6
+                                              and d.split(": ")[0] not in self._in_play)]
         found = "; ".join(sorted(diffs)) or None
         if found and self._mismatch_seen:
             self.guard.set_mismatch(found)
