@@ -1,17 +1,19 @@
   mode: live
-  windows_decided: {'no_streak': 9}
-  orders: 0
+  windows_decided: {'no_streak': 11, 'order': 1}
+  orders: 1
   rejected: 0
   resting: 0
-  fills: 0
-  contracts: 0
+  fills: 1
+  contracts: 1.85
   settled: 0
   wins: 0
   realised_pnl: 0
-  open_cost: 0.0
-  markout60_per_contract: None
-  markout60_per_fill: None
-  gate: 0/150 fills with a 60 s markout
+  open_cost: 0.999
+  markout60_per_contract: {'n': 1, 'weight': 1.85, 'clusters': 1, 'mean': 0.125,
+'se': None, 't': None}
+  markout60_per_fill: {'n': 1, 'weight': 1.0, 'clusters': 1, 'mean': 0.125, 
+'se': None, 't': None}
+  gate: 1/150 fills with a 60 s markout
   stop_usd: 50.0
   stopped: None
   sleeve: crypto15
@@ -20,6 +22,10 @@
   blocked: None
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
+2026-12-22T07:45:10Z filled    entry  KXSOL15M-26DEC220300-00 no px 0.54 size 1.85 filled 1.85 fill_px 0.54 fee 0.0
+    {"streak": 3, "direction": "yes", "response": {"response": {}}}
 -- open live positions
+2026-12-22T07:45:12Z KXSOL15M-26DEC220300-00 no size 1.85 px 0.54 cost 0.999
 -- newest log rows
 2026-12-22T06:47:06Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 1.0}
+2026-12-22T07:48:37Z error KXSOL15M-26DEC220300-00 {"err": "HTTPStatusError('rate limited')"}
