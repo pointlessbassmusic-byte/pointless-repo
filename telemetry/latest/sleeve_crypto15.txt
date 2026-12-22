@@ -1,30 +1,30 @@
   mode: live
   markets: None
   on_kalshi_not_traded: not read yet
-  last_hour: {'windows_judged': 12, 'orders': 4, 'missed': 0}
+  last_hour: {'windows_judged': 12, 'orders': 3, 'missed': 0}
   reads_refused_last_hour: 0
-  by_arm: {'t967': {'orders': 4, 'filled_orders': 4, 'realised_pnl': 1.6751}}
+  by_arm: {'t967': {'orders': 7, 'filled_orders': 7, 'realised_pnl': 1.6751}}
   wider_arms_stopped: None
-  windows_decided: {'no_streak': 17, 'order': 4}
-  orders: 4
+  windows_decided: {'no_streak': 20, 'order': 7}
+  orders: 7
   rejected: 0
   resting: 0
-  fills: 4
-  contracts: 7.52
+  fills: 7
+  contracts: 13.66
   settled: 4
   wins: 3
   realised_pnl: 1.6751
-  open_cost: 0.0
-  markout60_per_contract: {'n': 4, 'weight': 7.52, 'clusters': 2, 'mean': 
-0.1446276595744681, 'se': 0.009657226120416487, 't': 14.976107815132194}
-  markout60_per_fill: {'n': 4, 'weight': 4.0, 'clusters': 2, 'mean': 
-0.14500000000000002, 'se': 0.010000000000000009, 't': 14.49999999999999}
-  gate: 4/150 fills with a 60 s markout
+  open_cost: 2.9936
+  markout60_per_contract: {'n': 7, 'weight': 13.66, 'clusters': 3, 'mean': 
+0.023594436310395313, 'se': 0.10554339677441928, 't': 0.2235519893378487}
+  markout60_per_fill: {'n': 7, 'weight': 7.0, 'clusters': 3, 'mean': 
+0.027857142857142858, 'se': 0.1059873551430975, 't': 0.26283458832925766}
+  registered_read: 7/150 filled orders of arm t967 (BTC/ETH/SOL)
+  unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
   sleeve: crypto15
-  armed: False
-  armed_reason: mode=live but SPORTSBOT_LIVE!=1
+  last_start: live at 2026-12-22T06:47:06Z: armed at approved commit 8cafb980b7
   blocked: None
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
@@ -36,7 +36,16 @@
     {"series": "KXSOL15M", "window_open": 1797926400, "streak": 4, "direction": "yes", "queue_ahead": 399.0, "placed_ms": 108, "response": {"response": {}}}
 2026-12-22T08:00:08Z filled    entry  KXETH15M-26DEC220315-15 no px 0.52 size 1.92 filled 1.92 fill_px 0.52 fee 0.0
     {"series": "KXETH15M", "window_open": 1797926400, "streak": 3, "direction": "yes", "queue_ahead": 157.66, "placed_ms": 116, "response": {"response": {}}}
+2026-12-22T09:00:04Z filled    entry  KXSOL15M-26DEC220415-15 no px 0.54 size 1.85 filled 1.85 fill_px 0.54 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1797930000, "streak": 3, "direction": "yes", "queue_ahead": 976.0, "placed_ms": 109, "response": {"response": {}}}
+2026-12-22T09:00:09Z filled    entry  KXBTC15M-26DEC220415-15 no px 0.47 size 2.12 filled 2.12 fill_px 0.47 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1797930000, "streak": 3, "direction": "yes", "queue_ahead": 1445.25, "placed_ms": 79, "response": {"response": {}}}
+2026-12-22T09:00:15Z filled    entry  KXETH15M-26DEC220415-15 no px 0.46 size 2.17 filled 2.17 fill_px 0.46 fee 0.0
+    {"series": "KXETH15M", "window_open": 1797930000, "streak": 3, "direction": "yes", "queue_ahead": 605.99, "placed_ms": 137, "response": {"response": {}}}
 -- open live positions
+2026-12-22T09:00:07Z KXSOL15M-26DEC220415-15 no size 1.85 px 0.54 cost 0.999
+2026-12-22T09:00:20Z KXBTC15M-26DEC220415-15 no size 2.12 px 0.47 cost 0.9964
+2026-12-22T09:00:36Z KXETH15M-26DEC220415-15 no size 2.17 px 0.46 cost 0.9982
 -- newest log rows
 2026-12-22T06:47:06Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 1.0, "series": ["KXETH15M", "KXSOL15M"]}
 2026-12-22T07:48:37Z error KXSOL15M-26DEC220300-00 {"err": "HTTPStatusError('rate limited')"}
