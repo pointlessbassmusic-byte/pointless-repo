@@ -912,3 +912,62 @@ def test_cash_is_read_per_index_from_the_breakdown():
                                                            {"exchange_index": 2, "balance": "0.3700"}]}
     v = KalshiCryptoVenue(trader=T({}), reader=FakeReader({}))
     assert v.cash_by_index() == {0: 45.63, 2: 0.37}
+
+
+# ------------------------------------------------ found in the live export of 2026-12-22 11:40Z
+def test_the_operators_own_orders_in_a_market_we_trade_pause_nothing(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+    t = store.orders("live")[0]["market"]
+    v.fill("o1", 2.08)                                            # all of it: a resting order is not compared
+    s.step(W + 25)
+    fills = {"o1": 2.08, "by-hand": 1.7}
+    v.net_by_order = lambda ticker: dict(fills)
+    v.venue_positions = {t: 3.78}
+    for i in (200, 270, 340):
+        s._reconcile(W + i)
+    assert s.guard.mismatch is None and len(store.logs("by_hand")) == 1
+    v.venue_positions = {t: 4.0}                                  # 0.3 that no order explains
+    s._reconcile(W + 410)
+    s._reconcile(W + 480)
+    assert t in s.guard.mismatch
+    v.venue_positions = {t: 3.78}
+    s._reconcile(W + 550)
+    assert s.guard.mismatch is None
+
+    def down(ticker):
+        raise RuntimeError("unread")
+    v.net_by_order = down                                         # unread fills explain nothing
+    s._reconcile(W + 620)
+    s._reconcile(W + 690)
+    assert t in s.guard.mismatch
+
+
+def test_fills_are_summed_by_order_from_the_outcome_side():
+    class T(FakeReader):
+        def _request_once(self, method, path, params=None, json_body=None, auth=False):
+            assert auth and path.endswith("/portfolio/fills") and params["ticker"] == "M"
+            if "cursor" not in params:
+                return {"fills": [{"order_id": "a", "outcome_side": "yes", "count_fp": "1.50"},
+                                  {"order_id": "b", "outcome_side": "no", "count_fp": "2.00"}], "cursor": "n"}
+            return {"fills": [{"order_id": "a", "outcome_side": "yes", "count_fp": "0.50"}]}
+    assert KalshiCryptoVenue(trader=T({}), reader=FakeReader({})).net_by_order("M") == {"a": 2.0, "b": -2.0}
+
+
+def test_the_running_loop_reads_the_small_bets_record_again(tmp_path):
+    """Live, the record stood at 35 fills for an hour while more than 100 were made."""
+    v = FakeKalshi("nny")
+    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=1.0)
+    s.step(W + 20)                                                # an order asks: no record yet
+    assert s._conf[1][2]["n"] == 0
+    for i in range(120):
+        close, t = W - 900 * (i // 2), W - 900 * (i // 2) - 800
+        store.open_position("live", f"M{i}", "yes", 0.2, 0.50, 0.10, t, grp="KXGOLD15M",
+                            raw={"arm": "explore", "streak": 1, "window_close": close})
+        up = 0.03 if i % 4 < 2 else 0.05
+        store.log("book", market=f"M{i}", ts=t + 61, yes_bid=0.50 + up, no_bid=0.50 - up)
+    s.step(W + 100)
+    assert s._conf[1][2]["n"] == 0                                # not in the open's rush
+    s.step(W + 620)
+    assert s._conf[1][0] == 0.50 and store.get_kv("explore_size")["run_of_1"]["n"] == 120
