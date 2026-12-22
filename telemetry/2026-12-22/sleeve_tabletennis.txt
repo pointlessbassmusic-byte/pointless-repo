@@ -1,22 +1,22 @@
   mode: live
   bet_size_usd: 0.5
-  net_5min_markout_per_share: -0.0091
-  net_5min_markout_lower_bound: -0.0999
-  by_league: {'setkamecz': {'orders': 15, 'filled': 14, 'realised_pnl': 0.02}, 
+  net_5min_markout_per_share: 0.0132
+  net_5min_markout_lower_bound: -0.0864
+  by_league: {'setkamecz': {'orders': 16, 'filled': 15, 'realised_pnl': 0.02}, 
 'setkameua': {'orders': 26, 'filled': 25, 'realised_pnl': -0.5975}}
   live_prices: in use
   waiting_for_an_answer: 0
-  entry_orders: 41
-  entries_filled: 39
+  entry_orders: 42
+  entries_filled: 40
   entries_missed: 2
   exit_orders_missed: 2
-  open: 0
+  open: 1
   closed: 39
-  fees_paid: 1.36
+  fees_paid: 1.39
   realised_pnl: -0.5775
-  open_cost: 0.0
-  mid_5min_after_entry_minus_price: -0.0078
-  n_mid5: 23
+  open_cost: 0.51
+  mid_5min_after_entry_minus_price: 0.0144
+  n_mid5: 24
   stop_usd: 10.0
   stopped: None
   exits: {'exit_model': {'n': 25, 'pnl': 3.31}, 'exit_stop': {'n': 8, 'pnl': 
@@ -53,8 +53,6 @@ None, 't': None}, 'inverse': {'trades': 25, 'settled': 23, 'won': 11, 'pnl':
   blocked: None
   db: data/sleeve_tabletennis.sqlite
 -- last 25 live orders (newest last)
-2026-12-22T11:17:26Z filled    entry  aec-setkameua-ponole-buriho-2026-12-22 short px 0.21 size 2.0 filled 2.0 fill_px 0.21 fee 0.02
-    {"ms": 96, "venue_avg_px": "0.7900", "fee_source": "venue (fill execution)", "signal": {"side": "short", "price": 0.21, "shares": 2, "bid": 0.79, "ask": 0.8, "f": 0.714, "score": "11-7, 9-11, 11-9, 0-0", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 0, "leavesQuantity": 2, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.79"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "2.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 2, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.79"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.7900"}}, "lastPx": {"value": "0.7900"}}]}}}
 2026-12-22T11:17:26Z filled    exit   aec-setkamecz-marhjan-kukzde-2026-12-22 long px 0.78 size 4.0 filled 4.0 fill_px 0.78 fee 0.05
     {"f": 0.9072, "bid": 0.76, "ask": 0.78, "ms": 90, "venue_avg_px": "0.7800", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 4, "cumQuantity": 0, "leavesQuantity": 4, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.78"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "4.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 4, "cumQuantity": 4, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.78"}, "commissionNotionalTotalCollected": {"value": "0.0500"}, "avgPx": {"value": "0.7800"}}, "lastPx": {"value": "0.7800"}}]}}}
 2026-12-22T11:18:57Z filled    entry  aec-setkameua-ziaole-kuzdmy-2026-12-22 short px 0.43 size 1.0 filled 0.25 fill_px 0.43 fee 0.0
@@ -103,7 +101,10 @@ None, 't': None}, 'inverse': {'trades': 25, 'settled': 23, 'won': 11, 'pnl':
     {"ms": 110, "venue_avg_px": "0.7400", "fee_source": "venue (fill execution)", "signal": {"side": "long", "price": 0.74, "shares": 1, "bid": 0.73, "ask": 0.74, "f": 0.8127, "score": "2-11, 11-9, 11-8, 5-3", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.74"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.74"}, "commissionNotionalTotalCollected": {"value": "0.0100"}, "avgPx": {"value": "0.7400"}}, "lastPx": {"value": "0.7400"}}]}}}
 2026-12-22T12:02:16Z filled    exit   aec-setkamecz-senjak-makmic-2026-12-22 short px 0.26 size 1.0 filled 1.0 fill_px 0.26 fee 0.01
     {"f": 0.6939, "bid": 0.74, "ask": 0.75, "ms": 108, "venue_avg_px": "0.7400", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.74"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.74"}, "commissionNotionalTotalCollected": {"value": "0.0100"}, "avgPx": {"value": "0.7400"}}, "lastPx": {"value": "0.7400"}}]}}}
+2026-12-22T12:05:34Z filled    entry  aec-setkamecz-senjak-makmic-2026-12-22 short px 0.16 size 3.0 filled 3.0 fill_px 0.16 fee 0.03
+    {"ms": 132, "venue_avg_px": "0.8400", "fee_source": "venue (fill execution)", "signal": {"side": "short", "price": 0.16, "shares": 3, "bid": 0.84, "ask": 0.85, "f": 0.7023, "score": "2-11, 11-9, 11-8, 12-12", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 3, "cumQuantity": 0, "leavesQuantity": 3, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.84"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "3.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 3, "cumQuantity": 3, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.84"}, "commissionNotionalTotalCollected": {"value": "0.0300"}, "avgPx": {"value": "0.8400"}}, "lastPx": {"value": "0.8400"}}]}}}
 -- open live positions
+2026-12-22T12:05:34Z aec-setkamecz-senjak-makmic-2026-12-22 short size 3.0 px 0.16 cost 0.51
 -- newest log rows
 2026-12-22T09:30:38Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
 2026-12-22T09:31:52Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}

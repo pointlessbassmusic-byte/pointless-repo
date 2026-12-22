@@ -12,11 +12,11 @@ KXUSDTHB15M, KXUSDTRY15M, KXUSDTWD15M, KXUSDZAR15M
 'wide15': {'orders': 50, 'filled_orders': 36, 'realised_pnl': -6.0979}, 
 'explore': {'orders': 158, 'filled_orders': 118, 'realised_pnl': -2.241}}
   cash_by_exchange_index: not read yet
-  small_bet_size: {'run_of_1': {'usd': 0.1, 'why': 'no record yet (35/100 graded
-fills)', 'n': 35, 'windows': 4, 'mean': -0.002142857142857132, 'lo': 
--0.00957016426970079, 'pnl': -0.7237}, 'run_of_2': {'usd': 0.25, 'why': 'no 
-record yet (20/100 graded fills)', 'n': 20, 'windows': 4, 'mean': 
--0.003500000000000003, 'lo': -0.04492118492842762, 'pnl': -0.3541}}
+  small_bet_size: {'run_of_1': {'usd': 0.1, 'why': 'no record yet (81/100 graded
+fills)', 'n': 81, 'windows': 10, 'mean': -0.004012345679012345, 'lo': 
+-0.02023989603858361, 'pnl': -0.8861}, 'run_of_2': {'usd': 0.25, 'why': 'no 
+record yet (37/100 graded fills)', 'n': 37, 'windows': 10, 'mean': 
+-0.0002702702702702705, 'lo': -0.027584892773163172, 'pnl': -1.3549}}
   wider_arms_stopped: None
   windows_decided: {'no_streak': 20, 'order': 229, 'rejected': 30, 'blocked': 
 48}
@@ -34,7 +34,7 @@ record yet (20/100 graded fills)', 'n': 20, 'windows': 4, 'mean':
   markout60_per_fill: {'n': 173, 'weight': 173.0, 'clusters': 14, 'mean': 
 -0.013757225433526013, 'se': 0.011788257631606397, 't': -1.1670278902490616}
   registered_read: 19/150 filled orders of arm t967 (BTC/ETH/SOL)
-  minute_rows_for_exit_study: 1773
+  minute_rows_for_exit_study: 1837
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
