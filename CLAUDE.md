@@ -78,11 +78,14 @@ mode; Kalshi client implements the same interface for the US-legal path.
   loop, set only by `deploy/golive_sleeve.sh`; `data/KILL_SWITCH` halts
   them too. Never change a sleeve's rule or size in code: that is a new
   registration. Since the operator's instructions of 2026-12-22: tennis runs
-  `rule: sdt007` (the $50 paper book: $5 flat, one re-check after 3 s plus touch depth, no cooldown;
+  `rule: sdt007` (the $50 paper book's entry test: one re-check after 3 s plus touch depth, no cooldown;
   `sdt017` kept for the parity test) and reads live prices from the venue's markets websocket once
   they have matched the public `/bbo`, which is a 30 s cached copy (`exchanges/polymarket_us_quotes.py`);
   crypto15 lists every 15-minute Up/Down series (50), orders tagged `arm` `t967` (BTC/ETH/SOL, read
-  alone) or `wide15` (untested, never pooled). Kalshi serves a series' market LIST from a 15 s edge cache
+  alone), `wide15` or `explore` (untested, never pooled; their own $20 stop). UTR is in. Every match gets
+  one one-share order and every window an order ($0.10 without a streak), tagged `explore`. Size is the
+  $1-$8 ladder, not the paper book's $5. An order row is written BEFORE the order is sent; an unclear
+  answer is resolved from the venue, never booked as a miss. Kalshi serves a series' market LIST from a 15 s edge cache
   (one market's page 5 s, the book uncached): read a just-closed window by
   ticker, never from the list.
 - `sportsbot/backtest/` — walk-forward with side randomization.

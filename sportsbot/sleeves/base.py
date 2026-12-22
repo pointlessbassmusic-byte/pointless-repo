@@ -210,7 +210,8 @@ class SleeveStore:
     def resting_cost(self, mode: str) -> float:
         row = self.conn.execute(
             "SELECT COALESCE(SUM((size - filled) * price), 0) AS c FROM orders "
-            "WHERE mode = ? AND status = 'resting' AND purpose = 'entry'", (mode,)).fetchone()
+            "WHERE mode = ? AND status IN ('resting', 'unknown') AND purpose IN ('entry', 'explore')",
+            (mode,)).fetchone()
         return float(row["c"])
 
 
@@ -236,7 +237,7 @@ class Guard:
         from sportsbot.bot.livegate import live_armed
         self.armed, self.armed_reason = live_armed(self.config_mode)
         self.mode = "live" if self.armed else "paper"
-        self.mismatch: Optional[str] = None
+        self.mismatch: Optional[str] = self.store.get_kv("mismatch")    # a restart does not clear it
 
     def halt_file(self) -> str:
         base = os.path.dirname(self.store.path) if self.store.path != ":memory:" else "data"
@@ -282,7 +283,22 @@ class Guard:
             _alert("halt", f"sleeve {self.name}: venue and book disagree, entries blocked: {found}"[:400])
         elif not found and self.mismatch:
             self.store.log("mismatch_cleared")
+        if found != self.mismatch:
+            self.store.set_kv("mismatch", found)
         self.mismatch = found
+
+    def warn_left_live(self) -> None:
+        """At a start that is not armed: say so when the live book still has
+        open positions or orders, which this process will only settle."""
+        n = len(self.store.positions("live", open_only=True))
+        m = len(self.store.orders("live", status="resting")) + len(self.store.orders("live", status="unknown"))
+        if self.mode == "live" or not (n or m):
+            return
+        text = (f"sleeve {self.name} started NOT LIVE ({self.armed_reason}) with {n} open live position(s) and {m} "
+                f"live order(s): no new orders; run deploy/golive_sleeve.sh {self.name} to arm it")
+        self.store.log("left_live", detail=text)
+        log.error(text)
+        _alert("halt", text)
 
     def room(self, cost: float) -> bool:
         """May this book commit `cost` more dollars without being able to
