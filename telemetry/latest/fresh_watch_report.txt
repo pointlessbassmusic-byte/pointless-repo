@@ -1,5 +1,5 @@
 {
- "signals": 927,
+ "signals": 928,
  "markets": 357,
  "graded": 815,
  "mean": -0.09555792114110429,
