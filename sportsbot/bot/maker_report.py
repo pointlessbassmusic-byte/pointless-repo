@@ -49,14 +49,18 @@ def _ci(vals, clusters):
 
 
 def _closes(bets: list[dict]) -> dict[str, dict]:
+    """Each market's close in the YES frame. `bets.closing_price` and
+    `bets.sharp_closing_price` are stored in the bet's OWN side frame
+    (runner settlement, signals/sharp.py), so a NO bet's close is flipped
+    here; `_side_close` then flips it back for a NO fill. Reading the stored
+    value as a YES price graded every NO fill at 1 - 2 x price: zero at 0.50,
+    +45 points on a NO bought at 0.27."""
     closes: dict[str, dict] = {}
     for b in bets:
-        if b.get("closing_price") is not None or b.get("sharp_closing_price") is not None:
-            closes.setdefault(b["market_id"], {})
-            if b.get("closing_price") is not None:
-                closes[b["market_id"]]["venue"] = float(b["closing_price"])
-            if b.get("sharp_closing_price") is not None:
-                closes[b["market_id"]]["sharp"] = float(b["sharp_closing_price"])
+        for key, col in (("venue", "closing_price"), ("sharp", "sharp_closing_price")):
+            if b.get(col) is not None:
+                c = float(b[col])
+                closes.setdefault(b["market_id"], {})[key] = c if b["side"] == "yes" else 1.0 - c
     return closes
 
 
