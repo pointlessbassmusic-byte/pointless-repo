@@ -136,7 +136,7 @@ class TableTennisSleeve(TennisSleeve):
 
     def __init__(self, cfg: dict, store: SleeveStore, venue, guard=None) -> None:
         super().__init__(cfg, store, venue, guard)
-        if self.ladder.enabled or self.explore or self.rule != "sdt017":
+        if self.ladder.enabled or self.explore or self.half_stop or self.rule != "sdt017":
             raise ValueError("table tennis is $0.50 flat: no ladder, no explore, no other rule")
         self.rule = "sdt018"                               # the label on every order
 
@@ -294,7 +294,6 @@ def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] =
     for k in ("graded_fills", "bet_size_why", "explore_orders", "explore_filled", "explore_realised_pnl"):
         out.pop(k, None)
     closed = [p for p in store.positions(mode) if p["closed"] is not None]
-    out["exits"] = {h: len([p for p in closed if p["how"] == h]) for h in sorted({str(p["how"]) for p in closed})}
     dogs = [p for p in closed if (p["raw"].get("tags") or {}).get("dog")]
     out["underdog_trades"] = {"closed": len(dogs), "pnl": round(sum(float(p["pnl"] or 0) for p in dogs), 4)}
     out["skipped_for_old_price"] = len([r for r in store.logs("skip") if "public copy" in str(r["data"].get("why"))])

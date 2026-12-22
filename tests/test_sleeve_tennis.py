@@ -901,3 +901,39 @@ def test_reading_the_status_never_writes_the_stop(tmp_path):
     pid = store.open_position("live", SLUG, "long", 100, 0.5, 50.0, T0, raw={})
     store.update_position(pid, closed=T0, proceeds=0, pnl=-50.0, how="settle")
     assert s.guard.peek() is None and store.get_kv("stopped") is None and "permanent stop" in s.guard.blocked()
+
+
+# ------------------------------------------------ the half-price stop (SDT-023 S1)
+def test_half_price_sells_on_the_live_price_and_the_match_is_never_entered_again(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, half_stop=True)
+    _enter(s)                                                     # 2 long at 0.42
+    m = {"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}
+    v.q[SLUG] = {"bid": 0.22, "ask": 0.24}
+    s._one(m, T0 + 15)
+    assert len(v.bought) == 1                                     # 0.22 is not yet half of 0.42
+    v.q[SLUG] = {"bid": 0.20, "ask": 0.30, "src": "public"}
+    s._one(m, T0 + 30)
+    assert len(v.bought) == 1                                     # the 30 s old copy never triggers it
+    v.q[SLUG] = {"bid": 0.20, "ask": 0.30}
+    s._one({**m, "score": "unreadable"}, T0 + 45)                 # 10c wide and no score: it sells all the same
+    assert v.bought[-1] == (SLUG, "short", pytest.approx(0.80), 2.0)
+    assert report(store, "live", 50.0)["exits"]["exit_half"]["n"] == 1
+    s.S["anchor"][SLUG] = {"d": 0.10, "done": 0, "t": T0, "mid": 0.5, "score": "0-0"}
+    v.q[SLUG] = {"bid": 0.20, "ask": 0.21}
+    for i in range(20, 24):                                       # past the cooldown, with a large edge on offer
+        s._one({**m, "state_at": iso(T0 + 15 * i)}, T0 + 15 * i)
+    assert len(v.bought) == 2
+    s.half_stop = False
+    for i in range(24, 26):
+        s._one({**m, "state_at": iso(T0 + 15 * i)}, T0 + 15 * i)
+    assert len(v.bought) == 3                                     # (the edge was real: without the rule it re-enters)
+
+
+def test_half_price_works_for_the_short_side_and_never_raises_the_bet(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, half_stop=True)
+    store.open_position("live", SLUG, "short", 2.0, 0.60, 1.2, T0, raw={})
+    assert s._at_half(row(T0, 0.68, 0.69, 0.5)) is None
+    assert s._at_half(row(T0, 0.70, 0.71, 0.5)) == pytest.approx(0.29)
+    before = s.bet_size(T0)[0]
+    s._exit({**row(T0, 0.70, 0.71, 0.5), "why": "exit_half"}, 0.29, T0)
+    assert store.realised_pnl("live") < 0 and s.bet_size(T0 + 1000)[0] == before == 1.0

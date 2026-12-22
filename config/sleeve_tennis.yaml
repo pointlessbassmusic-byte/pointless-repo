@@ -12,6 +12,8 @@ stop_usd: 50.0             # the sleeve's whole budget: realised loss + open pos
 ladder:                    # bot/ladder.py, the maker test's rules on THIS book's own graded fills
   enabled: true            # (5-minute mid minus price and fee): base until 200, then $2/3/5/6/7/8 at
   max_stake: 8.0           # 200/300/400/500/650/800 while the lower bound > 0 and realised PnL >= 0
+half_stop: true            # operator, 2026-12-22 (SDT-023 S1): sell when our live price is half what was paid or
+                           # less, and enter a match once, ever; the recovered money never raises a bet
 explore: true              # operator, 2026-12-22: every match gets ONE one-share order on the side the model
                            # leans to, whatever the edge; held to settlement, tagged, never counted with the rule
 tick_s: 15                 # the registered sampling interval

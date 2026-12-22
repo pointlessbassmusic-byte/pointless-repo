@@ -57,6 +57,12 @@ trades them. Their deciding set is a 10-point tiebreak, as in the doubles
 already traded, and no entry is made at one set all. `by_league` in the
 status keeps them apart.
 
+The half-price stop (`half_stop`, SDT-023 S1, the operator 2026-12-22): sell
+when our side's live price is half the price paid or less, and enter a match
+once, ever. On 32 recorded matches it cut the worst loss by a third and was
+break-even, not profitable; it was the best of 12 exits tried on that data.
+Money it recovers goes back to the book: no bet grows after a loss.
+
 Every match (the operator, 2026-12-22: "do not skip any ... tennis matches
 ... if little to no confidence always do minimum bet"): with `explore: true`
 each match gets ONE one-share order the first time it is priceable (score
@@ -336,6 +342,7 @@ class TennisSleeve:
             raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-${self.STAKE_MAX:.2f} base bet")
         self.sleep = time.sleep
         self.explore = bool(cfg.get("explore", False))
+        self.half_stop = bool(cfg.get("half_stop", False))         # SDT-023 S1: sell at half, one entry a match
         self.ladder = LadderConfig.from_cfg(cfg)
         if self.ladder.enabled and (self.ladder.max_stake is None or self.ladder.max_stake > LADDER_MAX):
             raise ValueError(f"ladder.max_stake must be set and at most ${LADDER_MAX:.0f}, the maker test's ceiling")
@@ -445,6 +452,12 @@ class TennisSleeve:
                "ask": ask, "state_at": m.get("state_at"), "f": f, "games_since": games_since or 0,
                "src": q.get("src")}
         act = self._decide(row, st)
+        if self.half_stop:
+            if act and act[0] == "enter" and self._entered(slug):
+                act = None                                 # a match is entered once, ever
+            value = None if act else self._at_half(row)
+            if value is not None:
+                act, row["why"] = ("exit", value), "exit_half"
         if self._pending(slug):                            # an order there has no clear answer yet: send nothing more
             return
         if self.log_all_ticks or act or self._pos(slug) or self.S["m"].get(slug, {}).get("want"):
@@ -459,6 +472,20 @@ class TennisSleeve:
             side = "long" if f >= (bid + ask) / 2 else "short"
             M["explored"] = t                              # one try a match, filled or not
             self._enter(row, st, side, ask if side == "long" else 1 - bid, now=now, explore=True)
+
+    def _entered(self, slug: str) -> bool:
+        return any(o["market"] == slug and o["purpose"] == "entry" and float(o["filled"] or 0) >= DUST
+                   for o in self.store.orders(self.mode, "filled"))
+
+    def _at_half(self, r: dict) -> Optional[float]:
+        """The price our side sells at now, when it is half the price paid or
+        less (SDT-023 S1). Any two-sided book counts and the score is not
+        asked. Live, only the live price: an old low would sell for nothing."""
+        pos, bid, ask = self._pos(r["slug"]), r["bid"], r["ask"]
+        if pos is None or bid is None or ask is None or ask <= bid or (self.mode == "live" and r.get("src") != "live"):
+            return None
+        value = bid if pos["side"] == "long" else 1 - ask
+        return value if 0 < value <= float(pos["price"]) / 2 + 1e-9 else None
 
     def _decide(self, r: dict, st: Optional[dict]) -> Optional[tuple]:
         """micro_paper.on_tick, check for check. Returns ("exit", value),
@@ -997,6 +1024,8 @@ def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] =
         "n_mid5": len(drift),
         "stop_usd": stop_usd,
         "stopped": store.get_kv("stopped"),
+        "exits": {h: {"n": len(ps), "pnl": round(sum(float(p["pnl"] or 0) for p in ps), 4)}
+                  for h in sorted({str(p["how"]) for p in closed}) if (ps := [p for p in closed if p["how"] == h])},
         "last": [{"when": iso(p["closed"]), "market": p["market"], "side": p["side"], "how": p["how"],
                   "pnl": p["pnl"]} for p in closed[-8:]],
     }
