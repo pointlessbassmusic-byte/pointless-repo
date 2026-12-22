@@ -1,4 +1,3 @@
-Dec 21 14:20:22 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
 Dec 21 14:20:22 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
 Dec 21 14:20:22 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
 Dec 21 14:20:22 localhost systemd[1]: sportsbot-ustape.service: Consumed 26.705s CPU time, 67.4M memory peak, 20.8M memory swap peak.
@@ -38,3 +37,4 @@ Dec 22 06:40:02 localhost systemd[1]: Started sportsbot-ustape.service - sportsb
 Dec 22 06:43:15 localhost sportsbot[40167]: us-tape: connection failed: received 1001 (going away) server shutting down; then sent 1001 (going away) server shutting down
 Dec 22 07:06:22 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
 Dec 22 07:15:29 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
+Dec 22 07:17:40 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting

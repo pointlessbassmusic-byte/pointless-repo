@@ -13,10 +13,10 @@ real/ref 0.04
 4.58
     level swept (lower)      reference 13.81 contracts on 673 orders -> real/ref
 2.47
-  CLV per fill vs venue close: +0.0930 [-0.0021, +0.4550] n=10 markets=3
+  CLV per fill vs venue close: -0.0020 [-0.0150, +0.0050] n=10 markets=3
   CLV per fill vs sharp close: —
     wait < 30 s    —
-    wait 30–120 s  +0.1072 [+0.0033, +0.4550] n=9 markets=3
+    wait 30–120 s  +0.0017 [-0.0150, +0.0050] n=9 markets=3
     wait > 120 s   -0.0350 (n=1)
   locked pairs: 1 of 5 markets with fills have both sides filled; 4.68 contracts
 locked at +0.51 pt per contract ($+0.0237 before fees, outcome-independent); 
