@@ -23,7 +23,9 @@ fi
 [ "$ACT" = "live" ] || { echo "unknown action '$ACT' (paper | stop, or nothing to go live)"; exit 1; }
 # The operator's copy: git-ignored, so the daily pull never stalls on it. Its mode: live is one gate of
 # three; without SPORTSBOT_LIVE=1 and the commit pin (the drop-in below) the sleeve still trades paper.
-[ -f $C ] || cp config/sleeve_$N.yaml $C
+# tennis has no operator-chosen value, so its copy is rewritten from the tracked file each time (a copy
+# made under an earlier registration would keep the old size and stop); crypto15 keeps its chosen stake.
+if [ "$N" = "tennis" ] || [ ! -f $C ]; then cp config/sleeve_$N.yaml $C; fi
 sed -i 's/^mode: paper /mode: live  /' $C
 if [ "$N" = "crypto15" ]; then
   CUR=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C)

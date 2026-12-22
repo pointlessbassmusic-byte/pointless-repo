@@ -41,7 +41,7 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
         from sportsbot.sleeves.crypto15 import report as rep
     else:
         from sportsbot.sleeves.tennis import report as rep
-    out = rep(store, mode, guard.stop_usd)
+    out = rep(store, mode, guard.stop_usd, cfg) if name == "tennis" else rep(store, mode, guard.stop_usd)
     out.update(sleeve=name, armed=guard.armed, armed_reason=guard.armed_reason,
                blocked=guard.blocked(), db=store.path)
     return out
