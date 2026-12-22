@@ -815,3 +815,52 @@ def test_each_open_fill_is_priced_every_minute_for_the_exit_study_and_nothing_is
     s._minute.clear()
     s._log_minutes(W + 400)                                       # an unread book costs a row, nothing else
     assert len(store.logs("minute")) == 12
+
+
+# ------------------------------------------------ the small bets, $0.10 to $1 by confidence
+def _ev(n, mean, lo, windows=100, pnl=1.0):
+    return {"n": n, "windows": windows, "mean": mean, "lo": lo, "pnl": pnl}
+
+
+def test_small_bets_follow_the_run_length_then_their_own_record():
+    from sportsbot.sleeves.crypto15 import confidence_size
+
+    def size(run, ev):
+        return confidence_size(run, ev, 0.10, 1.00)[0]
+    assert size(1, _ev(0, None, None)) == 0.10 and size(2, _ev(99, 0.05, 0.02)) == 0.25
+    assert size(1, _ev(100, 0.02, 0.001)) == 0.50 and size(2, _ev(300, 0.02, 0.001)) == 1.00
+    assert size(2, _ev(300, 0.02, 0.001, windows=30)) == 0.50     # 300 fills in 30 windows are not 300 observations
+    assert size(2, _ev(300, 0.02, -0.001)) == 0.25                # positive, not proven
+    assert size(2, _ev(300, 0.02, 0.001, pnl=-0.5)) == 0.25       # and never raised while the group is losing money
+    assert size(2, _ev(100, -0.001, -0.02)) == 0.10               # a losing group goes to the least
+
+
+def test_the_order_uses_the_confidence_size_and_reads_the_groups_own_fills(tmp_path):
+    v = FakeKalshi("ynn")                                         # a run of two
+    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=1.0)
+    s.step(W + 20)
+    assert v.placed[0]["size"] == pytest.approx(0.52) and store.orders("live")[0]["raw"]["arm"] == "explore"   # 0.25/0.48
+    s2, store2 = make(tmp_path / "b", FakeKalshi("nny"), explore_stake_usd=0.10, explore_max_usd=1.0)
+    for i in range(120):                                          # 120 fills in 60 windows, each 3c or 5c better at 60 s
+        close, t = W - 900 * (i // 2), W - 900 * (i // 2) - 800
+        mk = f"M{i}"
+        store2.open_position("live", mk, "yes", 0.2, 0.50, 0.10, t, grp="KXGOLD15M",
+                             raw={"arm": "explore", "streak": 1, "window_close": close})
+        up = 0.03 if i % 4 < 2 else 0.05
+        store2.log("book", market=mk, ts=t + 61, yes_bid=0.50 + up, no_bid=0.50 - up)
+    size, why, ev = s2.explore_size(1, W + 400)
+    assert (size, ev["n"], ev["windows"]) == (0.50, 120, 60) and ev["mean"] == pytest.approx(0.04)
+    assert s2.explore_size(2, W + 400)[0] == 0.25                 # the other group has no record of its own
+    s2.step(W + 401)
+    assert report(store2, "live", 50.0)["small_bet_size"]["run_of_1"]["usd"] == 0.50
+
+
+def test_small_bets_are_capped_at_a_dollar_and_the_registered_order_is_untouched(tmp_path):
+    for i, bad in enumerate(({"explore_stake_usd": 0.1, "explore_max_usd": 2.0}, {"explore_stake_usd": 0.5})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
+    v = FakeKalshi("nnn")
+    s, _ = make(tmp_path / "ok", v, explore_stake_usd=0.10, explore_max_usd=1.0)
+    s.step(W + 20)
+    assert v.placed[0]["size"] == 2.08
+    assert yaml_cfg()["explore_max_usd"] == 1.0

@@ -93,6 +93,27 @@ def arm_of(series: Optional[str]) -> str:
     return "t967" if series in REGISTERED else "wide15"
 
 
+CONF_BASE = {1: 0.10, 2: 0.25}          # dollars before there is a record, by run length
+CONF_STEPS = ((300, 60, 1.00), (100, 20, 0.50))      # (fills, distinct windows, dollars), largest first
+
+
+def confidence_size(run: int, ev: dict, least: float, most: float) -> tuple[float, str]:
+    """$0.10 with a run of one, $0.25 with a run of two; $0.50 after 100
+    graded fills in 20 windows and $1.00 after 300 in 60, only while the 60 s
+    markout is above zero with 95% confidence and the group has not lost
+    money; back to the least once 100 fills average below zero."""
+    base = min(max(CONF_BASE[run], least), most)
+    if ev["n"] < CONF_STEPS[-1][0]:
+        return base, f"no record yet ({ev['n']}/{CONF_STEPS[-1][0]} graded fills)"
+    if ev["mean"] < 0:
+        return least, f"its fills lose: {100 * ev['mean']:+.2f}c after 60 s over {ev['n']}"
+    if ev["lo"] is not None and ev["lo"] > 0 and ev["pnl"] >= 0:
+        for fills, windows, dollars in CONF_STEPS:
+            if ev["n"] >= fills and ev["windows"] >= windows:
+                return min(dollars, most), f"its fills gain: {100 * ev['mean']:+.2f}c after 60 s over {ev['n']}"
+    return base, f"not proven either way over {ev['n']} graded fills"
+
+
 def _arm(row: dict) -> str:
     return (row.get("raw") or {}).get("arm") or arm_of(row.get("grp"))
 
@@ -383,8 +404,12 @@ class Crypto15Sleeve:
         # post-only bid against the last window's direction) at this small fixed cost, tagged arm
         # `explore`: data only, never counted with the registered arm. 0 switches it off.
         self.explore = float(cfg.get("explore_stake_usd", 0.0))
-        if not (0.0 <= self.explore <= 0.25):
-            raise ValueError("explore_stake_usd above $0.25: the every-window order is a minimum bet")
+        self.explore_max = float(cfg.get("explore_max_usd", self.explore))
+        if not (0.0 <= self.explore <= 0.25) or not self.explore <= self.explore_max <= 1.0:
+            raise ValueError("explore_stake_usd is $0-$0.25 and explore_max_usd at most $1.00 (operator, 2026-12-22)")
+        self._conf: dict[int, tuple] = {}                # run length -> (dollars, why, evidence)
+        self._conf_at = 0.0
+        self._marks: dict[int, Optional[float]] = {}     # position id -> its 60 s markout, once final
         # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
         # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early.
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
@@ -416,6 +441,7 @@ class Crypto15Sleeve:
         self._fee_types: dict[str, Optional[str]] = {}
         self._results: dict[str, dict[int, str]] = {}    # series -> {close_ts: "yes" | "no"}
         self._next: dict[str, float] = {}                # throttles, by name
+        self._conf_saved = 0.0
         self._mismatch_seen: Optional[str] = None
         self._asked: dict[str, int] = {}                 # idle series -> the window it was last asked about
         self._tried: dict[str, tuple] = {}               # series -> (window, what it was waiting for)
@@ -486,6 +512,10 @@ class Crypto15Sleeve:
                 self.store.log("error", series=series, where="entry", err=repr(exc)[:300])
         self._log_books(clock())
         self._log_minutes(clock())
+        if self._conf and self._conf_saved != self._conf_at:
+            self._conf_saved = self._conf_at
+            self.store.set_kv("explore_size", {f"run_of_{r}": {"usd": c[0], "why": c[1], **c[2]}
+                                               for r, c in self._conf.items()})
         self._settle(clock())
         self._reconcile(clock())
         self._coverage(clock())
@@ -601,7 +631,7 @@ class Crypto15Sleeve:
         if n < self.min_streak:
             if not self.explore:
                 return self._decide(series, w, "no_streak", streak=n, direction=direction)
-            stake, arm = self.explore, "explore"
+            stake, arm = self.explore_size(n, now)[0], "explore"
         blocked = self.guard.blocked()
         if blocked:
             return self._decide(series, w, "blocked", reason=blocked, streak=n, direction=direction)
@@ -675,6 +705,42 @@ class Crypto15Sleeve:
         else:
             self.store.put_order(**rec)
         self._decide(series, w, "order", price=bid, size=size, cost=cost, **base)
+
+    def explore_size(self, run: int, now: float) -> tuple[float, str, dict]:
+        """Dollars for an order in a window with no run of three, by
+        confidence (operator, 2026-12-22: "size them $.1 - $1 based on
+        confidence"). Confidence is what can be measured: how close the run
+        is to the registered three, then how that group's OWN fills have
+        done 60 s later. Never a model's opinion (that failed:
+        docs/EDGE_BUCKETS_2026-12-21.md) and never larger after a loss."""
+        run = min(max(int(run), 1), 2)
+        if self.explore_max <= self.explore:
+            return self.explore, "fixed", {}
+        if run not in self._conf or (now - self._conf_at >= 600 and now % WINDOW_S >= 300):
+            self._conf_at = now                            # away from the open: the orders come first
+            for r in (1, 2):
+                ev = self._explore_evidence(r, now)
+                size, why = confidence_size(r, ev, self.explore, self.explore_max)
+                if r in self._conf and self._conf[r][0] != size:
+                    self.store.log("ladder", ts=now, stake=size, why=f"run of {r}: {why}", n=ev["n"], mean=ev["mean"],
+                                   lo=ev["lo"], pnl=ev["pnl"])
+                self._conf[r] = (size, why, ev)
+        return self._conf[run]
+
+    def _explore_evidence(self, run: int, now: float) -> dict:
+        rows, pnl = [], 0.0
+        for p in self.store.positions(self.mode):
+            if _arm(p) != "explore" or min(int(p["raw"].get("streak") or 1), 2) != run:
+                continue
+            pnl += float(p["pnl"] or 0) if p["closed"] is not None else 0.0
+            if p["id"] not in self._marks and now - float(p["opened"]) > 90:
+                self._marks[p["id"]] = markout(self.store, p)
+            if self._marks.get(p["id"]) is not None:
+                rows.append((p["raw"].get("window_close"), self._marks[p["id"]]))
+        m = clustered_mean(rows)
+        lo = None if m is None or m["se"] is None else m["mean"] - 1.645 * m["se"]
+        return {"n": len(rows), "windows": m["clusters"] if m else 0, "mean": m["mean"] if m else None, "lo": lo,
+                "pnl": round(pnl, 4)}
 
     def _wide_room(self, cost: float) -> bool:
         """Money the arms outside the registered test have lost, plus what
@@ -1078,6 +1144,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "reads_refused_last_hour": sum(int(r["data"].get("reads_refused") or 0) for r in store.logs("refused")
                                        if r["ts"] >= time.time() - 3600),
         "by_arm": by_arm,
+        "small_bet_size": store.get_kv("explore_size"),
         "wider_arms_stopped": store.get_kv(f"wide_stopped:{mode}"),
         "windows_decided": actions,
         "orders": len([o for o in orders if o["status"] != "rejected"]),

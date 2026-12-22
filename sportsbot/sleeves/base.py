@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS log (
     data TEXT
 );
 CREATE INDEX IF NOT EXISTS log_kind ON log (kind, ts);
+CREATE INDEX IF NOT EXISTS log_market ON log (market, kind);
 CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
 """
 
