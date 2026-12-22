@@ -660,3 +660,23 @@ def test_every_window_gets_an_order_and_one_with_no_run_of_three_gets_the_minimu
         make(tmp_path / "c", FakeKalshi("nnn"), explore_stake_usd=1.0)
     import yaml
     assert yaml.safe_load(open("config/sleeve_crypto15.yaml"))["explore_stake_usd"] == 0.10
+
+
+def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tmp_path):
+    v = FakeKalshi("yny")
+    s, store = make(tmp_path, v, explore_stake_usd=0.10, wide_stop_usd=20.0)
+    pid = store.open_position("live", "KXGOLD15M-X", "no", 40, 0.5, 20.0, W - 2000, grp="KXGOLD15M", raw={"arm": "wide15"})
+    store.update_position(pid, closed=W - 1000, proceeds=0.0, pnl=-20.0, how="settle")
+    s.step(W + 20)
+    assert v.placed == [] and decisions(store) == ["wide_stopped"] and store.get_kv("wide_stopped:live")
+    v2 = FakeKalshi("nnn")                                        # the registered arm still trades on the same book
+    s2 = Crypto15Sleeve(s.cfg, store, v2, live_guard(store))
+    store.set_kv(f"decided:{SER}", 0)
+    s2.step(W + 20)
+    assert len(v2.placed) == 1 and store.orders("live")[-1]["raw"]["arm"] == "t967"
+    assert yaml_cfg()["wide_stop_usd"] == 20.0
+
+
+def yaml_cfg():
+    import yaml
+    return yaml.safe_load(open("config/sleeve_crypto15.yaml"))

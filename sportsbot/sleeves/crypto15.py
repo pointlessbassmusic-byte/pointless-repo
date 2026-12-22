@@ -350,6 +350,9 @@ class Crypto15Sleeve:
         self.explore = float(cfg.get("explore_stake_usd", 0.0))
         if not (0.0 <= self.explore <= 0.25):
             raise ValueError("explore_stake_usd above $0.25: the every-window order is a minimum bet")
+        # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
+        # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early.
+        self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
         self.min_streak = int(cfg.get("min_streak", 3))
         if self.min_streak < 3:
             raise ValueError("min_streak below the registered 3")
@@ -582,6 +585,8 @@ class Crypto15Sleeve:
         if any(p["market"] == ticker for p in self.store.positions(self.mode, open_only=True)) or \
                 any(o["market"] == ticker for o in self.store.orders(self.mode)):
             return self._decide(series, w, "already_in_market", **base)
+        if arm != "t967" and not self._wide_room(cost):
+            return self._decide(series, w, "wide_stopped", cost=cost, **base)
         if not self.guard.room(cost):
             return self._decide(series, w, "no_room", cost=cost, **base)
         client_id = f"c15-{self.mode[0]}-{ticker}"         # one order per market, restarts included
@@ -608,6 +613,24 @@ class Crypto15Sleeve:
         else:
             self.store.put_order(**rec)
         self._decide(series, w, "order", price=bid, size=size, cost=cost, **base)
+
+    def _wide_room(self, cost: float) -> bool:
+        """Money the arms outside the registered test have lost, plus what
+        they have open or resting, plus this order, against their own stop.
+        Once their realised loss reaches it they stop for good."""
+        if self.store.get_kv(f"wide_stopped:{self.mode}"):
+            return False
+        pos = [p for p in self.store.positions(self.mode) if _arm(p) != "t967"]
+        lost = -sum(float(p["pnl"] or 0) for p in pos if p["closed"] is not None)
+        if lost >= self.wide_stop:
+            self.store.set_kv(f"wide_stopped:{self.mode}", {"realised_loss": round(lost, 4)})
+            self.store.log("wide_stopped", realised_loss=round(lost, 4), stop_usd=self.wide_stop, mode=self.mode)
+            log.error("[%s] the wider arms lost $%.2f: stopped for good; the registered arm goes on", self.mode, lost)
+            return False
+        held = sum(float(p["cost"] or 0) for p in pos if p["closed"] is None)
+        rest = sum((float(o["size"]) - float(o["filled"] or 0)) * float(o["price"])
+                   for o in self.store.orders(self.mode, status="resting") if _arm(o) != "t967")
+        return max(lost, 0.0) + held + rest + cost <= self.wide_stop + 1e-9
 
     # -------------------------------------------------------------- coverage
     def _running(self, series: str, running: bool, now: float) -> None:
@@ -909,6 +932,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "reads_refused_last_hour": sum(int(r["data"].get("reads_refused") or 0) for r in store.logs("refused")
                                        if r["ts"] >= time.time() - 3600),
         "by_arm": by_arm,
+        "wider_arms_stopped": store.get_kv(f"wide_stopped:{mode}"),
         "windows_decided": actions,
         "orders": len([o for o in orders if o["status"] != "rejected"]),
         "rejected": len([o for o in orders if o["status"] == "rejected"]),
