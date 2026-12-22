@@ -19,6 +19,18 @@ front-of-queue caveat, so only real orders settle the question.
 
 What it never does: cross the spread, add to a losing side, size by any
 Kelly fraction, or quote inside a one-tick book when asked to improve.
+
+The same code runs the `underdog:` block (arm `<sport>/underdog/maker`):
+the identical join-the-touch order, restricted to the side whose own price
+is under `max_side_price` (0.35), at $0.50, on its own fixed budget. Its
+basis is Result 15's maker edge, which was measured on every pre-start
+print; buying underdogs as a TAKER is a measured loser (ledger 2026-10-12,
+Results 6 and 21) and is never done here.
+
+Order size comes from the stake ladder (bot/ladder.py) when the runner
+passes one: it follows the arm's measured CLV, never a model's confidence.
+A stepped-down or switched-off arm quotes only the side that reduces what
+it already holds in a market (`reduce_side`), at maker prices.
 """
 
 from __future__ import annotations
@@ -46,11 +58,17 @@ class TouchConfig:
     max_hours_to_start: float = 8.0
     min_entry_price: float = 0.15
     max_entry_price: float = 0.85
+    prefix: str = TOUCH_PREFIX     # reason prefix -> the arm's signal (portfolio.arm_of_intent)
+    min_side_price: float = 0.0    # the quoted side's OWN price must be >= this
+    max_side_price: float = 1.0    # ... and < this (underdog block: 0.35)
     extra: dict = field(default_factory=dict)
 
     @classmethod
-    def from_cfg(cls, cfg: dict) -> "TouchConfig":
-        t = dict(cfg.get("touch", {}) or {})
+    def from_cfg(cls, cfg: dict, block: str = "touch") -> "TouchConfig":
+        if block not in ("touch", "underdog"):
+            raise ValueError("touch config block must be touch | underdog")
+        dog = block == "underdog"
+        t = dict(cfg.get(block, {}) or {})
         ex = cfg.get("execution", {}) or {}
         sports = t.get("sports", ["baseball"])
         if isinstance(sports, str):
@@ -65,12 +83,15 @@ class TouchConfig:
             min_spread_ticks=max(1, int(t.get("min_spread_ticks", 1))),
             max_spread=float(t.get("max_spread", 0.10)),
             sides=sides,
-            stake_usd=float(t.get("stake_usd", 1.0)),
-            max_stake_per_market=float(t.get("max_stake_per_market", 4.0)),
+            stake_usd=float(t.get("stake_usd", 0.5 if dog else 1.0)),
+            max_stake_per_market=float(t.get("max_stake_per_market", 1.0 if dog else 4.0)),
             min_minutes_to_start=float(t.get("min_minutes_to_start", 10.0)),
             max_hours_to_start=float(t.get("max_hours_to_start", 8.0)),
             min_entry_price=float(ex.get("min_entry_price", 0.15)),
             max_entry_price=float(ex.get("max_entry_price", 0.85)),
+            prefix=block,
+            min_side_price=float(t.get("min_side_price", 0.0)),
+            max_side_price=float(t.get("max_side_price", 0.35 if dog else 1.0)),
         )
 
     def runs(self, sport_key: str) -> bool:
@@ -106,6 +127,13 @@ def evaluate_touch(
     sport_budget: Optional[float] = None,
     style: str = "both",
     resting_usd: float = 0.0,
+    stake_usd: Optional[float] = None,
+    market_cap: Optional[float] = None,
+    arm_budget: Optional[float] = None,
+    arm_used: float = 0.0,
+    reduce_side: Optional[Side] = None,
+    reduce_contracts: float = 0.0,
+    market_held: Optional[float] = None,
 ) -> tuple[Optional[BetIntent], str]:
     """One resting order at the touch for `market`, or the reason not to.
 
@@ -114,12 +142,25 @@ def evaluate_touch(
     so a two-sided quote builds over two cycles and never self-crosses.
     `style` is the portfolio's answer for this sport ("none" means no
     funded arm). Every check fails closed.
+
+    `stake_usd` is the ladder's size for this arm (None = the config's;
+    0 = the arm is off). `market_cap` replaces the config's per-market cap,
+    `arm_budget`/`arm_used` bound the arm's own filled + resting stake.
+    `reduce_side` (a stepped-down arm holding a position here) restricts the
+    quote to that side, sized to at most `reduce_contracts`, and skips the
+    budget and side-price checks: it can only shrink what is held.
+    `market_held` is this arm's own cost basis in the market (None = every
+    arm's, the original reading).
     """
     sport_key = market.sport.value if market.sport else "unknown"
     if not cfg.runs(sport_key):
         return None, "touch arm not enabled for this sport"
     if style not in ("both", "maker"):
         return None, "no funded maker arm for this sport (portfolio allocation)"
+    stake = cfg.stake_usd if stake_usd is None else float(stake_usd)
+    reducing = reduce_side is not None and reduce_contracts > 0
+    if not reducing and stake <= 0:
+        return None, "ladder: arm stepped off (no new risk)"
     if quote.bid is None or quote.ask is None:
         return None, "no two-sided book"
     tick = market.tick_size or 0.01
@@ -139,17 +180,21 @@ def evaluate_touch(
     ok, why = in_window(market, cfg, now)
     if not ok:
         return None, why
-    held = float((exposure.get("by_market") or {}).get(market.market_id, 0.0))
-    if held + cfg.stake_usd > cfg.max_stake_per_market + 1e-9:
-        return None, (f"market cost basis {held:.2f} + {cfg.stake_usd:.2f} would pass "
-                      f"the {cfg.max_stake_per_market:.2f} touch cap")
-    if sport_budget is not None:
+    cap = cfg.max_stake_per_market if market_cap is None else float(market_cap)
+    held = (float(market_held) if market_held is not None
+            else float((exposure.get("by_market") or {}).get(market.market_id, 0.0)))
+    if not reducing and held + stake > cap + 1e-9:
+        return None, (f"market cost basis {held:.2f} + {stake:.2f} would pass "
+                      f"the {cap:.2f} touch cap")
+    if not reducing and arm_budget is not None and arm_used + stake > arm_budget + 1e-9:
+        return None, f"arm budget {arm_budget:.2f} would be exceeded"
+    if not reducing and sport_budget is not None:
         # Filled exposure PLUS what is already resting: a resting order can
         # fill at any moment, so unfilled stake reserves budget too. Measured
         # 2026-10-13 on the first touch-all cycle: without this the arm
         # posted 181 one-dollar orders against a $100 paper book.
         in_sport = float((exposure.get("by_sport") or {}).get(sport_key, 0.0)) + float(resting_usd or 0.0)
-        if in_sport + cfg.stake_usd > sport_budget + 1e-9:
+        if in_sport + stake > sport_budget + 1e-9:
             return None, f"sport budget {sport_budget:.2f} would be exceeded"
 
     # Prices in each side's own frame. Joining rests AT the touch; improving
@@ -168,8 +213,11 @@ def evaluate_touch(
         both_fit = True
 
     resting = set(resting_sides)
-    wanted = [Side.YES, Side.NO] if cfg.sides == "both" else (
-        [Side.YES] if cfg.sides == "yes" else [Side.NO])
+    if reducing:
+        wanted = [reduce_side]
+    else:
+        wanted = [Side.YES, Side.NO] if cfg.sides == "both" else (
+            [Side.YES] if cfg.sides == "yes" else [Side.NO])
     for side in wanted:
         if side in resting:
             continue
@@ -178,16 +226,21 @@ def evaluate_touch(
         price = yes_px if side == Side.YES else no_px
         if not (0.0 < price < 1.0):
             continue
+        if not reducing and not (cfg.min_side_price <= price < cfg.max_side_price):
+            continue
         prob = mid if side == Side.YES else 1.0 - mid
         fee = float(maker_fee_fn(price, market.market_id))
         edge = prob - price - fee
         if edge <= 0:
             return None, f"maker fee {fee:.4f} eats the half-spread {prob - price:.4f}"
-        size = round(cfg.stake_usd / price, 2)
+        per_order = stake if stake > 0 else cfg.stake_usd
+        size = round(per_order / price, 2)
+        if reducing:
+            size = round(min(size, reduce_contracts), 2)
         if size <= 0:
             continue
-        mode = "improve" if cfg.improve else "join"
-        reason = (f"{TOUCH_PREFIX} {mode} bid={quote.bid:.3f} ask={quote.ask:.3f} "
+        mode = ("reduce" if reducing else "improve" if cfg.improve else "join")
+        reason = (f"{cfg.prefix} {mode} bid={quote.bid:.3f} ask={quote.ask:.3f} "
                   f"spread={spread:.3f} half={prob - price:.4f} fee={fee:.4f} maker")
         return BetIntent(market=market, side=side, prob=prob, price=price, size=size,
                          edge=edge, kelly_fraction=0.0, reason=reason), reason

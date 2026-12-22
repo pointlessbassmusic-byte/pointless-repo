@@ -313,11 +313,23 @@ class Executor:
             out[key] = out.get(key, 0.0) + float(t.order.price) * remaining
         return out
 
-    def resting_sides(self, market_id: str) -> set[Side]:
+    def resting_stake_by_arm(self) -> dict[str, float]:
+        """Unfilled stake of tracked resting orders per arm (the arm each
+        order was tagged with at submit). Counts against the arm's budget."""
+        out: dict[str, float] = {}
+        for t in self._open.values():
+            arm = str((t.order.raw or {}).get("arm") or "unknown")
+            remaining = max(0.0, float(t.order.size) - float(t.order.filled or 0.0))
+            out[arm] = out.get(arm, 0.0) + float(t.order.price) * remaining
+        return out
+
+    def resting_sides(self, market_id: str, arm: Optional[str] = None) -> set[Side]:
         """Sides with a tracked resting order on `market_id` (so a quoting
-        arm does not stack orders on a side it already rests)."""
+        arm does not stack orders on a side it already rests); with `arm`,
+        only that arm's orders count."""
         return {t.order.side for t in self._open.values()
-                if t.order.market_id == market_id}
+                if t.order.market_id == market_id
+                and (arm is None or str((t.order.raw or {}).get("arm")) == arm)}
 
     # ------------------------------------------------------------------
     def reconcile_open_orders(self) -> None:

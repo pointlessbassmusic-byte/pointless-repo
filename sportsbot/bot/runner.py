@@ -37,6 +37,7 @@ from sportsbot.bot.risk import RiskConfig, RiskManager
 from sportsbot.bot.scanner import Scanner
 from sportsbot.bot.ledger import account_equity, snapshot_equity
 from sportsbot.bot import alerts
+from sportsbot.bot.ladder import LadderConfig
 from sportsbot.bot.touch import TouchConfig, evaluate_touch, in_window
 from sportsbot.bot.portfolio import (
     allocate_arms,
@@ -341,6 +342,23 @@ def _tally_edge(seen: dict, market, intent, why: str, staking_cfg, strategy_cfg)
             d["within_1pt"] += 1
 
 
+def _resting_cfgs_of(obj) -> list:
+    """The enabled resting-arm blocks of a runner: `touch:` and `underdog:`."""
+    return [c for c in (getattr(obj, "touch", None), getattr(obj, "underdog", None))
+            if c is not None and getattr(c, "enabled", False)]
+
+
+def _base_stakes_of(obj) -> dict:
+    """Configured order size per running resting arm (the ladder's base)."""
+    out = {}
+    for c in _resting_cfgs_of(obj):
+        for sport in c.sports:
+            name = f"{sport}/{c.prefix}/maker"
+            if name in (getattr(obj, "running_arms", None) or set()):
+                out[name] = c.stake_usd
+    return out
+
+
 class Runner:
     def __init__(self, cfg: dict) -> None:
         self.cfg = cfg
@@ -350,6 +368,8 @@ class Runner:
         self.models = load_models(cfg, self.ratings_dir, store=self.store)
         self.exchange, self.data_client, self.fee_fn = build_exchange(cfg)
         self.touch = TouchConfig.from_cfg(cfg)
+        self.underdog = TouchConfig.from_cfg(cfg, block="underdog")
+        self.ladder = LadderConfig.from_cfg(cfg)
         self.mode = cfg.get("mode", "paper")
         if self.mode == "live":
             armed, why = live_armed(self.mode)
@@ -702,12 +722,18 @@ class Runner:
                 self.store.settled_bets(limit=1_000_000, mode=self.mode),
                 self.running_arms,
                 fees_verified=isinstance(fees, dict) and bool(fees.get("verified")),
-                mode=self.mode, priceable_sports=self._priceable_sports())
+                mode=self.mode, priceable_sports=self._priceable_sports(),
+                base_stakes=_base_stakes_of(self),
+                ladder=getattr(self, "ladder", None))
+            self._arm_budget = dict(port["arm_budget"])
+            self._arm_stakes = dict(port["stake_by_arm"])
+            self._bankroll = float(port["bankroll"])
             self.store.set_kv("portfolio:last", {
                 "ts": datetime.now(timezone.utc).isoformat(),
                 "account": self.account, "bankroll": port["bankroll"],
                 "total_cap": port["total_cap"], "allocated": port["allocated"],
                 "sport_budget": port["sport_budget"],
+                "stake_by_arm": port["stake_by_arm"],
                 "style_by_sport": port["style_by_sport"],
                 "learning": port["learning"], "bankroll_mode": port["bankroll_mode"],
                 "rows": summarise_for_dashboard(port)})
@@ -717,6 +743,8 @@ class Runner:
         except Exception:
             # Fail closed: with no allocation nothing is funded.
             log.exception("portfolio allocation failed; no sport is funded this cycle")
+            self._arm_budget = {}
+            self._arm_stakes = {}
             strategy = StrategyConfig(**{**strategy.__dict__, "sport_budget": {},
                                          "style_override": {
                                              s: "none" for s in SPORT_KEYS}})
@@ -892,16 +920,18 @@ class Runner:
         counted in `tally["skipped"]` here, before any quote is fetched, so a
         slate of hundreds of far-dated books costs no venue calls. Every
         other drop category stays dropped."""
-        if not getattr(self.touch, "enabled", False):
+        cfgs = self._resting_cfgs()
+        if not cfgs:
             return []
         out = []
         for d in drops:
             if d.category not in self.TOUCH_DROP_CATEGORIES:
                 continue
             key = d.market.sport.value if d.market.sport else None
-            if not key or not self.touch.runs(key):
+            running = [c for c in cfgs if key and c.runs(key)]
+            if not running:
                 continue
-            ok, why = in_window(d.market, self.touch, now)
+            ok, why = in_window(d.market, running[0], now)
             if not ok:
                 if tally is not None:
                     k = why.split(" ", 2)[0]
@@ -910,44 +940,92 @@ class Runner:
             out.append(d.market)
         return out
 
+    def _resting_cfgs(self) -> list:
+        return _resting_cfgs_of(self)
+
     def _touch_pass(self, sm, quote, exposure: dict, strategy_cfg, summary: dict) -> bool:
-        """The touch-maker arm's turn on one quoted market (bot/touch.py).
-        Posts at most one resting order per market per cycle, through the
-        same risk check and executor as every other intent; routine skips
-        are tallied in `summary["touch"]`, not written to the decision
-        feed. Returns True when an order was placed."""
+        """The resting arms' turn on one quoted market (bot/touch.py): the
+        touch-maker and, when enabled, the underdog block. Each posts at
+        most one resting order per market per cycle, through the same risk
+        check and executor as every other intent; routine skips are tallied
+        in `summary["touch"]`, not written to the decision feed. Returns
+        True when an order was placed."""
+        placed = False
+        for tcfg in self._resting_cfgs():
+            if self._resting_arm_pass(tcfg, sm, quote, exposure, strategy_cfg, summary):
+                placed = True
+                exposure = self.store.exposure_by(mode=getattr(self, "mode", None))
+        return placed
+
+    def _resting_arm_pass(self, tcfg, sm, quote, exposure: dict, strategy_cfg,
+                          summary: dict) -> bool:
         sport_key = sm.market.sport.value if sm.market.sport else "unknown"
-        if not self.touch.runs(sport_key):
+        if not tcfg.runs(sport_key):
             return False
         tally = summary.setdefault("touch", {"posted": 0, "vetoed": 0, "skipped": {}})
+        arm = f"{sport_key}/{tcfg.prefix}/maker"
+        mid_id = sm.market.market_id
+        # Ladder stake and arm budget from this cycle's allocation. Absent
+        # (allocation never ran) = the config's stake and the sport budget
+        # alone; allocated but missing this arm = budget 0 (fail closed).
+        stakes = getattr(self, "_arm_stakes", None)
+        budgets = getattr(self, "_arm_budget", None)
+        info = (stakes or {}).get(arm)
+        stake = None if stakes is None else (info["stake"] if info else tcfg.stake_usd)
+        state = info["state"] if info else "base"
+        arm_budget = None if budgets is None else float(budgets.get(arm, 0.0))
+        arm_used = (float((exposure.get("by_arm") or {}).get(arm, 0.0))
+                    + self.executor.resting_stake_by_arm().get(arm, 0.0))
+        market_cap = None
+        if stake is not None and stake > tcfg.stake_usd + 1e-9:
+            # Per-market cap scales with the ladder, bounded by the config's
+            # fraction of the bankroll (tighten-only against the caps).
+            ratio = tcfg.max_stake_per_market / max(tcfg.stake_usd, 1e-9)
+            frac = float((self.cfg.get("bankroll", {}) or {}).get("max_fraction_per_market", 0.04))
+            market_cap = min(stake * ratio, frac * float(getattr(self, "_bankroll", 0.0)))
+        reduce_side, reduce_n = None, 0.0
+        if state in ("down", "off"):
+            pos = ((exposure.get("held") or {}).get(arm) or {}).get(mid_id) or {}
+            net = float(pos.get("yes", 0.0)) - float(pos.get("no", 0.0))
+            if net > 0.01:
+                reduce_side, reduce_n = Side.NO, net
+            elif net < -0.01:
+                reduce_side, reduce_n = Side.YES, -net
         try:
             intent, why = evaluate_touch(
-                sm.market, quote, self.touch, exposure,
-                self.executor.resting_sides(sm.market.market_id),
+                sm.market, quote, tcfg, exposure,
+                self.executor.resting_sides(mid_id, arm=arm),
                 self.maker_fee_fn,
                 sport_budget=strategy_cfg.sport_budget.get(sport_key),
                 style=strategy_cfg.style_override.get(sport_key, "both"),
                 resting_usd=self.executor.resting_stake_by_sport().get(sport_key, 0.0),
+                stake_usd=stake, market_cap=market_cap,
+                arm_budget=arm_budget, arm_used=arm_used,
+                reduce_side=reduce_side, reduce_contracts=reduce_n,
+                market_held=(None if "by_arm_market" not in exposure else float(
+                    (exposure["by_arm_market"].get(arm) or {}).get(mid_id, 0.0))),
             )
         except Exception:
-            log.exception("touch evaluation failed for %s", sm.market.market_id)
+            log.exception("%s evaluation failed for %s", tcfg.prefix, mid_id)
             return False
         mid = ((quote.bid + quote.ask) / 2.0
                if quote.bid is not None and quote.ask is not None else None)
         if intent is None:
             key = why.split(" ", 2)[0] if why else "skip"
+            if tcfg.prefix != "touch":
+                key = f"{tcfg.prefix}:{key}"
             tally["skipped"][key] = tally["skipped"].get(key, 0) + 1
             return False
         ok, reason = self.risk.check_intent(intent, quote)
         if not ok:
             tally["vetoed"] += 1
             self._record_decision(sm, "skip", mid, intent=intent,
-                                  reason=f"touch risk veto: {reason}")
+                                  reason=f"{tcfg.prefix} risk veto: {reason}")
             return False
         order = self.executor.submit(intent, quote=quote)
         if order.status.value == "rejected":
             self._record_decision(sm, "skip", mid, intent=intent,
-                                  reason="touch order rejected by venue")
+                                  reason=f"{tcfg.prefix} order rejected by venue")
             return False
         tally["posted"] += 1
         summary["orders"] = summary.get("orders", 0) + 1
@@ -1141,7 +1219,7 @@ class Runner:
                 self.store.set_kv(f"arb:{sm.market.market_id}", arb.__dict__)
 
             if self._touch_pass(sm, quote, exposure, strategy_cfg, summary):
-                exposure = self.store.exposure_by()
+                exposure = self.store.exposure_by(mode=self.mode)
 
             intent, why = evaluate_market_verbose(
                 sm.market, quote, sm.prediction, staking_cfg,
@@ -1186,7 +1264,7 @@ class Runner:
             self.store.snapshot_quote(m.market_id, quote.bid, quote.ask)
             tally["unpriced"] = tally.get("unpriced", 0) + 1
             if self._touch_pass(_Unpriced(m), quote, exposure, strategy_cfg, summary):
-                exposure = self.store.exposure_by()
+                exposure = self.store.exposure_by(mode=self.mode)
 
         summary["exits"] = self._manage_positions(quoted, strategy_cfg)
         self._record_edge_bar(edge_seen)

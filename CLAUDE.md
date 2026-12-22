@@ -56,7 +56,13 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `docs/MAKER_TEST.md`), `portfolio.py` (strategy ARMS `sport/signal/style`,
   per-arm evidence + gate, capital from manual weights → evidence → a
   bounded learning budget, tighten-only; operator file
-  `config/allocation.yaml`; see `docs/ALLOCATION.md`), `markout.py`
+  `config/allocation.yaml`; see `docs/ALLOCATION.md`; an arm may carry a
+  fixed `budget_usd`), `ladder.py` (order size follows an arm's MEASURED
+  CLV on its own fills, $0.25..$8, steps down/off and only reduces when it
+  weakens; never a model's confidence — that FAILED,
+  `docs/EDGE_BUCKETS_2026-12-21.md`), the `underdog:` block of `touch.py`
+  (arm `<sport>/underdog/maker`: the touch, side priced < 0.35 only, $0.50,
+  fixed $10 budget; never taker), `markout.py`
   (every booked fill marked at +5 s/+60 s/+5 min/+30 min against the live
   book — adverse selection, data only). Resting orders a previous process
   left are restored (fills booked, the rest cancelled) at `run` start,

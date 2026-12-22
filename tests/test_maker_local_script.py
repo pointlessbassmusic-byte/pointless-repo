@@ -94,3 +94,41 @@ def test_env_backups_are_never_committable():
 
     assert ignored(".env") and ignored(".env.bak.1797830000") and ignored(".env.local")
     assert not ignored(".env.example")
+
+
+def test_enable_ladder_underdog_on_a_box_copy_made_before_it_existed(tmp_path):
+    """deploy/enable_ladder_underdog.sh: the box's live copies predate the
+    `underdog:`/`ladder:` blocks. The script adds them and the $5 + $5
+    budgets once (a second run adds nothing) and leaves valid YAML that
+    funds exactly those two arms and keeps the touch learning budget."""
+    import re
+
+    from sportsbot.bot.portfolio import allocate_arms, load_allocation, running_arms_for
+
+    cfgdir = tmp_path / "config"
+    cfgdir.mkdir()
+    old = re.sub(r"\nunderdog:.*?\n(?=positions:)", "\n",
+                 (ROOT / "config" / "maker_test.yaml").read_text(), flags=re.S)
+    assert "underdog:" not in old and "ladder:" not in old
+    (cfgdir / "maker_test.local.yaml").write_text(old.rstrip("\n"))          # no trailing newline
+    alloc = (ROOT / "config" / "allocation.yaml").read_text()
+    alloc = re.sub(r"\n  \w+/underdog/maker:[^\n]*", "", alloc)
+    alloc = alloc.replace("budget_usd: 0.0 ", "budget_usd: 30.0 ")
+    alloc = re.sub(r"(  (hockey|football)/touch/maker: +\{weight: null, learn: )false", r"\1true", alloc)
+    (cfgdir / "allocation.local.yaml").write_text(alloc)
+    env = {"SPORTSBOT_APP_DIR": str(tmp_path), "PATH": "/usr/bin:/bin"}
+    for _ in range(2):
+        subprocess.run(["bash", str(ROOT / "deploy" / "enable_ladder_underdog.sh")],
+                       check=True, env=env, capture_output=True)
+    text = (cfgdir / "maker_test.local.yaml").read_text()
+    assert text.count("\nunderdog:") == 1 and text.count("\nladder:") == 1
+    cfg = yaml.safe_load(text)
+    assert cfg["underdog"]["stake_usd"] == 0.5 and cfg["underdog"]["max_side_price"] == 0.35
+    assert cfg["ladder"] == {"enabled": True, "max_stake": 8.0}
+    a = load_allocation(str(cfgdir / "allocation.local.yaml"))
+    assert (cfgdir / "allocation.local.yaml").read_text().count("hockey/underdog/maker") == 1
+    port = allocate_arms(197.0, cfg, a, [], running_arms_for(cfg), mode="live")
+    b = port["arm_budget"]
+    assert b["hockey/underdog/maker"] == 5.0 and b["football/underdog/maker"] == 5.0
+    assert b["baseball/underdog/maker"] == 0.0
+    assert b["hockey/touch/maker"] == 15.0 and b["football/touch/maker"] == 15.0

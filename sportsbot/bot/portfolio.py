@@ -44,13 +44,16 @@ from typing import Iterable, Optional
 
 import yaml
 
+from sportsbot.bot.ladder import LadderConfig, arm_stake
 from sportsbot.data.store import event_of
 from sportsbot.signals.sharp import cluster_bootstrap_mean
 
 log = logging.getLogger(__name__)
 
-SIGNALS = ("model", "sharp", "touch")
+SIGNALS = ("model", "sharp", "touch", "underdog")
 TOUCH_SIGNAL = "touch"   # bot/touch.py: rests at the touch, no model
+UNDERDOG_SIGNAL = "underdog"   # bot/touch.py `underdog:` block: the touch, side priced < 0.35 only
+RESTING_SIGNALS = (TOUCH_SIGNAL, UNDERDOG_SIGNAL)   # rest at the venue's own price, need no model
 STYLES = ("maker", "taker")
 DEFAULT_PATH = "config/allocation.yaml"
 
@@ -74,6 +77,8 @@ def arm_of_intent(sport: str, reason: str) -> str:
     r = (reason or "").strip()
     if r.startswith(TOUCH_SIGNAL):
         signal = TOUCH_SIGNAL
+    elif r.startswith(UNDERDOG_SIGNAL):
+        signal = UNDERDOG_SIGNAL
     elif r.startswith(SHARP_MODEL_NAME):
         signal = "sharp"
     else:
@@ -97,6 +102,7 @@ def arm_of_row(row: dict) -> str:
 @dataclass
 class ArmSetting:
     weight: Optional[float] = None   # None = automatic; a number pins the share
+    budget_usd: Optional[float] = None   # a fixed dollar budget (manual, like weight)
     learn: bool = False
     enabled: bool = True
 
@@ -137,7 +143,15 @@ def load_allocation(path: str = DEFAULT_PATH) -> AllocationConfig:
             w = float(w)
             if not (0.0 <= w <= 1.0):
                 raise ValueError(f"arm {name}: weight must be in [0, 1], got {w}")
-        cfg.arms[str(name)] = ArmSetting(weight=w, learn=bool(spec.get("learn", False)),
+        b = spec.get("budget_usd")
+        if b is not None:
+            b = float(b)
+            if b < 0:
+                raise ValueError(f"arm {name}: budget_usd must be >= 0, got {b}")
+            if w is not None:
+                raise ValueError(f"arm {name}: set weight OR budget_usd, not both")
+        cfg.arms[str(name)] = ArmSetting(weight=w, budget_usd=b,
+                                         learn=bool(spec.get("learn", False)),
                                          enabled=bool(spec.get("enabled", True)))
     return cfg
 
@@ -225,7 +239,9 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
                   settled_rows: list[dict], running_arms: Iterable[str],
                   fees_verified: bool = False,
                   now: Optional[datetime] = None, mode: str = "live",
-                  priceable_sports: Optional[Iterable[str]] = None) -> dict:
+                  priceable_sports: Optional[Iterable[str]] = None,
+                  base_stakes: Optional[dict[str, float]] = None,
+                  ladder: Optional[LadderConfig] = None) -> dict:
     """Dollar budget per arm, and what the runner needs from it: the
     budget per sport and the execution style each sport may use.
 
@@ -244,6 +260,10 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
     a market right now (fitted ratings, or sharp lines on record). An arm
     in any other sport gets nothing this cycle: money parked on a sport
     that cannot be priced is money taken from one that can.
+
+    `base_stakes` maps a resting arm to its configured order size; with a
+    `ladder` each such arm's per-order stake follows its own evidence
+    (bot/ladder.py) and is returned under `stake_by_arm`.
     """
     bank_cfg = cfg.get("bankroll", {})
     total_cap = max(0.0, bankroll) * float(bank_cfg.get("max_total_exposure", 0.50))
@@ -273,7 +293,7 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
         elif name not in running:
             entry["source"] = "not running: this signal/style is not what the config trades"
         elif (priceable is not None and parse_arm(name)[0] not in priceable
-              and parse_arm(name)[1] != TOUCH_SIGNAL):
+              and parse_arm(name)[1] not in RESTING_SIGNALS):
             # The touch arm rests at the venue's own price and needs no
             # model: it runs in a sport nothing else can price (NHL/NFL
             # without a sharp line), so this gate does not apply to it.
@@ -282,6 +302,10 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
         elif setting.weight is not None:
             entry["budget"] = setting.weight * total_cap
             entry["source"] = f"manual weight {setting.weight:.0%} of the exposure cap"
+            manual_total += entry["budget"]
+        elif setting.budget_usd is not None:
+            entry["budget"] = min(setting.budget_usd, total_cap)
+            entry["source"] = f"fixed budget ${setting.budget_usd:.2f}"
             manual_total += entry["budget"]
         elif mode == "paper":
             evidence_pool[name] = 1.0
@@ -339,6 +363,21 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
         e["budget"] = round(e["budget"], 2)
     sport_budget = {s: round(v, 2) for s, v in sport_budget.items()}
 
+    # Per-order stake for the resting arms: the ladder (bot/ladder.py) on
+    # each arm's own record, newest fills first for the recent window.
+    stake_by_arm: dict[str, dict] = {}
+    lad = ladder or LadderConfig()
+    for name, base in (base_stakes or {}).items():
+        rows = sorted(by_arm.get(name, []), key=lambda r: str(r.get("ts") or ""),
+                      reverse=True)
+        ev_all = arms[name]["evidence"] if name in arms else arm_evidence(rows)
+        ev_recent = arm_evidence(rows[:lad.recent_window]) if rows else None
+        stake, state, why = arm_stake(float(base), ev_all, ev_recent, lad)
+        stake_by_arm[name] = {"stake": round(stake, 2), "state": state, "reason": why,
+                              "base": float(base)}
+        if name in arms:
+            arms[name]["stake"] = stake_by_arm[name]
+
     style_by_sport: dict[str, str] = {}
     for sport in sport_budget:
         styles = {parse_arm(n)[2] for n, e in arms.items()
@@ -352,6 +391,8 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
         "sport_cap": round(sport_cap, 2),
         "arms": arms,
         "sport_budget": sport_budget,
+        "arm_budget": {n: e["budget"] for n, e in arms.items()},
+        "stake_by_arm": stake_by_arm,
         "style_by_sport": style_by_sport,
         "allocated": round(sum(e["budget"] for e in arms.values()), 2),
         "learning": {
@@ -390,13 +431,15 @@ def running_arms_for(cfg: dict) -> set[str]:
             out.add(arm_name(sport, signal, "maker"))
     # The touch arm runs beside a sport's primary signal (it needs the
     # scanner to have quoted the market) and only ever rests: maker only.
-    touch = cfg.get("touch", {}) or {}
-    if touch.get("enabled", False):
-        sports = touch.get("sports", ["baseball"])
+    for block, signal in (("touch", TOUCH_SIGNAL), ("underdog", UNDERDOG_SIGNAL)):
+        tb = cfg.get(block, {}) or {}
+        if not tb.get("enabled", False):
+            continue
+        sports = tb.get("sports", ["baseball"])
         for sport in ([sports] if isinstance(sports, str) else sports):
             sc = sports_cfg.get(sport, {}) or {}
             if isinstance(sc, dict) and sc.get("enabled", True):
-                out.add(arm_name(str(sport), TOUCH_SIGNAL, "maker"))
+                out.add(arm_name(str(sport), signal, "maker"))
     return out
 
 
