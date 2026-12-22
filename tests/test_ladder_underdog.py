@@ -15,7 +15,8 @@ from sportsbot.core.types import BookLevel, Exchange, MarketInfo, MarketQuote, S
 from sportsbot.data.store import Store
 from sportsbot.exchanges.paper import PaperExchange
 
-NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+# the real clock: the runner reads its own, and a fixed date here made three tests fail from the moment it passed
+NOW = datetime.now(timezone.utc).replace(microsecond=0)
 NO_FEE = lambda price, market_id="": 0.0  # noqa: E731
 EMPTY = {"total": 0.0, "by_sport": {}, "by_market": {}, "open_positions": 0}
 ON = LadderConfig(enabled=True, max_stake=8.0)

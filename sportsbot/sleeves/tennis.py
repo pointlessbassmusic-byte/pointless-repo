@@ -364,6 +364,7 @@ class TennisSleeve:
         for M in self.S.get("m", {}).values():
             M.pop("want", None)
         self._mismatch_seen: Optional[str] = None
+        self._final_try: dict[int, float] = {}           # closed position -> when its match's result was last asked
         self._by_hand: set[str] = set()                  # matches the operator holds and this book never traded
         self._in_play: Optional[set] = None              # matches the last listing had in play
         self._last_reconcile = 0.0
@@ -411,6 +412,7 @@ class TennisSleeve:
                 self._settle_row(pos, now)
         self._mid5(now)
         self._reconcile(now)
+        self._finals(now)
         self._quotes(now)
         self._prune(now)
         self._save()
@@ -787,6 +789,28 @@ class TennisSleeve:
                  pos["side"], shares, pos["price"], value, pnl)
         self.guard.check_stop()
 
+    def _finals(self, now: float) -> None:
+        """For every position sold before its match ended: how the match did
+        end, beside the sale. A public read, no order; positions closed
+        before this existed are filled in the same way (`final_from`)."""
+        budget = 4
+        for p in self.store.positions(self.mode):
+            if p["closed"] is None or p["how"] == "settle" or "final" in p["raw"] or now - float(p["closed"]) > 4 * 86400 \
+                    or now - self._final_try.get(p["id"], 0.0) < 600:
+                continue
+            if budget <= 0:
+                return
+            budget -= 1
+            self._final_try[p["id"]] = now
+            try:
+                px = self.venue.settlement(p["market"])
+            except Exception as exc:                       # noqa: BLE001 — asked again in ten minutes
+                log.info("result unread for %s: %r", p["market"], exc)
+                continue
+            if px is not None:
+                self.store.update_position(p["id"], raw={**p["raw"], "final": px if p["side"] == "long" else 1 - px,
+                                                         "final_from": "settlement lookup", "final_at": now})
+
     def _pending(self, slug: str) -> bool:
         return self.mode == "live" and any(o["market"] == slug for o in self.store.orders("live", status="unknown"))
 
@@ -1008,6 +1032,24 @@ def evidence(store: SleeveStore, mode: str, last: Optional[int] = None) -> dict:
             "clv_hi": (ci["hi"] if ci else None), "pnl": round(store.realised_pnl(mode), 2)}
 
 
+def sold_or_held(closed: list[dict]) -> dict:
+    """Early sales whose match has ended, by reason: what they made, and what
+    holding to the end would have made (the same cost, no second fee)."""
+    out: dict[str, dict] = {}
+    for p in closed:
+        if p["how"] == "settle":
+            continue
+        r = out.setdefault(str(p["how"]), {"sold": 0, "result_known": 0, "would_have_won": 0, "pnl_as_sold": 0.0,
+                                           "pnl_if_held": 0.0})
+        r["sold"] += 1
+        if "final" in p["raw"]:
+            r["result_known"] += 1
+            r["would_have_won"] += p["raw"]["final"] > 0.5
+            r["pnl_as_sold"] = round(r["pnl_as_sold"] + float(p["pnl"] or 0), 4)
+            r["pnl_if_held"] = round(r["pnl_if_held"] + float(p["size"]) * p["raw"]["final"] - float(p["cost"]), 4)
+    return out
+
+
 def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] = None) -> dict:
     pos = store.positions(mode)
     closed = [p for p in pos if p["closed"] is not None]
@@ -1051,6 +1093,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] =
         "stopped": store.get_kv("stopped"),
         "exits": {h: {"n": len(ps), "pnl": round(sum(float(p["pnl"] or 0) for p in ps), 4)}
                   for h in sorted({str(p["how"]) for p in closed}) if (ps := [p for p in closed if p["how"] == h])},
+        "sold_early_or_held": sold_or_held(closed),
         "last": [{"when": iso(p["closed"]), "market": p["market"], "side": p["side"], "how": p["how"],
                   "pnl": p["pnl"]} for p in closed[-8:]],
     }
