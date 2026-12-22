@@ -49,7 +49,7 @@ from decimal import Decimal
 from typing import Any, Optional
 
 from sportsbot.core.types import Order, OrderStatus, OrderType, Side
-from sportsbot.sleeves.base import Guard, SleeveStore, clustered_mean, iso
+from sportsbot.sleeves.base import Guard, SleeveStore, _alert, clustered_mean, iso
 
 log = logging.getLogger(__name__)
 
@@ -75,6 +75,7 @@ DEFAULT_SERIES = (
 CATEGORIES = ("Crypto", "Commodities", "Financials")    # where Kalshi files its 15-minute series
 SETTLED = ("settled", "finalized", "determined")
 MINUTES = (2, 13)                   # `_log_minutes`: the minutes of a window recorded for each open fill
+CASH_CHECK_S = (420, 840)           # seconds into a window: well before the next one needs the money
 MINUTE_READS = 4                    # fills recorded per pass of the loop, at most
 PEERS = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M")
 WAKE_CHECK_S = 300                  # a series with no market is asked again this far into each window
@@ -240,11 +241,12 @@ class KalshiCryptoVenue:
         # when the result became readable: Kalshi stamps the settlement, then rewrites the market a
         # fraction of a second later (BTC: settled +3.9 s, rewritten +4.25 s, 2026-12-22)
         stamps = [t for t in (_tsf(m.get("settlement_ts")), _tsf(m.get("updated_time"))) if t is not None]
+        idx = m.get("exchange_index")
         lags = [t - close for t in stamps if close is not None and 0 < t - close < 120]
         return {"ticker": m.get("ticker"), "open_ts": _ts(m.get("open_time")),
                 "close_ts": close, "status": m.get("status"),
                 "result": (m.get("result") or "").lower() or None,
-                "lag_s": round(max(lags), 2) if lags else None}
+                "lag_s": round(max(lags), 2) if lags else None, "index": None if idx is None else int(idx)}
 
     def window(self, series: str, close_ts: int) -> Optional[dict]:
         """The Up/Down market of the window closing at `close_ts`, read by
@@ -386,6 +388,15 @@ class KalshiCryptoVenue:
     def balance(self) -> float:
         return self.trader.get_balance()
 
+    def cash_by_index(self) -> dict[int, float]:
+        """Dollars on each Kalshi exchange index. An order spends only the
+        cash on its market's index, and an API order is never topped up from
+        another (docs: exchange sharding): crypto and commodities are index
+        2, currencies and rates index 0. The total says nothing about either."""
+        rows = self._signed("GET", "/portfolio/balance").get("balance_breakdown") or []
+        return {int(r["exchange_index"]): float(_f(r.get("balance")) or 0.0) for r in rows
+                if r.get("exchange_index") is not None}
+
 
 class Crypto15Sleeve:
     name = "crypto15"
@@ -452,6 +463,7 @@ class Crypto15Sleeve:
         self._refused = {"w": 0, "n": 0}                 # reads the venue refused (429) in the current window
         self._n_resting = 0
         self._real_clock = False
+        self._index: dict[str, int] = {}                 # series -> the exchange index its cash comes from
         self._by_hand: set[str] = set()                  # markets the operator holds and this book never traded
         self._minute: dict[int, int] = {}                # position id -> the last minute logged for it
         self._peer_at: tuple = (0, 0)
@@ -513,6 +525,7 @@ class Crypto15Sleeve:
                 self.store.log("error", series=series, where="entry", err=repr(exc)[:300])
         self._log_books(clock())
         self._log_minutes(clock())
+        self._check_cash(clock())
         if self._conf and self._conf_saved != self._conf_at:
             self._conf_saved = self._conf_at
             self.store.set_kv("explore_size", {f"run_of_{r}": {"usd": c[0], "why": c[1], **c[2]}
@@ -649,6 +662,8 @@ class Crypto15Sleeve:
         if market["open_ts"] != w or market["status"] not in ("active", "open"):
             return                                         # the new window's market is not open yet
         ticker = market["ticker"]
+        if market.get("index") is not None:
+            self._index[series] = market["index"]
         book = self.venue.book(ticker)
         side = "no" if direction == "yes" else "yes"       # the reversal side
         other = "yes" if side == "no" else "no"
@@ -953,6 +968,39 @@ class Crypto15Sleeve:
                 continue
             self.store.log("book", market=ticker, ts=now, t_rel=round(now - st["t0"], 2), **b)
 
+    def _check_cash(self, now: float) -> None:
+        """Before each window opens: does every exchange index this test
+        trades on hold enough for one full window of orders? Refusals on
+        2026-12-22 (9 in one window) came from an empty index 2 while the
+        account's total looked fine. The status says enough or low, never the
+        amount: it is published."""
+        into = now % WINDOW_S
+        if self.mode != "live" or not CASH_CHECK_S[0] <= into <= CASH_CHECK_S[1] or not self._index \
+                or not hasattr(self.venue, "cash_by_index") or not self._due("cash", now, 400.0):
+            return
+        try:
+            cash = self.venue.cash_by_index()
+        except Exception as exc:                           # noqa: BLE001
+            log.info("cash read failed: %r", exc)
+            return
+        if not cash:
+            return
+        out, low = {}, []
+        for idx in sorted(set(self._index.values())):
+            need = round(self.stake * sum(1 for s, i in self._index.items() if i == idx and s not in self._idle), 2)
+            ok = cash.get(idx, 0.0) >= need
+            out[str(idx)] = f"enough for a full window (${need:.2f})" if ok else f"LOW: under the ${need:.2f} a full window can need"
+            if not ok:
+                low.append(f"index {idx} (needs up to ${need:.2f} a window)")
+        was = self.store.get_kv("cash_by_index") or {}
+        self.store.set_kv("cash_by_index", out)
+        if low and out != was:
+            text = ("Kalshi cash is short on " + ", ".join(low) + ": orders there will be refused. Move cash at "
+                    "kalshi.com/account/exchange-indexes")
+            self.store.log("cash_low", ts=now, detail=text)
+            log.error(text)
+            _alert("halt", text)
+
     def _log_minutes(self, now: float) -> None:
         """Data for the exit question (Mandel T-990), no order: for every open
         fill, once in each of minutes 2 to 13 of its window, what our side
@@ -1150,6 +1198,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "reads_refused_last_hour": sum(int(r["data"].get("reads_refused") or 0) for r in store.logs("refused")
                                        if r["ts"] >= time.time() - 3600),
         "by_arm": by_arm,
+        "cash_by_exchange_index": store.get_kv("cash_by_index") or "not read yet",
         "small_bet_size": store.get_kv("explore_size"),
         "wider_arms_stopped": store.get_kv(f"wide_stopped:{mode}"),
         "windows_decided": actions,
