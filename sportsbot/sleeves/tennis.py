@@ -204,6 +204,9 @@ def tags(st: dict, side: str, price: float, srv_a, lost2: bool) -> dict:
 
 
 class PMUSTennisVenue:
+    TAG, TYPE, SLUG = "tennis", "tennis", SLUG_RE
+    LOOKBACK_H = LOOKBACK_H
+
     """Gateway reads (keyless, as the paper recorder used) and keyed orders."""
 
     def __init__(self, client=None, feed=None) -> None:
@@ -231,21 +234,21 @@ class PMUSTennisVenue:
         2026-12-22: the same 12 live matches as the 11 per-league reads it
         replaces, any one of which could fail the whole tick)."""
         t = datetime.fromtimestamp(now, timezone.utc)
-        win = {"startTimeMin": (t - timedelta(hours=LOOKBACK_H)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        win = {"startTimeMin": (t - timedelta(hours=self.LOOKBACK_H)).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "startTimeMax": (t + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")}
         out, seen = [], set()
         for offset in range(0, 1000, 100):
-            evs = (self.client._get("/v1/events", {"tagSlug": "tennis", "ended": "false", "limit": 100,
+            evs = (self.client._get("/v1/events", {"tagSlug": self.TAG, "ended": "false", "limit": 100,
                                                    "offset": offset, **win}) or {}).get("events", [])
             for ev in evs:
                 lg = str((ev.get("primaryTag") or {}).get("slug") or "")
                 gs = ev.get("eventState") or (ev.get("metadata") or {}).get("gameState") or {}
                 ms = [m for m in ev.get("markets") or [] if m.get("sportsMarketTypeV2") == MONEYLINE]
-                if not ms or gs.get("type") != "tennis":
+                if not ms or gs.get("type") != self.TYPE:
                     continue
                 m = ms[0]
                 slug = m["slug"]
-                if slug in seen or not SLUG_RE.match(slug):
+                if slug in seen or not self.SLUG.match(slug):
                     continue
                 seen.add(slug)
                 long_id = next((s.get("teamId") for s in m.get("marketSides") or [] if s.get("long")), None)
@@ -314,6 +317,8 @@ class PMUSTennisVenue:
 
 class TennisSleeve:
     name = "tennis"
+    SLUG = SLUG_RE
+    STAKE_MAX, STOP_MAX, FEE_SPORT = STAKE, STOP, "tennis"
 
     def __init__(self, cfg: dict, store: SleeveStore, venue, guard: Optional[Guard] = None) -> None:
         self.cfg = cfg
@@ -322,21 +327,21 @@ class TennisSleeve:
         self.rule = str(cfg.get("rule", "sdt017"))
         if self.rule not in ("sdt017", "sdt007"):
             raise ValueError(f"rule {self.rule!r}: one of sdt017, sdt007")
-        self.stake = float(cfg.get("stake_usd", STAKE))
-        if not (0.25 <= self.stake <= STAKE):
-            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-$1.00 base bet")
+        self.stake = float(cfg.get("stake_usd", self.STAKE_MAX))
+        if not (0.25 <= self.stake <= self.STAKE_MAX):
+            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-${self.STAKE_MAX:.2f} base bet")
         self.sleep = time.sleep
         self.explore = bool(cfg.get("explore", False))
         self.ladder = LadderConfig.from_cfg(cfg)
         if self.ladder.enabled and (self.ladder.max_stake is None or self.ladder.max_stake > LADDER_MAX):
             raise ValueError(f"ladder.max_stake must be set and at most ${LADDER_MAX:.0f}, the maker test's ceiling")
-        if float(cfg.get("stop_usd", STOP)) > STOP:
-            raise ValueError(f"stop_usd above the agreed ${STOP:.0f} book")
+        if float(cfg.get("stop_usd", self.STOP_MAX)) > self.STOP_MAX:
+            raise ValueError(f"stop_usd above the agreed ${self.STOP_MAX:.0f} book")
         self._stake_at: tuple = (None, 0.0, (self.stake, "base", "not read yet"))
         self.every = float(cfg.get("tick_s", 15))
         self.log_all_ticks = bool(cfg.get("log_all_ticks", False))
         self.guard = guard or Guard(self.name, store, str(cfg.get("mode", "paper")),
-                                    float(cfg.get("stop_usd", STOP)))
+                                    float(cfg.get("stop_usd", self.STOP_MAX)))
         self.mode = self.guard.mode
         self.S: dict = store.get_kv(f"state:{self.mode}") or {"anchor": {}, "m": {}, "mid5": []}
         # "The same side signalled on the match's PREVIOUS tick": a signal a stopped process left behind is
@@ -561,7 +566,7 @@ class TennisSleeve:
             return self.store.log("skip", market=slug, ts=now, why="no room under the cap", **base)
         hist = M.get("hist", "")
         lost2 = len(hist) >= 2 and set(hist[-2:]) == {"b" if side == "long" else "a"}
-        tg = tags(st, side, price, r.get("srv_a"), lost2)
+        tg = self._tags(st, side, price, r.get("srv_a"), lost2)
         cid = f"{'te' if explore else 'tn'}-{self.mode[0]}-{slug}-{r['t']}"
         filled, paid, raw = float(shares), fee(price) * shares, {"signal": base, "tags": tg}
         order_id = None
@@ -598,6 +603,9 @@ class TennisSleeve:
                                "what": "explore" if explore else "entry", "side": side, "price": price})
         self.store.log("enter", market=slug, ts=now, filled=filled, fee=paid, tags=tg, **base)
         log.info("[%s] ENTER %s %s %.0f @ %.2f f=%.3f [%s]", self.mode, slug, side, filled, price, r["f"], r["score"])
+
+    def _tags(self, st: dict, side: str, price: float, srv_a, lost2: bool) -> dict:
+        return tags(st, side, price, srv_a, lost2)
 
     def _read_fill(self, o: Order, limit: float, raw: dict) -> tuple[float, float]:
         """(shares filled, fee charged) for an immediate-or-cancel order.
@@ -638,7 +646,7 @@ class TennisSleeve:
                 break
         if charged is None:
             from sportsbot.exchanges.polymarket_us import taker_fee_us
-            charged = taker_fee_us(limit, filled)
+            charged = taker_fee_us(limit, filled, self.FEE_SPORT)
             source = "modelled 0.0695"
         raw["fee_source"] = source
         return filled, float(charged)
@@ -693,7 +701,7 @@ class TennisSleeve:
         self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=pos["grp"], side=other,
                              purpose="exit", price=buy_px, size=size, filled=filled, fill_price=buy_px, fee=paid,
                              status="filled", order_id=order_id, raw=raw)
-        self._close(pos, filled, value, paid, "exit", now, f=r["f"])
+        self._close(pos, filled, value, paid, r.get("why") or "exit", now, f=r["f"])
         self.S["mid5"].append({"cid": cid, "slug": slug, "due": now + 300, "what": "exit", "side": pos["side"],
                                "price": value})
 
@@ -740,7 +748,8 @@ class TennisSleeve:
                 continue
             ours = sum(float(p["size"]) * (1.0 if p["side"] == "long" else -1.0) for p in self._held(slug))
             got = round(min(max(sign * (venue - ours), 0.0), float(o["size"])), 4)
-            paid = fee(float(o["price"]), 0.0695) * got
+            from sportsbot.exchanges.polymarket_us import taker_fee_us
+            paid = taker_fee_us(float(o["price"]), got, self.FEE_SPORT)
             raw = {**o["raw"], "resolved": now, "fee_source": "modelled 0.0695"}
             rec = {k: o[k] for k in ("client_id", "ts", "mode", "market", "grp", "side", "purpose", "price", "size",
                                      "order_id")}
@@ -823,7 +832,7 @@ class TennisSleeve:
             return
         self._last_reconcile = now
         try:
-            venue = {s: v for s, v in self.venue.positions().items() if SLUG_RE.match(s)}
+            venue = {s: v for s, v in self.venue.positions().items() if self.SLUG.match(s)}
         except Exception:                                  # noqa: BLE001
             log.exception("reconcile: positions read failed")
             return
@@ -848,7 +857,7 @@ class TennisSleeve:
     def run(self) -> None:
         stop = {"now": False}
         signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
-        log.warning("tennis sleeve starting: mode=%s (%s) stake=$%.2f stop=$%.2f", self.mode,
+        log.warning("%s sleeve starting: mode=%s (%s) stake=$%.2f stop=$%.2f", self.name, self.mode,
                     self.guard.armed_reason, self.stake, self.guard.stop_usd)
         self.store.log("start", mode=self.mode, reason=self.guard.armed_reason, stake=self.stake,
                        stop_usd=self.guard.stop_usd)
@@ -863,7 +872,7 @@ class TennisSleeve:
             end = t0 + max(self.every, time.time() - t0 + 1.0)     # 15 s start to start, as the recorder samples
             while not stop["now"] and time.time() < end:
                 time.sleep(0.5)
-        log.warning("tennis sleeve stopping (it holds no resting orders; open positions stay to settle)")
+        log.warning("sleeve stopping (it holds no resting orders; open positions stay to settle)")
 
 
 def _aside(p: dict) -> bool:

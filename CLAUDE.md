@@ -76,7 +76,8 @@ mode; Kalshi client implements the same interface for the US-legal path.
   permanent stop (registration 2, the operator's 2026-12-22 instruction); decision code ported line for line, a parity test
   replays it against the paper book). Same three live gates as the main
   loop, set only by `deploy/golive_sleeve.sh`; `data/KILL_SWITCH` halts
-  them too. Never change a sleeve's rule or size in code: that is a new
+  them too. `tabletennis` (Polymarket US, SDT-018, $0.50 flat on its own $10; entries only on
+  LIVE prices; contrarian versions recorded on paper under `shadow:*` modes, never an order). Never change a sleeve's rule or size in code: that is a new
   registration. Since the operator's instructions of 2026-12-22: tennis runs
   `rule: sdt007` (the $50 paper book's entry test: one re-check after 3 s plus touch depth, no cooldown;
   `sdt017` kept for the parity test) and reads live prices from the venue's markets websocket once
@@ -184,7 +185,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
   via ESPN, public reads); `--odds +276 --price 0.75 --venue kalshi` prices one
   pair exactly (`core/hedge.py`). Operator-executed; log rows in `docs/PERKS_LEDGER.md`.
 - Sleeves (`docs/SLEEVES_2026-12-22.md`): `sportsbot sleeve-run|sleeve-status|sleeve-doctor
-  crypto15|tennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
+  crypto15|tennis|tabletennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
   Kalshi key alone via `deploy/keys_kalshi.sh`.
 - Maker fill-share test: `sportsbot maker-report` (offline; fill share vs
   the tape rule, CLV per fill, adverse selection by wait; `docs/MAKER_TEST.md`).
