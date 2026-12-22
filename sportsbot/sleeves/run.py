@@ -62,7 +62,10 @@ _SHOW = {"executions", "type", "lastShares", "lastPx", "orderRejectReason", "tex
          "fill_count_fp", "remaining_count_fp", "initial_count_fp", "taker_fees_dollars", "maker_fees_dollars",
          "yes_price_dollars", "no_price_dollars", "side", "action", "expiration_time", "signal", "bid", "ask", "f",
          "score", "shares", "streak", "direction", "why", "detail", "stake", "n", "mean", "lo", "pnl", "err",
-         "mode", "reason", "filled", "fee", "late_s", "side_mid", "what"}
+         "mode", "reason", "filled", "fee", "late_s", "side_mid", "what", "series", "on_venue", "not_traded",
+         "ticker", "title", "category", "waited_s", "s_into_window", "placed_ms", "queue_ahead", "src", "age_s",
+         "live", "watched", "missing", "lg", "slug", "arm", "reads_refused", "signed_reads", "window_open", "public",
+         "agree", "trusted", "depth", "price2", "rule"}
 
 
 def _show(v):
@@ -97,7 +100,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     for p in store.positions(mode, open_only=True):
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
-    for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder"):
+    for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss"):
         for r in store.logs(kind)[-5:]:
             out.append(f"{iso(r['ts'])} {kind} {r.get('market') or ''} "
                        + json.dumps(_show(r["data"]), default=str)[:400])
@@ -161,20 +164,30 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
     try:
         if name == "crypto15":
             import time
-            from sportsbot.sleeves.crypto15 import WINDOW_S, streak, ticker_for
+            from sportsbot.sleeves.crypto15 import WINDOW_S, NotUpDown
             w = int(time.time() // WINDOW_S) * WINDOW_S
-            for ser in sleeve.series:
-                st = _patient(v.settled, ser)
-                n, d = streak(st, w)
-                if d is None:
-                    n, d = streak(st, w - WINDOW_S)
-                mk = _patient(v.market, ticker_for(ser, w + WINDOW_S))    # proves the ticker naming still holds
-                ft = _patient(v.fee_type, ser)
-                ok = bool(st) and mk is not None and mk["open_ts"] == w
-                add(PASS if ok else FAIL, f"venue.{ser}",
-                    f"{len(st)} settled windows read, streak {n} x {d}, open market {mk['ticker'] if mk else 'NOT FOUND'}")
-                add(PASS if ft == "quadratic" else WARN, f"fees.{ser}",
-                    f"fee_type {ft}" + ("" if ft == "quadratic" else ": resting fills are charged on this series"))
+            running, none, wrong = [], [], []
+            for ser in sleeve.series:                      # one read each: the open window, found by its event
+                try:
+                    mk = _patient(v.window, ser, w + WINDOW_S)
+                except NotUpDown as exc:
+                    wrong.append(f"{ser} ({exc})")
+                    continue
+                (running if mk is not None and mk["open_ts"] == w else none).append(ser)
+            if wrong:
+                add(FAIL, "venue.contract", "not a 15-minute Up/Down series, take it off the list: " + "; ".join(wrong))
+            add(PASS if running else FAIL, "venue.markets",
+                f"{len(running)} of {len(sleeve.series)} listed series have a market open now"
+                + (f"; none (a closed session, or not run by Kalshi) for {', '.join(none)}" if none else ""))
+            on_venue = {x["ticker"]: x for x in _patient(v.fifteen_minute_series)}
+            charged = [f"{t} ({(on_venue.get(t) or {}).get('fee_type')})" for t in running
+                       if (on_venue.get(t) or {}).get("fee_type") != "quadratic"]
+            add(WARN if charged else PASS, "fees",
+                ("resting fills are charged, or the fee type is unknown, on: " + ", ".join(charged)) if charged
+                else f"no maker fee on any of the {len(running)} running series (fee_type quadratic)")
+            others = sorted(t for t in on_venue if t not in sleeve.series)
+            add(PASS, "venue.coverage", f"Kalshi lists {len(on_venue)} 15-minute series; not on this test's list: "
+                + (", ".join(others) or "none"))
         else:
             ser = v.series()
             add(PASS if ser else FAIL, "venue.tennis", f"{len(ser)} tennis series: {', '.join(sorted(ser))}")

@@ -32,6 +32,29 @@ What is different, and only this:
   entry and exit rules did not change. A guard that blocks stops ENTRIES
   only; exits and settlements always run.
 
+Registration 3 (the operator's instruction of 2026-12-22, given in the
+sportsdaytrader chat and confirmed here: "make our live tennis test do the
+same" as the $50 paper book, SDT-007). The signal is the same; what differs
+from SDT-017 is exactly what differs between the two paper books
+(harness/live_paper.py):
+
+* $5 a position (floor(5 / price) shares), flat: no ladder.
+* A signal is tested once instead of having to repeat on the next 15 s
+  tick: three seconds later the price must be the same or better, and the
+  book must show at least the shares wanted at the touch. Otherwise it is
+  logged as a miss and nothing is sent.
+* No cooldown after an exit.
+* The $50 stop is unchanged and still covers the whole book: realised loss
+  plus money in open positions can never pass it.
+`rule: sdt017` in the config runs registration 2 unchanged (the parity test
+does). UTR stays out: the paper book does not trade it.
+
+Prices: the venue's public `/bbo` is a copy cached for 30 s, so a live score
+was being set against an old price. With a key the sleeve reads the live
+book from the venue's websocket (`exchanges/polymarket_us_quotes.py`), used
+only once it has matched the public copy; each order records which source
+priced it (`src`).
+
 Known gaps carried over from the spec, unchanged: prices are sampled every
 15 s, sets one and two are priced as if a full third set follows, doubles
 use the singles serve model, and positions have no stop or time limit.
@@ -57,7 +80,9 @@ log = logging.getLogger(__name__)
 FEE = 0.11                  # venue feeCoefficient as registered, used in the signal only
 BASE = 0.60
 EDGE = 0.03
-STAKE = 1.00                # base dollars a bet (registration 2: the maker test's base; was 0.50)
+STAKE = 1.00                # base dollars a bet under rule sdt017 (registration 2; was 0.50)
+STAKE_007 = 5.00            # dollars a position under rule sdt007 (registration 3: the $50 paper book's)
+RECHECK_S = 3.0             # sdt007: the price is read again this long after the signal
 STOP = 50.0                 # the book and its permanent stop (registration 2; was 20)
 LADDER_MAX = 8.0            # the maker test's ladder ceiling; a config may lower it, never raise it
 COOLDOWN = 120
@@ -159,10 +184,17 @@ def tags(st: dict, side: str, price: float, srv_a, lost2: bool) -> dict:
 class PMUSTennisVenue:
     """Gateway reads (keyless, as the paper recorder used) and keyed orders."""
 
-    def __init__(self, client=None) -> None:
+    def __init__(self, client=None, feed=None) -> None:
         from sportsbot.exchanges.polymarket_us import PolymarketUSClient
         self.client = client or PolymarketUSClient()
         self._series: Optional[dict[str, Any]] = None
+        self.live = None
+        if feed is None and getattr(self.client, "key_id", "") and getattr(self.client, "secret_key", ""):
+            from sportsbot.exchanges.polymarket_us_quotes import QuoteFeed
+            feed = QuoteFeed(self.client.key_id, self.client.secret_key)
+        if feed is not None:
+            from sportsbot.exchanges.polymarket_us_quotes import LiveQuotes
+            self.live = LiveQuotes(feed, self._public)
 
     def series(self) -> dict[str, Any]:
         if self._series is None:
@@ -196,9 +228,38 @@ class PMUSTennisVenue:
                             "ended": bool(gs.get("ended")), "closed": bool(m.get("closed"))})
         return out
 
-    def bbo(self, slug: str) -> dict:
+    def _public(self, slug: str) -> dict:
         q = self.client.get_bbo(slug)
         return {"bid": q.get("bid"), "ask": q.get("ask")}
+
+    def bbo(self, slug: str) -> dict:
+        """Best bid and ask: the live book when it is connected and has
+        matched the public copy (`src` "live"), else the public copy, which
+        can be 30 s old (`src` "public")."""
+        q = self.live.top(slug) if self.live else None
+        if q is not None:
+            return {"bid": q["bid"], "ask": q["ask"], "src": "live", "age_s": q["age_s"]}
+        return {**self._public(slug), "src": "public"}
+
+    def watch(self, slugs) -> None:
+        if self.live:
+            self.live.watch(slugs)
+
+    def check_quotes(self, now: float) -> tuple[Optional[dict], Optional[dict]]:
+        """(a comparison of the live book with the public copy, when one was
+        made; the stream's status)."""
+        if not self.live:
+            return None, {"live_stream": "no key", "trusted": False}
+        return self.live.check(now), self.live.status()
+
+    def touch_size(self, slug: str, side: str) -> Optional[float]:
+        """Shares resting at the best price a buyer of `side` would take
+        (the best ask for long, the best bid for short), from the public
+        book, as the paper book read it."""
+        from sportsbot.exchanges.polymarket_us_quotes import _levels
+        md = (self.client._get(f"/v1/markets/{slug}/book") or {}).get("marketData") or {}
+        lv = _levels(md.get("offers"), False) if side == "long" else _levels(md.get("bids"), True)
+        return lv[0][1] if lv else None
 
     def settlement(self, slug: str) -> Optional[float]:
         return self.client._settlement(slug)
@@ -227,10 +288,17 @@ class TennisSleeve:
         self.cfg = cfg
         self.store = store
         self.venue = venue
-        self.stake = float(cfg.get("stake_usd", STAKE))
-        if not (0.25 <= self.stake <= STAKE):
-            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-$1.00 base bet")
+        self.rule = str(cfg.get("rule", "sdt017"))
+        if self.rule not in ("sdt017", "sdt007"):
+            raise ValueError(f"rule {self.rule!r}: one of sdt017, sdt007")
+        top = STAKE_007 if self.rule == "sdt007" else STAKE
+        self.stake = float(cfg.get("stake_usd", top))
+        if not (0.25 <= self.stake <= top):
+            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-${top:.2f} bet for rule {self.rule}")
+        self.sleep = time.sleep
         self.ladder = LadderConfig.from_cfg(cfg)
+        if self.ladder.enabled and self.rule == "sdt007":
+            raise ValueError("rule sdt007 is $5 flat: the ladder must be off")
         if self.ladder.enabled and (self.ladder.max_stake is None or self.ladder.max_stake > LADDER_MAX):
             raise ValueError(f"ladder.max_stake must be set and at most ${LADDER_MAX:.0f}, the maker test's ceiling")
         if float(cfg.get("stop_usd", STOP)) > STOP:
@@ -261,7 +329,11 @@ class TennisSleeve:
     def tick(self, now: Optional[float] = None) -> None:
         now = time.time() if now is None else now
         seen = set()
-        for m in self.venue.matches(now):
+        ms = self.venue.matches(now)
+        if hasattr(self.venue, "watch"):                   # the live book for every match in play or about to be
+            self.venue.watch([m["slug"] for m in ms if not (m["ended"] or m["closed"])]
+                             + [p["market"] for p in self.store.positions(self.mode, open_only=True)])
+        for m in ms:
             slug = m["slug"]
             seen.add(slug)
             try:
@@ -280,8 +352,23 @@ class TennisSleeve:
                 self._settle(pos["market"], now)
         self._mid5(now)
         self._reconcile(now)
+        self._quotes(now)
         self._prune(now)
         self._save()
+
+    def _quotes(self, now: float) -> None:
+        if not hasattr(self.venue, "check_quotes"):
+            return
+        try:
+            chk, status = self.venue.check_quotes(now)
+        except Exception:                                  # noqa: BLE001
+            log.exception("quote check failed")
+            return
+        self.store.set_kv(f"quotes:{self.mode}", {"t": now, **(status or {})})
+        if chk and (chk["changed"] or not chk["agree"]):
+            self.store.log("quotes", market=chk["slug"], ts=now, **{k: v for k, v in chk.items() if k != "slug"})
+            log.warning("[%s] live prices %s: %s", self.mode,
+                        "in use" if chk["trusted"] else "not in use", chk)
 
     def _one(self, m: dict, now: float) -> None:
         """One live match, one tick: the recorder's row, then the book's decision."""
@@ -302,7 +389,8 @@ class TennisSleeve:
                 f = round(fair(a["d"], st, srv_a), 4)      # the book read f from the tick file at 4 dp
                 games_since = st["done"] - a["done"]
         row = {"t": t, "lg": m["lg"], "slug": slug, "score": m.get("score"), "srv_a": srv_a, "bid": bid,
-               "ask": ask, "state_at": m.get("state_at"), "f": f, "games_since": games_since or 0}
+               "ask": ask, "state_at": m.get("state_at"), "f": f, "games_since": games_since or 0,
+               "src": q.get("src")}
         act = self._decide(row, st)
         if self.log_all_ticks or act or self._pos(slug) or self.S["m"].get(slug, {}).get("want"):
             self.store.log("tick", market=slug, ts=now, **{k: v for k, v in row.items() if k != "slug"})
@@ -344,7 +432,8 @@ class TennisSleeve:
         mid = (bid + ask) / 2
         if r.get("games_since", 0) < 1 or not (0.08 <= mid <= 0.92):
             return None
-        if t - (_iso_ts(r.get("state_at")) or 0) > MAX_STATE_AGE or t - M.get("exit_t", 0) < COOLDOWN:
+        cooldown = COOLDOWN if self.rule == "sdt017" else 0       # the $50 book re-enters at once
+        if t - (_iso_ts(r.get("state_at")) or 0) > MAX_STATE_AGE or t - M.get("exit_t", 0) < cooldown:
             return None
         if st["sets_a"] == 1 and st["sets_b"] == 1:               # amendment 1: no entry at one set all
             return None
@@ -352,6 +441,8 @@ class TennisSleeve:
         if side is None:
             return None
         price = ask if side == "long" else 1 - bid
+        if self.rule == "sdt007":                                 # tested once, in `_enter`, three seconds later
+            return ("enter", side, price)
         if not want or want["side"] != side or price > want["price"] + 1e-9:
             M["want"] = {"side": side, "price": price, "t": t}    # first sighting: must hold on the next tick
             return None
@@ -386,9 +477,30 @@ class TennisSleeve:
                                   price=round(price, 4), mode=self.mode)
         shares = max(1, int(stake // price))                      # paper's arithmetic, on the raw float
         cost = shares * (price + fee(price))
+        base = {"side": side, "price": round(price, 4), "shares": shares, "bid": r["bid"], "ask": r["ask"],
+                "f": r["f"], "score": r["score"], "mode": self.mode, "src": r.get("src"), "rule": self.rule}
+        if self.rule == "sdt007":
+            if self.guard.blocked() or not self.guard.room(cost):  # nothing to test if it could not be sent
+                return self.store.log("skip", market=slug, ts=now, why=self.guard.blocked() or "no room under the cap",
+                                      **base)
+            if M.get("miss_t") == r["t"]:
+                return None
+            self.sleep(RECHECK_S)
+            q2 = self.venue.bbo(slug)
+            b2, a2 = q2.get("bid"), q2.get("ask")
+            price2 = a2 if side == "long" else (None if b2 is None else 1 - b2)
+            depth = None
+            if price2 is not None and price2 <= price + 1e-9:
+                try:
+                    depth = self.venue.touch_size(slug, side)
+                except Exception:                          # noqa: BLE001
+                    log.exception("book read failed for %s", slug)
+            if price2 is None or price2 > price + 1e-9 or depth is None or depth < shares:
+                M["miss_t"] = r["t"]
+                return self.store.log("miss", market=slug, ts=now, price2=price2, depth=depth,
+                                      why="price moved" if price2 is None or price2 > price + 1e-9 else "depth", **base)
+            base.update(price2=round(price2, 4), depth=depth)
         price = round(price, 4)                                   # what the venue is sent and the book records
-        base = {"side": side, "price": price, "shares": shares, "bid": r["bid"], "ask": r["ask"], "f": r["f"],
-                "score": r["score"], "mode": self.mode}
         blocked = self.guard.blocked()
         if blocked:
             return self.store.log("skip", market=slug, ts=now, why=blocked, **base)

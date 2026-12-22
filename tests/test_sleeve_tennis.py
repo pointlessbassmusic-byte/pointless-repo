@@ -153,7 +153,11 @@ class FakePMUS:
         return list(self.live)
 
     def bbo(self, slug):
-        return dict(self.q.get(slug, {}))
+        self.reads = getattr(self, "reads", 0) + 1
+        return dict(self.q2.pop(0) if getattr(self, "q2", None) else self.q.get(slug, {}))
+
+    def touch_size(self, slug, side):
+        return getattr(self, "depth", 1000.0)
 
     def settlement(self, slug):
         return self.settled.get(slug)
@@ -502,3 +506,110 @@ def test_fee_is_modelled_only_when_the_venue_gave_no_figure_at_all(tmp_path):
     s._enter(row(T0, 0.73, 0.74, 0.7915), parse_score("6-4, 2-1:15-0"), "long", 0.74, now=T0)
     o = store.orders("live")[0]
     assert o["fee"] == pytest.approx(0.013372) and o["raw"]["fee_source"] == "modelled 0.0695"
+
+
+# ------------------------------------------------ registration 3: the $50 paper book's rules (SDT-007)
+def make7(tmp_path, live=True):
+    s, store, v = make(tmp_path, live=live, rule="sdt007", stake_usd=5.0, stop_usd=50.0, ladder={"enabled": False})
+    s.naps = []
+    s.sleep = s.naps.append
+    return s, store, v
+
+
+def test_sdt007_tests_a_signal_once_three_seconds_later_at_five_dollars(tmp_path):
+    s, store, v = make7(tmp_path)
+    st = parse_score("6-4, 2-1:15-0")
+    v.q[SLUG] = {"bid": 0.40, "ask": 0.42, "src": "live"}
+    act = s._decide(row(T0, 0.40, 0.42, 0.55, src="live"), st)
+    assert act == ("enter", "long", 0.42)                         # no second tick needed
+    s._enter(row(T0, 0.40, 0.42, 0.55, src="live"), st, "long", 0.42, now=T0)
+    assert s.naps == [3.0] and v.bought == [(SLUG, "long", 0.42, 11)]          # floor(5 / 0.42) shares
+    o = store.orders("live")[0]
+    assert o["raw"]["signal"]["rule"] == "sdt007" and o["raw"]["signal"]["src"] == "live"
+    assert o["raw"]["signal"]["depth"] == 1000.0
+
+
+def test_sdt007_logs_a_miss_when_the_price_moved_or_the_touch_is_thin(tmp_path):
+    s, store, v = make7(tmp_path)
+    st = parse_score("6-4, 2-1:15-0")
+    s.S["m"][SLUG] = {}
+    v.q2 = [{"bid": 0.41, "ask": 0.43}]                           # three seconds later the ask is worse
+    s._enter(row(T0, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0)
+    v.depth = 4.0                                                 # 11 shares wanted, 4 at the touch
+    v.q[SLUG] = {"bid": 0.40, "ask": 0.42}
+    s._enter(row(T0 + 15, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0 + 15)
+    assert v.bought == [] and [r["data"]["why"] for r in store.logs("miss")] == ["price moved", "depth"]
+    v.depth, v.q2 = 1000.0, [{"bid": 0.40, "ask": 0.41}]          # a better price is a fill, at the signal's limit
+    s._enter(row(T0 + 30, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0 + 30)
+    assert v.bought == [(SLUG, "long", 0.42, 11)]
+
+
+def test_sdt007_has_no_cooldown_and_the_fifty_dollar_stop_still_caps_the_book(tmp_path):
+    s, store, v = make7(tmp_path)
+    st = parse_score("6-4, 2-1:15-0")
+    s.S["m"][SLUG] = {"exit_t": T0 - 5}
+    assert s._decide(row(T0, 0.40, 0.42, 0.55), st) == ("enter", "long", 0.42)
+    store.open_position("live", "aec-atp-x-y", "long", 100, 0.47, 47.0, T0, raw={})   # $47 already in the book
+    s._enter(row(T0, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0)
+    assert v.bought == [] and s.naps == [] and store.logs("skip")[0]["data"]["why"] == "no room under the cap"
+    with pytest.raises(ValueError):
+        make(tmp_path / "x", rule="sdt007", stake_usd=6.0)
+    with pytest.raises(ValueError):
+        make(tmp_path / "y", rule="sdt007", stake_usd=5.0, ladder={"enabled": True, "max_stake": 8.0})
+
+
+# ------------------------------------------------------------------ live prices
+def _book(slug, bids, offers):
+    lv = lambda rows: [{"px": {"value": str(p), "currency": "USD"}, "qty": str(q)} for p, q in rows]  # noqa: E731
+    return {"marketData": {"marketSlug": slug, "bids": lv(bids), "offers": lv(offers), "state": "MARKET_STATE_OPEN"}}
+
+
+def test_live_book_touch_is_the_best_price_with_a_whole_share_and_is_used_only_once_checked():
+    import json
+
+    from sportsbot.exchanges.polymarket_us_quotes import LiveQuotes, QuoteFeed, parse_book
+    slug, q = parse_book(_book("s1", [(0.04, 0.5), (0.03, 3225)], [(0.05, 5481), (0.06, 10)]))
+    assert (slug, q["bid"], q["ask"], q["first_bid"]) == ("s1", 0.03, 0.05, 0.04)      # 0.5 share is not a touch
+    assert parse_book({"heartbeat": {}}) is None and parse_book({"trade": {}}) is None
+    clock = {"t": 1000.0}
+    feed = QuoteFeed("k", "c2VjcmV0", clock=lambda: clock["t"])
+    feed._want = {"s1"}
+    public = {"bid": 0.40, "ask": 0.42}
+    live = LiveQuotes(feed, lambda slug: dict(public), clock=lambda: clock["t"])
+    feed._on_message(json.dumps(_book("s1", [(0.40, 50)], [(0.42, 60)])))
+    assert feed.quote("s1")["bid"] == 0.40 and live.top("s1") is None            # connected, not yet checked
+    assert live.check() is None                                                   # the record is too short to compare
+    clock["t"] += 61
+    feed._alive_at = clock["t"]                                                   # a ping was answered
+    assert live.check()["agree"] and not live.trusted
+    assert live.check()["changed"] and live.trusted and live.top("s1")["ask"] == 0.42
+    public.update(bid=0.10, ask=0.90)                                             # the stream stopped matching
+    clock["t"] += 61
+    feed._alive_at = clock["t"]
+    assert not live.check()["agree"] and live.trusted                             # one disagreement is not enough
+    clock["t"] += 61
+    feed._alive_at = clock["t"]
+    assert not live.check()["agree"] and not live.trusted and live.top("s1") is None and feed._restart
+    clock["t"] += 100                                                             # a silent connection gives no quote
+    assert feed.quote("s1") is None
+
+
+def test_venue_prices_from_the_live_book_when_trusted_else_the_public_copy():
+    from sportsbot.sleeves.tennis import PMUSTennisVenue
+
+    class C:
+        key_id = secret_key = ""
+
+        def get_bbo(self, slug):
+            return {"bid": 0.30, "ask": 0.33}
+
+    class L:
+        def top(self, slug):
+            return {"bid": 0.31, "ask": 0.32, "age_s": 0.4} if self.on else None
+    v = PMUSTennisVenue(client=C())
+    assert v.live is None and v.bbo("s") == {"bid": 0.30, "ask": 0.33, "src": "public"}
+    v.live = L()
+    v.live.on = True
+    assert v.bbo("s") == {"bid": 0.31, "ask": 0.32, "src": "live", "age_s": 0.4}
+    v.live.on = False
+    assert v.bbo("s")["src"] == "public"
