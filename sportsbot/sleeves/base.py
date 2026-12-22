@@ -154,6 +154,12 @@ class SleeveStore:
             out.append(d)
         return out
 
+    def traded(self, mode: str) -> set[str]:
+        """Every market this book has ever sent an order in. The row is
+        written before the order goes out, so a venue position anywhere else
+        cannot be this book's: it is the operator's own bet."""
+        return {r["market"] for r in self.conn.execute("SELECT DISTINCT market FROM orders WHERE mode = ?", (mode,))}
+
     # ------------------------------------------------------------ orders
     def put_order(self, **o: Any) -> None:
         o = dict(o)

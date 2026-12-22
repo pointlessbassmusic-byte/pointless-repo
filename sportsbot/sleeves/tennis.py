@@ -364,6 +364,7 @@ class TennisSleeve:
         for M in self.S.get("m", {}).values():
             M.pop("want", None)
         self._mismatch_seen: Optional[str] = None
+        self._by_hand: set[str] = set()                  # matches the operator holds and this book never traded
         self._in_play: Optional[set] = None              # matches the last listing had in play
         self._last_reconcile = 0.0
 
@@ -611,6 +612,8 @@ class TennisSleeve:
                                       why="price moved" if price2 is None or price2 > price + 1e-9 else "depth", **base)
             base.update(price2=round(price2, 4), depth=depth)
         price = round(price, 4)                                   # what the venue is sent and the book records
+        if slug in self._by_hand:                                 # never bet on top of the operator's own position
+            return self.store.log("skip", market=slug, ts=now, why="held by hand", **base)
         blocked = self.guard.blocked()
         if blocked:
             return self.store.log("skip", market=slug, ts=now, why=blocked, **base)
@@ -904,6 +907,9 @@ class TennisSleeve:
         except Exception:                                  # noqa: BLE001
             log.exception("reconcile: positions read failed")
             return
+        ours_ever = self.store.traded("live")
+        self._by_hand = {s for s in venue if s not in ours_ever}   # the operator's own bets: not ours to judge
+        venue = {s: v for s, v in venue.items() if s in ours_ever}
         ours: dict[str, float] = {}
         for p in self.store.positions("live", open_only=True):
             ours[p["market"]] = ours.get(p["market"], 0.0) + (p["size"] if p["side"] == "long" else -p["size"])

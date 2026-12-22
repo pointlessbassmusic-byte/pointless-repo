@@ -373,8 +373,15 @@ def test_ended_match_settles_from_the_venue_and_reports(tmp_path):
     assert rep["closed"] == 1 and rep["realised_pnl"] == pytest.approx(0.59)
 
 
+def sent(store, slug, cid=None):
+    """An order this book sent there and thinks missed."""
+    store.put_order(client_id=cid or f"x-{slug}", ts=T0 - 900, mode="live", market=slug, grp="itfwo", side="long",
+                    purpose="entry", price=0.4, size=1, status="missed")
+
+
 def test_venue_position_mismatch_blocks_entries(tmp_path):
     s, store, v = make(tmp_path, live=True)
+    sent(store, SLUG)
     v.venue_positions = {SLUG: 3.0, "aec-nhl-a-b-2026-12-22": 5.0}    # the maker test's games are not ours
     s._reconcile(T0)
     s._reconcile(T0 + 61)
@@ -763,6 +770,7 @@ def test_utr_is_reconciled_and_reported_apart_and_a_mismatch_survives_a_restart(
     s, store, v = make(tmp_path, live=True)
     slug = "aec-utr-a-b-2026-12-22"
     v.venue_positions = {slug: 1.0}
+    sent(store, slug)
     s._reconcile(T0)
     s._reconcile(T0 + 61)
     assert slug in s.guard.mismatch and Guard("tennis", store, "paper", 20.0).mismatch == s.guard.mismatch
@@ -983,6 +991,28 @@ def test_a_finished_match_waiting_for_its_result_is_not_a_mismatch(tmp_path):
         s.tick(T0 + 61 * i)                                       # in play and flat at the venue: a real one
     assert SLUG in s.guard.mismatch
     v.live, v.venue_positions = [], {"aec-itfwo-x-y-2026-12-22": 2.0}
+    sent(store, "aec-itfwo-x-y-2026-12-22")
     for i in range(6, 9):
         s.tick(T0 + 61 * i)
-    assert "x-y" in s.guard.mismatch                              # held there and unknown here always counts
+    assert "x-y" in s.guard.mismatch                              # held there, sent there by us, missing here: counts
+
+
+# ------------------------------------------------ the operator's own bets
+def test_a_bet_placed_by_hand_pauses_nothing_and_is_never_bet_on_top_of(tmp_path):
+    """Live 2026-12-22: the operator held 3.28 shares of a match table tennis never traded, and every
+    new entry stopped."""
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0)
+    mine = "aec-itfwo-hand-made-2026-12-22"
+    v.venue_positions = {mine: -3.28}
+    for i in range(3):
+        s._reconcile(T0 + 61 * i)
+    assert s.guard.mismatch is None and s.guard.blocked() is None and s._by_hand == {mine}
+    s.S["m"][mine] = {}
+    s._enter({**row(T0 + 200, 0.40, 0.42, 0.55), "slug": mine}, ST, "long", 0.42, now=T0 + 200)
+    assert v.bought == [] and store.logs("skip")[0]["data"]["why"] == "held by hand"
+    _enter(s, T0 + 215)
+    assert len(v.bought) == 1                                     # every other match trades on
+    v.venue_positions = {mine: -3.28, SLUG: 9.0}                  # a surprise where we did trade still stops it
+    s._reconcile(T0 + 300)
+    s._reconcile(T0 + 361)
+    assert SLUG in s.guard.mismatch and mine not in s.guard.mismatch

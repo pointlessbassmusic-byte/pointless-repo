@@ -330,6 +330,8 @@ def test_venue_position_the_book_lacks_blocks_entries_after_two_checks(tmp_path)
     v = FakeKalshi("nnnn")
     s, store = make(tmp_path, v)
     v.venue_positions = {f"{SER}-26DEC229999-99": 3.0}
+    store.put_order(client_id="x", ts=W, mode="live", market=f"{SER}-26DEC229999-99", grp=SER, side="yes",
+                    purpose="entry", price=0.4, size=1, status="rejected")        # a market this book did trade
     s._reconcile(W - 200)
     assert s.guard.mismatch is None                               # once could be a fill in flight
     s._reconcile(W - 100)
@@ -864,3 +866,14 @@ def test_small_bets_are_capped_at_a_dollar_and_the_registered_order_is_untouched
     s.step(W + 20)
     assert v.placed[0]["size"] == 2.08
     assert yaml_cfg()["explore_max_usd"] == 1.0
+
+
+def test_a_kalshi_bet_placed_by_hand_pauses_nothing_and_is_never_bet_on_top_of(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v)
+    v.venue_positions = {ticker_for(SER, W + WINDOW_S): -3.16}    # the operator is already in this window
+    s._reconcile(W + 2)
+    s._reconcile(W + 64)
+    assert s.guard.mismatch is None and s.guard.blocked() is None
+    s.step(W + 70)
+    assert v.placed == [] and decisions(store) == ["held_by_hand"]
