@@ -27,7 +27,7 @@ KXUSDTHB15M, KXUSDTRY15M, KXUSDTWD15M, KXUSDZAR15M
   markout60_per_fill: {'n': 27, 'weight': 27.0, 'clusters': 5, 'mean': 
 -0.01925925925925926, 'se': 0.02973553208080113, 't': -0.6476850391284601}
   registered_read: 12/150 filled orders of arm t967 (BTC/ETH/SOL)
-  minute_rows_for_exit_study: 51
+  minute_rows_for_exit_study: 119
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
