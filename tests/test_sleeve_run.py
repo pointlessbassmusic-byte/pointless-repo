@@ -104,3 +104,33 @@ def test_cli_has_the_sleeve_commands():
     out = CliRunner().invoke(app, ["sleeve-doctor", "nope", "--offline"])
     assert out.exit_code != 0
     assert PASS and CliRunner().invoke(app, ["sleeve-run", "--help"]).exit_code == 0
+
+
+def test_status_reads_the_live_book_once_the_sleeve_started_armed_even_with_no_orders(tmp_path, monkeypatch):
+    """Telemetry 2026-12-22: crypto15 was live with no order yet and its status said `mode: paper`."""
+    monkeypatch.delenv("SPORTSBOT_LIVE", raising=False)
+    path = _local(tmp_path, "crypto15", mode="live")
+    s = build("crypto15", path, venue=object())
+    assert report("crypto15", path)["mode"] == "paper"            # never started armed
+    s.store.log("start", mode="live", reason="armed at approved commit abc")
+    assert report("crypto15", path)["mode"] == "live"
+    s.store.log("start", mode="paper", reason="mode=live but SPORTSBOT_LIVE!=1")
+    assert report("crypto15", path)["mode"] == "paper"            # the latest start decides
+
+
+def test_detail_shows_orders_with_the_venues_answer_and_never_unlisted_fields(tmp_path):
+    from sportsbot.sleeves.run import detail
+    path = _local(tmp_path, "tennis")
+    s = build("tennis", path, venue=object())
+    s.store.put_order(client_id="tn-l-x", ts=1797920000, mode="live", market="aec-atp-a-b", grp="atp", side="long",
+                      purpose="entry", price=0.32, size=1.0, filled=0.01, fill_price=0.32, fee=0.0002,
+                      status="filled", order_id="o1",
+                      raw={"ms": 140, "fee_source": "modelled 0.0695", "response": {
+                          "id": "o1", "accountId": "SECRET-ACCT",
+                          "executions": [{"type": "EXECUTION_TYPE_PARTIAL_FILL", "lastShares": "0.01"}]}})
+    s.store.open_position("live", "aec-atp-a-b", "long", 0.01, 0.32, 0.0034, 1797920000, raw={})
+    s.store.log("mismatch", detail="aec-atp-a-b: venue +1.00 book +0.01")
+    text = "\n".join(detail("tennis", path, n=5))
+    assert "filled 0.01" in text and '"lastShares": "0.01"' in text and "modelled 0.0695" in text
+    assert "venue +1.00 book +0.01" in text and "size 0.01 px 0.32" in text
+    assert "SECRET-ACCT" not in text and "accountId" not in text

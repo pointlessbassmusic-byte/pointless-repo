@@ -46,7 +46,7 @@ fi
 for SL in crypto15 tennis; do
   SC="$APP/config/sleeve_$SL.local.yaml"; [ -f "$SC" ] || SC="$APP/config/sleeve_$SL.yaml"
   if [ -f "$APP/data/sleeve_$SL.sqlite" ]; then
-    run "$BIN/sportsbot" sleeve-status "$SL" -c "$SC" > "$OUT/sleeve_$SL.txt" 2>&1 || true
+    run "$BIN/sportsbot" sleeve-status "$SL" -c "$SC" --detail 25 > "$OUT/sleeve_$SL.txt" 2>&1 || true
   fi
 done
 run "$BIN/sportsbot" status -c "$APP/config/sim.yaml" > "$OUT/status_sim.txt" 2>&1 || true

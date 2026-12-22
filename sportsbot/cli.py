@@ -1563,14 +1563,20 @@ def sleeve_run(name: str, config: str = SLEEVE_CONFIG_OPT,
 
 @app.command("sleeve-status")
 def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
-                  mode: str = typer.Option(None, help="paper | live (default: live once it has orders)")):
+                  mode: str = typer.Option(None, help="paper | live (default: live once armed or with orders)"),
+                  detail: int = typer.Option(0, help="also print the newest N orders with the venue's answer, "
+                                                     "open positions and guard log rows")):
     """A sleeve's book: orders, fills, its registered measure, realised PnL
     and whether its permanent stop has latched. Offline."""
     load_dotenv()
+    from sportsbot.sleeves.run import detail as rows
     from sportsbot.sleeves.run import report
 
     for k, v in report(name, config, mode).items():
         console.print(f"  {k}: {v}")
+    if detail > 0:
+        for line in rows(name, config, mode, detail):
+            print(line)
 
 
 @app.command("sleeve-doctor")
