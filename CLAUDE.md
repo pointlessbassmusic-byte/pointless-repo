@@ -321,7 +321,11 @@ the outcome and fabricates longshot edge.
   inside the gap in the direction Kalshi already moved (no fee, rebate) —
   but whether it fills before the gap closes is adverse selection only real
   fills measure, so it is a minimum-size, pre-live-gate experiment, not a
-  strategy. Cross-venue gaps on the same event are suspect matches, not edges; a
+  strategy. Polymarket US does not lag main either (2026-12-22,
+  `scripts/us_main_lag.py`, `docs/US_MAIN_LAG_RESULT_2026-12-22.md`): on
+  3,226 games of the box's 30 s books the US mid closes 2.5% of the gap
+  to main in 90 s, and the taker at a 3c gap nets −0.94c per contract after
+  the fee (FAIL; every variant negative). Cross-venue gaps on the same event are suspect matches, not edges; a
   lead-lag reading from last-trade prints is not evidence of anything until
   fresh prints or books say the same.
 - The Cleveland Fed inflation nowcast is not a leading reference for

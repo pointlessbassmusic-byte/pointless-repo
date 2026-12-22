@@ -203,6 +203,13 @@
       "verdict": "FAIL",
       "result": "basketball: 41,330 joins, 3,503 fills in 149 games, gross -0.43c [-0.88, -0.09], net -0.79c. The upper bound is below 0, so NBA is removed despite the tape PASS and stays off the live touch arm. For information only: hockey gross -0.47c [-0.67, -0.30], football -0.41c [-0.94, -0.03], tennis -0.33c; baseball has 2 games. Joining the Kalshi queue loses in every sport with a sample.",
       "doc": "docs/NBA_TOUCH_RESULT_2026-12-22.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "Does Polymarket US lag Polymarket main on the same game? Taker at the next US sample when main's mid sits >= 3c through the US quote, valued at the US close net of the full 0.0695 taker fee (pre-registered, docs/US_MAIN_LAG_PREREG_2026-12-22.md; scripts/us_main_lag.py on the box's queue_forward.sqlite)",
+      "verdict": "FAIL",
+      "result": "3,226 games, 2026-10-20..12-21. Primary: 527 entries in 102 games, -0.94c [-1.54, -0.03] per contract, halves -1.05c / -0.83c. Every variant is negative: theta 2c -0.49c, 5c -1.71c, Kalshi reference -0.82c, same-sample entry -0.82c, +90 s mark -2.14c. 458 of the entries are tennis; team sports rarely show a 3c gap. The US mid closes 2.5% of the gap to main in 90 s and 5% in 7.5 min (3.9M samples).",
+      "doc": "docs/US_MAIN_LAG_RESULT_2026-12-22.md"
     }
   ]
 }
