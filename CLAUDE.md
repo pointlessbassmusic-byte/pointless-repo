@@ -84,8 +84,8 @@ mode; Kalshi client implements the same interface for the US-legal path.
   they have matched the public `/bbo`, which is a 30 s cached copy (`exchanges/polymarket_us_quotes.py`);
   crypto15 lists every 15-minute Up/Down series (50), orders tagged `arm` `t967` (BTC/ETH/SOL, read
   alone), `wide15` or `explore` (untested, never pooled; their own $20 stop). UTR is in. Every match gets
-  one one-share order and every window an order ($0.10 without a streak), tagged `explore`. Tennis: $0.50
-  flat, ONE bet a match (the rule's, else the one-share order from set two), sold at half the price paid. An order row is written BEFORE the order is sent; an unclear
+  one one-share order and every window an order ($0.10 without a streak), tagged `explore`. Tennis: the $1-$8
+  ladder, ONE bet a match (the rule's, else the one-share order from set two), sold at half the price paid. An order row is written BEFORE the order is sent; an unclear
   answer is resolved from the venue, never booked as a miss. Kalshi serves a series' market LIST from a 15 s edge cache
   (one market's page 5 s, the book uncached): read a just-closed window by
   ticker, never from the list.

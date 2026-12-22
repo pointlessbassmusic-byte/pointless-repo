@@ -61,8 +61,8 @@ The half-price stop (`half_stop`, SDT-023 S1, the operator 2026-12-22): sell
 when our side's live price is half the price paid or less, and bet on a match
 once, ever ("one bet per match"): the rule has the first set to itself, and a
 match it has not bet on gets the one-share order from the second set. The
-stop sells either. $0.50 a bet and no ladder with it (the operator, the same
-day: "keep the $0.50 bets and the existing loss limit"). On 32 recorded matches it cut the worst loss by a third and was
+stop sells either. The size stays the $1-$8 ladder (the operator, the same
+day: "we want the ladder ... but we want exit rules fixed"). On 32 recorded matches it cut the worst loss by a third and was
 break-even, not profitable; it was the best of 12 exits tried on that data.
 Money it recovers goes back to the book: no bet grows after a loss.
 

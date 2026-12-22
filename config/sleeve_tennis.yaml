@@ -7,11 +7,11 @@ db: data/sleeve_tennis.sqlite        # its own book; never the sim or maker-test
 rule: sdt007               # registration 3 (operator, 2026-12-22): the $50 paper book's entry test: a signal
                            # is re-checked once after 3 s (same price or better, enough shares at the touch),
                            # no cooldown. sdt017 = two-tick confirmation and a 120 s cooldown
-stake_usd: 0.50            # dollars a bet, flat: floor(0.50 / price) shares, at least one (operator, 2026-12-22:
-                           # "keep the $0.50 bets"; replaces the $1-$8 ladder of earlier that day)
+stake_usd: 1.00            # base dollars a bet; the ladder below moves it ("we want the ladder", operator, 2026-12-22)
 stop_usd: 50.0             # the sleeve's whole budget: realised loss + open positions can never pass it
-ladder:
-  enabled: false           # flat $0.50
+ladder:                    # bot/ladder.py, the maker test's rules on THIS book's own graded fills
+  enabled: true            # (5-minute mid minus price and fee): base until 200, then $2/3/5/6/7/8 at
+  max_stake: 8.0           # 200/300/400/500/650/800 while the lower bound > 0 and realised PnL >= 0
 half_stop: true            # operator, 2026-12-22 (SDT-023 S1): sell when our live price is half what was paid or
                            # less; ONE bet a match, ever; the recovered money never raises a bet
 explore: true              # operator, 2026-12-22: no match is skipped. One the rule has not bet on by the end of
