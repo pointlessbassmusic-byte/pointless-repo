@@ -452,6 +452,7 @@ class Crypto15Sleeve:
         self._refused = {"w": 0, "n": 0}                 # reads the venue refused (429) in the current window
         self._n_resting = 0
         self._real_clock = False
+        self._by_hand: set[str] = set()                  # markets the operator holds and this book never traded
         self._minute: dict[int, int] = {}                # position id -> the last minute logged for it
         self._peer_at: tuple = (0, 0)
         self._peer_mids: dict[str, Optional[float]] = {}
@@ -664,6 +665,8 @@ class Crypto15Sleeve:
         if any(p["market"] == ticker for p in self.store.positions(self.mode, open_only=True)) or \
                 any(o["market"] == ticker for o in self.store.orders(self.mode)):
             return self._decide(series, w, "already_in_market", **base)
+        if ticker in self._by_hand:                        # never bet on top of the operator's own position
+            return self._decide(series, w, "held_by_hand", **base)
         if arm != "t967" and not self._wide_room(cost):
             return self._decide(series, w, "wide_stopped", cost=cost, **base)
         if not self.guard.room(cost):
@@ -1039,6 +1042,9 @@ class Crypto15Sleeve:
         except Exception:                                  # noqa: BLE001
             log.exception("reconcile: positions read failed")
             return
+        ours_ever = self.store.traded("live")
+        self._by_hand = {t for t in venue if t not in ours_ever}   # the operator's own bets: not ours to judge
+        venue = {t: s for t, s in venue.items() if t in ours_ever}
         ours: dict[str, float] = {}
         closing = set()
         for p in self.store.positions("live", open_only=True):
