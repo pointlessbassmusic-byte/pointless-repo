@@ -1,17 +1,17 @@
-maker fill-share test, arm signal 'touch': 1657 orders
-  status: {'canceled': 1636, 'filled': 15, 'open': 6}
-  contracts posted 3817.46, filled 41.21 (15 orders)
-  tape shadow on 1622 orders: the tape rule would have filled 490 orders / 
-1257.66 contracts
-  fill share: orders 2.9%, contracts 3.1%  (paper self-check mismatches: 0)
+maker fill-share test, arm signal 'touch': 1695 orders
+  status: {'canceled': 1674, 'filled': 15, 'open': 6}
+  contracts posted 3896.65, filled 41.21 (15 orders)
+  tape shadow on 1662 orders: the tape rule would have filled 510 orders / 
+1295.63 contracts
+  fill share: orders 2.7%, contracts 3.0%  (paper self-check mismatches: 0)
   by queue at entry (tape printed through): queue cleared 5/5 (100%), not 
-cleared 8/485 (2%)
+cleared 8/505 (2%)
   real fills vs the three references (1.0 = real fills match that rule):
-    front of queue (upper)   reference 1257.66 contracts on 1622 orders -> 
+    front of queue (upper)   reference 1295.63 contracts on 1662 orders -> 
 real/ref 0.03
-    behind the queue         reference 9.96 contracts on 1622 orders -> real/ref
+    behind the queue         reference 9.96 contracts on 1662 orders -> real/ref
 3.93
-    level swept (lower)      reference 16.31 contracts on 1622 orders -> 
+    level swept (lower)      reference 16.31 contracts on 1662 orders -> 
 real/ref 2.40
   CLV per fill vs venue close: -0.0020 [-0.0150, +0.0050] n=10 markets=3
   CLV per fill vs sharp close: —
