@@ -1,8 +1,18 @@
-"""Kalshi 15-minute crypto streak maker (Mandel registry T-967, amendments 1-2).
+"""Kalshi 15-minute streak maker (Mandel registry T-967, amendments 1-2).
 
 The registered rule, executed as written and nothing more:
 
-* Kalshi 15-minute crypto Up/Down series (`series` in the config).
+* Kalshi 15-minute Up/Down series (`series` in the config). Registered on
+  crypto; since the operator's instructions of 2026-12-22 ("all active ...
+  same for crypto", then "expand crypto to all 15 min markets - commodities
+  etc.") every "price up in next 15 mins?" series Kalshi lists: coins,
+  commodities, currency pairs, Treasury yields, stock indices. They are one
+  contract: one binary market per window, on the same quarter-hour grid.
+  A window is found by its EVENT (series + the close in US Eastern time),
+  never by a built market ticker: the last part of the ticker differs by
+  series ("-45" on coins, "-30" on currency pairs). A series with no
+  market (a closed session, or one Kalshi is not running) is asked once a
+  window, away from the open, and otherwise left alone.
 * Streaks come from Kalshi's own settlements. When the window that just
   closed is the third or later in a row to settle the same way, place ONE
   post-only bid, at the best bid, on the reversal side of the window that
@@ -24,12 +34,14 @@ fills only when the public tape prints strictly through its price.
 Nothing here adds a filter the registration does not have. The only
 refusals are mechanical: no bid to join, a crossed or empty book, a size
 under the venue minimum, a guard that blocks, or the previous window's
-settlement not published before the two-minute deadline.
+settlement not published before the two-minute deadline (counted, as
+`no_result_in_time`: a window the test should have judged and did not).
 """
 from __future__ import annotations
 
 import logging
 import math
+import re
 import signal
 import time
 from datetime import datetime, timezone
@@ -43,7 +55,58 @@ log = logging.getLogger(__name__)
 
 WINDOW_S = 900
 STAKE_RANGE = (1.0, 3.0)            # the operator's "$1-3 per bet"; amendment 1
-DEFAULT_SERIES = ("KXBTC15M", "KXETH15M", "KXSOL15M")
+# Every "price up in next 15 mins?" series Kalshi lists (read 2026-12-22), busiest first within a
+# group: orders go out one after another, so this is the order they reach the venue. 27 had a market
+# at 08:00 UTC that day; the rest (a closed session, or a series Kalshi is not running) cost one read
+# a window. Not here, and never traded: KXCRYPTOLEAD15M and KXCRYPTOCOMP15M (several outcomes a
+# window), KXKPOWMID15M (an election-night count) and KXGBPUSD15MTEST.
+DEFAULT_SERIES = (
+    "KXBTC15M", "KXETH15M", "KXXRP15M", "KXSOL15M", "KXDOGE15M", "KXNEAR15M", "KXZEC15M", "KXBNB15M",
+    "KXHYPE15M", "KXADA15M", "KXBCH15M", "KXTON15M",                                         # coins
+    "KXGOLD15M", "KXWTI15M", "KXSILVER15M", "KXNATGAS15M", "KXBRENT15M", "KXPLATINUM15M",
+    "KXCOPPER15M", "KXPALLADIUM15M", "KXCOFFEE15M",                                           # commodities
+    "KXINX15M", "KXNDQ15M", "KXDJIA15M",                                                      # stock indices
+    "KXEURUSD15M", "KXUSDCAD15M", "KXAUDUSD15M", "KXGBPUSD15M", "KXUSDJPY15M", "KXUSDMXN15M",
+    "KXUSDCNH15M", "KXUSDCNY15M", "KXUSDCZK15M", "KXUSDHKD15M", "KXUSDHUF15M", "KXUSDIDR15M",
+    "KXUSDINR15M", "KXUSDKRW15M", "KXUSDMYR15M", "KXUSDPHP15M", "KXUSDPLN15M", "KXUSDSGD15M",
+    "KXUSDTHB15M", "KXUSDTRY15M", "KXUSDTWD15M", "KXUSDZAR15M",                               # currency pairs
+    "KX5YRRATE15M", "KX2YRRATE15M", "KX10YRRATE15M", "KX30YRRATE15M",                         # Treasury yields
+)
+CATEGORIES = ("Crypto", "Commodities", "Financials")    # where Kalshi files its 15-minute series
+SETTLED = ("settled", "finalized", "determined")
+WAKE_CHECK_S = 300                  # a series with no market is asked again this far into each window
+LAGS_KEPT = 8                       # recent settlement delays remembered for each series
+LAG_MARGIN_S = 0.3                  # a window is first asked for this long after the slowest of those
+REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429) is left alone this long
+
+
+REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
+
+
+def arm_of(series: Optional[str]) -> str:
+    """`t967` for the three coins the rule was registered and tested on,
+    `wide15` for every series added on the operator's instruction. Written
+    on every order; the two are never counted together."""
+    return "t967" if series in REGISTERED else "wide15"
+
+
+def _arm(row: dict) -> str:
+    return (row.get("raw") or {}).get("arm") or arm_of(row.get("grp"))
+
+
+def _refused(exc: Exception) -> bool:
+    """Is this the venue's rate limit (HTTP 429)?"""
+    resp = getattr(exc, "response", None)
+    return resp is not None and getattr(resp, "status_code", None) == 429
+
+
+class NoWindow(Exception):
+    """The venue has no market for a window of this series: the series is not running."""
+
+
+class NotUpDown(Exception):
+    """The window is not the one contract this rule trades (one binary Up/Down market on the
+    quarter-hour grid). The series is skipped and reported; nothing is ordered."""
 
 
 def _ts(s: Any) -> Optional[int]:
@@ -51,6 +114,19 @@ def _ts(s: Any) -> Optional[int]:
         return int(datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp())
     except (TypeError, ValueError):
         return None
+
+
+_STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)?$")
+
+
+def _tsf(s: Any) -> Optional[float]:
+    """A venue stamp with its fraction. Kalshi drops trailing zeros
+    ("...:04.4775Z"), which Python 3.10's fromisoformat refuses."""
+    m = _STAMP.match(str(s))
+    if not m:
+        return None
+    zone = "+00:00" if m.group(3) in (None, "Z") else m.group(3)
+    return datetime.fromisoformat(m.group(1) + zone).timestamp() + (float("0." + m.group(2)) if m.group(2) else 0.0)
 
 
 def _f(v: Any) -> Optional[float]:
@@ -72,6 +148,16 @@ def ticker_for(series: str, close_ts: int) -> str:
     from zoneinfo import ZoneInfo
     t = datetime.fromtimestamp(close_ts, ZoneInfo("America/New_York"))
     return f"{series}-{t:%y}{_MON[t.month - 1]}{t:%d}{t:%H%M}-{t:%M}"
+
+
+def event_for(series: str, close_ts: int) -> str:
+    """The event ticker of the window closing at `close_ts`: the series and
+    the close in US Eastern time (KXEURUSD15M-26DEC220315 closes 03:15 ET).
+    Every 15-minute series names its events this way; the market ticker
+    adds a part that differs by series."""
+    from zoneinfo import ZoneInfo
+    t = datetime.fromtimestamp(close_ts, ZoneInfo("America/New_York"))
+    return f"{series}-{t:%y}{_MON[t.month - 1]}{t:%d}{t:%H%M}"
 
 
 def streak(settled: list[dict], window_open: int) -> tuple[int, Optional[str]]:
@@ -100,17 +186,65 @@ class KalshiCryptoVenue:
         self.root = API_ROOT
         self.reader = reader or KalshiClient(env="prod")
         self.trader = trader or KalshiClient()
+        self.signed_reads = 0
 
     def _get(self, path: str, params: Optional[dict] = None) -> dict:
         """One attempt, no backoff: a refused read is retried by the next
-        tick, never by sleeping inside this one."""
-        return self.reader._request_once("GET", f"{self.root}{path}", params=params) or {}
+        tick, never by sleeping inside this one. Public reads are metered per
+        IP address, which this box shares with other readers; when that
+        budget refuses one (429), the same read is sent once signed, which
+        Kalshi charges to the account's own read budget instead (docs: rate
+        limits). Only when the keys are for the exchange being read."""
+        import httpx
+        try:
+            return self.reader._request_once("GET", f"{self.root}{path}", params=params) or {}
+        except httpx.HTTPStatusError as exc:
+            refused = exc.response is not None and exc.response.status_code == 429
+            if not refused or not self._can_sign():
+                raise
+        self.signed_reads += 1
+        return self.reader._request_once("GET", f"{self.root}{path}", params=params, auth=True) or {}
+
+    def _can_sign(self) -> bool:
+        r, t = self.reader, self.trader
+        return bool(getattr(r, "api_key_id", None) and getattr(r, "private_key_path", None)
+                    and getattr(t, "base", None) == getattr(r, "base", ""))
 
     @staticmethod
     def _row(m: dict) -> dict:
+        close = _ts(m.get("close_time"))
+        # when the result became readable: Kalshi stamps the settlement, then rewrites the market a
+        # fraction of a second later (BTC: settled +3.9 s, rewritten +4.25 s, 2026-12-22)
+        stamps = [t for t in (_tsf(m.get("settlement_ts")), _tsf(m.get("updated_time"))) if t is not None]
+        lags = [t - close for t in stamps if close is not None and 0 < t - close < 120]
         return {"ticker": m.get("ticker"), "open_ts": _ts(m.get("open_time")),
-                "close_ts": _ts(m.get("close_time")), "status": m.get("status"),
-                "result": (m.get("result") or "").lower() or None}
+                "close_ts": close, "status": m.get("status"),
+                "result": (m.get("result") or "").lower() or None,
+                "lag_s": round(max(lags), 2) if lags else None}
+
+    def window(self, series: str, close_ts: int) -> Optional[dict]:
+        """The Up/Down market of the window closing at `close_ts`, read by
+        its event (edge-cached 5 s, like one market's page). None when the
+        venue has no such event. `NotUpDown` when the event is not one
+        binary market on the quarter-hour grid."""
+        from sportsbot.exchanges.kalshi import KalshiClientError
+        try:
+            data = self._get(f"/events/{event_for(series, close_ts)}", {"with_nested_markets": "true"})
+        except KalshiClientError as exc:
+            if exc.response is not None and exc.response.status_code == 404:
+                return None
+            raise
+        markets = data.get("markets") or (data.get("event") or {}).get("markets") or []
+        if not markets:
+            return None
+        m = markets[0]
+        row = self._row(m)
+        if len(markets) != 1 or str(m.get("market_type") or "binary") != "binary" \
+                or not str(m.get("ticker") or "").startswith(series + "-") \
+                or row["close_ts"] != close_ts or row["open_ts"] != close_ts - WINDOW_S:
+            raise NotUpDown(f"{series}: {len(markets)} market(s), type {m.get('market_type')}, "
+                            f"open {m.get('open_time')} close {m.get('close_time')}")
+        return row
 
     def settled(self, series: str, limit: int = 12) -> list[dict]:
         """Recent settled windows. Edge-cached up to 15 s: good for history,
@@ -132,7 +266,7 @@ class KalshiCryptoVenue:
 
     def result(self, ticker: str) -> Optional[str]:
         m = self.market(ticker)
-        if m is None or m["status"] not in ("settled", "finalized", "determined"):
+        if m is None or m["status"] not in SETTLED:
             return None
         return m["result"] if m["result"] in ("yes", "no") else None
 
@@ -152,6 +286,18 @@ class KalshiCryptoVenue:
     def fee_type(self, series: str) -> Optional[str]:
         data = self._get(f"/series/{series}")
         return (data.get("series") or {}).get("fee_type")
+
+    def fifteen_minute_series(self) -> list[dict]:
+        """Every 15-minute series Kalshi lists in the categories it files
+        them under, whatever the contract. Three large reads (the whole
+        series list is 23 MB): hourly at most."""
+        out = []
+        for cat in CATEGORIES:
+            data = self._get("/series", {"category": cat})
+            out += [{"ticker": s.get("ticker"), "title": s.get("title"), "category": cat,
+                     "fee_type": s.get("fee_type")} for s in data.get("series", []) or []
+                    if s.get("frequency") == "fifteen_min" and s.get("ticker")]
+        return out
 
     def trades(self, ticker: str, since: float, until: float) -> list[dict]:
         from sportsbot.exchanges.kalshi import trade_taker_side
@@ -197,11 +343,27 @@ class Crypto15Sleeve:
         if not (STAKE_RANGE[0] <= self.stake <= STAKE_RANGE[1]):
             raise ValueError(f"stake_usd {self.stake} outside the registered ${STAKE_RANGE[0]:.0f}-"
                              f"${STAKE_RANGE[1]:.0f} range; sizes change only by a new amendment")
+        # Operator, 2026-12-22: "do not skip any 15 min intervals ... if little to no confidence always do
+        # minimum bet". A window whose run is shorter than the registered three gets the same order (a
+        # post-only bid against the last window's direction) at this small fixed cost, tagged arm
+        # `explore`: data only, never counted with the registered arm. 0 switches it off.
+        self.explore = float(cfg.get("explore_stake_usd", 0.0))
+        if not (0.0 <= self.explore <= 0.25):
+            raise ValueError("explore_stake_usd above $0.25: the every-window order is a minimum bet")
+        # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
+        # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early.
+        self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
         self.min_streak = int(cfg.get("min_streak", 3))
         if self.min_streak < 3:
             raise ValueError("min_streak below the registered 3")
         self.cancel_after = float(cfg.get("cancel_after_s", 120))
         self.latest_entry = float(cfg.get("latest_entry_s", 110))     # leave the order time to rest
+        # A window's result is readable 4.3 s (coins) to 24 s (the rest) after its close (2026-12-22).
+        # Asking sooner is worse than useless: the venue's edge cache then holds the unsettled answer
+        # for 5 s. Each series is first asked just after the slowest of its last few settlements
+        # (`_ask_at`, from the venue's own stamps); `first_read_s` is the floor, and the time used
+        # for a series with no settled window to learn from.
+        self.first_read = float(cfg.get("first_read_s", 5.0))
         self.book_log_s = float(cfg.get("book_log_s", 300))
         self.min_size = float(cfg.get("min_contracts", 0.01))
         self.poll_s = float(cfg.get("order_poll_s", 1.0))
@@ -212,6 +374,15 @@ class Crypto15Sleeve:
         self._results: dict[str, dict[int, str]] = {}    # series -> {close_ts: "yes" | "no"}
         self._next: dict[str, float] = {}                # throttles, by name
         self._mismatch_seen: Optional[str] = None
+        self._asked: dict[str, int] = {}                 # idle series -> the window it was last asked about
+        self._tried: dict[str, tuple] = {}               # series -> (window, what it was waiting for)
+        self._idle: set[str] = set(store.get_kv("series_idle") or []) & set(self.series)
+        self._skip: dict[str, str] = {}                  # series whose window is not this contract -> why
+        self._lags: dict[str, list[float]] = {k: [float(x) for x in v][-LAGS_KEPT:] for k, v in
+                                              (store.get_kv("settle_lags") or {}).items()}
+        self._refused = {"w": 0, "n": 0}                 # reads the venue refused (429) in the current window
+        self._n_resting = 0
+        self._seeded: dict[str, int] = {}                # series -> the window its history was last read in
         self._book_logs: dict[str, dict] = {}            # ticker -> {"t0", "until", "last"}
         for pos in store.positions(self.mode, open_only=True):   # resume a fill's book log after a restart
             t0 = float(pos["opened"])
@@ -249,37 +420,100 @@ class Crypto15Sleeve:
 
     # ------------------------------------------------------------------ step
     def step(self, now: Optional[float] = None) -> None:
-        now = time.time() if now is None else now
-        self._orders(now)
+        """One pass. Left to itself the clock is read again for each part:
+        with dozens of series a pass takes seconds, and an order's time must
+        be its own, not the pass's. A caller's `now` (tests) is used as given."""
+        clock = time.time if now is None else (lambda: now)
+        if self._refused["n"] and self._refused["w"] != int(clock() // WINDOW_S) * WINDOW_S:
+            self._flush_refused()
+        self._orders(clock())
         for series in self.series:
             try:
-                self._entry(series, now)
+                self._entry(series, clock())
             except Exception as exc:                       # noqa: BLE001
+                if _refused(exc):
+                    self._read_refused(series, clock())
+                    continue
                 log.exception("%s entry step failed", series)
                 self.store.log("error", series=series, where="entry", err=repr(exc)[:300])
-        self._log_books(now)
-        self._settle(now)
-        self._reconcile(now)
+        self._log_books(clock())
+        self._settle(clock())
+        self._reconcile(clock())
+        self._coverage(clock())
 
     # ---------------------------------------------------------------- streak
+    def _read_refused(self, series: str, now: float) -> None:
+        """The venue refused a read (429, and the signed retry too, or no key
+        to sign with). The series is left alone for a few seconds; one row a
+        window says how many, not one row a read."""
+        self._next[f"entry:{series}"] = now + REFUSED_WAIT_S
+        w = int(now // WINDOW_S) * WINDOW_S
+        if self._refused["w"] != w:
+            self._flush_refused()
+            self._refused = {"w": w, "n": 0}
+        self._refused["n"] += 1
+
+    def _flush_refused(self) -> None:
+        if self._refused["n"]:
+            self.store.log("refused", ts=self._refused["w"] + WINDOW_S, window_open=iso(self._refused["w"]),
+                           reads_refused=self._refused["n"], signed_reads=getattr(self.venue, "signed_reads", None))
+            log.warning("[%s] the venue refused %d reads in the window opening %s (rate limit)", self.mode,
+                        self._refused["n"], iso(self._refused["w"]))
+        self._refused = {"w": self._refused["w"], "n": 0}
+
+    def _note_lag(self, series: str, row: dict) -> None:
+        lag = row.get("lag_s")
+        if lag is None:
+            return
+        got = self._lags.setdefault(series, [])
+        got.append(float(lag))
+        del got[:-LAGS_KEPT]
+
+    def _ask_at(self, series: str) -> float:
+        """Seconds into a window at which the one before it is first asked for."""
+        got = self._lags.get(series)
+        return max(self.first_read, max(got) + LAG_MARGIN_S) if got else self.first_read
+
+    def _seed(self, series: str, w: int, now: float) -> None:
+        """The windows before `w`, and how long each took to settle, from the
+        venue's list (edge-cached 15 s: fine for history, not for `w`). Read
+        when a recent window is missing (a window the sleeve could not read
+        in time must not shorten later streaks) or the series' settlement
+        delay is not known yet, at most every 20 s."""
+        known = self._results.setdefault(series, {})
+        gap = any(t not in known for t in (w - WINDOW_S, w - 2 * WINDOW_S))
+        learn = series not in self._lags
+        if not (gap or learn) or self._seeded.get(series) == w or not self._due(f"seed:{series}", now, 20.0):
+            return
+        rows = [m for m in self.venue.settled(series) if m.get("result") in ("yes", "no") and m.get("close_ts")]
+        self._seeded[series] = w                           # once a window; a read that failed is tried again
+        for m in sorted(rows, key=lambda m: m["close_ts"]):
+            known.setdefault(m["close_ts"], m["result"])
+            if learn:
+                self._note_lag(series, m)
+        if learn and series in self._lags:
+            self.store.set_kv("settle_lags", self._lags)
+
     def _streak(self, series: str, w: int, now: float) -> tuple[int, Optional[str]]:
         """Streak ending with the window that closed at `w`, from Kalshi's
-        own settlements: the list seeds the history once, then each closed
-        window is read directly (its settlement lands about 4 s after the
-        close). (0, None) until that window's result is published."""
+        own settlements: each closed window is read directly, by its event
+        (its result is readable 4 to 24 s after the close), and the venue's
+        list fills in the windows before it (`_seed`). (0, None) until that
+        window's result is published; `NoWindow` when the venue has no such
+        window."""
         known = self._results.setdefault(series, {})
-        # (re)seed when empty or when a recent window is missing (a window the
-        # sleeve could not read in time must not shorten later streaks)
-        gap = any(t not in known for t in (w - WINDOW_S, w - 2 * WINDOW_S))
-        if (not known or gap) and self._due(f"seed:{series}", now, 20.0):
-            for m in self.venue.settled(series):
-                if m.get("result") in ("yes", "no") and m.get("close_ts"):
-                    known[m["close_ts"]] = m["result"]
         if w not in known:
-            r = self.venue.result(ticker_for(series, w))
-            if r is None:
+            m = self.venue.window(series, w)
+            if m is None:
+                raise NoWindow(series)
+            if m["status"] not in SETTLED or m["result"] not in ("yes", "no"):
                 return 0, None
-            known[w] = r
+            known[w] = m["result"]
+            self._note_lag(series, m)
+            self.store.set_kv("settle_lags", self._lags)
+        self._seed(series, w, now)
+        if self._seeded.get(series) != w and any(t not in known for t in (w - WINDOW_S, w - 2 * WINDOW_S)):
+            return 0, None                                 # the windows before it could not be read: not a run of one
         for old_ts in [t for t in known if t < w - 40 * WINDOW_S]:
             known.pop(old_ts)
         return streak([{"close_ts": t, "result": r} for t, r in known.items()], w)
@@ -287,50 +521,86 @@ class Crypto15Sleeve:
     # ----------------------------------------------------------------- entry
     def _entry(self, series: str, now: float) -> None:
         w = int(now // WINDOW_S) * WINDOW_S
-        if self._decided(series) >= w or now - w > self.latest_entry:
+        if series in self._skip:
             return
-        if not self._due(f"entry:{series}", now, 1.0):
+        if series in self._idle:
+            return self._wake(series, w, now)
+        if self._decided(series) >= w:
             return
-        n, direction = self._streak(series, w, now)
+        if now - w > self.latest_entry:
+            tried = self._tried.pop(series, None)
+            if tried and tried[0] == w:                    # asked in time and never answered: a window missed
+                self._decide(series, w, tried[1], waited_s=round(now - w, 1))
+            return
+        if now - w < 1.0:
+            return
+        self._seed(series, w, now)                         # history and the settlement delay, before the first ask
+        if now - w < self._ask_at(series) or not self._due(f"entry:{series}", now, 1.0):
+            return
+        self._tried[series] = (w, "no_result_in_time")
+        try:
+            n, direction = self._streak(series, w, now)
+        except NoWindow:
+            self._tried.pop(series, None)
+            return self._running(series, False, now)       # asked again once a window, away from the open
+        except NotUpDown as exc:
+            self._tried.pop(series, None)
+            return self._not_this_contract(series, exc, now)
         if direction is None:
             return                                         # settlement not published yet: ask again
+        stake, arm = self.stake, arm_of(series)
         if n < self.min_streak:
-            return self._decide(series, w, "no_streak", streak=n, direction=direction)
+            if not self.explore:
+                return self._decide(series, w, "no_streak", streak=n, direction=direction)
+            stake, arm = self.explore, "explore"
         blocked = self.guard.blocked()
         if blocked:
             return self._decide(series, w, "blocked", reason=blocked, streak=n, direction=direction)
-        market = self.venue.market(ticker_for(series, w + WINDOW_S))
-        if market is None or market["open_ts"] != w or market["status"] not in ("active", "open"):
+        self._tried[series] = (w, "market_not_open_in_time")
+        try:
+            market = self.venue.window(series, w + WINDOW_S)
+        except NotUpDown as exc:
+            self._tried.pop(series, None)
+            return self._not_this_contract(series, exc, now)
+        if market is None:                                 # no next window: the session is over
+            self._tried.pop(series, None)
+            self._decide(series, w, "no_market", streak=n, direction=direction)
+            return self._running(series, False, now)
+        if market["open_ts"] != w or market["status"] not in ("active", "open"):
             return                                         # the new window's market is not open yet
         ticker = market["ticker"]
         book = self.venue.book(ticker)
         side = "no" if direction == "yes" else "yes"       # the reversal side
         other = "yes" if side == "no" else "no"
         bid, opp = book.get(f"{side}_bid"), book.get(f"{other}_bid")
-        base = {"ticker": ticker, "streak": n, "direction": direction, "side": side, "book": book}
+        base = {"ticker": ticker, "streak": n, "direction": direction, "side": side, "book": book, "arm": arm}
         if bid is None or bid <= 0:
             return self._decide(series, w, "no_bid", **base)
         if opp is not None and bid + opp >= 1.0 - 1e-9:
             return self._decide(series, w, "crossed_book", **base)
-        size = math.floor(self.stake / bid * 100 + 1e-9) / 100
+        size = math.floor(stake / bid * 100 + 1e-9) / 100
         cost = round(size * bid, 4)
         if size < self.min_size:
             return self._decide(series, w, "too_small", **base)
         if any(p["market"] == ticker for p in self.store.positions(self.mode, open_only=True)) or \
                 any(o["market"] == ticker for o in self.store.orders(self.mode)):
             return self._decide(series, w, "already_in_market", **base)
+        if arm != "t967" and not self._wide_room(cost):
+            return self._decide(series, w, "wide_stopped", cost=cost, **base)
         if not self.guard.room(cost):
             return self._decide(series, w, "no_room", cost=cost, **base)
         client_id = f"c15-{self.mode[0]}-{ticker}"         # one order per market, restarts included
         deadline = w + self.cancel_after
         raw = {"series": series, "window_open": w, "window_close": market["close_ts"], "streak": n,
-               "direction": direction, "book": book, "deadline": deadline, "queue_ahead": book.get(f"{side}_bid_size")}
+               "direction": direction, "book": book, "deadline": deadline, "queue_ahead": book.get(f"{side}_bid_size"),
+               "s_into_window": round(now - w, 2), "arm": arm}
         rec = dict(client_id=client_id, ts=now, mode=self.mode, market=ticker, grp=series, side=side,
                    purpose="entry", price=bid, size=size, filled=0.0, fill_price=None, fee=0.0,
                    status="resting", order_id=None, raw=raw)
         if self.mode == "live":
+            t0 = time.time()
             o = self.venue.place(ticker, side, bid, size, int(deadline), client_id)
-            raw["placed_ms"] = round((time.time() - now) * 1000) if now > 1e9 else None
+            raw["placed_ms"] = round((time.time() - t0) * 1000)
             raw["response"] = (o.raw or {})
             if o.status == OrderStatus.REJECTED or not o.order_id:
                 rec.update(status="rejected")
@@ -344,9 +614,81 @@ class Crypto15Sleeve:
             self.store.put_order(**rec)
         self._decide(series, w, "order", price=bid, size=size, cost=cost, **base)
 
+    def _wide_room(self, cost: float) -> bool:
+        """Money the arms outside the registered test have lost, plus what
+        they have open or resting, plus this order, against their own stop.
+        Once their realised loss reaches it they stop for good."""
+        if self.store.get_kv(f"wide_stopped:{self.mode}"):
+            return False
+        pos = [p for p in self.store.positions(self.mode) if _arm(p) != "t967"]
+        lost = -sum(float(p["pnl"] or 0) for p in pos if p["closed"] is not None)
+        if lost >= self.wide_stop:
+            self.store.set_kv(f"wide_stopped:{self.mode}", {"realised_loss": round(lost, 4)})
+            self.store.log("wide_stopped", realised_loss=round(lost, 4), stop_usd=self.wide_stop, mode=self.mode)
+            log.error("[%s] the wider arms lost $%.2f: stopped for good; the registered arm goes on", self.mode, lost)
+            return False
+        held = sum(float(p["cost"] or 0) for p in pos if p["closed"] is None)
+        rest = sum((float(o["size"]) - float(o["filled"] or 0)) * float(o["price"])
+                   for o in self.store.orders(self.mode, status="resting") if _arm(o) != "t967")
+        return max(lost, 0.0) + held + rest + cost <= self.wide_stop + 1e-9
+
+    # -------------------------------------------------------------- coverage
+    def _running(self, series: str, running: bool, now: float) -> None:
+        """Keep the list of series with no market on the venue, and say so
+        once when one stops or starts."""
+        if running == (series not in self._idle):
+            return
+        (self._idle.discard if running else self._idle.add)(series)
+        self.store.set_kv("series_idle", sorted(self._idle))
+        self.store.log("series", ts=now, series=series,
+                       state="running" if running else "no market on the venue", mode=self.mode)
+        log.info("[%s] %s: %s", self.mode, series, "markets are back" if running else
+                 "no market on the venue; asking once a window")
+
+    def _wake(self, series: str, w: int, now: float) -> None:
+        """An idle series is asked once a window whether it has a market
+        now, five minutes in (never in the open's rush: it could not trade
+        before three of its windows have settled anyway)."""
+        if now - w < WAKE_CHECK_S or self._asked.get(series) == w:
+            return
+        self._asked[series] = w
+        try:
+            if self.venue.window(series, w + WINDOW_S) is not None:
+                self._running(series, True, now)
+        except NotUpDown as exc:
+            self._not_this_contract(series, exc, now)
+
+    def _not_this_contract(self, series: str, exc: Exception, now: float) -> None:
+        self._skip[series] = str(exc)[:200]
+        self.store.log("series", ts=now, series=series, state="not an Up/Down window: skipped",
+                       detail=self._skip[series], mode=self.mode)
+        log.error("[%s] %s is not a 15-minute Up/Down series and is skipped: %s", self.mode, series, exc)
+
+    def _coverage(self, now: float) -> None:
+        """Hourly, and never in a window's first minutes: every 15-minute
+        series Kalshi lists against the ones this test trades. For the
+        status page only; a series is added by the operator, never by this
+        read."""
+        if now % WINDOW_S < 180 or not hasattr(self.venue, "fifteen_minute_series") \
+                or not self._due("coverage", now, 3600.0):
+            return
+        try:
+            listed = self.venue.fifteen_minute_series()
+        except Exception as exc:                           # noqa: BLE001
+            log.info("coverage read failed: %r", exc)
+            self._next["coverage"] = now + 600.0
+            return
+        others = sorted((s for s in listed if s["ticker"] not in self.series), key=lambda s: s["ticker"])
+        was = self.store.get_kv("venue_15m") or {}
+        self.store.set_kv("venue_15m", {"at": iso(now), "on_venue": len(listed), "not_traded": others})
+        if [s["ticker"] for s in others] != [s["ticker"] for s in was.get("not_traded", [])]:
+            self.store.log("coverage", ts=now, on_venue=len(listed), not_traded=others)
+
     # ---------------------------------------------------------------- orders
     def _orders(self, now: float) -> None:
-        for rec in self.store.orders(self.mode, status="resting"):
+        resting = self.store.orders(self.mode, status="resting")
+        self._n_resting = len(resting)
+        for rec in resting:
             try:
                 self._one_order(rec, now)
             except Exception as exc:                       # noqa: BLE001
@@ -360,7 +702,8 @@ class Crypto15Sleeve:
             if due:
                 self._paper_finish(rec, now)
             return
-        if not due and not self._due(f"poll:{rec['client_id']}", now, self.poll_s):
+        # with an order in every market, one read a second each would pass the account's read budget
+        if not due and not self._due(f"poll:{rec['client_id']}", now, max(self.poll_s, self._n_resting / 8.0)):
             return
         if due and not raw.get("canceled_at"):
             # the venue expiry normally got there first; a cancel of an order
@@ -395,7 +738,7 @@ class Crypto15Sleeve:
             self.store.open_position(rec["mode"], rec["market"], rec["side"], total, price,
                                      round(total * price, 6), now, grp=rec["grp"],
                                      raw={k: rec["raw"].get(k) for k in
-                                          ("series", "window_open", "window_close", "streak", "direction")}
+                                          ("series", "window_open", "window_close", "streak", "direction", "arm")}
                                      | {"client_id": rec["client_id"]})
         else:
             self.store.update_position(pos["id"], size=total, cost=round(total * price, 6))
@@ -436,7 +779,7 @@ class Crypto15Sleeve:
             if now > st["until"]:
                 self._book_logs.pop(ticker)
                 continue
-            if now - st["last"] < 1.0:
+            if now - st["last"] < max(1.0, len(self._book_logs) / 6.0):   # about six book reads a second in all
                 continue
             st["last"] = now
             try:
@@ -526,12 +869,13 @@ class Crypto15Sleeve:
                     self.mode, self.guard.armed_reason, ",".join(self.series), self.stake, self.guard.stop_usd)
         self.store.log("start", mode=self.mode, reason=self.guard.armed_reason, series=list(self.series),
                        stake=self.stake, stop_usd=self.guard.stop_usd)
+        self.store.set_kv("series_listed", list(self.series))
         while not stop["now"]:
             t0 = time.time()
             if self.guard.blocked() and self._due("halt_cancel", t0, 5.0):
                 self.cancel_resting("halt")                # a halt also pulls what is resting
             try:
-                self.step(t0)
+                self.step()
             except Exception:                              # noqa: BLE001
                 log.exception("step failed")
             time.sleep(max(0.05, tick_s - (time.time() - t0)))
@@ -564,8 +908,31 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     for r in store.logs("decision"):
         if r["data"].get("mode") == mode:
             actions[r["data"].get("action")] = actions.get(r["data"].get("action"), 0) + 1
+    listed = store.get_kv("series_listed") or []
+    idle = [x for x in (store.get_kv("series_idle") or []) if x in listed]
+    venue = store.get_kv("venue_15m") or {}
+    hour = [r for r in store.logs("decision") if r["data"].get("mode") == mode and r["ts"] >= time.time() - 3600]
+    by_arm: dict[str, dict] = {}
+    for o in orders:                                   # the registered arm is read alone, never pooled with the rest
+        a = by_arm.setdefault(_arm(o), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
+        a["orders"] += o["status"] != "rejected"
+        a["filled_orders"] += float(o["filled"] or 0) > 0
+    for p in closed:
+        a = by_arm.setdefault(_arm(p), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
+        a["realised_pnl"] = round(a["realised_pnl"] + float(p["pnl"] or 0), 4)
     return {
         "mode": mode,
+        "markets": (f"{len(listed) - len(idle)} of {len(listed)} listed series have a market now"
+                    + (f"; none on Kalshi for: {', '.join(idle)}" if idle else "")) if listed else None,
+        "on_kalshi_not_traded": ([f"{s['ticker']} ({s.get('title')})" for s in venue.get("not_traded", [])]
+                                 if venue else "not read yet"),
+        "last_hour": {"windows_judged": len(hour),
+                      "orders": len([r for r in hour if r["data"].get("action") == "order"]),
+                      "missed": len([r for r in hour if str(r["data"].get("action")).endswith("in_time")])},
+        "reads_refused_last_hour": sum(int(r["data"].get("reads_refused") or 0) for r in store.logs("refused")
+                                       if r["ts"] >= time.time() - 3600),
+        "by_arm": by_arm,
+        "wider_arms_stopped": store.get_kv(f"wide_stopped:{mode}"),
         "windows_decided": actions,
         "orders": len([o for o in orders if o["status"] != "rejected"]),
         "rejected": len([o for o in orders if o["status"] == "rejected"]),

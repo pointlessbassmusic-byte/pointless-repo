@@ -28,11 +28,11 @@ def test_tracked_configs_are_paper_with_their_own_books_and_registered_limits():
     assert c["db"] == "data/sleeve_crypto15.sqlite" and t["db"] == "data/sleeve_tennis.sqlite"
     assert 1.0 <= c["stake_usd"] <= 3.0 and c["stop_usd"] == 50.0 and c["min_streak"] == 3
     assert c["cancel_after_s"] == 120 and c["book_log_s"] == 300
-    assert t["stake_usd"] == 1.00 and t["stop_usd"] == 50.0 and t["tick_s"] == 15     # registration 2
-    assert t["ladder"] == {"enabled": True, "max_stake": 8.0}                         # the maker test's ladder
+    # registration 3: the $50 paper book's entry test, the maker test's ladder for size, every match explored
+    assert t["rule"] == "sdt007" and t["stake_usd"] == 1.00 and t["stop_usd"] == 50.0 and t["tick_s"] == 15
+    assert t["ladder"] == {"enabled": True, "max_stake": 8.0} and t["explore"] is True
     m = yaml.safe_load((ROOT / "config" / "maker_test.yaml").read_text())
     assert t["stake_usd"] == m["touch"]["stake_usd"] and t["ladder"] == m["ladder"]   # "the same sizing rules"
-
 
 def test_build_is_paper_without_the_three_gates(tmp_path, monkeypatch):
     monkeypatch.delenv("SPORTSBOT_LIVE", raising=False)
@@ -74,8 +74,13 @@ def test_golive_script_edits_match_the_config_lines():
     sh = (ROOT / "deploy" / "golive_sleeve.sh").read_text()
     assert "s/^mode: paper /mode: live  /" in sh and "SPORTSBOT_LIVE_COMMIT=$SHA" in sh
     assert 'read -rp "Type LIVE' in sh and "sleeve-doctor $N -c $C" in sh
-    # a tennis copy made under the first registration ($0.50, $20) must not survive a re-run
-    assert 'if [ "$N" = "tennis" ] || [ ! -f $C ]; then cp config/sleeve_$N.yaml $C; fi' in sh
+    # a copy made earlier must not survive a re-run: tennis kept the first registration's $0.50 and $20,
+    # and crypto15 would have kept three coins when the tracked list grew to every 15-minute market
+    assert "\ncp config/sleeve_$N.yaml $C\n" in sh and "[ ! -f $C ]" not in sh
+    assert sh.index('CUR=$(sed -n') < sh.index("\ncp config/sleeve_$N.yaml $C\n")     # the chosen stake is read first
+    assert "grep -cE '^  - KX' $C" in sh
+    assert len(re.findall(r"^  - KX[A-Z0-9]+15M$", (ROOT / "config" / "sleeve_crypto15.yaml").read_text(),
+                          flags=re.M)) == 50
     for name in SLEEVES:
         text = (ROOT / "config" / f"sleeve_{name}.yaml").read_text()
         assert len(re.findall(r"^mode: paper ", text, flags=re.M)) == 1

@@ -5,7 +5,8 @@ import pytest
 
 from sportsbot.core.types import Order, OrderStatus, Side
 from sportsbot.sleeves.base import Guard, SleeveStore, clustered_mean
-from sportsbot.sleeves.crypto15 import (WINDOW_S, Crypto15Sleeve, markout, report, streak, ticker_for)
+from sportsbot.sleeves.crypto15 import (DEFAULT_SERIES, WINDOW_S, Crypto15Sleeve, KalshiCryptoVenue, NotUpDown,
+                                        event_for, markout, report, streak, ticker_for)
 
 W = 1_797_900_300 - 1_797_900_300 % WINDOW_S      # a window open, 2026-12-22
 SER = "KXBTC15M"
@@ -15,7 +16,8 @@ class FakeKalshi:
     def __init__(self, history: str = "nnn", book=None):
         """`history`: results of the windows that closed at ..., W-900, W (oldest first)."""
         self.markets, self.books, self.placed, self.canceled, self.tape = {}, {}, [], [], []
-        self.venue_orders, self.venue_positions, self.calls = {}, {}, []
+        self.venue_orders, self.venue_positions, self.calls, self.not_updown = {}, {}, [], set()
+        self.not_listed_yet, self.list_down = {W}, False
         for i, r in enumerate(reversed(history)):
             close = W - i * WINDOW_S
             self.add(SER, close, "finalized", {"y": "yes", "n": "no"}[r])
@@ -24,17 +26,29 @@ class FakeKalshi:
                                                                "no_bid": 0.50, "no_bid_size": 700.0}
         self.reject = False
 
-    def add(self, series, close, status, result):
-        t = ticker_for(series, close)
+    def add(self, series, close, status, result, suffix=None, lag=None):
+        t = ticker_for(series, close) if suffix is None else f"{event_for(series, close)}-{suffix}"
         self.markets[t] = {"ticker": t, "open_ts": close - WINDOW_S, "close_ts": close, "status": status,
-                           "result": result}
+                           "result": result, "lag_s": lag}
 
     def settled(self, series, limit=12):
+        """The venue's list, as a read early in a window finds it: without the window that just closed."""
         self.calls.append("settled")
-        return [m for m in self.markets.values() if m["status"] == "finalized" and m["ticker"].startswith(series)]
+        if self.list_down:
+            raise RuntimeError("list read failed")
+        return [dict(m) for m in self.markets.values() if m["status"] == "finalized"
+                and m["ticker"].startswith(series) and m["close_ts"] not in self.not_listed_yet]
 
     def market(self, ticker):
         return self.markets.get(ticker)
+
+    def window(self, series, close_ts):
+        """Found by event, as the venue does: whatever the ticker's last part is."""
+        self.calls.append(("window", series, close_ts))
+        if series in self.not_updown:
+            raise NotUpDown(f"{series}: 5 market(s)")
+        return next((dict(m) for m in self.markets.values()
+                     if m["ticker"].startswith(series + "-") and m["close_ts"] == close_ts), None)
 
     def result(self, ticker):
         m = self.markets.get(ticker)
@@ -356,3 +370,313 @@ def test_a_window_the_sleeve_missed_is_refilled_from_the_venue_list(tmp_path):
     s.step(W + 6)
     assert len(v.placed) == 1 and v.placed[0]["side"] == "yes"            # the streak of 4 is still seen
     assert store.logs("decision")[0]["data"]["streak"] == 4
+
+
+# ------------------------------------------------ every 15-minute market (operator, 2026-12-22)
+def test_the_list_is_every_price_up_down_series_and_none_of_the_other_products():
+    assert len(DEFAULT_SERIES) == len(set(DEFAULT_SERIES)) == 50
+    for must in ("KXBTC15M", "KXGOLD15M", "KXWTI15M", "KXEURUSD15M", "KXINX15M", "KX10YRRATE15M"):
+        assert must in DEFAULT_SERIES
+    for never in ("KXCRYPTOLEAD15M", "KXCRYPTOCOMP15M", "KXKPOWMID15M", "KXGBPUSD15MTEST"):
+        assert never not in DEFAULT_SERIES
+    import yaml
+    cfg = yaml.safe_load(open("config/sleeve_crypto15.yaml"))
+    assert tuple(cfg["series"]) == DEFAULT_SERIES and cfg["stake_usd"] == 1.0 and cfg["stop_usd"] == 50.0
+
+
+def test_event_ticker_is_the_series_and_the_eastern_close():
+    assert event_for("KXEURUSD15M", 1797927300) == "KXEURUSD15M-26DEC220315"     # 08:15Z = 03:15 ET
+    assert event_for("KXBTC15M", 1797914700) == "KXBTC15M-26DEC212345"           # 04:45Z = 23:45 ET the day before
+    assert ticker_for("KXBTC15M", 1797927300).startswith(event_for("KXBTC15M", 1797927300) + "-")
+
+
+def fx_venue(history="nnn"):
+    """A currency pair: Kalshi ends its market tickers in -30 whatever the minute."""
+    v = FakeKalshi(history)
+    v.markets.clear()
+    for i, r in enumerate(reversed(history)):
+        v.add("KXEURUSD15M", W - i * WINDOW_S, "finalized", {"y": "yes", "n": "no"}[r], suffix="30")
+    v.add("KXEURUSD15M", W + WINDOW_S, "active", None, suffix="30")
+    v.books[f"{event_for('KXEURUSD15M', W + WINDOW_S)}-30"] = {"yes_bid": 0.40, "yes_bid_size": 50.0,
+                                                               "no_bid": 0.58, "no_bid_size": 70.0}
+    return v
+
+
+def test_a_window_is_found_by_its_event_whatever_the_ticker_ends_in(tmp_path):
+    v = fx_venue("nnn")
+    s, store = make(tmp_path, v, series=["KXEURUSD15M"])
+    s.step(W + 20)
+    assert len(v.placed) == 1 and v.placed[0]["ticker"] == f"{event_for('KXEURUSD15M', W + WINDOW_S)}-30"
+    assert v.placed[0]["side"] == "yes" and v.placed[0]["price"] == 0.40 and v.placed[0]["size"] == 2.5
+    assert store.orders("live")[0]["raw"]["s_into_window"] == 20.0
+
+
+def test_a_window_is_first_asked_for_just_after_its_series_usually_settles(tmp_path):
+    """Asking sooner parks the unsettled answer in the venue's edge cache for 5 s (the first live
+    order went out 10 s into its window); asking every series at once was refused 79 times in one
+    window of the paper run. The venue stamps each settlement: that is the schedule."""
+    v = FakeKalshi("nnn")
+    for m in v.markets.values():
+        m["lag_s"] = 19.4 if m["close_ts"] == W - WINDOW_S else 18.9       # a commodity: readable ~19 s after the close
+    s, store = make(tmp_path, v)
+    s.step(W + 0.5)
+    assert v.calls == []                                          # nothing in a window's first second
+    s.step(W + 1)
+    assert v.calls == ["settled"]                                 # the windows before, and how long each took
+    for t in (5, 10, 19.6):
+        s.step(W + t)
+    assert v.calls == ["settled"] and v.placed == []              # 19.4 + 0.3: not before
+    s.step(W + 19.8)
+    assert ("window", SER, W) in v.calls and len(v.placed) == 1
+    assert store.get_kv("settle_lags")[SER] == [18.9, 19.4, 18.9] and v.calls.count("settled") == 1
+    s2 = Crypto15Sleeve(s.cfg, store, FakeKalshi("nnn"), live_guard(store))
+    assert s2._ask_at(SER) == pytest.approx(19.7)                 # and a restart keeps what was learned
+    fresh = FakeKalshi("nnn")                                     # no stamps to learn from: the configured floor
+    s3, _ = make(tmp_path / "fresh", fresh)
+    s3.step(W + 4.9)
+    assert ("window", SER, W) not in fresh.calls
+    s3.step(W + 5.0)
+    assert ("window", SER, W) in fresh.calls and len(fresh.placed) == 1
+
+
+def test_a_failed_history_read_is_not_a_streak_of_one(tmp_path):
+    """Three in a row with the list unreadable must wait for the list, never decide 'no streak'."""
+    v = FakeKalshi("nnn")
+    v.list_down = True
+    s, store = make(tmp_path, v)
+    for t in (5, 6, 7):
+        s.step(W + t)
+    assert decisions(store) == [] and v.placed == []
+    v.list_down = False
+    s.step(W + 20)                                                # still inside the list read's 20 s spacing
+    assert v.placed == []
+    s.step(W + 26)
+    assert len(v.placed) == 1 and decisions(store) == ["order"]
+    start = FakeKalshi("n")                                       # a session's first window: the list reads, and is short
+    s2, store2 = make(tmp_path / "start", start)
+    s2.step(W + 20)
+    assert decisions(store2) == ["no_streak"]
+
+
+def test_refused_reads_back_off_and_are_counted_once_a_window(tmp_path):
+    v = FakeKalshi("nnn")
+    real = v.window
+    refuse = {"on": True}
+
+    def window(series, close_ts):
+        if refuse["on"]:
+            v.calls.append(("refused", series, close_ts))
+            raise _http(429)
+        return real(series, close_ts)
+    v.window = window
+    s, store = make(tmp_path, v)
+    for t in (5, 6, 7, 8.1, 9, 11.2):
+        s.step(W + t)
+    assert [c[0] for c in v.calls if c != "settled"] == ["refused", "refused", "refused"]   # 5, 8.1, 11.2: three s apart
+    assert store.logs("error") == [] and store.logs("refused") == []
+    refuse["on"] = False
+    s.step(W + 15)
+    assert len(v.placed) == 1
+    s.step(W + WINDOW_S + 2)
+    row = store.logs("refused")[0]["data"]
+    assert row["reads_refused"] == 3 and len(store.logs("refused")) == 1
+    rep = report(store, "live", 50.0)
+    assert rep["reads_refused_last_hour"] == 0                   # that window is hours old on the real clock
+    assert rep["by_arm"] == {"t967": {"orders": 1, "filled_orders": 0, "realised_pnl": 0.0}}
+    assert store.orders("live")[0]["raw"]["arm"] == "t967"
+
+
+def test_a_series_with_no_market_is_asked_once_a_window_and_wakes_when_one_appears(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v, series=[SER, "KXCOFFEE15M"])
+    for t in (5, 6, 7, 30, 100):
+        s.step(W + t)
+    asked = [c for c in v.calls if c[0] == "window" and c[1] == "KXCOFFEE15M"]
+    assert len(asked) == 1 and len(v.placed) == 1                # one read, and the running series still trades
+    assert store.get_kv("series_idle") == ["KXCOFFEE15M"]
+    assert [r["data"]["state"] for r in store.logs("series")] == ["no market on the venue"]
+    s.step(W + 200)
+    assert len([c for c in v.calls if c[1:2] == ("KXCOFFEE15M",)]) == 1      # not in the first five minutes
+    s.step(W + 301)
+    s.step(W + 400)
+    assert len([c for c in v.calls if c[1:2] == ("KXCOFFEE15M",)]) == 2      # once a window
+    v.add("KXCOFFEE15M", W + 2 * WINDOW_S, "active", None)       # Kalshi starts running it
+    s.step(W + WINDOW_S + 301)
+    assert store.get_kv("series_idle") == []
+    assert [r["data"]["state"] for r in store.logs("series")][-1] == "running"
+    s2 = Crypto15Sleeve({**s.cfg, "series": [SER, "KXCOFFEE15M"]}, store, v, live_guard(store))
+    assert s2._idle == set()                                     # and a restart remembers which are idle
+
+
+def test_idle_series_stay_idle_across_a_restart(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v, series=[SER, "KXCOFFEE15M"])
+    s.step(W + 5)
+    s2 = Crypto15Sleeve(s.cfg, store, v, live_guard(store))
+    assert s2._idle == {"KXCOFFEE15M"}
+    n = len(v.calls)
+    s2.step(W + 30)
+    assert not [c for c in v.calls[n:] if c[1:2] == ("KXCOFFEE15M",)]         # no read at the open after a restart
+
+
+def test_a_series_that_is_not_one_up_down_market_is_skipped_and_said(tmp_path):
+    v = FakeKalshi("nnn")
+    v.not_updown.add("KXCRYPTOLEAD15M")
+    s, store = make(tmp_path, v, series=["KXCRYPTOLEAD15M", SER])
+    for t in (5, 6, 7):
+        s.step(W + t)
+    assert len(v.placed) == 1 and v.placed[0]["ticker"].startswith(SER)
+    assert len([c for c in v.calls if c[1:2] == ("KXCRYPTOLEAD15M",)]) == 1   # asked once, then left alone
+    assert store.logs("series")[0]["data"]["state"].startswith("not an Up/Down window")
+
+
+def test_session_end_no_next_window_is_recorded_and_the_series_goes_idle(tmp_path):
+    v = FakeKalshi("nnn")
+    v.markets.pop(ticker_for(SER, W + WINDOW_S))                 # the streak is there, the next window is not
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+    s.step(W + 21)
+    assert v.placed == [] and decisions(store) == ["no_market"] and store.get_kv("series_idle") == [SER]
+
+
+def test_a_window_asked_in_time_and_never_answered_is_counted_as_missed(tmp_path):
+    v = FakeKalshi("nnn")
+    v.markets[ticker_for(SER, W)].update(status="closed", result=None)
+    s, store = make(tmp_path, v)
+    s.step(W + 60)
+    s.step(W + 115)
+    s.step(W + 116)
+    assert decisions(store) == ["no_result_in_time"] and v.placed == []
+    late = FakeKalshi("nnn")                                      # a process that starts mid-window missed nothing
+    s2, store2 = make(tmp_path / "late", late)
+    s2.step(W + 400)
+    assert decisions(store2) == []
+    slow = FakeKalshi("nnn")                                      # the streak was read, the new market never opened
+    slow.markets[ticker_for(SER, W + WINDOW_S)].update(status="initialized")
+    s3, store3 = make(tmp_path / "slow", slow)
+    s3.step(W + 30)
+    s3.step(W + 111)
+    assert decisions(store3) == ["market_not_open_in_time"] and slow.placed == []
+    rep = report(store3, "live", 50.0)
+    assert rep["last_hour"] == {"windows_judged": 1, "orders": 0, "missed": 1}
+
+
+class FakeReader:
+    """Stands in for KalshiClient: answers by path, counts signed reads."""
+    api_key_id, private_key_path, base = "kid", "/k.pem", "https://prod"
+
+    def __init__(self, answers):
+        self.answers, self.seen = answers, []
+
+    def _request_once(self, method, path, params=None, json_body=None, auth=False):
+        self.seen.append((path, auth))
+        a = self.answers[path.split("/trade-api/v2", 1)[1]]
+        a = a.pop(0) if isinstance(a, list) else a
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+
+def _http(status):
+    import httpx
+
+    from sportsbot.exchanges.kalshi import KalshiClientError
+    req = httpx.Request("GET", "https://prod/x")
+    resp = httpx.Response(status, request=req)
+    return (httpx.HTTPStatusError("rate limited", request=req, response=resp) if status == 429
+            else KalshiClientError(f"kalshi {status}", request=req, response=resp))
+
+
+def _mk(ticker, close, **kw):
+    from sportsbot.sleeves.base import iso
+    return {"ticker": ticker, "open_time": iso(close - WINDOW_S), "close_time": iso(close), "status": "active",
+            "result": "", "market_type": "binary", "strike_type": "greater_or_equal", **kw}
+
+
+def test_venue_window_accepts_one_binary_market_on_the_grid_and_nothing_else():
+    ev = f"/events/{event_for('KXEURUSD15M', W)}"
+    one = {"event": {}, "markets": [_mk(f"{event_for('KXEURUSD15M', W)}-30", W, status="finalized", result="yes")]}
+    v = KalshiCryptoVenue(trader=FakeReader({}), reader=FakeReader({ev: one}))
+    row = v.window("KXEURUSD15M", W)
+    assert row["ticker"].endswith("-30") and row["result"] == "yes" and row["open_ts"] == W - WINDOW_S
+    race = {"markets": [_mk(f"{event_for('KXCRYPTOLEAD15M', W)}-{c}", W) for c in ("BTC", "ETH", "SOL")]}
+    odd = {"markets": [_mk(f"{event_for('KXKPOWMID15M', W)}-UD", W, open_time="2026-12-22T00:01:31Z")]}
+    other = {"markets": [_mk("KXGBPUSD15MTEST-26DEC220315-30", W)]}
+    for series, answer in (("KXCRYPTOLEAD15M", race), ("KXKPOWMID15M", odd), ("KXGBPUSD15M", other)):
+        v = KalshiCryptoVenue(trader=FakeReader({}), reader=FakeReader({f"/events/{event_for(series, W)}": answer}))
+        with pytest.raises(NotUpDown):
+            v.window(series, W)
+    gone = KalshiCryptoVenue(trader=FakeReader({}), reader=FakeReader({f"/events/{event_for('KXADA15M', W)}": _http(404)}))
+    assert gone.window("KXADA15M", W) is None
+
+
+def test_a_read_the_shared_address_budget_refuses_is_sent_once_signed():
+    ev = f"/events/{event_for(SER, W)}"
+    ok = {"markets": [_mk(ticker_for(SER, W), W)]}
+    r = FakeReader({ev: [_http(429), ok]})
+    v = KalshiCryptoVenue(trader=FakeReader({}), reader=r)
+    assert v.window(SER, W)["ticker"] == ticker_for(SER, W)
+    assert [a for _, a in r.seen] == [False, True] and v.signed_reads == 1
+    demo = FakeReader({})
+    demo.base = "https://demo"                                    # keys for another exchange: never signed
+    r2 = FakeReader({ev: [_http(429), ok]})
+    v2 = KalshiCryptoVenue(trader=demo, reader=r2)
+    import httpx
+    with pytest.raises(httpx.HTTPStatusError):
+        v2.window(SER, W)
+    assert [a for _, a in r2.seen] == [False]
+    r3 = FakeReader({ev: [_http(429), ok]})
+    r3.api_key_id = None                                          # paper, no keys
+    with pytest.raises(httpx.HTTPStatusError):
+        KalshiCryptoVenue(trader=FakeReader({}), reader=r3).window(SER, W)
+
+
+def test_hourly_read_names_15_minute_series_the_test_does_not_trade(tmp_path):
+    v = FakeKalshi("nnn")
+    v.fifteen_minute_series = lambda: [{"ticker": SER, "title": "BTC 15 min"},
+                                       {"ticker": "KXNEW15M", "title": "New 15 min"}]
+    s, store = make(tmp_path, v)
+    s._coverage(W + 60)                                           # never in a window's first minutes
+    assert store.get_kv("venue_15m") is None
+    s._coverage(W + 400)
+    assert [x["ticker"] for x in store.get_kv("venue_15m")["not_traded"]] == ["KXNEW15M"]
+    assert len(store.logs("coverage")) == 1
+    s._coverage(W + 500)
+    assert len(store.logs("coverage")) == 1                       # hourly, and a row only when the list changes
+    assert report(store, "live", 50.0)["on_kalshi_not_traded"] == ["KXNEW15M (New 15 min)"]
+
+
+def test_every_window_gets_an_order_and_one_with_no_run_of_three_gets_the_minimum(tmp_path):
+    v = FakeKalshi("yny")                                         # a run of one "yes"
+    s, store = make(tmp_path, v, explore_stake_usd=0.10)
+    s.step(W + 20)
+    assert len(v.placed) == 1 and v.placed[0]["side"] == "no" and v.placed[0]["size"] == 0.2    # $0.10 at 0.50
+    assert store.orders("live")[0]["raw"]["arm"] == "explore" and decisions(store) == ["order"]
+    v2 = FakeKalshi("nnn")                                        # the registered run keeps the registered size and arm
+    s2, store2 = make(tmp_path / "b", v2, explore_stake_usd=0.10)
+    s2.step(W + 20)
+    assert v2.placed[0]["size"] == 2.08 and store2.orders("live")[0]["raw"]["arm"] == "t967"
+    with pytest.raises(ValueError):
+        make(tmp_path / "c", FakeKalshi("nnn"), explore_stake_usd=1.0)
+    import yaml
+    assert yaml.safe_load(open("config/sleeve_crypto15.yaml"))["explore_stake_usd"] == 0.10
+
+
+def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tmp_path):
+    v = FakeKalshi("yny")
+    s, store = make(tmp_path, v, explore_stake_usd=0.10, wide_stop_usd=20.0)
+    pid = store.open_position("live", "KXGOLD15M-X", "no", 40, 0.5, 20.0, W - 2000, grp="KXGOLD15M", raw={"arm": "wide15"})
+    store.update_position(pid, closed=W - 1000, proceeds=0.0, pnl=-20.0, how="settle")
+    s.step(W + 20)
+    assert v.placed == [] and decisions(store) == ["wide_stopped"] and store.get_kv("wide_stopped:live")
+    v2 = FakeKalshi("nnn")                                        # the registered arm still trades on the same book
+    s2 = Crypto15Sleeve(s.cfg, store, v2, live_guard(store))
+    store.set_kv(f"decided:{SER}", 0)
+    s2.step(W + 20)
+    assert len(v2.placed) == 1 and store.orders("live")[-1]["raw"]["arm"] == "t967"
+    assert yaml_cfg()["wide_stop_usd"] == 20.0
+
+
+def yaml_cfg():
+    import yaml
+    return yaml.safe_load(open("config/sleeve_crypto15.yaml"))

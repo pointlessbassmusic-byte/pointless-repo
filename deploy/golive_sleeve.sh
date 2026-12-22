@@ -23,15 +23,23 @@ fi
 [ "$ACT" = "live" ] || { echo "unknown action '$ACT' (paper | stop, or nothing to go live)"; exit 1; }
 # The operator's copy: git-ignored, so the daily pull never stalls on it. Its mode: live is one gate of
 # three; without SPORTSBOT_LIVE=1 and the commit pin (the drop-in below) the sleeve still trades paper.
-# tennis has no operator-chosen value, so its copy is rewritten from the tracked file each time (a copy
-# made under an earlier registration would keep the old size and stop); crypto15 keeps its chosen stake.
-if [ "$N" = "tennis" ] || [ ! -f $C ]; then cp config/sleeve_$N.yaml $C; fi
+# The copy is rewritten from the tracked file on EVERY run, so a change to the tracked rule (a new
+# registration, the list of markets) always reaches the box: a copy made earlier kept the old size and
+# stop for tennis, and would have kept three coins for crypto15. The one value the operator chooses,
+# crypto15's dollars per order, is carried over as the default answer.
+CUR=""
+if [ "$N" = "crypto15" ] && [ -f $C ]; then CUR=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C); fi
+cp config/sleeve_$N.yaml $C
 sed -i 's/^mode: paper /mode: live  /' $C
+WHERE=""
 if [ "$N" = "crypto15" ]; then
-  CUR=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C)
+  CUR=${CUR:-$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C)}
+  NS=$(grep -cE '^  - KX' $C)
+  echo "$NS 15-minute markets are listed; each can take ONE order a window, so several dollars can be at risk at once."
   read -rp "Dollars per order, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
   echo "$ST" | grep -qE '^[123](\.[0-9]+)?$' || { echo "Not between 1 and 3; nothing changed."; exit 1; }
   sed -i "s/^stake_usd: *[0-9.]*/stake_usd: $ST/" $C
+  WHERE=", $NS 15-minute markets"
 fi
 chown sportsbot:sportsbot $C
 SHA=$(sudo -u sportsbot .venv/bin/python -c "from sportsbot.bot.livegate import checkout_head; print(checkout_head() or '')")
@@ -43,7 +51,7 @@ set -e
 [ $RC -eq 0 ] || { echo "Preflight FAILS -- not going live. (Kalshi key: bash $B/deploy/keys_kalshi.sh)"; exit 1; }
 VEN=$(sed -n 's/^venue: *\([a-z_]*\).*/\1/p' $C); STK=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C); STP=$(sed -n 's/^stop_usd: *\([0-9.]*\).*/\1/p' $C)
 echo "Code to run live: $(sudo -u sportsbot git log -1 --format='%h %s' 2>/dev/null || echo ${SHA:0:10})"
-read -rp "Type LIVE to place real \$$STK orders on $VEN (sleeve $N, stops for good at \$$STP lost): " OK
+read -rp "Type LIVE to place real \$$STK orders on $VEN$WHERE (sleeve $N, stops for good at \$$STP lost): " OK
 [ "$OK" = "LIVE" ] || { echo "Not confirmed; nothing changed."; exit 1; }
 . $B/deploy/maker_local.sh
 OVR=$(env_live_override $B/.env)
