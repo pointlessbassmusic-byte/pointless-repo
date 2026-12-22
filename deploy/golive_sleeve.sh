@@ -11,7 +11,7 @@ case "$N" in crypto15|tennis) ;; *) echo "usage: golive_sleeve.sh crypto15|tenni
 U=sportsbot-sleeve-$N; D=/etc/systemd/system/$U.service.d; C=config/sleeve_$N.local.yaml
 if [ ! -f /etc/systemd/system/$U.service ]; then cp $B/deploy/$U.service /etc/systemd/system/; systemctl daemon-reload; fi
 if [ "$ACT" = "stop" ]; then
-  systemctl stop $U; rm -f $D/live.conf; systemctl daemon-reload
+  systemctl disable -q $U || true; systemctl stop $U; rm -f $D/live.conf; systemctl daemon-reload
   echo "Sleeve $N stopped. Open positions stay on the venue until they settle."; exit 0
 fi
 cd $B
@@ -67,7 +67,7 @@ Environment=SPORTSBOT_LIVE_COMMIT=$SHA
 ExecStart=
 ExecStart=$B/.venv/bin/sportsbot sleeve-run $N -c $B/$C
 EOC
-systemctl daemon-reload && systemctl restart $U
+systemctl daemon-reload && systemctl enable -q $U && systemctl restart $U   # enabled: a reboot brings it back
 sleep 8
 START=$(journalctl -u $U --no-pager --since "-40s" 2>/dev/null | grep -E "sleeve starting" | tail -1)
 case "$START" in

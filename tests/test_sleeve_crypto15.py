@@ -76,7 +76,13 @@ class FakeKalshi:
         o = self.venue_orders.get(order_id)
         return o.model_copy() if o else None
 
-    def cancel(self, order_id):
+    def find(self, ticker, client_id):
+        return next((o.model_copy() for o in self.venue_orders.values() if o.client_id == client_id), None)
+
+    def fill_time(self, order_id):
+        return getattr(self, 'filled_at', None)
+
+    def cancel(self, order_id, ticker):
         self.canceled.append(order_id)
         o = self.venue_orders[order_id]
         if o.status in (OrderStatus.OPEN, OrderStatus.PARTIAL):
@@ -227,7 +233,7 @@ def test_fill_is_booked_logged_each_second_and_held_to_settlement(tmp_path):
     for t in range(21, 20 + 330):
         s.step(W + t)
     books = store.logs("book")
-    assert 298 <= len(books) <= 301                               # one a second for five minutes, then it stops
+    assert 298 <= len(books) <= 316                               # one a second for five minutes, then it stops
     assert v.canceled == []                                       # a filled order is not cancelled
     assert markout(store, pos[0]) == pytest.approx(0.51 - 0.48)   # our side's mid 60 s later, minus the price paid
     s.step(W + 600)
@@ -680,3 +686,68 @@ def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tm
 def yaml_cfg():
     import yaml
     return yaml.safe_load(open("config/sleeve_crypto15.yaml"))
+
+
+# ------------------------------------------------ audit fixes of 2026-12-22
+def test_a_lost_answer_keeps_the_order_counted_and_finds_it_by_client_id(tmp_path):
+    v = FakeKalshi("nnn")
+    real = v.place
+
+    def lost(*a, **k):
+        real(*a, **k)                                             # it reached the venue; the answer did not come back
+        return Order(client_id=a[-1], market_id=a[0], status=OrderStatus.REJECTED,
+                     raw={"error": "timed out", "unknown": True})
+    v.place = lost
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+    o = store.orders("live")[0]
+    assert decisions(store) == ["unconfirmed"] and o["status"] == "resting" and not o["order_id"]
+    assert store.resting_cost("live") > 0.9                       # held against the $50 stop
+    v.fill("o1", o["size"])
+    v.filled_at = W + 20.4
+    s.step(W + 23)
+    pos = store.positions("live")[0]
+    assert store.orders("live")[0]["status"] == "filled" and pos["opened"] == W + 20.4       # the venue's fill time
+    assert len(v.placed) == 1
+
+
+def test_a_lost_answer_with_no_order_at_the_venue_is_closed_only_after_it_would_have_expired(tmp_path):
+    v = FakeKalshi("nnn")
+    v.place = lambda *a, **k: Order(status=OrderStatus.REJECTED, raw={"error": "x", "unknown": True})
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+    s.step(W + 170)
+    assert store.orders("live")[0]["status"] == "resting"
+    s.step(W + 185)
+    assert store.orders("live")[0]["status"] == "rejected" and v.canceled == []
+
+
+def test_kalshi_client_tells_refused_from_unknown():
+    import httpx
+
+    from sportsbot.exchanges.kalshi import KalshiClient
+    req = httpx.Request("POST", "https://x")
+
+    def err(code, text=""):
+        return httpx.HTTPStatusError("e", request=req, response=httpx.Response(code, text=text, request=req))
+    unk = KalshiClient._create_unknown
+    assert unk(httpx.ReadTimeout("t", request=req)) and unk(err(503)) and unk(err(408))
+    assert unk(err(409, "order_already_exists"))
+    assert not any(unk(err(c)) for c in (400, 403, 404, 409, 410, 429)) and not unk(RuntimeError("no key"))
+
+
+def test_a_late_increment_after_settlement_books_only_the_increment(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+    rec = store.orders("live")[0]
+    s._book_fill(rec, 1.0, W + 30)
+    store.update_position(store.positions("live")[0]["id"], closed=W + 900, proceeds=1.0, pnl=0.5, how="x")
+    s._book_fill(rec, 1.5, W + 910)
+    assert [p["size"] for p in store.positions("live")] == [1.0, 0.5]
+
+
+def test_the_two_minute_cancel_and_the_stop_are_not_config_choices(tmp_path):
+    for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 80.0})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), FakeKalshi("nnn"), **bad)

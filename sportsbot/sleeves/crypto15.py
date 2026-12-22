@@ -315,17 +315,49 @@ class KalshiCryptoVenue:
                       expires_at=datetime.fromtimestamp(expires_ts, timezone.utc))
         return self.trader.place_order(order)
 
-    def order(self, order_id: str) -> Optional[Order]:
-        return self.trader.get_order(order_id)
+    # One signed attempt each, raising on failure: the loop's next pass is the retry (the client's own
+    # retries sleep up to 15 s inside a one-second loop), and "could not read" is never "nothing there".
+    def _signed(self, method: str, path: str, params: Optional[dict] = None) -> dict:
+        return self.trader._request_once(method, f"{self.root}{path}", params=params, auth=True) or {}
 
-    def cancel(self, order_id: str) -> bool:
-        return self.trader.cancel_order(order_id)
+    def order(self, order_id: str) -> Optional[Order]:
+        o = self._signed("GET", f"/portfolio/orders/{order_id}").get("order")
+        return self.trader._parse_order(o) if o else None
+
+    def find(self, ticker: str, client_id: str) -> Optional[Order]:
+        """The order this sleeve sent under `client_id`, or None when the
+        venue has none: how a lost answer to an order is settled."""
+        rows = self._signed("GET", "/portfolio/orders", {"ticker": ticker, "limit": 100}).get("orders") or []
+        o = next((o for o in rows if o.get("client_order_id") == client_id), None)
+        return self.trader._parse_order(o) if o else None
+
+    def fill_time(self, order_id: str) -> Optional[float]:
+        """The venue's own time of the order's first fill."""
+        rows = self._signed("GET", "/portfolio/fills", {"order_id": order_id, "limit": 100}).get("fills") or []
+        ts = [t for t in (_tsf(r.get("created_time")) for r in rows) if t is not None]
+        return min(ts) if ts else None
+
+    def cancel(self, order_id: str, ticker: str) -> bool:
+        try:
+            self._signed("DELETE", f"/portfolio/events/orders/{order_id}", {"market_ticker": ticker})
+            return True
+        except Exception as exc:                           # noqa: BLE001 — the order read that follows decides
+            log.info("cancel %s: %s", order_id, exc)
+            return False
 
     def positions(self) -> dict[str, float]:
-        out = {}
-        for p in self.trader.get_positions():
-            out[p.market_id] = p.size if p.side == Side.YES else -p.size
-        return out
+        out: dict[str, float] = {}
+        params: dict[str, Any] = {"limit": 200}
+        for _ in range(20):
+            data = self._signed("GET", "/portfolio/positions", params)
+            for p in data.get("market_positions") or []:
+                qty = _f(p.get("position_fp") if p.get("position_fp") not in (None, "") else p.get("position"))
+                if qty:
+                    out[str(p.get("ticker"))] = qty
+            if not data.get("cursor"):
+                return out
+            params["cursor"] = data["cursor"]
+        raise RuntimeError("positions: too many pages")
 
     def balance(self) -> float:
         return self.trader.get_balance()
@@ -356,6 +388,10 @@ class Crypto15Sleeve:
         self.min_streak = int(cfg.get("min_streak", 3))
         if self.min_streak < 3:
             raise ValueError("min_streak below the registered 3")
+        if float(cfg.get("stop_usd", 50.0)) > 50.0:
+            raise ValueError("stop_usd above the agreed $50")
+        if float(cfg.get("cancel_after_s", 120)) != 120 or not 0 < float(cfg.get("latest_entry_s", 110)) < 120:
+            raise ValueError("the registered cancel is two minutes into the window; it changes only by an amendment")
         self.cancel_after = float(cfg.get("cancel_after_s", 120))
         self.latest_entry = float(cfg.get("latest_entry_s", 110))     # leave the order time to rest
         # A window's result is readable 4.3 s (coins) to 24 s (the rest) after its close (2026-12-22).
@@ -598,10 +634,19 @@ class Crypto15Sleeve:
                    purpose="entry", price=bid, size=size, filled=0.0, fill_price=None, fee=0.0,
                    status="resting", order_id=None, raw=raw)
         if self.mode == "live":
+            # The row goes in before the order goes out, so neither a crash nor a lost answer can leave an
+            # order at the venue that this book does not know (and does not count against its stop).
+            raw["unconfirmed"] = True
+            self.store.put_order(**rec)
             t0 = time.time()
             o = self.venue.place(ticker, side, bid, size, int(deadline), client_id)
             raw["placed_ms"] = round((time.time() - t0) * 1000)
             raw["response"] = (o.raw or {})
+            if not o.order_id and ((o.raw or {}).get("unknown") or o.status != OrderStatus.REJECTED):
+                self.store.put_order(**rec)                # may be live: `_one_order` finds it by client id
+                self.store.log("unconfirmed", market=ticker, ts=now, err=(o.raw or {}).get("error"))
+                return self._decide(series, w, "unconfirmed", cost=cost, **base)
+            raw.pop("unconfirmed")
             if o.status == OrderStatus.REJECTED or not o.order_id:
                 rec.update(status="rejected")
                 self.store.put_order(**rec)
@@ -692,6 +737,9 @@ class Crypto15Sleeve:
             try:
                 self._one_order(rec, now)
             except Exception as exc:                       # noqa: BLE001
+                if _refused(exc):                          # rate limited: the next poll asks again
+                    log.info("order %s read refused", rec["client_id"])
+                    continue
                 log.exception("order %s step failed", rec["client_id"])
                 self.store.log("error", market=rec["market"], where="order", err=repr(exc)[:300])
 
@@ -705,10 +753,24 @@ class Crypto15Sleeve:
         # with an order in every market, one read a second each would pass the account's read budget
         if not due and not self._due(f"poll:{rec['client_id']}", now, max(self.poll_s, self._n_resting / 8.0)):
             return
-        if due and not raw.get("canceled_at"):
+        if not rec["order_id"]:
+            o = self.venue.find(rec["market"], rec["client_id"])
+            if o is None:
+                if now < float(raw["deadline"]) + 60:      # reads can trail the order: ask until it has expired
+                    return
+                rec["status"] = "rejected"
+                raw.update(never_placed=True)
+                raw.pop("unconfirmed", None)
+                return self.store.put_order(**rec)
+            rec["order_id"] = o.order_id
+            raw.pop("unconfirmed", None)
+            raw["found_by_client_id"] = now
+            self.store.put_order(**rec)
+            self.store.log("found", market=rec["market"], ts=now, filled=o.filled)
+        if due and (not raw.get("canceled_at") or (not raw.get("cancel_ok") and now - raw["canceled_at"] >= 5)):
             # the venue expiry normally got there first; a cancel of an order
             # that is already gone is refused, which the read below settles
-            ok = self.venue.cancel(rec["order_id"])
+            ok = self.venue.cancel(rec["order_id"], rec["market"])
             raw["canceled_at"], raw["cancel_ok"] = now, bool(ok)
             self.store.put_order(**rec)
         o = self.venue.order(rec["order_id"])
@@ -727,16 +789,28 @@ class Crypto15Sleeve:
         inc = total - float(rec["filled"])
         if inc <= 1e-9:
             return
+        seen = now
+        if rec["mode"] == "live" and rec.get("order_id"):  # the 60 s markout runs from the venue's own fill time
+            try:
+                at = self.venue.fill_time(rec["order_id"])
+            except Exception as exc:                       # noqa: BLE001
+                log.info("fill time unread for %s: %r", rec["order_id"], exc)
+                at = None
+            if at is not None and float(rec["ts"]) - 5 <= at <= now + 5 and not rec["filled"]:
+                now = min(at, now)
         price = float(rec["price"])
         rec["filled"], rec["fill_price"] = total, price
         fills = rec["raw"].setdefault("fills", [])
-        fills.append({"t": now, "size": inc, "rested_s": round(now - float(rec["ts"]), 2)})
+        fills.append({"t": now, "seen": seen, "size": inc, "rested_s": round(now - float(rec["ts"]), 2)})
         self.store.put_order(**rec)
         pos = next((p for p in self.store.positions(rec["mode"], open_only=True)
                     if p["market"] == rec["market"]), None)
         if pos is None:
-            self.store.open_position(rec["mode"], rec["market"], rec["side"], total, price,
-                                     round(total * price, 6), now, grp=rec["grp"],
+            booked = sum(float(p["size"]) for p in self.store.positions(rec["mode"]) if p["closed"] is not None
+                         and p["raw"].get("client_id") == rec["client_id"])     # an earlier part already settled
+            part = total - booked
+            self.store.open_position(rec["mode"], rec["market"], rec["side"], part, price,
+                                     round(part * price, 6), now, grp=rec["grp"],
                                      raw={k: rec["raw"].get(k) for k in
                                           ("series", "window_open", "window_close", "streak", "direction", "arm")}
                                      | {"client_id": rec["client_id"]})
@@ -744,7 +818,7 @@ class Crypto15Sleeve:
             self.store.update_position(pos["id"], size=total, cost=round(total * price, 6))
         self.store.log("fill", market=rec["market"], ts=now, side=rec["side"], price=price, size=inc,
                        total=total, mode=rec["mode"], rested_s=round(now - float(rec["ts"]), 2))
-        self._book_logs.setdefault(rec["market"], {"t0": now, "until": now + self.book_log_s, "last": 0.0})
+        self._book_logs.setdefault(rec["market"], {"t0": now, "until": now + self.book_log_s + 15, "last": 0.0})
         log.info("[%s] FILL %s %s %.2f @ %.3f", rec["mode"], rec["market"], rec["side"], inc, price)
 
     def _paper_finish(self, rec: dict, now: float) -> None:
@@ -791,7 +865,10 @@ class Crypto15Sleeve:
 
     # ---------------------------------------------------------------- settle
     def _settle(self, now: float) -> None:
-        for pos in self.store.positions(self.mode, open_only=True):
+        # an unarmed process still settles what the live book holds (a public read, no order)
+        rows = self.store.positions(self.mode, open_only=True)
+        rows += self.store.positions("live", open_only=True) if self.mode != "live" else []
+        for pos in rows:
             close_ts = float(pos["raw"].get("window_close") or 0)
             if now < close_ts + 3:
                 continue
@@ -854,9 +931,9 @@ class Crypto15Sleeve:
         if self.mode != "live":
             return n
         for rec in self.store.orders("live", status="resting"):
-            if rec["raw"].get("canceled_at") or not rec.get("order_id"):
-                continue
-            ok = self.venue.cancel(rec["order_id"])
+            if (rec["raw"].get("canceled_at") and rec["raw"].get("cancel_ok")) or not rec.get("order_id"):
+                continue                                   # an unconfirmed order expires at the venue by itself
+            ok = self.venue.cancel(rec["order_id"], rec["market"])
             rec["raw"].update(canceled_at=time.time(), cancel_ok=bool(ok), canceled_reason=reason)
             self.store.put_order(**rec)
             n += 1
@@ -870,6 +947,7 @@ class Crypto15Sleeve:
         self.store.log("start", mode=self.mode, reason=self.guard.armed_reason, series=list(self.series),
                        stake=self.stake, stop_usd=self.guard.stop_usd)
         self.store.set_kv("series_listed", list(self.series))
+        self.guard.warn_left_live()
         while not stop["now"]:
             t0 = time.time()
             if self.guard.blocked() and self._due("halt_cancel", t0, 5.0):
@@ -945,7 +1023,8 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "open_cost": round(store.open_cost(mode), 4),
         "markout60_per_contract": clustered_mean(marks),
         "markout60_per_fill": clustered_mean(per_fill),
-        "gate": f"{len(per_fill)}/150 fills with a 60 s markout",
+        "registered_read": f"{by_arm.get('t967', {}).get('filled_orders', 0)}/150 filled orders of arm t967 (BTC/ETH/SOL)",
+        "unconfirmed_orders": len([o for o in orders if o["raw"].get("unconfirmed")]),
         "stop_usd": stop_usd,
         "stopped": store.get_kv("stopped"),
     }
