@@ -1,18 +1,18 @@
 == sportsbot-queuelog
-  48944 gateway.polymarket.us 200
-  24307 api.elections.kalshi.com 200
-  24302 clob.polymarket.com 200
-   2297 data-api.polymarket.com 200
-    237 gamma-api.polymarket.com 200
+  48886 gateway.polymarket.us 200
+  24278 api.elections.kalshi.com 200
+  24273 clob.polymarket.com 200
+   2291 data-api.polymarket.com 200
+    236 gamma-api.polymarket.com 200
      42 api.elections.kalshi.com 429
 == sportsbot-lip
 == sportsbot-prematch
    2059 api.elections.kalshi.com 200
-    904 gateway.polymarket.us 200
-    480 api.elections.kalshi.com 429
+    905 gateway.polymarket.us 200
+    476 api.elections.kalshi.com 429
 == sportsbot-booklines
 == sportsbot-ustape
 == sportsbot
-   3113 gateway.polymarket.us 200
+   3110 gateway.polymarket.us 200
    1867 api.polymarket.us 200
    1290 gateway.polymarket.us 404

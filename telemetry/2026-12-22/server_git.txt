@@ -1,3 +1,3 @@
-server HEAD:  a12926b74a33df3d5e10007db06196ac7bc933ef 2026-12-22T10:11:05+00:00 Kalshi: small bets sized $0.10 to $1 by measured confidence (#181)
-origin/main:  a12926b74a33df3d5e10007db06196ac7bc933ef
+server HEAD:  04269372978fead9adb748487bdd97bbfece9ef9 2026-12-22T10:20:50+00:00 Live tests: hand-placed bets no longer pause the bot (#182)
+origin/main:  04269372978fead9adb748487bdd97bbfece9ef9
 local changes (block the ff-only pull if a merged commit touches them):
