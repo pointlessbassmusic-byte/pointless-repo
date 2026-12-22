@@ -325,7 +325,11 @@ the outcome and fabricates longshot edge.
   `scripts/us_main_lag.py`, `docs/US_MAIN_LAG_RESULT_2026-12-22.md`): on
   3,226 games of the box's 30 s books the US mid closes 2.5% of the gap
   to main in 90 s, and the taker at a 3c gap nets −0.94c per contract after
-  the fee (FAIL; every variant negative). Cross-venue gaps on the same event are suspect matches, not edges; a
+  the fee (FAIL; every variant negative). The maker version failed the same
+  day (`scripts/skew_touch.py`, `docs/SKEW_TOUCH_RESULT_2026-12-22.md`):
+  queue-counted Kalshi joins kept only when main's mid is >= 1c in our
+  favour net −0.24c [−0.64, +0.09] per fill (2,468 fills); the filter sorts
+  fills (−1.74c when the reference is against us) but not into profit. Cross-venue gaps on the same event are suspect matches, not edges; a
   lead-lag reading from last-trade prints is not evidence of anything until
   fresh prints or books say the same.
 - The Cleveland Fed inflation nowcast is not a leading reference for

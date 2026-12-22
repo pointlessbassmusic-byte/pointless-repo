@@ -210,6 +210,13 @@
       "verdict": "FAIL",
       "result": "3,226 games, 2026-10-20..12-21. Primary: 527 entries in 102 games, -0.94c [-1.54, -0.03] per contract, halves -1.05c / -0.83c. Every variant is negative: theta 2c -0.49c, 5c -1.71c, Kalshi reference -0.82c, same-sample entry -0.82c, +90 s mark -2.14c. 458 of the entries are tennis; team sports rarely show a 3c gap. The US mid closes 2.5% of the gap to main in 90 s and 5% in 7.5 min (3.9M samples).",
       "doc": "docs/US_MAIN_LAG_RESULT_2026-12-22.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "Skewed touch: Kalshi queue-counted touch joins kept only when Polymarket main's mid is >= 1c better than the resting price (pre-registered, docs/SKEW_TOUCH_PREREG_2026-12-22.md; scripts/skew_touch.py on the box's queue_forward.sqlite)",
+      "verdict": "FAIL",
+      "result": "2,468 fills in 497 games (155,625 joins, fill share 1.59%): net -0.24c [-0.64, +0.09] per fill, halves -0.09c / -0.39c; gross -0.11c [-0.50, +0.23]. The filter sorts fills (complement -0.72c, reference against us -1.74c) but not into profit. Polymarket US swept-level fills: -0.41c filtered vs -0.75c. Main as fill venue with Kalshi reference: -1.76c. Reported only, front-of-queue upper bound, not a finding: NEW-PRICE joins with edge >= 1c +0.54c [+0.38, +0.69] on 3,207 fills.",
+      "doc": "docs/SKEW_TOUCH_RESULT_2026-12-22.md"
     }
   ]
 }
