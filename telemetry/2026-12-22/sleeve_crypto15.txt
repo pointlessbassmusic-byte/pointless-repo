@@ -11,7 +11,8 @@ KXUSDTHB15M, KXUSDTRY15M, KXUSDTWD15M, KXUSDZAR15M
   by_arm: {'t967': {'orders': 21, 'filled_orders': 19, 'realised_pnl': 0.886}, 
 'wide15': {'orders': 53, 'filled_orders': 38, 'realised_pnl': -4.549}, 
 'explore': {'orders': 182, 'filled_orders': 139, 'realised_pnl': -2.2315}}
-  cash_by_exchange_index: not read yet
+  cash_by_exchange_index: {'0': 'enough for a full window ($11.50)', '2': 
+'enough for a full window ($19.55)'}
   small_bet_size: {'run_of_1': {'usd': 0.1, 'why': 'no record yet (97/100 graded
 fills)', 'n': 97, 'windows': 11, 'mean': -0.0019587628865979393, 'lo': 
 -0.01588368524873345, 'pnl': -0.9079}, 'run_of_2': {'usd': 0.25, 'why': 'no 
@@ -34,7 +35,7 @@ record yet (42/100 graded fills)', 'n': 42, 'windows': 11, 'mean':
   markout60_per_fill: {'n': 196, 'weight': 196.0, 'clusters': 15, 'mean': 
 -0.01341836734693878, 'se': 0.01038857357225491, 't': -1.2916467553135145}
   registered_read: 19/150 filled orders of arm t967 (BTC/ETH/SOL)
-  minute_rows_for_exit_study: 2048
+  minute_rows_for_exit_study: 2117
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
