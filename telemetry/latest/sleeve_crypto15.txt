@@ -6,29 +6,33 @@ KXUSDINR15M, KXUSDKRW15M, KXUSDMYR15M, KXUSDPHP15M, KXUSDPLN15M, KXUSDSGD15M,
 KXUSDTHB15M, KXUSDTRY15M, KXUSDTWD15M, KXUSDZAR15M
   on_kalshi_not_traded: ['KXCRYPTOCOMP15M (Crypto Comparison 15 minute)', 
 'KXCRYPTOLEAD15M (Coin Race 15 minutes)', 'KXGBPUSD15MTEST (GBPUSD 15M TEST)']
-  last_hour: {'windows_judged': 108, 'orders': 93, 'missed': 0}
+  last_hour: {'windows_judged': 108, 'orders': 88, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'t967': {'orders': 13, 'filled_orders': 12, 'realised_pnl': -1.448}, 
-'wide15': {'orders': 20, 'filled_orders': 14, 'realised_pnl': -6.3934}, 
-'explore': {'orders': 70, 'filled_orders': 55, 'realised_pnl': -0.9792}}
-  small_bet_size: None
+'wide15': {'orders': 21, 'filled_orders': 14, 'realised_pnl': -4.93}, 'explore':
+{'orders': 87, 'filled_orders': 68, 'realised_pnl': -1.3847}}
+  small_bet_size: {'run_of_1': {'usd': 0.1, 'why': 'no record yet (35/100 graded
+fills)', 'n': 35, 'windows': 4, 'mean': -0.002142857142857132, 'lo': 
+-0.00957016426970079, 'pnl': -0.7237}, 'run_of_2': {'usd': 0.25, 'why': 'no 
+record yet (20/100 graded fills)', 'n': 20, 'windows': 4, 'mean': 
+-0.003500000000000003, 'lo': -0.04492118492842762, 'pnl': -0.3541}}
   wider_arms_stopped: None
-  windows_decided: {'no_streak': 20, 'order': 103, 'rejected': 15}
-  orders: 103
-  rejected: 15
-  resting: 0
-  fills: 81
-  contracts: 74.59
-  settled: 69
-  wins: 27
-  realised_pnl: -8.8206
-  open_cost: 2.3121
+  windows_decided: {'no_streak': 20, 'order': 121, 'rejected': 24}
+  orders: 121
+  rejected: 24
+  resting: 2
+  fills: 94
+  contracts: 78.52
+  settled: 81
+  wins: 31
+  realised_pnl: -7.7627
+  open_cost: 2.0252
   markout60_per_contract: {'n': 81, 'weight': 74.59, 'clusters': 8, 'mean': 
 -0.050951199892747025, 'se': 0.024669692597938015, 't': -2.0653358241280118}
   markout60_per_fill: {'n': 81, 'weight': 81.0, 'clusters': 8, 'mean': 
 -0.018209876543209876, 'se': 0.014312444658936718, 't': -1.272310704226171}
   registered_read: 12/150 filled orders of arm t967 (BTC/ETH/SOL)
-  minute_rows_for_exit_study: 777
+  minute_rows_for_exit_study: 813
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
@@ -37,69 +41,70 @@ KXUSDTHB15M, KXUSDTRY15M, KXUSDTWD15M, KXUSDZAR15M
   blocked: None
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
-2026-12-22T10:15:06Z rejected  entry  KXHYPE15M-26DEC220530-30 no px 0.57 size 2.19 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1797934500, "streak": 8, "direction": "yes", "queue_ahead": 45.01, "s_into_window": 6.64, "arm": "wide15", "placed_ms": 22, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:10Z filled    entry  KXSOL15M-26DEC220530-30 no px 0.59 size 0.16 filled 0.16 fill_px 0.59 fee 0.0
-    {"series": "KXSOL15M", "window_open": 1797934500, "streak": 1, "direction": "yes", "queue_ahead": 483.0, "s_into_window": 10.27, "arm": "explore", "placed_ms": 60, "response": {"response": {}}}
-2026-12-22T10:15:11Z filled    entry  KXETH15M-26DEC220530-30 no px 0.58 size 0.17 filled 0.17 fill_px 0.58 fee 0.0
-    {"series": "KXETH15M", "window_open": 1797934500, "streak": 2, "direction": "yes", "queue_ahead": 753.0, "s_into_window": 11.3, "arm": "explore", "placed_ms": 25, "response": {"response": {}}}
-2026-12-22T10:15:12Z done      entry  KXDOGE15M-26DEC220530-30 no px 0.56 size 0.17 filled 0.0 fill_px None fee 0.0
-    {"series": "KXDOGE15M", "window_open": 1797934500, "streak": 2, "direction": "yes", "queue_ahead": 850.52, "s_into_window": 12.33, "arm": "explore", "placed_ms": 58, "response": {"response": {}}}
-2026-12-22T10:15:12Z rejected  entry  KXNEAR15M-26DEC220530-30 yes px 0.34 size 3.67 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1797934500, "streak": 3, "direction": "no", "queue_ahead": 194.0, "s_into_window": 12.48, "arm": "wide15", "placed_ms": 61, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:12Z filled    entry  KXZEC15M-26DEC220530-30 yes px 0.39 size 0.25 filled 0.25 fill_px 0.39 fee 0.0
-    {"series": "KXZEC15M", "window_open": 1797934500, "streak": 1, "direction": "no", "queue_ahead": 0.01, "s_into_window": 12.63, "arm": "explore", "placed_ms": 27, "response": {"response": {}}}
-2026-12-22T10:15:12Z filled    entry  KXBNB15M-26DEC220530-30 no px 0.64 size 0.15 filled 0.15 fill_px 0.64 fee 0.0
-    {"series": "KXBNB15M", "window_open": 1797934500, "streak": 2, "direction": "yes", "queue_ahead": 184.12, "s_into_window": 12.73, "arm": "explore", "placed_ms": 24, "response": {"response": {}}}
-2026-12-22T10:15:18Z filled    entry  KXGBPUSD15M-26DEC220530-30 yes px 0.49 size 0.2 filled 0.2 fill_px 0.49 fee 0.0
-    {"series": "KXGBPUSD15M", "window_open": 1797934500, "streak": 1, "direction": "no", "queue_ahead": 0.01, "s_into_window": 18.37, "arm": "explore", "placed_ms": 56, "response": {"response": {}}}
-2026-12-22T10:15:19Z filled    entry  KXEURUSD15M-26DEC220530-30 yes px 0.45 size 0.22 filled 0.22 fill_px 0.45 fee 0.0
-    {"series": "KXEURUSD15M", "window_open": 1797934500, "streak": 1, "direction": "no", "queue_ahead": 550.0, "s_into_window": 19.43, "arm": "explore", "placed_ms": 26, "response": {"response": {}}}
-2026-12-22T10:15:19Z filled    entry  KXAUDUSD15M-26DEC220530-30 no px 0.44 size 0.22 filled 0.22 fill_px 0.44 fee 0.0
-    {"series": "KXAUDUSD15M", "window_open": 1797934500, "streak": 2, "direction": "yes", "queue_ahead": 0.01, "s_into_window": 19.58, "arm": "explore", "placed_ms": 23, "response": {"response": {}}}
-2026-12-22T10:15:19Z done      entry  KXUSDMXN15M-26DEC220530-30 no px 0.35 size 3.57 filled 0.0 fill_px None fee 0.0
-    {"series": "KXUSDMXN15M", "window_open": 1797934500, "streak": 5, "direction": "yes", "queue_ahead": 48.0, "s_into_window": 19.73, "arm": "wide15", "placed_ms": 26, "response": {"response": {}}}
-2026-12-22T10:15:19Z filled    entry  KX5YRRATE15M-26DEC220530-30 yes px 0.56 size 0.17 filled 0.17 fill_px 0.56 fee 0.0
-    {"series": "KX5YRRATE15M", "window_open": 1797934500, "streak": 2, "direction": "no", "queue_ahead": 10.1, "s_into_window": 19.84, "arm": "explore", "placed_ms": 52, "response": {"response": {}}}
-2026-12-22T10:15:19Z done      entry  KX2YRRATE15M-26DEC220530-30 yes px 0.48 size 0.2 filled 0.0 fill_px None fee 0.0
-    {"series": "KX2YRRATE15M", "window_open": 1797934500, "streak": 2, "direction": "no", "queue_ahead": 9.6, "s_into_window": 19.96, "arm": "explore", "placed_ms": 24, "response": {"response": {}}}
-2026-12-22T10:15:20Z done      entry  KX10YRRATE15M-26DEC220530-30 no px 0.42 size 0.23 filled 0.0 fill_px None fee 0.0
-    {"series": "KX10YRRATE15M", "window_open": 1797934500, "streak": 1, "direction": "yes", "queue_ahead": 4.01, "s_into_window": 20.05, "arm": "explore", "placed_ms": 61, "response": {"response": {}}}
-2026-12-22T10:15:20Z rejected  entry  KXGOLD15M-26DEC220530-30 yes px 0.34 size 3.67 filled 0.0 fill_px None fee 0.0
-    {"series": "KXGOLD15M", "window_open": 1797934500, "streak": 5, "direction": "no", "queue_ahead": 1625.51, "s_into_window": 20.66, "arm": "wide15", "placed_ms": 56, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:20Z filled    entry  KXNATGAS15M-26DEC220530-30 yes px 0.48 size 0.2 filled 0.2 fill_px 0.48 fee 0.0
-    {"series": "KXNATGAS15M", "window_open": 1797934500, "streak": 1, "direction": "no", "queue_ahead": 92.0, "s_into_window": 20.87, "arm": "explore", "placed_ms": 25, "response": {"response": {}}}
-2026-12-22T10:15:21Z rejected  entry  KXCOPPER15M-26DEC220530-30 yes px 0.56 size 2.23 filled 0.0 fill_px None fee 0.0
-    {"series": "KXCOPPER15M", "window_open": 1797934500, "streak": 5, "direction": "no", "queue_ahead": 272.5, "s_into_window": 21.01, "arm": "wide15", "placed_ms": 60, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:21Z rejected  entry  KXPALLADIUM15M-26DEC220530-30 yes px 0.54 size 2.31 filled 0.0 fill_px None fee 0.0
-    {"series": "KXPALLADIUM15M", "window_open": 1797934500, "streak": 3, "direction": "no", "queue_ahead": 7.06, "s_into_window": 21.15, "arm": "wide15", "placed_ms": 26, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:21Z done      entry  KX30YRRATE15M-26DEC220530-30 no px 0.43 size 0.23 filled 0.0 fill_px None fee 0.0
-    {"series": "KX30YRRATE15M", "window_open": 1797934500, "streak": 1, "direction": "yes", "queue_ahead": 3.01, "s_into_window": 21.28, "arm": "explore", "placed_ms": 59, "response": {"response": {}}}
-2026-12-22T10:15:24Z filled    entry  KXUSDCAD15M-26DEC220530-30 yes px 0.46 size 2.71 filled 2.71 fill_px 0.46 fee 0.0
-    {"series": "KXUSDCAD15M", "window_open": 1797934500, "streak": 3, "direction": "no", "queue_ahead": 10.21, "s_into_window": 24.95, "arm": "wide15", "placed_ms": 57, "response": {"response": {}}}
-2026-12-22T10:15:25Z filled    entry  KXUSDJPY15M-26DEC220530-30 yes px 0.52 size 0.19 filled 0.19 fill_px 0.52 fee 0.0
-    {"series": "KXUSDJPY15M", "window_open": 1797934500, "streak": 1, "direction": "no", "queue_ahead": 575.02, "s_into_window": 25.12, "arm": "explore", "placed_ms": 22, "response": {"response": {}}}
-2026-12-22T10:15:26Z rejected  entry  KXSILVER15M-26DEC220530-30 yes px 0.5 size 2.5 filled 0.0 fill_px None fee 0.0
-    {"series": "KXSILVER15M", "window_open": 1797934500, "streak": 5, "direction": "no", "queue_ahead": 6.35, "s_into_window": 26.93, "arm": "wide15", "placed_ms": 24, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:27Z rejected  entry  KXBRENT15M-26DEC220530-30 no px 0.47 size 2.65 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBRENT15M", "window_open": 1797934500, "streak": 5, "direction": "yes", "queue_ahead": 6.0, "s_into_window": 27.06, "arm": "wide15", "placed_ms": 28, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:30Z rejected  entry  KXPLATINUM15M-26DEC220530-30 yes px 0.49 size 2.55 filled 0.0 fill_px None fee 0.0
-    {"series": "KXPLATINUM15M", "window_open": 1797934500, "streak": 4, "direction": "no", "queue_ahead": 56.0, "s_into_window": 30.91, "arm": "wide15", "placed_ms": 22, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2026-12-22T10:15:32Z rejected  entry  KXWTI15M-26DEC220530-30 no px 0.54 size 2.31 filled 0.0 fill_px None fee 0.0
-    {"series": "KXWTI15M", "window_open": 1797934500, "streak": 3, "direction": "yes", "queue_ahead": 402.0, "s_into_window": 32.96, "arm": "wide15", "placed_ms": 25, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2026-12-22T10:30:07Z filled    entry  KXNEAR15M-26DEC220545-45 no px 0.51 size 0.19 filled 0.19 fill_px 0.51 fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 76.0, "s_into_window": 7.11, "arm": "explore", "placed_ms": 23, "response": {"response": {}}}
+2026-12-22T10:30:07Z done      entry  KXZEC15M-26DEC220545-45 no px 0.5 size 0.2 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 417.99, "s_into_window": 7.27, "arm": "explore", "placed_ms": 25, "response": {"response": {}}}
+2026-12-22T10:30:07Z rejected  entry  KXBNB15M-26DEC220545-45 no px 0.46 size 2.71 filled 0.0 fill_px None fee 0.0
+    {"series": "KXBNB15M", "window_open": 1797935400, "streak": 3, "direction": "yes", "queue_ahead": 198.46, "s_into_window": 7.38, "arm": "wide15", "placed_ms": 53, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2026-12-22T10:30:07Z rejected  entry  KXHYPE15M-26DEC220545-45 no px 0.5 size 2.5 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1797935400, "streak": 9, "direction": "yes", "queue_ahead": 330.68, "s_into_window": 7.54, "arm": "wide15", "placed_ms": 27, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2026-12-22T10:30:12Z filled    entry  KXBTC15M-26DEC220545-45 no px 0.49 size 0.51 filled 0.51 fill_px 0.49 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1797935400, "streak": 2, "direction": "yes", "queue_ahead": 7723.26, "s_into_window": 12.04, "arm": "explore", "placed_ms": 27, "response": {"response": {}}}
+2026-12-22T10:30:12Z filled    entry  KXSOL15M-26DEC220545-45 no px 0.48 size 0.52 filled 0.52 fill_px 0.48 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1797935400, "streak": 2, "direction": "yes", "queue_ahead": 393.0, "s_into_window": 12.14, "arm": "explore", "placed_ms": 26, "response": {"response": {}}}
+2026-12-22T10:30:13Z rejected  entry  KXETH15M-26DEC220545-45 no px 0.51 size 2.45 filled 0.0 fill_px None fee 0.0
+    {"series": "KXETH15M", "window_open": 1797935400, "streak": 3, "direction": "yes", "queue_ahead": 565.46, "s_into_window": 13.17, "arm": "t967", "placed_ms": 27, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2026-12-22T10:30:20Z filled    entry  KXBRENT15M-26DEC220545-45 yes px 0.54 size 0.18 filled 0.18 fill_px 0.54 fee 0.0
+    {"series": "KXBRENT15M", "window_open": 1797935400, "streak": 1, "direction": "no", "queue_ahead": 75.0, "s_into_window": 20.1, "arm": "explore", "placed_ms": 25, "response": {"response": {}}}
+2026-12-22T10:30:20Z filled    entry  KXUSDCAD15M-26DEC220545-30 no px 0.52 size 0.19 filled 0.19 fill_px 0.52 fee 0.0
+    {"series": "KXUSDCAD15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 550.01, "s_into_window": 20.25, "arm": "explore", "placed_ms": 53, "response": {"response": {}}}
+2026-12-22T10:30:20Z filled    entry  KXAUDUSD15M-26DEC220545-30 yes px 0.54 size 0.18 filled 0.18 fill_px 0.54 fee 0.0
+    {"series": "KXAUDUSD15M", "window_open": 1797935400, "streak": 1, "direction": "no", "queue_ahead": 550.0, "s_into_window": 20.39, "arm": "explore", "placed_ms": 62, "response": {"response": {}}}
+2026-12-22T10:30:20Z filled    entry  KXUSDJPY15M-26DEC220545-30 no px 0.51 size 0.19 filled 0.19 fill_px 0.51 fee 0.0
+    {"series": "KXUSDJPY15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 550.0, "s_into_window": 20.53, "arm": "explore", "placed_ms": 23, "response": {"response": {}}}
+2026-12-22T10:30:20Z filled    entry  KXUSDMXN15M-26DEC220545-30 yes px 0.5 size 0.2 filled 0.2 fill_px 0.5 fee 0.0
+    {"series": "KXUSDMXN15M", "window_open": 1797935400, "streak": 1, "direction": "no", "queue_ahead": 30.0, "s_into_window": 20.62, "arm": "explore", "placed_ms": 25, "response": {"response": {}}}
+2026-12-22T10:30:20Z resting   entry  KX5YRRATE15M-26DEC220545-45 yes px 0.43 size 2.9 filled 0.0 fill_px None fee 0.0
+    {"series": "KX5YRRATE15M", "window_open": 1797935400, "streak": 3, "direction": "no", "queue_ahead": 11.61, "s_into_window": 20.72, "arm": "wide15", "placed_ms": 24, "response": {"response": {}}}
+2026-12-22T10:30:20Z filled    entry  KX10YRRATE15M-26DEC220545-45 no px 0.48 size 0.52 filled 0.52 fill_px 0.48 fee 0.0
+    {"series": "KX10YRRATE15M", "window_open": 1797935400, "streak": 2, "direction": "yes", "queue_ahead": 4.01, "s_into_window": 20.83, "arm": "explore", "placed_ms": 28, "response": {"response": {}}}
+2026-12-22T10:30:21Z done      entry  KXCOPPER15M-26DEC220545-45 no px 0.51 size 0.19 filled 0.0 fill_px None fee 0.0
+    {"series": "KXCOPPER15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 100.0, "s_into_window": 21.56, "arm": "explore", "placed_ms": 52, "response": {"response": {}}}
+2026-12-22T10:30:23Z filled    entry  KXPALLADIUM15M-26DEC220545-45 no px 0.61 size 0.16 filled 0.16 fill_px 0.61 fee 0.0
+    {"series": "KXPALLADIUM15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 10.2, "s_into_window": 23.31, "arm": "explore", "placed_ms": 26, "response": {"response": {}}}
+2026-12-22T10:30:23Z filled    entry  KXEURUSD15M-26DEC220545-30 yes px 0.56 size 0.44 filled 0.44 fill_px 0.56 fee 0.0
+    {"series": "KXEURUSD15M", "window_open": 1797935400, "streak": 2, "direction": "no", "queue_ahead": 570.01, "s_into_window": 23.44, "arm": "explore", "placed_ms": 25, "response": {"response": {}}}
+2026-12-22T10:30:23Z filled    entry  KX2YRRATE15M-26DEC220545-45 no px 0.47 size 0.21 filled 0.21 fill_px 0.47 fee 0.0
+    {"series": "KX2YRRATE15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 4.0, "s_into_window": 23.55, "arm": "explore", "placed_ms": 28, "response": {"response": {}}}
+2026-12-22T10:30:23Z resting   entry  KX30YRRATE15M-26DEC220545-45 no px 0.43 size 0.58 filled 0.0 fill_px None fee 0.0
+    {"series": "KX30YRRATE15M", "window_open": 1797935400, "streak": 2, "direction": "yes", "queue_ahead": 10.61, "s_into_window": 23.69, "arm": "explore", "placed_ms": 23, "response": {"response": {}}}
+2026-12-22T10:30:24Z filled    entry  KXGBPUSD15M-26DEC220545-30 yes px 0.56 size 0.44 filled 0.44 fill_px 0.56 fee 0.0
+    {"series": "KXGBPUSD15M", "window_open": 1797935400, "streak": 2, "direction": "no", "queue_ahead": 550.01, "s_into_window": 24.61, "arm": "explore", "placed_ms": 56, "response": {"response": {}}}
+2026-12-22T10:30:26Z done      entry  KXWTI15M-26DEC220545-45 yes px 0.56 size 0.17 filled 0.0 fill_px None fee 0.0
+    {"series": "KXWTI15M", "window_open": 1797935400, "streak": 1, "direction": "no", "queue_ahead": 461.76, "s_into_window": 26.61, "arm": "explore", "placed_ms": 23, "response": {"response": {}}}
+2026-12-22T10:30:26Z rejected  entry  KXSILVER15M-26DEC220545-45 yes px 0.44 size 2.84 filled 0.0 fill_px None fee 0.0
+    {"series": "KXSILVER15M", "window_open": 1797935400, "streak": 6, "direction": "no", "queue_ahead": 203.6, "s_into_window": 26.74, "arm": "wide15", "placed_ms": 58, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2026-12-22T10:30:28Z rejected  entry  KXNATGAS15M-26DEC220545-45 yes px 0.6 size 0.41 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNATGAS15M", "window_open": 1797935400, "streak": 2, "direction": "no", "queue_ahead": 35.54, "s_into_window": 28.62, "arm": "explore", "placed_ms": 25, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2026-12-22T10:30:28Z rejected  entry  KXPLATINUM15M-26DEC220545-45 yes px 0.44 size 2.84 filled 0.0 fill_px None fee 0.0
+    {"series": "KXPLATINUM15M", "window_open": 1797935400, "streak": 5, "direction": "no", "queue_ahead": 1.11, "s_into_window": 28.77, "arm": "wide15", "placed_ms": 26, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2026-12-22T10:30:32Z rejected  entry  KXGOLD15M-26DEC220545-45 no px 0.54 size 0.18 filled 0.0 fill_px None fee 0.0
+    {"series": "KXGOLD15M", "window_open": 1797935400, "streak": 1, "direction": "yes", "queue_ahead": 450.0, "s_into_window": 32.73, "arm": "explore", "placed_ms": 60, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
 -- open live positions
-2026-12-22T10:15:07Z KXBTC15M-26DEC220530-30 no size 0.17 px 0.56 cost 0.0952
-2026-12-22T10:15:15Z KXZEC15M-26DEC220530-30 yes size 0.25 px 0.39 cost 0.0975
-2026-12-22T10:15:24Z KXBNB15M-26DEC220530-30 no size 0.15 px 0.64 cost 0.096
-2026-12-22T10:15:25Z KXNATGAS15M-26DEC220530-30 yes size 0.2 px 0.48 cost 0.096
-2026-12-22T10:15:32Z KXAUDUSD15M-26DEC220530-30 no size 0.22 px 0.44 cost 0.0968
-2026-12-22T10:15:31Z KXUSDCAD15M-26DEC220530-30 yes size 2.71 px 0.46 cost 1.2466
-2026-12-22T10:15:35Z KXSOL15M-26DEC220530-30 no size 0.16 px 0.59 cost 0.0944
-2026-12-22T10:15:35Z KXETH15M-26DEC220530-30 no size 0.17 px 0.58 cost 0.0986
-2026-12-22T10:15:35Z KXUSDJPY15M-26DEC220530-30 yes size 0.19 px 0.52 cost 0.0988
-2026-12-22T10:16:05Z KX5YRRATE15M-26DEC220530-30 yes size 0.17 px 0.56 cost 0.0952
-2026-12-22T10:16:13Z KXGBPUSD15M-26DEC220530-30 yes size 0.2 px 0.49 cost 0.098
-2026-12-22T10:16:13Z KXEURUSD15M-26DEC220530-30 yes size 0.22 px 0.45 cost 0.099
+2026-12-22T10:30:12Z KXBTC15M-26DEC220545-45 no size 0.51 px 0.49 cost 0.2499
+2026-12-22T10:30:12Z KXSOL15M-26DEC220545-45 no size 0.52 px 0.48 cost 0.2496
+2026-12-22T10:30:13Z KXNEAR15M-26DEC220545-45 no size 0.19 px 0.51 cost 0.0969
+2026-12-22T10:30:27Z KXUSDCAD15M-26DEC220545-30 no size 0.19 px 0.52 cost 0.0988
+2026-12-22T10:30:30Z KXGBPUSD15M-26DEC220545-30 yes size 0.44 px 0.56 cost 0.2464
+2026-12-22T10:30:30Z KXBRENT15M-26DEC220545-45 yes size 0.18 px 0.54 cost 0.0972
+2026-12-22T10:30:30Z KXUSDJPY15M-26DEC220545-30 no size 0.19 px 0.51 cost 0.0969
+2026-12-22T10:30:30Z KXPALLADIUM15M-26DEC220545-45 no size 0.16 px 0.61 cost 0.0976
+2026-12-22T10:30:30Z KXEURUSD15M-26DEC220545-30 yes size 0.44 px 0.56 cost 0.2464
+2026-12-22T10:30:38Z KX2YRRATE15M-26DEC220545-45 no size 0.21 px 0.47 cost 0.0987
+2026-12-22T10:30:39Z KXAUDUSD15M-26DEC220545-30 yes size 0.18 px 0.54 cost 0.0972
+2026-12-22T10:30:55Z KXUSDMXN15M-26DEC220545-30 yes size 0.2 px 0.5 cost 0.1
+2026-12-22T10:30:56Z KX10YRRATE15M-26DEC220545-45 no size 0.52 px 0.48 cost 0.2496
 -- newest log rows
 2026-12-22T06:47:06Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 1.0, "series": ["KXETH15M", "KXSOL15M"]}
 2026-12-22T09:29:55Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 1.25, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}

@@ -2,19 +2,19 @@
   bet_size_usd: 0.5
   net_5min_markout_per_share: -0.041
   net_5min_markout_lower_bound: -0.18
-  by_league: {'setkamecz': {'orders': 3, 'filled': 3, 'realised_pnl': -0.28}, 
+  by_league: {'setkamecz': {'orders': 4, 'filled': 4, 'realised_pnl': -0.28}, 
 'setkameua': {'orders': 8, 'filled': 8, 'realised_pnl': -0.95}}
   live_prices: in use
   waiting_for_an_answer: 0
-  entry_orders: 11
-  entries_filled: 11
+  entry_orders: 12
+  entries_filled: 12
   entries_missed: 0
   exit_orders_missed: 0
-  open: 0
+  open: 1
   closed: 11
-  fees_paid: 0.39
+  fees_paid: 0.41
   realised_pnl: -1.23
-  open_cost: 0.0
+  open_cost: 0.58
   mid_5min_after_entry_minus_price: -0.023
   n_mid5: 5
   stop_usd: 10.0
@@ -46,8 +46,8 @@
 3, 'won': 1, 'pnl': -0.6809, 'per_share': -0.227, 't': -0.77}, 'away15_next': 
 {'trades': 2, 'settled': 2, 'won': 0, 'pnl': -0.9499, 'per_share': -0.3768, 't':
 -2.09}, 'toward15': {'trades': 0, 'settled': 0, 'won': 0, 'pnl': 0, 'per_share':
-None, 't': None}, 'inverse': {'trades': 8, 'settled': 6, 'won': 3, 'pnl': 
--0.7243, 'per_share': -0.1207, 't': -0.68}}
+None, 't': None}, 'inverse': {'trades': 9, 'settled': 8, 'won': 3, 'pnl': 
+-2.0915, 'per_share': -0.2614, 't': -1.63}}
   sleeve: tabletennis
   last_start: live at 2026-12-22T10:23:46Z: armed at approved commit 0426937297
   blocked: None
@@ -95,7 +95,10 @@ None, 't': None}, 'inverse': {'trades': 8, 'settled': 6, 'won': 3, 'pnl':
     {"f": 0.1913, "bid": 0.27, "ask": 0.28, "ms": 143, "venue_avg_px": "0.2700", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 0, "leavesQuantity": 2, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.27"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "2.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 2, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.27"}, "commissionNotionalTotalCollected": {"value": "0.0300"}, "avgPx": {"value": "0.2700"}}, "lastPx": {"value": "0.2700"}}]}}}
 2026-12-22T10:21:47Z filled    exit   aec-setkamecz-drbmar-honvla-2026-12-22 short px 0.93 size 1.0 filled 1.0 fill_px 0.93 fee 0.0
     {"f": 0.1765, "bid": 0.07, "ask": 0.08, "ms": 107, "venue_avg_px": "0.0700", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.07"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.07"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0700"}}, "lastPx": {"value": "0.0700"}}]}}}
+2026-12-22T10:27:49Z filled    entry  aec-setkamecz-vysmar-makmic-2026-12-22 long px 0.56 size 1.0 filled 1.0 fill_px 0.56 fee 0.02
+    {"ms": 101, "venue_avg_px": "0.5600", "fee_source": "venue (fill execution)", "signal": {"side": "long", "price": 0.56, "shares": 1, "bid": 0.55, "ask": 0.56, "f": 0.6272, "score": "12-10, 1-1", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.56"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.56"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.5600"}}, "lastPx": {"value": "0.5600"}}]}}}
 -- open live positions
+2026-12-22T10:27:49Z aec-setkamecz-vysmar-makmic-2026-12-22 long size 1.0 px 0.56 cost 0.58
 -- newest log rows
 2026-12-22T09:30:38Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
 2026-12-22T09:31:52Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
