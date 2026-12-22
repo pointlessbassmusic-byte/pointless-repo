@@ -113,7 +113,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
     for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
-                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low", "signal",
+                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low", "signal", "by_hand",
                  "jump",
                  "wide_stopped"):
         for r in store.logs(kind)[-5:]:
