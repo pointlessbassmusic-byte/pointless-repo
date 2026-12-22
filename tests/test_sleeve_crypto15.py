@@ -751,3 +751,25 @@ def test_the_two_minute_cancel_and_the_stop_are_not_config_choices(tmp_path):
     for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 80.0})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
+
+
+def test_a_refused_key_pauses_new_orders(tmp_path):
+    v = FakeKalshi("nnn")
+    v.place = lambda *a, **k: Order(status=OrderStatus.REJECTED,
+                                    raw={"error": "401", "unknown": False, "http_status": 401})
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+    assert decisions(store) == ["rejected"] and "refused the key" in s.guard.blocked()
+    s.guard.key_refused_at -= 901
+    assert s.guard.blocked() is None
+    s.guard.note_answer({"http_status": 400})
+    assert s.guard.blocked() is None
+
+
+def test_the_clock_is_judged_when_the_order_is_sent(tmp_path, monkeypatch):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v)
+    s._real_clock = True
+    monkeypatch.setattr("sportsbot.sleeves.crypto15.time.time", lambda: W + 112.0)     # the reads were slow
+    s._entry(SER, W + 109)
+    assert v.placed == [] and decisions(store) == ["too_late_to_rest"]

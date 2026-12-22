@@ -809,7 +809,8 @@ class KalshiClient(ExchangeClient):
         except Exception as exc:
             log.error("kalshi order failed: %s", exc)
             order.status = OrderStatus.REJECTED
-            order.raw = {"error": str(exc), "unknown": self._create_unknown(exc)}
+            order.raw = {"error": str(exc), "unknown": self._create_unknown(exc),
+                         "http_status": getattr(getattr(exc, "response", None), "status_code", None)}
         return order
 
     @staticmethod

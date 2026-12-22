@@ -224,6 +224,9 @@ def _alert(kind: str, text: str) -> None:
         log.exception("alert failed")
 
 
+KEY_PAUSE_S = 900
+
+
 @dataclass
 class Guard:
     """The sleeve's gates. `mode` is what the process may do right now:
@@ -237,6 +240,7 @@ class Guard:
         from sportsbot.bot.livegate import live_armed
         self.armed, self.armed_reason = live_armed(self.config_mode)
         self.mode = "live" if self.armed else "paper"
+        self.key_refused_at = 0.0
         self.mismatch: Optional[str] = self.store.get_kv("mismatch")    # a restart does not clear it
 
     def halt_file(self) -> str:
@@ -270,11 +274,26 @@ class Guard:
                 return f"manual halt: {self.halt_file()} exists"
             if self.check_stop():
                 return f"permanent stop: {self.stopped()}"
+            if time.time() - self.key_refused_at < KEY_PAUSE_S:
+                return "the venue refused the key (401/403) within the last 15 min"
             if self.mismatch:
                 return f"venue mismatch: {self.mismatch}"
         except Exception as exc:                       # noqa: BLE001 — fail closed
             return f"guard error: {exc!r}"
         return None
+
+    def note_answer(self, raw: Optional[dict]) -> None:
+        """After an order: a 401/403 means the venue refuses this key (or
+        this account), and every further order would be refused too. New
+        entries pause `KEY_PAUSE_S`, and the operator is told."""
+        code = (raw or {}).get("http_status")
+        if code not in (401, 403):
+            return
+        self.key_refused_at = time.time()
+        text = f"sleeve {self.name}: the venue refused an order with HTTP {code}; new orders pause {KEY_PAUSE_S // 60} min"
+        self.store.log("key_refused", detail=text)
+        log.error(text)
+        _alert("halt", text)
 
     def set_mismatch(self, found: Optional[str]) -> None:
         if found and not self.mismatch:

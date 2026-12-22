@@ -573,6 +573,7 @@ class TennisSleeve:
             o = self.venue.buy(slug, side, price, shares, cid)
             raw["ms"] = round((time.time() - t0) * 1000)
             raw["response"] = o.raw
+            self.guard.note_answer(o.raw)
             order_id = o.order_id or None
             filled, paid = self._read_fill(o, price, raw)
             if filled <= 0 and not _final(o, raw):
@@ -677,6 +678,7 @@ class TennisSleeve:
             o = self.venue.buy(slug, other, buy_px, size, cid)
             raw["ms"] = round((time.time() - t0) * 1000)
             raw["response"] = o.raw
+            self.guard.note_answer(o.raw)
             order_id = o.order_id or None
             filled, paid = self._read_fill(o, buy_px, raw)
             if filled <= 0 and not _final(o, raw):
