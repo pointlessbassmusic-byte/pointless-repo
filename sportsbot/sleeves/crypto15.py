@@ -385,6 +385,10 @@ class Crypto15Sleeve:
         # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
         # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early.
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
+        if not 0 < self.wide_stop <= 20.0:
+            raise ValueError("wide_stop_usd above the agreed $20")
+        if set(self.series) - set(DEFAULT_SERIES):
+            raise ValueError(f"series never registered: {sorted(set(self.series) - set(DEFAULT_SERIES))}")
         self.min_streak = int(cfg.get("min_streak", 3))
         if self.min_streak < 3:
             raise ValueError("min_streak below the registered 3")
@@ -418,6 +422,7 @@ class Crypto15Sleeve:
                                               (store.get_kv("settle_lags") or {}).items()}
         self._refused = {"w": 0, "n": 0}                 # reads the venue refused (429) in the current window
         self._n_resting = 0
+        self._real_clock = False
         self._seeded: dict[str, int] = {}                # series -> the window its history was last read in
         self._book_logs: dict[str, dict] = {}            # ticker -> {"t0", "until", "last"}
         for pos in store.positions(self.mode, open_only=True):   # resume a fill's book log after a restart
@@ -460,6 +465,7 @@ class Crypto15Sleeve:
         with dozens of series a pass takes seconds, and an order's time must
         be its own, not the pass's. A caller's `now` (tests) is used as given."""
         clock = time.time if now is None else (lambda: now)
+        self._real_clock = now is None
         if self._refused["n"] and self._refused["w"] != int(clock() // WINDOW_S) * WINDOW_S:
             self._flush_refused()
         self._orders(clock())
@@ -625,6 +631,9 @@ class Crypto15Sleeve:
             return self._decide(series, w, "wide_stopped", cost=cost, **base)
         if not self.guard.room(cost):
             return self._decide(series, w, "no_room", cost=cost, **base)
+        sent_at = time.time() if self._real_clock else now # the reads above take time: judge the clock at the send
+        if sent_at - w > self.latest_entry:
+            return self._decide(series, w, "too_late_to_rest", waited_s=round(sent_at - w, 1), **base)
         client_id = f"c15-{self.mode[0]}-{ticker}"         # one order per market, restarts included
         deadline = w + self.cancel_after
         raw = {"series": series, "window_open": w, "window_close": market["close_ts"], "streak": n,
@@ -642,6 +651,7 @@ class Crypto15Sleeve:
             o = self.venue.place(ticker, side, bid, size, int(deadline), client_id)
             raw["placed_ms"] = round((time.time() - t0) * 1000)
             raw["response"] = (o.raw or {})
+            self.guard.note_answer(o.raw)
             if not o.order_id and ((o.raw or {}).get("unknown") or o.status != OrderStatus.REJECTED):
                 self.store.put_order(**rec)                # may be live: `_one_order` finds it by client id
                 self.store.log("unconfirmed", market=ticker, ts=now, err=(o.raw or {}).get("error"))
@@ -784,6 +794,10 @@ class Crypto15Sleeve:
             self.store.put_order(**rec)
 
     def _book_fill(self, rec: dict, total: float, now: float) -> None:
+        with self.store.atomic():
+            self._book_fill_rows(rec, total, now)
+
+    def _book_fill_rows(self, rec: dict, total: float, now: float) -> None:
         """The venue reports `total` contracts filled on this order: book the
         increment as position and start the per-second book log."""
         inc = total - float(rec["filled"])

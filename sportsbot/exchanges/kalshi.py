@@ -25,6 +25,7 @@ KXTABLETENNISMATCH / KXWTABLETENNISMATCH.
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import math
 import os
@@ -809,7 +810,8 @@ class KalshiClient(ExchangeClient):
         except Exception as exc:
             log.error("kalshi order failed: %s", exc)
             order.status = OrderStatus.REJECTED
-            order.raw = {"error": str(exc), "unknown": self._create_unknown(exc)}
+            order.raw = {"error": str(exc), "unknown": self._create_unknown(exc),
+                         "http_status": getattr(getattr(exc, "response", None), "status_code", None)}
         return order
 
     @staticmethod
@@ -821,7 +823,8 @@ class KalshiClient(ExchangeClient):
         resp = getattr(exc, "response", None)
         code = getattr(resp, "status_code", None)
         if code is None:
-            return isinstance(exc, httpx.TransportError)
+            # an answer that cannot be read came after the order went out; a signing failure came before
+            return isinstance(exc, (httpx.TransportError, json.JSONDecodeError))
         if code == 409:
             return any(k in resp.text for k in ("order_already_exists", "order_in_progress"))
         return code == 408 or code >= 500

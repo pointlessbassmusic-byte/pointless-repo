@@ -1,0 +1,23 @@
+[Unit]
+Description=sportsbot sleeve tabletennis: Polymarket US in-play table tennis (paper unless deploy/golive_sleeve.sh armed it)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sportsbot
+Group=sportsbot
+WorkingDirectory=/opt/sportsbot
+EnvironmentFile=/opt/sportsbot/.env
+ExecStart=/opt/sportsbot/.venv/bin/sportsbot sleeve-run tabletennis
+Restart=on-failure
+RestartSec=30
+MemoryMax=500M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/sportsbot/data /opt/sportsbot/logs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

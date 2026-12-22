@@ -27,6 +27,9 @@ def build(name: str, config_path: Optional[str] = None, venue=None):
     if name == "crypto15":
         from sportsbot.sleeves.crypto15 import Crypto15Sleeve, KalshiCryptoVenue
         return Crypto15Sleeve(cfg, store, venue or KalshiCryptoVenue())
+    if name == "tabletennis":
+        from sportsbot.sleeves.tabletennis import PMUSTableTennisVenue, TableTennisSleeve
+        return TableTennisSleeve(cfg, store, venue or PMUSTableTennisVenue())
     from sportsbot.sleeves.tennis import PMUSTennisVenue, TennisSleeve
     return TennisSleeve(cfg, store, venue or PMUSTennisVenue())
 
@@ -39,13 +42,15 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     mode = mode or ("live" if store.orders("live") or guard.mode == "live" or _started_live(store) else "paper")
     if name == "crypto15":
         from sportsbot.sleeves.crypto15 import report as rep
+    elif name == "tabletennis":
+        from sportsbot.sleeves.tabletennis import report as rep
     else:
         from sportsbot.sleeves.tennis import report as rep
-    out = rep(store, mode, guard.stop_usd, cfg) if name == "tennis" else rep(store, mode, guard.stop_usd)
+    out = rep(store, mode, guard.stop_usd, cfg) if name != "crypto15" else rep(store, mode, guard.stop_usd)
     start = next(iter(reversed(store.logs("start"))), None)
     out.update(sleeve=name, last_start=(f"{start['data'].get('mode')} at {iso(start['ts'])}: "
                                         f"{start['data'].get('reason')}") if start else "never started",
-               blocked=guard.blocked(), db=store.path)        # this reader is never armed itself, so it does not say so
+               blocked=guard.peek(), db=store.path)        # this reader is never armed itself, so it does not say so
     return out
 
 
@@ -67,7 +72,7 @@ _SHOW = {"executions", "type", "lastShares", "lastPx", "orderRejectReason", "tex
          "mode", "reason", "filled", "fee", "late_s", "side_mid", "what", "series", "on_venue", "not_traded",
          "ticker", "title", "category", "waited_s", "s_into_window", "placed_ms", "queue_ahead", "src", "age_s",
          "live", "watched", "missing", "lg", "slug", "arm", "reads_refused", "signed_reads", "window_open", "public",
-         "agree", "trusted", "depth", "price2", "rule"}
+         "agree", "trusted", "depth", "price2", "rule", "moved", "away", "mid"}
 
 
 def _show(v):
@@ -103,7 +108,8 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
     for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
-                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live",
+                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused",
+                 "jump",
                  "wide_stopped"):
         for r in store.logs(kind)[-5:]:
             out.append(f"{iso(r['ts'])} {kind} {r.get('market') or ''} "
@@ -196,7 +202,7 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
             import time
             ms = v.matches(time.time())
             live = [m for m in ms if m["live"] and not m["ended"]]
-            add(PASS, "venue.tennis", f"{len(ms)} unfinished matches listed, {len(live)} in play "
+            add(PASS, f"venue.{name}", f"{len(ms)} unfinished matches listed, {len(live)} in play "
                 f"({', '.join(sorted({m['lg'] for m in live})) or 'none'})")
             if key_ok and ms:
                 from sportsbot.exchanges.polymarket_us_quotes import probe
@@ -204,7 +210,8 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
                 add(PASS if p.get("books") else WARN, "venue.live_prices",
                     f"live book received for {len(p['books'])} of {min(5, len(live or ms))} matches" if p.get("books")
                     else f"no live book ({p.get('last_error') or p.get('why') or 'nothing arrived in 8 s'}); "
-                         "the 30 s old public price is used until there is one")
+                         + ("no entries until there is one" if name == "tabletennis"
+                            else "the 30 s old public price is used until there is one"))
     except Exception as exc:                               # noqa: BLE001
         add(FAIL, "venue.read", repr(exc)[:200])
     if key_ok:

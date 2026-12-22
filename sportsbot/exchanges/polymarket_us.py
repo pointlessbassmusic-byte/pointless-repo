@@ -468,7 +468,7 @@ class PolymarketUSClient(ExchangeClient):
             order.status = OrderStatus.REJECTED
             code = getattr(getattr(exc, "response", None), "status_code", None)
             # a 4xx is a refusal; a timeout, a lost connection, a 5xx or an unreadable answer may be a live order
-            order.raw = {**(order.raw or {}), "error": str(exc)[:300],
+            order.raw = {**(order.raw or {}), "error": str(exc)[:300], "http_status": code,
                          "unknown": code is None or code in (408, 409) or not 400 <= code < 500}
             return order
         order.order_id = str(resp.get("id") or "")

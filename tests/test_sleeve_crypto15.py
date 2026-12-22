@@ -527,12 +527,12 @@ def test_idle_series_stay_idle_across_a_restart(tmp_path):
 
 def test_a_series_that_is_not_one_up_down_market_is_skipped_and_said(tmp_path):
     v = FakeKalshi("nnn")
-    v.not_updown.add("KXCRYPTOLEAD15M")
-    s, store = make(tmp_path, v, series=["KXCRYPTOLEAD15M", SER])
+    v.not_updown.add("KXNDQ15M")
+    s, store = make(tmp_path, v, series=["KXNDQ15M", SER])
     for t in (5, 6, 7):
         s.step(W + t)
     assert len(v.placed) == 1 and v.placed[0]["ticker"].startswith(SER)
-    assert len([c for c in v.calls if c[1:2] == ("KXCRYPTOLEAD15M",)]) == 1   # asked once, then left alone
+    assert len([c for c in v.calls if c[1:2] == ("KXNDQ15M",)]) == 1   # asked once, then left alone
     assert store.logs("series")[0]["data"]["state"].startswith("not an Up/Down window")
 
 
@@ -734,6 +734,8 @@ def test_kalshi_client_tells_refused_from_unknown():
     assert unk(httpx.ReadTimeout("t", request=req)) and unk(err(503)) and unk(err(408))
     assert unk(err(409, "order_already_exists"))
     assert not any(unk(err(c)) for c in (400, 403, 404, 409, 410, 429)) and not unk(RuntimeError("no key"))
+    import json
+    assert unk(json.JSONDecodeError("x", "", 0))                  # answered, unreadable: the order may exist
 
 
 def test_a_late_increment_after_settlement_books_only_the_increment(tmp_path):
@@ -748,6 +750,42 @@ def test_a_late_increment_after_settlement_books_only_the_increment(tmp_path):
 
 
 def test_the_two_minute_cancel_and_the_stop_are_not_config_choices(tmp_path):
-    for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 80.0})):
+    for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 80.0},
+                             {"wide_stop_usd": 500.0}, {"series": ["KXCRYPTOLEAD15M"]})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
+
+
+def test_a_refused_key_pauses_new_orders(tmp_path):
+    v = FakeKalshi("nnn")
+    v.place = lambda *a, **k: Order(status=OrderStatus.REJECTED,
+                                    raw={"error": "401", "unknown": False, "http_status": 401})
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+    assert decisions(store) == ["rejected"] and "refused the key" in s.guard.blocked()
+    s.guard.key_refused_at -= 901
+    assert s.guard.blocked() is None
+    s.guard.note_answer({"http_status": 400})
+    assert s.guard.blocked() is None
+
+
+def test_the_clock_is_judged_when_the_order_is_sent(tmp_path, monkeypatch):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v)
+    s._real_clock = True
+    monkeypatch.setattr("sportsbot.sleeves.crypto15.time.time", lambda: W + 112.0)     # the reads were slow
+    s._entry(SER, W + 109)
+    assert v.placed == [] and decisions(store) == ["too_late_to_rest"]
+
+
+def test_a_kalshi_fill_and_its_position_are_written_together(tmp_path, monkeypatch):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v)
+    s.step(W + 20)
+
+    def crash(*a, **k):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(store, "open_position", crash)
+    with pytest.raises(KeyboardInterrupt):
+        s._book_fill(store.orders("live")[0], 1.0, W + 25)
+    assert SleeveStore(store.path).orders("live")[0]["filled"] == 0.0     # so the next poll books it again

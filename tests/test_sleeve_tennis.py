@@ -154,7 +154,7 @@ class FakePMUS:
 
     def bbo(self, slug):
         self.reads = getattr(self, "reads", 0) + 1
-        return dict(self.q2.pop(0) if getattr(self, "q2", None) else self.q.get(slug, {}))
+        return {"src": "live", **(self.q2.pop(0) if getattr(self, "q2", None) else self.q.get(slug, {}))}
 
     def touch_size(self, slug, side):
         return getattr(self, "depth", 1000.0)
@@ -205,7 +205,7 @@ def make(tmp_path, live=False, **cfg):
 
 def row(t, bid, ask, f, score="6-4, 2-1:15-0", **kw):
     return {"t": t, "lg": "itfwo", "slug": SLUG, "score": score, "srv_a": True, "bid": bid, "ask": ask,
-            "state_at": iso(t - 5), "f": f, "games_since": 3, **kw}
+            "state_at": iso(t - 5), "f": f, "games_since": 3, "src": "live", **kw}
 
 
 # ------------------------------------------------------------------ pure parts
@@ -814,3 +814,155 @@ def test_pmus_client_sends_the_idempotency_key_and_tells_refused_from_unknown(mo
              {"positions": {"b": {"netPositionDecimal": "-2"}}, "eof": True}]
     c._get = lambda path, params=None, auth=False: pages.pop(0)
     assert c.net_positions() == {"a": 1.5, "b": -2.0}
+
+
+# ------------------------------------------------ second review, 2026-12-22 (1dc775c)
+def test_partial_fills_cannot_buy_a_match_over_and_over(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0)
+    v.fill = 0.4                                                  # 0.8 of 2 shares: a position, not a crumb
+    _enter(s)
+    assert s._pos(SLUG)["size"] == pytest.approx(0.8)
+    assert s._decide(row(T0 + 60, 0.40, 0.42, 0.55), ST) is None  # so the rule holds this match
+    s, store, v = make(tmp_path / "b", live=True, stake_usd=1.0)
+    v.fill = 0.005
+    for i in range(6):
+        _enter(s, T0 + 15 * i)
+    assert len(v.bought) == 3 and store.logs("skip")[-1]["data"]["why"] == "only crumbs fill in this match"
+
+
+def test_the_rule_needs_the_live_price_at_the_signal_and_at_the_recheck(tmp_path):
+    s, store, v = make7(tmp_path)
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.40, 0.42, 0.55, src="public"), ST, "long", 0.42, now=T0)
+    v.q2 = [{"bid": 0.40, "ask": 0.42, "src": "public"}]
+    s._enter(row(T0 + 15, 0.40, 0.42, 0.55), ST, "long", 0.42, now=T0 + 15)
+    assert v.bought == [] and len(store.logs("skip")) == 1 and len(store.logs("miss")) == 1
+    s._enter(row(T0 + 30, 0.40, 0.42, 0.55, src="public"), ST, "long", 0.42, now=T0 + 30, explore=True)
+    assert len(v.bought) == 1                                     # the one-share-a-match order may use the public price
+
+
+def test_an_old_or_suspended_live_book_is_not_a_live_price():
+    from sportsbot.sleeves.tennis import PMUSTennisVenue
+
+    class C:
+        key_id = secret_key = ""
+
+        def get_bbo(self, slug):
+            return {"bid": 0.30, "ask": 0.33}
+
+    class L:
+        def top(self, slug):
+            return self.q
+    v = PMUSTennisVenue(client=C())
+    v.live = L()
+    v.live.q = {"bid": 0.4, "ask": 0.41, "age_s": 75.0, "state": "MARKET_STATE_OPEN"}
+    assert v.bbo("s")["src"] == "public"
+    v.live.q = {"bid": 0.4, "ask": 0.41, "age_s": 1.0, "state": "MARKET_STATE_SUSPENDED"}
+    assert v.bbo("s") == {"bid": None, "ask": None, "src": "not open"}
+
+
+@pytest.mark.parametrize("settled,booked", [(0.0, -0.87), (1.0, 0.0)])
+def test_an_unanswered_entry_whose_match_settled_is_booked_at_its_worst(tmp_path, settled, booked):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0)
+    v.lost, v.own_view = True, True
+    _enter(s)
+    v.settled[SLUG] = settled
+    s._resolve(T0 + 30)
+    s._settle(SLUG, T0 + 100)
+    assert store.realised_pnl("live") == pytest.approx(booked, abs=0.01) and not s._pending(SLUG)
+
+
+def test_an_unanswered_exit_whose_match_settled_is_booked_at_its_worst(tmp_path):
+    for settled, pnl in ((1.0, 2 * 0.6 - 0.8), (0.0, -0.8)):      # a winner was sold early; a loser was still held
+        s, store, v = make(tmp_path / str(settled), live=True)
+        store.open_position("live", SLUG, "long", 2.0, 0.4, 0.8, T0, raw={})
+        v.lost = True
+        s._exit(row(T0 + 60, 0.60, 0.62, 0.50), 0.60, T0 + 60)
+        v.settled[SLUG] = settled
+        s._resolve(T0 + 90)
+        s._settle(SLUG, T0 + 200)
+        assert store.realised_pnl("live") == pytest.approx(pnl, abs=0.05)
+
+
+def test_an_order_and_its_position_are_written_together(tmp_path, monkeypatch):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0)
+
+    def crash(*a, **k):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(store, "open_position", crash)
+    with pytest.raises(KeyboardInterrupt):
+        _enter(s)
+    again = SleeveStore(store.path)                               # what a restart reads
+    assert again.orders("live")[0]["status"] == "unknown" and again.positions("live") == []
+
+
+def test_reading_the_status_never_writes_the_stop(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    pid = store.open_position("live", SLUG, "long", 100, 0.5, 50.0, T0, raw={})
+    store.update_position(pid, closed=T0, proceeds=0, pnl=-50.0, how="settle")
+    assert s.guard.peek() is None and store.get_kv("stopped") is None and "permanent stop" in s.guard.blocked()
+
+
+# ------------------------------------------------ the half-price stop (SDT-023 S1)
+def test_half_price_sells_on_the_live_price_and_the_match_is_never_entered_again(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, half_stop=True)
+    _enter(s)                                                     # 2 long at 0.42
+    m = {"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}
+    v.q[SLUG] = {"bid": 0.22, "ask": 0.24}
+    s._one(m, T0 + 15)
+    assert len(v.bought) == 1                                     # 0.22 is not yet half of 0.42
+    v.q[SLUG] = {"bid": 0.20, "ask": 0.30, "src": "public"}
+    s._one(m, T0 + 30)
+    assert len(v.bought) == 1                                     # the 30 s old copy never triggers it
+    v.q[SLUG] = {"bid": 0.20, "ask": 0.30}
+    s._one({**m, "score": "unreadable"}, T0 + 45)                 # 10c wide and no score: it sells all the same
+    assert v.bought[-1] == (SLUG, "short", pytest.approx(0.80), 2.0)
+    assert report(store, "live", 50.0)["exits"]["exit_half"]["n"] == 1
+    s.S["anchor"][SLUG] = {"d": 0.10, "done": 0, "t": T0, "mid": 0.5, "score": "0-0"}
+    v.q[SLUG] = {"bid": 0.20, "ask": 0.21}
+    for i in range(20, 24):                                       # past the cooldown, with a large edge on offer
+        s._one({**m, "state_at": iso(T0 + 15 * i)}, T0 + 15 * i)
+    assert len(v.bought) == 2
+    s.half_stop = False
+    for i in range(24, 26):
+        s._one({**m, "state_at": iso(T0 + 15 * i)}, T0 + 15 * i)
+    assert len(v.bought) == 3                                     # (the edge was real: without the rule it re-enters)
+
+
+def test_half_price_works_for_the_short_side_and_never_raises_the_bet(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, half_stop=True)
+    store.open_position("live", SLUG, "short", 2.0, 0.60, 1.2, T0, raw={})
+    assert s._at_half(row(T0, 0.68, 0.69, 0.5)) is None
+    assert s._at_half(row(T0, 0.70, 0.71, 0.5)) == pytest.approx(0.29)
+    before = s.bet_size(T0)[0]
+    s._exit({**row(T0, 0.70, 0.71, 0.5), "why": "exit_half"}, 0.29, T0)
+    assert store.realised_pnl("live") < 0 and s.bet_size(T0 + 1000)[0] == before == 1.0
+
+
+def test_one_bet_a_match_the_rule_first_then_the_one_share_order(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=0.5, half_stop=True, explore=True)
+    m = {"lg": "itfwo", "slug": SLUG, "srv_a": True, "state_at": iso(T0)}
+    s.S["anchor"][SLUG] = {"d": 0.0, "done": 0, "t": T0, "mid": 0.5, "score": "0-0"}
+
+    def see(score, t):
+        f = fair(0.0, parse_score(score), True)
+        v.q[SLUG] = {"bid": round(f - 0.02, 2), "ask": round(f, 2)}   # no 3c edge anywhere
+        s._one({**m, "score": score, "state_at": iso(t)}, t)
+    see("3-2:0-0", T0)
+    assert v.bought == []                                         # the first set belongs to the rule
+    see("6-4, 1-0:0-0", T0 + 15)
+    assert len(v.bought) == 1 and store.orders("live")[0]["purpose"] == "explore"
+    v.q[SLUG] = {"bid": 0.30, "ask": 0.32}                        # now a large edge, but the match has had its bet
+    for i in range(2, 6):
+        s._one({**m, "score": "6-4, 1-0:0-0", "state_at": iso(T0 + 15 * i)}, T0 + 15 * i)
+    assert len(v.bought) == 1 or v.bought[1][1] != v.bought[0][1]    # nothing but a sale could follow
+    assert len([o for o in store.orders("live") if o["purpose"] != "exit"]) == 1
+
+
+def test_the_stop_sells_the_one_share_order_too(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=0.5, half_stop=True, explore=True)
+    store.open_position("live", SLUG, "long", 1.0, 0.60, 0.61, T0, raw={"explore": True})
+    v.q[SLUG] = {"bid": 0.29, "ask": 0.31}
+    s._one({"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}, T0 + 15)
+    assert v.bought == [(SLUG, "short", pytest.approx(0.71), 1.0)]
+    assert store.positions("live")[0]["how"] == "exit_half"

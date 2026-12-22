@@ -3,11 +3,12 @@
 #   bash /opt/sportsbot/deploy/golive_sleeve.sh crypto15          go live (preflight, typed LIVE, pinned commit)
 #   bash /opt/sportsbot/deploy/golive_sleeve.sh crypto15 paper    run it in paper (no orders): the rehearsal
 #   bash /opt/sportsbot/deploy/golive_sleeve.sh crypto15 stop     stop it (resting orders are cancelled)
-# Sleeves: crypto15 (Kalshi 15-minute crypto streak maker), tennis (Polymarket US in-play micro book).
+# Sleeves: crypto15 (Kalshi 15-minute crypto streak maker), tennis (Polymarket US in-play micro book),
+# tabletennis (Polymarket US, $0.50 a bet on its own $10).
 # Halt everything at once: touch /opt/sportsbot/data/KILL_SWITCH   (rm it to resume)
 set -e
 B=${SLEEVE_DIR:-/opt/sportsbot}; N=$1; ACT=${2:-live}
-case "$N" in crypto15|tennis) ;; *) echo "usage: golive_sleeve.sh crypto15|tennis [paper|stop]"; exit 1;; esac
+case "$N" in crypto15|tennis|tabletennis) ;; *) echo "usage: golive_sleeve.sh crypto15|tennis|tabletennis [paper|stop]"; exit 1;; esac
 U=sportsbot-sleeve-$N; D=/etc/systemd/system/$U.service.d; C=config/sleeve_$N.local.yaml
 if [ ! -f /etc/systemd/system/$U.service ]; then cp $B/deploy/$U.service /etc/systemd/system/; systemctl daemon-reload; fi
 if [ "$ACT" = "stop" ]; then
