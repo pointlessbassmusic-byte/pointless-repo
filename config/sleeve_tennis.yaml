@@ -4,7 +4,11 @@
 mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
 venue: polymarket_us
 db: data/sleeve_tennis.sqlite        # its own book; never the sim or maker-test file
-stake_usd: 0.50            # dollars a bet as registered ($0.25-$0.50 agreed); never raised
-stop_usd: 20.0             # the sleeve's whole budget: realised loss that halts it for good
+stake_usd: 1.00            # base dollars a bet: the maker test's base (registration 2, 2026-12-22; was 0.50)
+stop_usd: 50.0             # the sleeve's whole budget: realised loss that halts it for good (was 20)
+ladder:                    # bot/ladder.py, the maker test's rules on THIS book's own graded fills
+  enabled: true            # (5-minute mid minus price and fee): base until 200, then $2/3/5/6/7/8 at
+  max_stake: 8.0           # 200/300/400/500/650/800 while the lower bound > 0 and realised PnL >= 0;
+                           # a step down when the bound or the last 200 turn <= 0; off when the mean does
 tick_s: 15                 # the registered sampling interval
 log_all_ticks: false       # true stores every match tick (large); default keeps ticks around signals and positions
