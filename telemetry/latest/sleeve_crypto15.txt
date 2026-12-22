@@ -1,4 +1,10 @@
   mode: live
+  markets: None
+  on_kalshi_not_traded: not read yet
+  last_hour: {'windows_judged': 12, 'orders': 4, 'missed': 0}
+  reads_refused_last_hour: 0
+  by_arm: {'t967': {'orders': 4, 'filled_orders': 4, 'realised_pnl': 1.6751}}
+  wider_arms_stopped: None
   windows_decided: {'no_streak': 17, 'order': 4}
   orders: 4
   rejected: 0
@@ -23,14 +29,14 @@
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
 2026-12-22T07:45:10Z filled    entry  KXSOL15M-26DEC220300-00 no px 0.54 size 1.85 filled 1.85 fill_px 0.54 fee 0.0
-    {"streak": 3, "direction": "yes", "response": {"response": {}}}
+    {"series": "KXSOL15M", "window_open": 1797925500, "streak": 3, "direction": "yes", "queue_ahead": 389.48, "placed_ms": 370, "response": {"response": {}}}
 2026-12-22T08:00:06Z filled    entry  KXBTC15M-26DEC220315-15 no px 0.5 size 2.0 filled 2.0 fill_px 0.5 fee 0.0
-    {"streak": 3, "direction": "yes", "response": {"response": {}}}
+    {"series": "KXBTC15M", "window_open": 1797926400, "streak": 3, "direction": "yes", "queue_ahead": 699.47, "placed_ms": 74, "response": {"response": {}}}
 2026-12-22T08:00:07Z filled    entry  KXSOL15M-26DEC220315-15 no px 0.57 size 1.75 filled 1.75 fill_px 0.57 fee 0.0
-    {"streak": 4, "direction": "yes", "response": {"response": {}}}
+    {"series": "KXSOL15M", "window_open": 1797926400, "streak": 4, "direction": "yes", "queue_ahead": 399.0, "placed_ms": 108, "response": {"response": {}}}
 2026-12-22T08:00:08Z filled    entry  KXETH15M-26DEC220315-15 no px 0.52 size 1.92 filled 1.92 fill_px 0.52 fee 0.0
-    {"streak": 3, "direction": "yes", "response": {"response": {}}}
+    {"series": "KXETH15M", "window_open": 1797926400, "streak": 3, "direction": "yes", "queue_ahead": 157.66, "placed_ms": 116, "response": {"response": {}}}
 -- open live positions
 -- newest log rows
-2026-12-22T06:47:06Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 1.0}
+2026-12-22T06:47:06Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 1.0, "series": ["KXETH15M", "KXSOL15M"]}
 2026-12-22T07:48:37Z error KXSOL15M-26DEC220300-00 {"err": "HTTPStatusError('rate limited')"}
