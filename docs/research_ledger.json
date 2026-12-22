@@ -175,6 +175,27 @@
       "verdict": "FAIL",
       "result": "38 events (2026-04-06..12-21), 492 trades. Pooled Brier model 0.221 vs book 0.122 (+0.099 +- 0.035); taker -2.59c +- 2.62c per contract (t -0.99), halves -0.15c / -4.96c; regression beta -0.01 +- 0.07. KXGAS vs EIA's last print: Brier 0.330 vs 0.107, 62 trades -9.6c (t -2.38). The EIA-vs-AAA arm (the brief's) is INCONCLUSIVE: untestable.",
       "doc": "docs/GAS_WEEKLY_RESULT_2026-12-21.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "NBA touch-maker edge on Kalshi's public tape: rest one tick under each pre-tip taker print in the live arm's 8 h..10 min window, front-of-queue vs strict fills, CLV vs the last pre-tip print net of the Kalshi maker fee (pre-registered, docs/NBA_TOUCH_PREREG_2026-12-22.md; sportsbot kalshi-touch --series KXNBAGAME)",
+      "verdict": "PASS",
+      "result": "299 regular-season games (2026-10-20..12-21), ESPN-anchored tips. Front of queue 120 s: fill 57.6%, net +0.54c [+0.29, +0.79]; halves +0.55c / +0.49c. Strict to tip -0.38c [-0.71, +0.00] (bar >= -0.5c). Close moved to T-10 min: +0.50c. An UPPER BOUND only: it sizes nothing. Amendment 1's queue-counted per-sport check (box, queue_forward.sqlite) is pending and can only remove NBA.",
+      "doc": "docs/NBA_TOUCH_RESULT_2026-12-22.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "Kalshi intra-event no-arbitrage violations (buy every outcome / sell every outcome / monotone ladders) persisting across passes, riskless net >= $0.50 after fees on >= 10 events in >= 3 series (pre-registered, docs/INTRA_EVENT_ARB_PREREG_2026-12-21.md; kalshi-engine/src/intra_event_arb_scan.py)",
+      "verdict": "FAIL",
+      "result": "6 complete passes over ~15,000 multi-market events (2026-12-22 00:06-02:38Z), 4,262 order books. The automatic count found 18 persistent events, but every one was non-exhaustive by its rules text (not riskless), so 0 count. Random base-rate sample: 0 book-confirmed violations of any type.",
+      "doc": "docs/INTRA_EVENT_ARB_RESULT_2026-12-21.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "Post-final settlement lag: is the decided winner offered below $1 after the game ends, on Kalshi and Polymarket US (NBA/NHL/NFL, ESPN final as t0, asks at +0/30 s/2 min/10 min) (pre-registered, docs/SETTLEMENT_LAG_PREREG_2026-12-21.md; kalshi-engine/src/settlement_lag_recorder.py)",
+      "verdict": "FAIL",
+      "result": "15 decided games (10 NBA, 4 NHL, 1 NFL), both venues: 0 of 15 qualified on either. No winner ask was present at any moment from ESPN final onward; only 0.99 bids (0.9975 on Polymarket US NFL). All 1,472 Kalshi post-final prints were takers SELLING the winner at 0.99. Trading halts a median 41-45 s after ESPN final. All 30 settlements matched ESPN.",
+      "doc": "docs/SETTLEMENT_LAG_RESULT_2026-12-21.md"
     }
   ]
 }

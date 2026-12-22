@@ -2729,3 +2729,28 @@ tape, which starts with the operator's keys), new code and a new `golive.sh`
 approval. It is not adopted before the first live orders. The live $1 test
 stays the unfiltered touch arm as written in `docs/MAKER_TEST.md`. Rule
 variants tried this session: 18 (this one).
+
+### Result 15, addendum 5 (2026-12-22): NBA in the regular season — the same touch edge, as an upper bound
+
+_Pre-registered in `docs/NBA_TOUCH_PREREG_2026-12-22.md`. Full result:
+`docs/NBA_TOUCH_RESULT_2026-12-22.md`. Command: `sportsbot kalshi-touch
+--series KXNBAGAME`._
+
+The 2026-10-13 addendum could not measure NBA (11 pre-season markets) and
+asked for a regular-season run with 60 days of games. Result 24's
+construction on Kalshi's tape covers 299 games from 2026-10-20 to 12-21.
+Tips are ESPN's scheduled times. Rests are placed in the live arm's
+window, 8 h to 10 min before the tip. All figures are net of Kalshi's
+0.25c maker fee:
+
+* **Front of queue, 120 s:** +0.54c [+0.29, +0.79] per fill, 57.6% filled.
+  The earlier and later halves agree (+0.55c, +0.49c).
+* **Strict, to the tip:** −0.38c [−0.71, +0.00].
+* **Close moved to 10 minutes before the tip:** +0.50c.
+
+The verdict is a **PASS on the tape bar**, with the same bracket as MLB,
+NHL and NFL. The tape cannot see the queue in front of a new order. Result
+29 counted it on the box's recorded Kalshi books and found −0.60c per fill
+pooled over all sports. The prereg's Amendment 1 splits that by sport and
+can only remove NBA. Until that per-sport number is in, nothing on NBA
+trades.
