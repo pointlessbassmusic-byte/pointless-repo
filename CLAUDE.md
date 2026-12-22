@@ -438,9 +438,11 @@ the outcome and fabricates longshot edge.
   `single_venue`, needs a 1.5-day lead (Polymarket's endDate can trail the
   announcement by a day) and is scored apart. A failed Kalshi read skips the
   bank; it must never downgrade it to single-venue. Same rule: records only.
-  They run daily from `.github/workflows/recorders.yml` (never from a chat
-  session: one slept 2026-11-13 .. 12-10 and the December FOMC went
-  unrecorded). The live record is the two CSVs on the `records` branch;
+  They run twice daily from `.github/workflows/recorders.yml` (never from a
+  chat session: one slept 2026-11-13 .. 12-10 and the December FOMC went
+  unrecorded). GitHub starts a scheduled run hours after its cron minute
+  (12:51Z asked, 17:21Z .. 21:26Z got), so a row's `detected_at` is the
+  hour the run really started, never the schedule's. The live record is the two CSVs on the `records` branch;
   main's copies under `arb-scanner/docs/` are the seed.
   One writer only: a second recorder with its own table gives a meeting a
   second "first" price. The forward record's bar is pre-registered in
