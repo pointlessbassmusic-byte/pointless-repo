@@ -1,25 +1,25 @@
   mode: live
   markets: None
   on_kalshi_not_traded: not read yet
-  last_hour: {'windows_judged': 12, 'orders': 3, 'missed': 0}
+  last_hour: {'windows_judged': 12, 'orders': 6, 'missed': 0}
   reads_refused_last_hour: 0
-  by_arm: {'t967': {'orders': 7, 'filled_orders': 7, 'realised_pnl': 1.6751}}
+  by_arm: {'t967': {'orders': 10, 'filled_orders': 10, 'realised_pnl': -1.3185}}
   wider_arms_stopped: None
-  windows_decided: {'no_streak': 20, 'order': 7}
-  orders: 7
+  windows_decided: {'no_streak': 20, 'order': 10}
+  orders: 10
   rejected: 0
   resting: 0
-  fills: 7
-  contracts: 13.66
-  settled: 4
+  fills: 10
+  contracts: 21.01
+  settled: 7
   wins: 3
-  realised_pnl: 1.6751
-  open_cost: 2.9936
-  markout60_per_contract: {'n': 7, 'weight': 13.66, 'clusters': 3, 'mean': 
-0.023594436310395313, 'se': 0.10554339677441928, 't': 0.2235519893378487}
-  markout60_per_fill: {'n': 7, 'weight': 7.0, 'clusters': 3, 'mean': 
-0.027857142857142858, 'se': 0.1059873551430975, 't': 0.26283458832925766}
-  registered_read: 7/150 filled orders of arm t967 (BTC/ETH/SOL)
+  realised_pnl: -1.3185
+  open_cost: 2.9974
+  markout60_per_contract: {'n': 10, 'weight': 21.01, 'clusters': 4, 'mean': 
+0.01127796287482152, 'se': 0.0649579344175793, 't': 0.17361948122182608}
+  markout60_per_fill: {'n': 10, 'weight': 10.0, 'clusters': 4, 'mean': 
+0.016000000000000007, 'se': 0.07041855816000023, 't': 0.22721283164653702}
+  registered_read: 10/150 filled orders of arm t967 (BTC/ETH/SOL)
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
@@ -42,10 +42,18 @@
     {"series": "KXBTC15M", "window_open": 1797930000, "streak": 3, "direction": "yes", "queue_ahead": 1445.25, "placed_ms": 79, "response": {"response": {}}}
 2026-12-22T09:00:15Z filled    entry  KXETH15M-26DEC220415-15 no px 0.46 size 2.17 filled 2.17 fill_px 0.46 fee 0.0
     {"series": "KXETH15M", "window_open": 1797930000, "streak": 3, "direction": "yes", "queue_ahead": 605.99, "placed_ms": 137, "response": {"response": {}}}
+2026-12-22T09:15:12Z filled    entry  KXETH15M-26DEC220430-30 no px 0.42 size 2.38 filled 2.38 fill_px 0.42 fee 0.0
+    {"series": "KXETH15M", "window_open": 1797930900, "streak": 4, "direction": "yes", "queue_ahead": 0.99, "placed_ms": 80, "response": {"response": {}}}
+2026-12-22T09:15:14Z filled    entry  KXBTC15M-26DEC220430-30 no px 0.44 size 2.27 filled 2.27 fill_px 0.44 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1797930900, "streak": 4, "direction": "yes", "queue_ahead": 8412.0, "placed_ms": 79, "response": {"response": {}}}
+2026-12-22T09:15:15Z filled    entry  KXSOL15M-26DEC220430-30 no px 0.37 size 2.7 filled 2.7 fill_px 0.37 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1797930900, "streak": 4, "direction": "yes", "queue_ahead": 1198.67, "placed_ms": 111, "response": {"response": {}}}
 -- open live positions
-2026-12-22T09:00:07Z KXSOL15M-26DEC220415-15 no size 1.85 px 0.54 cost 0.999
-2026-12-22T09:00:20Z KXBTC15M-26DEC220415-15 no size 2.12 px 0.47 cost 0.9964
-2026-12-22T09:00:36Z KXETH15M-26DEC220415-15 no size 2.17 px 0.46 cost 0.9982
+2026-12-22T09:15:13Z KXETH15M-26DEC220430-30 no size 2.38 px 0.42 cost 0.9996
+2026-12-22T09:15:16Z KXBTC15M-26DEC220430-30 no size 2.27 px 0.44 cost 0.9988
+2026-12-22T09:15:24Z KXSOL15M-26DEC220430-30 no size 2.7 px 0.37 cost 0.999
 -- newest log rows
 2026-12-22T06:47:06Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 1.0, "series": ["KXETH15M", "KXSOL15M"]}
+2026-12-22T09:14:08Z mismatch  {"detail": "KXBTC15M-26DEC220415-15: venue -5.28 book -2.12; KXSOL15M-26DEC220415-15: venue -6.12 book -1.85"}
+2026-12-22T09:15:08Z mismatch_cleared  {}
 2026-12-22T07:48:37Z error KXSOL15M-26DEC220300-00 {"err": "HTTPStatusError('rate limited')"}

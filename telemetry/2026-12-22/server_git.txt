@@ -1,3 +1,3 @@
-server HEAD:  1dc775c08a08875cf9da379df0e045f4effae04c 2026-12-22T08:55:23+00:00 Sleeves: UTR in, lost order answers resolved, exits capped at the venue's holding (#176)
-origin/main:  1dc775c08a08875cf9da379df0e045f4effae04c
+server HEAD:  ea0fe71de0d648270f0d54a5e9a4576aa6b8298e 2026-12-22T09:20:32+00:00 Tennis: $1-$8 ladder back on, exit rules kept (#178)
+origin/main:  ea0fe71de0d648270f0d54a5e9a4576aa6b8298e
 local changes (block the ff-only pull if a merged commit touches them):
