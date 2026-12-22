@@ -27,6 +27,9 @@ def build(name: str, config_path: Optional[str] = None, venue=None):
     if name == "crypto15":
         from sportsbot.sleeves.crypto15 import Crypto15Sleeve, KalshiCryptoVenue
         return Crypto15Sleeve(cfg, store, venue or KalshiCryptoVenue())
+    if name == "perps":
+        from sportsbot.sleeves.perps import PerpsSleeve, PerpsVenue
+        return PerpsSleeve(cfg, store, venue or PerpsVenue())
     if name == "tabletennis":
         from sportsbot.sleeves.tabletennis import PMUSTableTennisVenue, TableTennisSleeve
         return TableTennisSleeve(cfg, store, venue or PMUSTableTennisVenue())
@@ -42,6 +45,8 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     mode = mode or ("live" if store.orders("live") or guard.mode == "live" or _started_live(store) else "paper")
     if name == "crypto15":
         from sportsbot.sleeves.crypto15 import report as rep
+    elif name == "perps":
+        from sportsbot.sleeves.perps import report as rep
     elif name == "tabletennis":
         from sportsbot.sleeves.tabletennis import report as rep
     else:
@@ -108,7 +113,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
     for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
-                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low",
+                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low", "signal",
                  "jump",
                  "wide_stopped"):
         for r in store.logs(kind)[-5:]:

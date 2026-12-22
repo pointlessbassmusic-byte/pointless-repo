@@ -77,7 +77,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   replays it against the paper book). Same three live gates as the main
   loop, set only by `deploy/golive_sleeve.sh`; `data/KILL_SWITCH` halts
   them too. `tabletennis` (Polymarket US, SDT-018, $0.50 flat on its own $10; entries only on
-  LIVE prices; contrarian versions recorded on paper under `shadow:*` modes, never an order). Never change a sleeve's rule or size in code: that is a new
+  LIVE prices; contrarian versions recorded on paper under `shadow:*` modes, never an order). `perps` (Kalshi perpetual futures) is PAPER
+  ONLY, no order path: 13 rules failed on Kalshi's own prices, `bounce_short` is the one candidate
+  (`docs/PERPS_2026-12-22.md`; its Thursday 08-12 UTC maintenance quotes fake an edge, drop them). Never change a sleeve's rule or size in code: that is a new
   registration. Since the operator's instructions of 2026-12-22: tennis runs
   `rule: sdt007` (the $50 paper book's entry test: one re-check after 3 s plus touch depth, no cooldown;
   `sdt017` kept for the parity test) and reads live prices from the venue's markets websocket once

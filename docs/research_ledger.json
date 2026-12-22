@@ -175,6 +175,20 @@
       "verdict": "FAIL",
       "result": "38 events (2026-04-06..12-21), 492 trades. Pooled Brier model 0.221 vs book 0.122 (+0.099 +- 0.035); taker -2.59c +- 2.62c per contract (t -0.99), halves -0.15c / -4.96c; regression beta -0.01 +- 0.07. KXGAS vs EIA's last print: Brier 0.330 vs 0.107, 62 trades -9.6c (t -2.38). The EIA-vs-AAA arm (the brief's) is INCONCLUSIVE: untestable.",
       "doc": "docs/GAS_WEEKLY_RESULT_2026-12-21.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "Kalshi perps, 10 taker rules (funding carry cross-section and time-series, 1d and 7d trend, 7d momentum, 1d reversal, 3-hour streak fade, 72h breakout, BTC lead-lag, 3-sd hourly fade), written down before computing (docs/PERPS_2026-12-22.md; research/perps_2026-12-22/bt.py, rob.py, cbt.py)",
+      "verdict": "FAIL",
+      "result": "19 crypto + 5 other perps, Kalshi hourly bid/ask 2026-06-03..12-22, net of spread, 12 bp a side and funding. None reaches t 2.8 (Bonferroni). Best: 7d trend +6.0 bp/day t 0.7; funding time-series +0.4 bp/day t 0.1. The 3-sd fade read +19 bp/day t 2.45 but was nonsense quotes in Thursday maintenance (DOGE 6.59 on a 4.56 market): -20 bp a trade without them, and -50 bp a trade (t -5.8) on Coinbase 2024-01..2026-05.",
+      "doc": "docs/PERPS_2026-12-22.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "Kalshi perps, 3 maker rules (touch maker, hourly wick bids at 1.5/3/5%, 15-min streak maker), strict through-fills, written down before computing (docs/PERPS_2026-12-22.md; research/perps_2026-12-22/mt.py)",
+      "verdict": "FAIL",
+      "result": "41 most traded perps, 21 days of minute candles, 614k fills. Touch maker: -3.0 bp at +5 min BEFORE fees (t -29), negative on all 41 markets. Wick bids -38 / -10 / -31 bp net. Streak maker -4.3 bp gross (t -3.6).",
+      "doc": "docs/PERPS_2026-12-22.md"
     }
   ]
 }

@@ -8,7 +8,7 @@
 # Halt everything at once: touch /opt/sportsbot/data/KILL_SWITCH   (rm it to resume)
 set -e
 B=${SLEEVE_DIR:-/opt/sportsbot}; N=$1; ACT=${2:-live}
-case "$N" in crypto15|tennis|tabletennis) ;; *) echo "usage: golive_sleeve.sh crypto15|tennis|tabletennis [paper|stop]"; exit 1;; esac
+case "$N" in crypto15|tennis|tabletennis|perps) ;; *) echo "usage: golive_sleeve.sh crypto15|tennis|tabletennis|perps [paper|stop]"; exit 1;; esac
 U=sportsbot-sleeve-$N; D=/etc/systemd/system/$U.service.d; C=config/sleeve_$N.local.yaml
 if [ ! -f /etc/systemd/system/$U.service ]; then cp $B/deploy/$U.service /etc/systemd/system/; systemctl daemon-reload; fi
 if [ "$ACT" = "stop" ]; then
@@ -17,10 +17,11 @@ if [ "$ACT" = "stop" ]; then
 fi
 cd $B
 if [ "$ACT" = "paper" ]; then
-  rm -f $D/live.conf; systemctl daemon-reload; systemctl restart $U; sleep 5
+  rm -f $D/live.conf; systemctl daemon-reload; systemctl enable -q $U; systemctl restart $U; sleep 5
   journalctl -u $U --no-pager --since "-20s" | grep -E "sleeve starting" | tail -1
   echo "Paper run started (no orders). See it: sudo -u sportsbot .venv/bin/sportsbot sleeve-status $N --mode paper"; exit 0
 fi
+[ "$N" = "perps" ] && { echo "perps is PAPER ONLY: it has no order path yet. Start it with: bash $B/deploy/golive_sleeve.sh perps paper"; exit 1; }
 [ "$ACT" = "live" ] || { echo "unknown action '$ACT' (paper | stop, or nothing to go live)"; exit 1; }
 # The operator's copy: git-ignored, so the daily pull never stalls on it. Its mode: live is one gate of
 # three; without SPORTSBOT_LIVE=1 and the commit pin (the drop-in below) the sleeve still trades paper.

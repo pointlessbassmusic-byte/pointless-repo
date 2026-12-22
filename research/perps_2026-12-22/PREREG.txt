@@ -1,0 +1,22 @@
+Written before any result was computed, 2026-12-22 10:45Z. Kalshi's own hourly bid/ask candles and funding.
+Costs: enter/exit at ask/bid of the hour close, plus taker fee 12 bp a side (unconfirmed; docs example), funding paid/received.
+Signal on data through hour t close; trade at the NEXT hour's close (one hour late, conservative). Equal weight. One result per rule = daily P&L.
+Funding sign assumption: positive rate = longs pay shorts (standard; docs silent).
+Universe CR = 19 crypto perps; MX = BTC ETH SOL XRP GOLD SILVER USTECH100 US500 WTI.
+R1 carry_xs   CR: every funding time, short 3 highest / long 3 lowest trailing-3-funding mean, hold 24 h.
+R2 carry_ts   CR: short when trailing-3 mean funding > +2 bp per 8 h, long when < -2 bp, else flat; daily.
+R3 tsmom_1d   MX: sign of last 24 h return, hold 24 h.
+R4 tsmom_7d   MX: sign of last 168 h return, hold 24 h.
+R5 xs_mom_7d  CR: long 3 best / short 3 worst 168 h, hold 24 h.
+R6 xs_rev_1d  CR: long 3 worst / short 3 best 24 h, hold 24 h.
+R7 streak_rev CR: 3 same-direction hours -> fade for 1 h. (the Kalshi 15-min rule's idea)
+R8 breakout   MX: close above/below prior 72 h high/low -> follow for 24 h.
+R9 btc_lead   CR ex BTC: BTC hour move > 1.5 sd, alt moved less than half beta -> follow BTC on alt for 1 h.
+R10 big_fade  CR: hour move > 3 sd (168 h) -> fade for 4 h.
+Plus T-556 bounce-short (DOGE, SHIB daily), already tested elsewhere (+2.55% a trade, 109 trades): carried, not re-tested.
+Read: mean daily net > 0, t >= 2 (Newey-West not needed: non-overlapping days), positive in both halves. 10 rules -> Bonferroni t >= 2.8 to call it an edge; t in 1..2.8 with both halves positive = worth paper only.
+
+Second batch, written before computing (10:58Z). Maker rules, fee 5 bp maker / 12 bp taker. Fills are STRICT: only if a trade printed THROUGH our price. Maintenance (Thu 08:00-12:00Z) and minutes with spread > 5x the median excluded.
+M1 touch maker: each minute rest at the last bid and ask; mark at mid +1, +5, +15 min after the fill minute; edge = markout - 5 bp fee in; round trip needs another fee (5 bp maker or 12 bp taker + half spread).
+M2 wick bid: each hour rest at mid*(1-d) and mid*(1+d), d = 1.5, 3, 5 %; exit at the NEXT hour's close crossing the spread + taker fee.
+M3 streak maker (the Kalshi 15-min rule on perps): 3 same-direction 15-min bars -> rest at the touch on the reversal side for 2 min; exit 15 min later crossing.

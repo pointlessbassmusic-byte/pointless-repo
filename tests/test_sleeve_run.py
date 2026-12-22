@@ -37,7 +37,7 @@ def test_tracked_configs_are_paper_with_their_own_books_and_registered_limits():
 
 def test_build_is_paper_without_the_three_gates(tmp_path, monkeypatch):
     monkeypatch.delenv("SPORTSBOT_LIVE", raising=False)
-    for name in SLEEVES:
+    for name in [n for n in SLEEVES if n != "perps"]:             # perps refuses mode: live outright (its own test)
         s = build(name, _local(tmp_path, name, mode="live"), venue=object())
         assert s.mode == "paper" and not s.guard.armed
 

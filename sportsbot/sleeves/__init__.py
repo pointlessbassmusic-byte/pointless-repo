@@ -9,8 +9,9 @@ They share nothing with the main runner's book, budgets or executor.
 - `tennis`: Polymarket US in-play tennis micro book (sportsdaytrader SDT-017).
 - `tabletennis`: Polymarket US in-play table tennis (sportsdaytrader SDT-018),
   with contrarian versions recorded on paper beside it.
+- `perps`: Kalshi perpetual futures, PAPER ONLY (no order path).
 
 See docs/SLEEVES_2026-12-22.md.
 """
 
-SLEEVES = ("crypto15", "tennis", "tabletennis")
+SLEEVES = ("crypto15", "tennis", "tabletennis", "perps")

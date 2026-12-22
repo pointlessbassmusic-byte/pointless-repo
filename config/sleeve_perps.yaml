@@ -1,0 +1,8 @@
+# Kalshi perpetual futures, PAPER ONLY (docs/PERPS_2026-12-22.md). There is no order path.
+mode: paper                # the sleeve refuses to start with anything else
+venue: kalshi_perps
+db: data/sleeve_perps.sqlite         # its own book
+stake_usd: 25.0            # shown by the shared tools; the same number as notional_usd
+notional_usd: 25.0         # dollars of exposure a paper position, no leverage
+stop_usd: 10.0             # what a live version would be allowed to lose; unused on paper
+tick_s: 60                 # stops and targets are looked at once a minute
