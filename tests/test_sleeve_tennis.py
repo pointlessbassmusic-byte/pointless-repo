@@ -937,3 +937,32 @@ def test_half_price_works_for_the_short_side_and_never_raises_the_bet(tmp_path):
     before = s.bet_size(T0)[0]
     s._exit({**row(T0, 0.70, 0.71, 0.5), "why": "exit_half"}, 0.29, T0)
     assert store.realised_pnl("live") < 0 and s.bet_size(T0 + 1000)[0] == before == 1.0
+
+
+def test_one_bet_a_match_the_rule_first_then_the_one_share_order(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=0.5, half_stop=True, explore=True)
+    m = {"lg": "itfwo", "slug": SLUG, "srv_a": True, "state_at": iso(T0)}
+    s.S["anchor"][SLUG] = {"d": 0.0, "done": 0, "t": T0, "mid": 0.5, "score": "0-0"}
+
+    def see(score, t):
+        f = fair(0.0, parse_score(score), True)
+        v.q[SLUG] = {"bid": round(f - 0.02, 2), "ask": round(f, 2)}   # no 3c edge anywhere
+        s._one({**m, "score": score, "state_at": iso(t)}, t)
+    see("3-2:0-0", T0)
+    assert v.bought == []                                         # the first set belongs to the rule
+    see("6-4, 1-0:0-0", T0 + 15)
+    assert len(v.bought) == 1 and store.orders("live")[0]["purpose"] == "explore"
+    v.q[SLUG] = {"bid": 0.30, "ask": 0.32}                        # now a large edge, but the match has had its bet
+    for i in range(2, 6):
+        s._one({**m, "score": "6-4, 1-0:0-0", "state_at": iso(T0 + 15 * i)}, T0 + 15 * i)
+    assert len(v.bought) == 1 or v.bought[1][1] != v.bought[0][1]    # nothing but a sale could follow
+    assert len([o for o in store.orders("live") if o["purpose"] != "exit"]) == 1
+
+
+def test_the_stop_sells_the_one_share_order_too(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=0.5, half_stop=True, explore=True)
+    store.open_position("live", SLUG, "long", 1.0, 0.60, 0.61, T0, raw={"explore": True})
+    v.q[SLUG] = {"bid": 0.29, "ask": 0.31}
+    s._one({"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}, T0 + 15)
+    assert v.bought == [(SLUG, "short", pytest.approx(0.71), 1.0)]
+    assert store.positions("live")[0]["how"] == "exit_half"

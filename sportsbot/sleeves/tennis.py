@@ -58,8 +58,11 @@ already traded, and no entry is made at one set all. `by_league` in the
 status keeps them apart.
 
 The half-price stop (`half_stop`, SDT-023 S1, the operator 2026-12-22): sell
-when our side's live price is half the price paid or less, and enter a match
-once, ever. On 32 recorded matches it cut the worst loss by a third and was
+when our side's live price is half the price paid or less, and bet on a match
+once, ever ("one bet per match"): the rule has the first set to itself, and a
+match it has not bet on gets the one-share order from the second set. The
+stop sells either. $0.50 a bet and no ladder with it (the operator, the same
+day: "keep the $0.50 bets and the existing loss limit"). On 32 recorded matches it cut the worst loss by a third and was
 break-even, not profitable; it was the best of 12 exits tried on that data.
 Money it recovers goes back to the book: no bet grows after a loss.
 
@@ -468,20 +471,28 @@ class TennisSleeve:
             self._exit(row, act[1], now)
         M = self.S["m"].get(slug, {})
         if self.explore and not M.get("explored") and st and f is not None and ok_book and (games_since or 0) >= 1 \
-                and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter") and not self._pending(slug) and not self._pos(slug):
+                and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter") and not self._pending(slug) and not self._pos(slug) \
+                and (not self.half_stop or (st["sets_a"] + st["sets_b"] >= 1 and not self._entered(slug))):
             side = "long" if f >= (bid + ask) / 2 else "short"
             M["explored"] = t                              # one try a match, filled or not
             self._enter(row, st, side, ask if side == "long" else 1 - bid, now=now, explore=True)
 
+    def _bet(self, slug: str) -> Optional[dict]:
+        """The position to sell in this match: the rule's, else (with the
+        half-price stop on) the one-share order's. Never a crumb."""
+        return self._pos(slug) or (next((p for p in self._held(slug) if float(p["size"]) >= DUST), None)
+                                   if self.half_stop else None)
+
     def _entered(self, slug: str) -> bool:
-        return any(o["market"] == slug and o["purpose"] == "entry" and float(o["filled"] or 0) >= DUST
+        """Has this match had its one bet (the rule's or the one-share order)?"""
+        return any(o["market"] == slug and o["purpose"] in ("entry", "explore") and float(o["filled"] or 0) >= DUST
                    for o in self.store.orders(self.mode, "filled"))
 
     def _at_half(self, r: dict) -> Optional[float]:
         """The price our side sells at now, when it is half the price paid or
         less (SDT-023 S1). Any two-sided book counts and the score is not
         asked. Live, only the live price: an old low would sell for nothing."""
-        pos, bid, ask = self._pos(r["slug"]), r["bid"], r["ask"]
+        pos, bid, ask = self._bet(r["slug"]), r["bid"], r["ask"]
         if pos is None or bid is None or ask is None or ask <= bid or (self.mode == "live" and r.get("src") != "live"):
             return None
         value = bid if pos["side"] == "long" else 1 - ask
@@ -696,7 +707,7 @@ class TennisSleeve:
         """Sell the position at `value` a share (the registered exit price) by
         buying the opposite side at 1 - value, immediate-or-cancel."""
         slug = r["slug"]
-        pos = self._pos(slug)
+        pos = self._bet(slug)
         other = "short" if pos["side"] == "long" else "long"
         buy_px = round(1.0 - value, 4)
         size = float(pos["size"])
@@ -815,7 +826,7 @@ class TennisSleeve:
                 continue
             self.store.put_order(**rec, status="filled", filled=got, fill_price=o["price"], fee=paid, raw=raw)
             if o["purpose"] == "exit":
-                pos = self._pos(slug)
+                pos = self._bet(slug)
                 if pos:
                     self._close(pos, got, 1.0 - float(o["price"]), paid, "exit", now)
                 continue
