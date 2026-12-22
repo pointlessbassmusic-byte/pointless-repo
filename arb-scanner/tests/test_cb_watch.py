@@ -208,3 +208,29 @@ def test_the_book_at_the_fire_is_recorded_once_and_scored_apart(tmp_path):
     ensure_schema(fresh)
     restore_csv(fresh, out, "cb_signals", EXPORT_FIELDS)
     assert fresh.execute("SELECT COUNT(*) FROM cb_signals WHERE book_spread IS NULL").fetchone()[0] == 1
+
+
+def test_report_shows_the_hour_each_fire_was_really_detected():
+    """GitHub starts a scheduled run hours after its cron minute (12:51Z asked,
+    17:21Z .. 21:26Z got, 2026-12-16 .. 21), so the report states the hour of
+    the run that recorded each fire and the shortest lead recorded. Both
+    venues of one fire count once."""
+    from src.cb_watch import ensure_schema
+    from src.fed_watch import timing_lines
+
+    conn = sqlite3.connect(":memory:")
+    ensure_schema(conn)
+    assert timing_lines(conn, "cb_signals") == []
+    for at, bank, platform, gate, lead in (
+            ("2026-12-10T12:52:45+00:00", "ecb", "kalshi", "two_venue", 6.96),
+            ("2026-12-10T12:52:45+00:00", "ecb", "polymarket", "two_venue", 6.96),
+            ("2026-12-17T21:26:07+00:00", "boj", "kalshi", "two_venue", 0.24),
+            ("2026-12-18T21:40:00+00:00", "boc", "polymarket", "single_venue", 1.6)):
+        conn.execute("INSERT INTO cb_signals (detected_at, bank, meeting, bucket, platform, market_id,"
+                     " gate, ask, lead_days, net_return, stake_usd) VALUES"
+                     " (?, ?, '2026-12', 'hold', ?, 'T', ?, 0.95, ?, 0.05, 25)",
+                     (at, bank, platform, gate, lead))
+    assert timing_lines(conn, "cb_signals", "gate = ?", ("two_venue",)) == [
+        "  detected at (UTC hour of the run, per fire): 12Z x1, 21Z x1; shortest lead 0.24 d"]
+    assert "21Z x1; shortest lead 1.60 d" in timing_lines(conn, "cb_signals", "gate = ?",
+                                                          ("single_venue",))[0]

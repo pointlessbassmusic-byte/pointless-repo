@@ -39,7 +39,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .fed_watch import (
-    BOOK_COLUMNS, FedSignal, FedWatcher, add_columns, book_split, restore_csv, state_lines,
+    BOOK_COLUMNS, FedSignal, FedWatcher, add_columns, book_split, restore_csv, state_lines, timing_lines,
 )
 from .feeds import BinaryMarket
 
@@ -355,7 +355,13 @@ def main() -> None:
         print(f"\nrecord ({gate}): fired {r['fired']}, settled {r['settled']}, paid {r['paid']}, "
               f"mean net return {r['mean_net_return']:+.2%}, breakeven surprise rate "
               f"{r['breakeven_surprise']:.2%}, surprise-rate upper bound {bound}")
-        print("\n".join(book_split(conn, "cb_signals", "gate = ?", (gate,))))
+        print("\n".join(book_split(conn, "cb_signals", "gate = ?", (gate,))
+                        + timing_lines(conn, "cb_signals", "gate = ?", (gate,))))
+        for row in conn.execute(
+                "SELECT detected_at, bank, meeting, bucket, platform, ask, other_mid, lead_days,"
+                " net_return, result FROM cb_signals WHERE gate = ?"
+                " ORDER BY meeting, bank, bucket, platform", (gate,)):
+            print("  " + " | ".join(str(x) for x in row))
 
 
 if __name__ == "__main__":

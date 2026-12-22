@@ -9,6 +9,9 @@
 # that would shrink a committed CSV is refused (exit 3) and the CSVs restored:
 # rows are only ever added or settled.
 set -uo pipefail
+# The hour this run really started: GitHub starts scheduled runs hours after
+# the cron minute, and a new row's detected_at is this run, not the schedule.
+echo "run started $(date -u +%FT%TZ)"
 TRIES=${RECORD_TRIES:-5}; PAUSE=${RECORD_PAUSE:-90}
 # one integer always: `grep -c` prints 0 AND exits 1 on a header-only file,
 # which with `|| echo 0` gave two lines and broke the shrink test below

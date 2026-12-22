@@ -90,6 +90,28 @@ def book_split(conn: sqlite3.Connection, table: str, where: str = "1=1",
                      f" lost {settled - paid}")
     return lines
 
+
+
+def timing_lines(conn: sqlite3.Connection, table: str, where: str = "1=1",
+                 args: tuple = ()) -> list[str]:
+    """When the fires were really detected. `detected_at` is the clock of the
+    run that first saw the bucket over the bar, not the schedule's hour:
+    GitHub started the 12:51Z runs of 2026-12-16 .. 21 between 17:21Z and
+    21:26Z. Hours are counted per fire (one meeting bucket, both venues),
+    with the shortest lead any fire was recorded at."""
+    rows = conn.execute(
+        f"SELECT detected_at, MIN(lead_days) FROM {table} WHERE ({where})"
+        f" GROUP BY detected_at ORDER BY detected_at", args).fetchall()
+    if not rows:
+        return []
+    hours: dict[str, int] = {}
+    for detected_at, _ in rows:
+        hours[detected_at[11:13]] = hours.get(detected_at[11:13], 0) + 1
+    spread = ", ".join(f"{h}Z x{n}" for h, n in sorted(hours.items()))
+    return [f"  detected at (UTC hour of the run, per fire): {spread};"
+            f" shortest lead {min(lead for _, lead in rows):.2f} d"]
+
+
 _MONTHS = {m: i + 1 for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])}
 _MONTH_NAMES = {m: i + 1 for i, m in enumerate(
@@ -460,7 +482,7 @@ def main() -> None:
           f"mean net return {rec.mean_net_return:+.2%}, breakeven surprise rate "
           f"{rec.breakeven_surprise:.2%}, surprise-rate upper bound "
           f"{'n/a' if rec.surprise_upper95 is None else f'{rec.surprise_upper95:.1%}'}")
-    print("\n".join(book_split(conn, "fed_signals")))
+    print("\n".join(book_split(conn, "fed_signals") + timing_lines(conn, "fed_signals")))
     for row in conn.execute(
             "SELECT detected_at, meeting, bucket, platform, ask, other_mid, lead_days,"
             " net_return, result FROM fed_signals ORDER BY meeting, bucket, platform"):
