@@ -644,3 +644,19 @@ def test_hourly_read_names_15_minute_series_the_test_does_not_trade(tmp_path):
     s._coverage(W + 500)
     assert len(store.logs("coverage")) == 1                       # hourly, and a row only when the list changes
     assert report(store, "live", 50.0)["on_kalshi_not_traded"] == ["KXNEW15M (New 15 min)"]
+
+
+def test_every_window_gets_an_order_and_one_with_no_run_of_three_gets_the_minimum(tmp_path):
+    v = FakeKalshi("yny")                                         # a run of one "yes"
+    s, store = make(tmp_path, v, explore_stake_usd=0.10)
+    s.step(W + 20)
+    assert len(v.placed) == 1 and v.placed[0]["side"] == "no" and v.placed[0]["size"] == 0.2    # $0.10 at 0.50
+    assert store.orders("live")[0]["raw"]["arm"] == "explore" and decisions(store) == ["order"]
+    v2 = FakeKalshi("nnn")                                        # the registered run keeps the registered size and arm
+    s2, store2 = make(tmp_path / "b", v2, explore_stake_usd=0.10)
+    s2.step(W + 20)
+    assert v2.placed[0]["size"] == 2.08 and store2.orders("live")[0]["raw"]["arm"] == "t967"
+    with pytest.raises(ValueError):
+        make(tmp_path / "c", FakeKalshi("nnn"), explore_stake_usd=1.0)
+    import yaml
+    assert yaml.safe_load(open("config/sleeve_crypto15.yaml"))["explore_stake_usd"] == 0.10

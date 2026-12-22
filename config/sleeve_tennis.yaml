@@ -4,11 +4,15 @@
 mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
 venue: polymarket_us
 db: data/sleeve_tennis.sqlite        # its own book; never the sim or maker-test file
-rule: sdt007               # registration 3 (operator, 2026-12-22): the $50 paper book's rules, SDT-007.
-                           # sdt017 = registration 2 ($1, two-tick confirmation, 120 s cooldown, ladder)
-stake_usd: 5.00            # dollars a position, flat (floor(5 / price) shares), as the $50 paper book
+rule: sdt007               # registration 3 (operator, 2026-12-22): the $50 paper book's entry test: a signal
+                           # is re-checked once after 3 s (same price or better, enough shares at the touch),
+                           # no cooldown. sdt017 = two-tick confirmation and a 120 s cooldown
+stake_usd: 1.00            # base dollars a bet; the ladder below moves it ("$1,2,3,4,5,6,7,8, not flat")
 stop_usd: 50.0             # the sleeve's whole budget: realised loss + open positions can never pass it
-ladder:
-  enabled: false           # sdt007 is flat $5; the ladder belongs to sdt017
+ladder:                    # bot/ladder.py, the maker test's rules on THIS book's own graded fills
+  enabled: true            # (5-minute mid minus price and fee): base until 200, then $2/3/5/6/7/8 at
+  max_stake: 8.0           # 200/300/400/500/650/800 while the lower bound > 0 and realised PnL >= 0
+explore: true              # operator, 2026-12-22: every match gets ONE one-share order on the side the model
+                           # leans to, whatever the edge; held to settlement, tagged, never counted with the rule
 tick_s: 15                 # the registered sampling interval
 log_all_ticks: false       # true stores every match tick (large); default keeps ticks around signals and positions

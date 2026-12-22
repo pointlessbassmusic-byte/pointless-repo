@@ -38,7 +38,9 @@ same" as the $50 paper book, SDT-007). The signal is the same; what differs
 from SDT-017 is exactly what differs between the two paper books
 (harness/live_paper.py):
 
-* $5 a position (floor(5 / price) shares), flat: no ladder.
+* Size stays the maker test's ladder ($1 a bet, $2..$8 as this book's own
+  graded fills earn it): the operator, 2026-12-22, "this should be the
+  $1,2,3,4,5,6,7,8, not flat".
 * A signal is tested once instead of having to repeat on the next 15 s
   tick: three seconds later the price must be the same or better, and the
   book must show at least the shares wanted at the touch. Otherwise it is
@@ -48,6 +50,14 @@ from SDT-017 is exactly what differs between the two paper books
   plus money in open positions can never pass it.
 `rule: sdt017` in the config runs registration 2 unchanged (the parity test
 does). UTR stays out: the paper book does not trade it.
+
+Every match (the operator, 2026-12-22: "do not skip any ... tennis matches
+... if little to no confidence always do minimum bet"): with `explore: true`
+each match gets ONE one-share order the first time it is priceable (score
+read, anchored, a two-sided book within 3c, mid in 0.08-0.92), on the side
+the model leans to, whatever the edge. It is tagged `explore`, held to
+settlement, never exited, never counted with the rule's own trades or by the
+ladder, and does not stop the rule from trading the same match.
 
 Prices: the venue's public `/bbo` is a copy cached for 30 s, so a live score
 was being set against an old price. With a key the sleeve reads the live
@@ -81,7 +91,6 @@ FEE = 0.11                  # venue feeCoefficient as registered, used in the si
 BASE = 0.60
 EDGE = 0.03
 STAKE = 1.00                # base dollars a bet under rule sdt017 (registration 2; was 0.50)
-STAKE_007 = 5.00            # dollars a position under rule sdt007 (registration 3: the $50 paper book's)
 RECHECK_S = 3.0             # sdt007: the price is read again this long after the signal
 STOP = 50.0                 # the book and its permanent stop (registration 2; was 20)
 LADDER_MAX = 8.0            # the maker test's ladder ceiling; a config may lower it, never raise it
@@ -291,14 +300,12 @@ class TennisSleeve:
         self.rule = str(cfg.get("rule", "sdt017"))
         if self.rule not in ("sdt017", "sdt007"):
             raise ValueError(f"rule {self.rule!r}: one of sdt017, sdt007")
-        top = STAKE_007 if self.rule == "sdt007" else STAKE
-        self.stake = float(cfg.get("stake_usd", top))
-        if not (0.25 <= self.stake <= top):
-            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-${top:.2f} bet for rule {self.rule}")
+        self.stake = float(cfg.get("stake_usd", STAKE))
+        if not (0.25 <= self.stake <= STAKE):
+            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-$1.00 base bet")
         self.sleep = time.sleep
+        self.explore = bool(cfg.get("explore", False))
         self.ladder = LadderConfig.from_cfg(cfg)
-        if self.ladder.enabled and self.rule == "sdt007":
-            raise ValueError("rule sdt007 is $5 flat: the ladder must be off")
         if self.ladder.enabled and (self.ladder.max_stake is None or self.ladder.max_stake > LADDER_MAX):
             raise ValueError(f"ladder.max_stake must be set and at most ${LADDER_MAX:.0f}, the maker test's ceiling")
         if float(cfg.get("stop_usd", STOP)) > STOP:
@@ -320,7 +327,12 @@ class TennisSleeve:
 
     # ------------------------------------------------------------------ book
     def _pos(self, slug: str) -> Optional[dict]:
-        return next((p for p in self.store.positions(self.mode, open_only=True) if p["market"] == slug), None)
+        return next((p for p in self.store.positions(self.mode, open_only=True)
+                     if p["market"] == slug and not p["raw"].get("explore")), None)
+
+    def _held(self, slug: str) -> list[dict]:
+        """Every open position in the market, the one-share `explore` one included."""
+        return [p for p in self.store.positions(self.mode, open_only=True) if p["market"] == slug]
 
     def _save(self) -> None:
         self.store.set_kv(f"state:{self.mode}", self.S)
@@ -338,7 +350,7 @@ class TennisSleeve:
             seen.add(slug)
             try:
                 if m["ended"] or m["closed"]:
-                    if self._pos(slug):
+                    if self._held(slug):
                         self._settle(slug, now)
                     continue
                 if not m["live"]:
@@ -398,6 +410,12 @@ class TennisSleeve:
             self._enter(row, st, *act[1:], now=now)
         elif act and act[0] == "exit":
             self._exit(row, act[1], now)
+        M = self.S["m"].get(slug, {})
+        if self.explore and not M.get("explored") and st and f is not None and ok_book \
+                and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter"):
+            side = "long" if f >= (bid + ask) / 2 else "short"
+            M["explored"] = t                              # one try a match, filled or not
+            self._enter(row, st, side, ask if side == "long" else 1 - bid, now=now, explore=True)
 
     def _decide(self, r: dict, st: Optional[dict]) -> Optional[tuple]:
         """micro_paper.on_tick, check for check. Returns ("exit", value),
@@ -468,18 +486,19 @@ class TennisSleeve:
         return out
 
     # ----------------------------------------------------------------- entry
-    def _enter(self, r: dict, st: dict, side: str, price: float, now: float) -> None:
+    def _enter(self, r: dict, st: dict, side: str, price: float, now: float, explore: bool = False) -> None:
         slug = r["slug"]
         M = self.S["m"][slug]
-        stake, state, why = self.bet_size(now)
-        if state == STATE_OFF or stake <= 0:
+        stake, state, why = (0.0, "explore", "") if explore else self.bet_size(now)
+        if not explore and (state == STATE_OFF or stake <= 0):
             return self.store.log("skip", market=slug, ts=now, why=f"ladder {why}", side=side,
                                   price=round(price, 4), mode=self.mode)
         shares = max(1, int(stake // price))                      # paper's arithmetic, on the raw float
         cost = shares * (price + fee(price))
         base = {"side": side, "price": round(price, 4), "shares": shares, "bid": r["bid"], "ask": r["ask"],
-                "f": r["f"], "score": r["score"], "mode": self.mode, "src": r.get("src"), "rule": self.rule}
-        if self.rule == "sdt007":
+                "f": r["f"], "score": r["score"], "mode": self.mode, "src": r.get("src"),
+                "rule": "explore" if explore else self.rule}
+        if self.rule == "sdt007" and not explore:
             if self.guard.blocked() or not self.guard.room(cost):  # nothing to test if it could not be sent
                 return self.store.log("skip", market=slug, ts=now, why=self.guard.blocked() or "no room under the cap",
                                       **base)
@@ -509,7 +528,7 @@ class TennisSleeve:
         hist = M.get("hist", "")
         lost2 = len(hist) >= 2 and set(hist[-2:]) == {"b" if side == "long" else "a"}
         tg = tags(st, side, price, r.get("srv_a"), lost2)
-        cid = f"tn-{self.mode[0]}-{slug}-{r['t']}"
+        cid = f"{'te' if explore else 'tn'}-{self.mode[0]}-{slug}-{r['t']}"
         filled, paid, raw = float(shares), fee(price) * shares, {"signal": base, "tags": tg}
         order_id = None
         if self.mode == "live":
@@ -521,18 +540,20 @@ class TennisSleeve:
             filled, paid = self._read_fill(o, price, raw)
             if o.status == OrderStatus.REJECTED or filled <= 0:
                 self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=r["lg"], side=side,
-                                     purpose="entry", price=price, size=shares, status="missed",
+                                     purpose="explore" if explore else "entry", price=price, size=shares,
+                                     status="missed",
                                      order_id=order_id, raw=raw)
                 self.store.log("missed", market=slug, ts=now, **base)
                 return
         self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=r["lg"], side=side,
-                             purpose="entry", price=price, size=shares, filled=filled, fill_price=price,
+                             purpose="explore" if explore else "entry", price=price, size=shares, filled=filled,
+                             fill_price=price,
                              fee=paid, status="filled", order_id=order_id, raw=raw)
         self.store.open_position(self.mode, slug, side, filled, price, round(filled * price + paid, 6), now,
                                  grp=r["lg"], raw={"f": r["f"], "score": r["score"], "tags": tg, "fee": paid,
-                                                   "client_id": cid})
-        self.S["mid5"].append({"cid": cid, "slug": slug, "due": now + 300, "what": "entry", "side": side,
-                               "price": price})
+                                                   "client_id": cid, **({"explore": True} if explore else {})})
+        self.S["mid5"].append({"cid": cid, "slug": slug, "due": now + 300,
+                               "what": "explore" if explore else "entry", "side": side, "price": price})
         self.store.log("enter", market=slug, ts=now, filled=filled, fee=paid, tags=tg, **base)
         log.info("[%s] ENTER %s %s %.0f @ %.2f f=%.3f [%s]", self.mode, slug, side, filled, price, r["f"], r["score"])
 
@@ -634,8 +655,8 @@ class TennisSleeve:
         self.guard.check_stop()
 
     def _settle(self, slug: str, now: float) -> None:
-        pos = self._pos(slug)
-        if pos is None:
+        held = self._held(slug)
+        if not held:
             return
         M = self.S["m"].setdefault(slug, {})
         if now - M.get("settle_try", 0) < 60:
@@ -648,7 +669,8 @@ class TennisSleeve:
             px = None
         if px is None:
             return                                         # not settled yet; keep the position
-        self._close(pos, float(pos["size"]), px if pos["side"] == "long" else 1 - px, 0.0, "settle", now)
+        for pos in held:
+            self._close(pos, float(pos["size"]), px if pos["side"] == "long" else 1 - px, 0.0, "settle", now)
 
     # ------------------------------------------------------- bookkeeping
     def _mid5(self, now: float) -> None:
@@ -767,6 +789,9 @@ def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] =
         "graded_fills": ev["n_clv"],
         "net_5min_markout_per_share": (None if ev["mean_clv"] is None else round(ev["mean_clv"], 4)),
         "net_5min_markout_lower_bound": (None if ev["clv_lo"] is None else round(ev["clv_lo"], 4)),
+        "explore_orders": len([o for o in orders if o["purpose"] == "explore"]),
+        "explore_filled": len([o for o in orders if o["purpose"] == "explore" and o["status"] == "filled"]),
+        "explore_realised_pnl": round(sum(float(p["pnl"] or 0) for p in closed if p["raw"].get("explore")), 4),
         "entry_orders": len(entries),
         "entries_filled": len([o for o in entries if o["status"] == "filled"]),
         "entries_missed": len([o for o in entries if o["status"] == "missed"]),

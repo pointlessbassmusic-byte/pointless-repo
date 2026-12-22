@@ -90,6 +90,10 @@ def arm_of(series: Optional[str]) -> str:
     return "t967" if series in REGISTERED else "wide15"
 
 
+def _arm(row: dict) -> str:
+    return (row.get("raw") or {}).get("arm") or arm_of(row.get("grp"))
+
+
 def _refused(exc: Exception) -> bool:
     """Is this the venue's rate limit (HTTP 429)?"""
     resp = getattr(exc, "response", None)
@@ -339,6 +343,13 @@ class Crypto15Sleeve:
         if not (STAKE_RANGE[0] <= self.stake <= STAKE_RANGE[1]):
             raise ValueError(f"stake_usd {self.stake} outside the registered ${STAKE_RANGE[0]:.0f}-"
                              f"${STAKE_RANGE[1]:.0f} range; sizes change only by a new amendment")
+        # Operator, 2026-12-22: "do not skip any 15 min intervals ... if little to no confidence always do
+        # minimum bet". A window whose run is shorter than the registered three gets the same order (a
+        # post-only bid against the last window's direction) at this small fixed cost, tagged arm
+        # `explore`: data only, never counted with the registered arm. 0 switches it off.
+        self.explore = float(cfg.get("explore_stake_usd", 0.0))
+        if not (0.0 <= self.explore <= 0.25):
+            raise ValueError("explore_stake_usd above $0.25: the every-window order is a minimum bet")
         self.min_streak = int(cfg.get("min_streak", 3))
         if self.min_streak < 3:
             raise ValueError("min_streak below the registered 3")
@@ -367,6 +378,7 @@ class Crypto15Sleeve:
         self._lags: dict[str, list[float]] = {k: [float(x) for x in v][-LAGS_KEPT:] for k, v in
                                               (store.get_kv("settle_lags") or {}).items()}
         self._refused = {"w": 0, "n": 0}                 # reads the venue refused (429) in the current window
+        self._n_resting = 0
         self._seeded: dict[str, int] = {}                # series -> the window its history was last read in
         self._book_logs: dict[str, dict] = {}            # ticker -> {"t0", "until", "last"}
         for pos in store.positions(self.mode, open_only=True):   # resume a fill's book log after a restart
@@ -533,8 +545,11 @@ class Crypto15Sleeve:
             return self._not_this_contract(series, exc, now)
         if direction is None:
             return                                         # settlement not published yet: ask again
+        stake, arm = self.stake, arm_of(series)
         if n < self.min_streak:
-            return self._decide(series, w, "no_streak", streak=n, direction=direction)
+            if not self.explore:
+                return self._decide(series, w, "no_streak", streak=n, direction=direction)
+            stake, arm = self.explore, "explore"
         blocked = self.guard.blocked()
         if blocked:
             return self._decide(series, w, "blocked", reason=blocked, streak=n, direction=direction)
@@ -555,12 +570,12 @@ class Crypto15Sleeve:
         side = "no" if direction == "yes" else "yes"       # the reversal side
         other = "yes" if side == "no" else "no"
         bid, opp = book.get(f"{side}_bid"), book.get(f"{other}_bid")
-        base = {"ticker": ticker, "streak": n, "direction": direction, "side": side, "book": book}
+        base = {"ticker": ticker, "streak": n, "direction": direction, "side": side, "book": book, "arm": arm}
         if bid is None or bid <= 0:
             return self._decide(series, w, "no_bid", **base)
         if opp is not None and bid + opp >= 1.0 - 1e-9:
             return self._decide(series, w, "crossed_book", **base)
-        size = math.floor(self.stake / bid * 100 + 1e-9) / 100
+        size = math.floor(stake / bid * 100 + 1e-9) / 100
         cost = round(size * bid, 4)
         if size < self.min_size:
             return self._decide(series, w, "too_small", **base)
@@ -573,7 +588,7 @@ class Crypto15Sleeve:
         deadline = w + self.cancel_after
         raw = {"series": series, "window_open": w, "window_close": market["close_ts"], "streak": n,
                "direction": direction, "book": book, "deadline": deadline, "queue_ahead": book.get(f"{side}_bid_size"),
-               "s_into_window": round(now - w, 2), "arm": arm_of(series)}
+               "s_into_window": round(now - w, 2), "arm": arm}
         rec = dict(client_id=client_id, ts=now, mode=self.mode, market=ticker, grp=series, side=side,
                    purpose="entry", price=bid, size=size, filled=0.0, fill_price=None, fee=0.0,
                    status="resting", order_id=None, raw=raw)
@@ -648,7 +663,9 @@ class Crypto15Sleeve:
 
     # ---------------------------------------------------------------- orders
     def _orders(self, now: float) -> None:
-        for rec in self.store.orders(self.mode, status="resting"):
+        resting = self.store.orders(self.mode, status="resting")
+        self._n_resting = len(resting)
+        for rec in resting:
             try:
                 self._one_order(rec, now)
             except Exception as exc:                       # noqa: BLE001
@@ -662,7 +679,8 @@ class Crypto15Sleeve:
             if due:
                 self._paper_finish(rec, now)
             return
-        if not due and not self._due(f"poll:{rec['client_id']}", now, self.poll_s):
+        # with an order in every market, one read a second each would pass the account's read budget
+        if not due and not self._due(f"poll:{rec['client_id']}", now, max(self.poll_s, self._n_resting / 8.0)):
             return
         if due and not raw.get("canceled_at"):
             # the venue expiry normally got there first; a cancel of an order
@@ -697,7 +715,7 @@ class Crypto15Sleeve:
             self.store.open_position(rec["mode"], rec["market"], rec["side"], total, price,
                                      round(total * price, 6), now, grp=rec["grp"],
                                      raw={k: rec["raw"].get(k) for k in
-                                          ("series", "window_open", "window_close", "streak", "direction")}
+                                          ("series", "window_open", "window_close", "streak", "direction", "arm")}
                                      | {"client_id": rec["client_id"]})
         else:
             self.store.update_position(pos["id"], size=total, cost=round(total * price, 6))
@@ -738,7 +756,7 @@ class Crypto15Sleeve:
             if now > st["until"]:
                 self._book_logs.pop(ticker)
                 continue
-            if now - st["last"] < 1.0:
+            if now - st["last"] < max(1.0, len(self._book_logs) / 6.0):   # about six book reads a second in all
                 continue
             st["last"] = now
             try:
@@ -873,12 +891,12 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     hour = [r for r in store.logs("decision") if r["data"].get("mode") == mode and r["ts"] >= time.time() - 3600]
     by_arm: dict[str, dict] = {}
     for o in orders:                                   # the registered arm is read alone, never pooled with the rest
-        a = by_arm.setdefault(arm_of(o["grp"]), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
+        a = by_arm.setdefault(_arm(o), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
         a["orders"] += o["status"] != "rejected"
         a["filled_orders"] += float(o["filled"] or 0) > 0
     for p in closed:
-        by_arm.setdefault(arm_of(p["grp"]), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
-        by_arm[arm_of(p["grp"])]["realised_pnl"] = round(by_arm[arm_of(p["grp"])]["realised_pnl"] + float(p["pnl"] or 0), 4)
+        a = by_arm.setdefault(_arm(p), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
+        a["realised_pnl"] = round(a["realised_pnl"] + float(p["pnl"] or 0), 4)
     return {
         "mode": mode,
         "markets": (f"{len(listed) - len(idle)} of {len(listed)} listed series have a market now"

@@ -510,20 +510,20 @@ def test_fee_is_modelled_only_when_the_venue_gave_no_figure_at_all(tmp_path):
 
 # ------------------------------------------------ registration 3: the $50 paper book's rules (SDT-007)
 def make7(tmp_path, live=True):
-    s, store, v = make(tmp_path, live=live, rule="sdt007", stake_usd=5.0, stop_usd=50.0, ladder={"enabled": False})
+    s, store, v = make(tmp_path, live=live, rule="sdt007", stake_usd=1.0, stop_usd=50.0)
     s.naps = []
     s.sleep = s.naps.append
     return s, store, v
 
 
-def test_sdt007_tests_a_signal_once_three_seconds_later_at_five_dollars(tmp_path):
+def test_sdt007_tests_a_signal_once_three_seconds_later_at_the_ladders_size(tmp_path):
     s, store, v = make7(tmp_path)
     st = parse_score("6-4, 2-1:15-0")
     v.q[SLUG] = {"bid": 0.40, "ask": 0.42, "src": "live"}
     act = s._decide(row(T0, 0.40, 0.42, 0.55, src="live"), st)
     assert act == ("enter", "long", 0.42)                         # no second tick needed
     s._enter(row(T0, 0.40, 0.42, 0.55, src="live"), st, "long", 0.42, now=T0)
-    assert s.naps == [3.0] and v.bought == [(SLUG, "long", 0.42, 11)]          # floor(5 / 0.42) shares
+    assert s.naps == [3.0] and v.bought == [(SLUG, "long", 0.42, 2)]           # floor(1 / 0.42) shares
     o = store.orders("live")[0]
     assert o["raw"]["signal"]["rule"] == "sdt007" and o["raw"]["signal"]["src"] == "live"
     assert o["raw"]["signal"]["depth"] == 1000.0
@@ -535,13 +535,13 @@ def test_sdt007_logs_a_miss_when_the_price_moved_or_the_touch_is_thin(tmp_path):
     s.S["m"][SLUG] = {}
     v.q2 = [{"bid": 0.41, "ask": 0.43}]                           # three seconds later the ask is worse
     s._enter(row(T0, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0)
-    v.depth = 4.0                                                 # 11 shares wanted, 4 at the touch
+    v.depth = 1.0                                                 # 2 shares wanted, 1 at the touch
     v.q[SLUG] = {"bid": 0.40, "ask": 0.42}
     s._enter(row(T0 + 15, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0 + 15)
     assert v.bought == [] and [r["data"]["why"] for r in store.logs("miss")] == ["price moved", "depth"]
     v.depth, v.q2 = 1000.0, [{"bid": 0.40, "ask": 0.41}]          # a better price is a fill, at the signal's limit
     s._enter(row(T0 + 30, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0 + 30)
-    assert v.bought == [(SLUG, "long", 0.42, 11)]
+    assert v.bought == [(SLUG, "long", 0.42, 2)]
 
 
 def test_sdt007_has_no_cooldown_and_the_fifty_dollar_stop_still_caps_the_book(tmp_path):
@@ -549,13 +549,11 @@ def test_sdt007_has_no_cooldown_and_the_fifty_dollar_stop_still_caps_the_book(tm
     st = parse_score("6-4, 2-1:15-0")
     s.S["m"][SLUG] = {"exit_t": T0 - 5}
     assert s._decide(row(T0, 0.40, 0.42, 0.55), st) == ("enter", "long", 0.42)
-    store.open_position("live", "aec-atp-x-y", "long", 100, 0.47, 47.0, T0, raw={})   # $47 already in the book
+    store.open_position("live", "aec-atp-x-y", "long", 100, 0.495, 49.5, T0, raw={})  # $49.50 already in the book
     s._enter(row(T0, 0.40, 0.42, 0.55), st, "long", 0.42, now=T0)
     assert v.bought == [] and s.naps == [] and store.logs("skip")[0]["data"]["why"] == "no room under the cap"
     with pytest.raises(ValueError):
-        make(tmp_path / "x", rule="sdt007", stake_usd=6.0)
-    with pytest.raises(ValueError):
-        make(tmp_path / "y", rule="sdt007", stake_usd=5.0, ladder={"enabled": True, "max_stake": 8.0})
+        make(tmp_path / "x", rule="sdt007", stake_usd=5.0)        # size is the ladder's, never a flat $5
 
 
 # ------------------------------------------------------------------ live prices
@@ -613,3 +611,22 @@ def test_venue_prices_from_the_live_book_when_trusted_else_the_public_copy():
     assert v.bbo("s") == {"bid": 0.31, "ask": 0.32, "src": "live", "age_s": 0.4}
     v.live.on = False
     assert v.bbo("s")["src"] == "public"
+
+
+def test_every_match_gets_one_one_share_order_that_never_blocks_the_rule(tmp_path):
+    s, store, v = make7(tmp_path)
+    s.explore = True
+    m = {"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}
+    v.q[SLUG] = {"bid": 0.40, "ask": 0.42}
+    s._one(dict(m), T0)                                           # anchored at this price: no edge at all
+    assert v.bought == [(SLUG, "short", 0.6, 1)]                  # one share, the side the model leans to
+    o = store.orders("live")[0]
+    assert o["purpose"] == "explore" and o["raw"]["signal"]["rule"] == "explore" and s.naps == []
+    s._one(dict(m), T0 + 15)
+    assert len(v.bought) == 1                                     # once a match
+    assert s._pos(SLUG) is None and len(s._held(SLUG)) == 1       # the rule still sees the match as free
+    from sportsbot.sleeves.tennis import evidence
+    assert evidence(store, "live")["n_clv"] == 0                  # and the ladder never counts it
+    v.settled[SLUG] = 1.0
+    s._settle(SLUG, T0 + 4000)
+    assert s._held(SLUG) == [] and report(store, "live", 50.0)["explore_orders"] == 1
