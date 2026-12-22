@@ -1,6 +1,6 @@
 name: recorders
 
-# Daily Fed + G10 decision recorders (arb-scanner fed_watch / cb_watch).
+# Twice-daily Fed + G10 decision recorders (arb-scanner fed_watch / cb_watch).
 # Public reads only: no keys, no orders. They ran from a chat session's
 # routine until that session slept for four weeks (2026-11-13 .. 12-10) and
 # the December FOMC went unrecorded; a schedule here does not sleep.
@@ -11,7 +11,15 @@ name: recorders
 
 on:
   schedule:
-    - cron: "51 12 * * *"   # 12:51 UTC daily
+    # Two runs a day, twelve hours apart (from 2026-12-22). GitHub starts a
+    # scheduled run when it has capacity, not at the cron minute: the six
+    # 12:51Z runs of 12-16 .. 12-21 started 4.5 to 8.5 hours late (17:21Z ..
+    # 21:26Z). One run a day at an uncontrolled hour misses a bucket that
+    # first crosses the bar on its last day. Still one writer: both runs use
+    # the same tables and `concurrency` serialises them, and a row's first
+    # price is never rewritten (INSERT OR IGNORE).
+    - cron: "51 0 * * *"    # asked for 00:51 UTC
+    - cron: "51 12 * * *"   # asked for 12:51 UTC
   workflow_dispatch:
 
 permissions:
