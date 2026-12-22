@@ -108,7 +108,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
     for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
-                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused",
+                 "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low",
                  "jump",
                  "wide_stopped"):
         for r in store.logs(kind)[-5:]:
@@ -176,7 +176,7 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
             import time
             from sportsbot.sleeves.crypto15 import WINDOW_S, NotUpDown
             w = int(time.time() // WINDOW_S) * WINDOW_S
-            running, none, wrong = [], [], []
+            running, none, wrong, index = [], [], [], {}
             for ser in sleeve.series:                      # one read each: the open window, found by its event
                 try:
                     mk = _patient(v.window, ser, w + WINDOW_S)
@@ -184,6 +184,16 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
                     wrong.append(f"{ser} ({exc})")
                     continue
                 (running if mk is not None and mk["open_ts"] == w else none).append(ser)
+                if mk is not None and mk.get("index") is not None:
+                    index[ser] = mk["index"]
+            if key_ok:
+                cash = _patient(v.cash_by_index)
+                for idx in sorted(set(index.values())):
+                    need = sleeve.stake * sum(1 for i in index.values() if i == idx)
+                    have = cash.get(idx, 0.0)
+                    add(PASS if have >= need else WARN, f"venue.cash_index_{idx}",
+                        f"${have:.2f} on index {idx}; a full window can need ${need:.2f}" + ("" if have >= need else
+                        ": orders will be refused. Move cash at kalshi.com/account/exchange-indexes"))
             if wrong:
                 add(FAIL, "venue.contract", "not a 15-minute Up/Down series, take it off the list: " + "; ".join(wrong))
             add(PASS if running else FAIL, "venue.markets",

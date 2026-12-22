@@ -877,3 +877,38 @@ def test_a_kalshi_bet_placed_by_hand_pauses_nothing_and_is_never_bet_on_top_of(t
     assert s.guard.mismatch is None and s.guard.blocked() is None
     s.step(W + 70)
     assert v.placed == [] and decisions(store) == ["held_by_hand"]
+
+
+# ------------------------------------------------ cash sits on each exchange index
+def test_a_short_cash_index_is_said_before_the_next_window_and_never_as_an_amount(tmp_path):
+    v = FakeKalshi("nnn")
+    v.add("KXEURUSD15M", W, "finalized", "no", suffix="30")
+    v.add("KXEURUSD15M", W + WINDOW_S, "active", None, suffix="30")
+    v.books[f"{event_for('KXEURUSD15M', W + WINDOW_S)}-30"] = {"yes_bid": 0.4, "yes_bid_size": 5.0, "no_bid": 0.58,
+                                                                "no_bid_size": 5.0}
+    for m in v.markets.values():
+        m["index"] = 2 if m["ticker"].startswith(SER) else 0
+    cash = {0: 40.0, 2: 0.37}
+    v.cash_by_index = lambda: dict(cash)
+    s, store = make(tmp_path, v, series=[SER, "KXEURUSD15M"], explore_stake_usd=0.10)
+    s.step(W + 20)
+    s.step(W + 100)
+    assert store.get_kv("cash_by_index") is None                  # not in the open's rush
+    s.step(W + 430)
+    out = report(store, "live", 50.0)["cash_by_exchange_index"]
+    assert out["2"].startswith("LOW") and out["0"].startswith("enough") and "0.37" not in str(out)
+    assert len(store.logs("cash_low")) == 1
+    cash[2] = 35.0
+    s.step(W + WINDOW_S + 430)
+    assert report(store, "live", 50.0)["cash_by_exchange_index"]["2"].startswith("enough")
+    assert len(store.logs("cash_low")) == 1
+
+
+def test_cash_is_read_per_index_from_the_breakdown():
+    class T(FakeReader):
+        def _request_once(self, method, path, params=None, json_body=None, auth=False):
+            assert auth and path.endswith("/portfolio/balance")
+            return {"balance": 4600, "balance_breakdown": [{"exchange_index": 0, "balance": "45.6300"},
+                                                           {"exchange_index": 2, "balance": "0.3700"}]}
+    v = KalshiCryptoVenue(trader=T({}), reader=FakeReader({}))
+    assert v.cash_by_index() == {0: 45.63, 2: 0.37}
