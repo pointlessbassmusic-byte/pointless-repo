@@ -363,6 +363,24 @@ class KalshiCryptoVenue:
         ts = [t for t in (_tsf(r.get("created_time")) for r in rows) if t is not None]
         return min(ts) if ts else None
 
+    def net_by_order(self, ticker: str) -> dict[str, float]:
+        """{order id: net contracts filled, YES positive} for every fill this
+        account has in one market, whoever placed the order."""
+        out: dict[str, float] = {}
+        params: dict[str, Any] = {"ticker": ticker, "limit": 200}
+        for _ in range(10):
+            data = self._signed("GET", "/portfolio/fills", params)
+            for r in data.get("fills") or []:
+                qty, side = _f(r.get("count_fp")), r.get("outcome_side")
+                if qty is None or side not in ("yes", "no") or not r.get("order_id"):
+                    raise RuntimeError("a fill without a count, a side or an order id")
+                oid = str(r["order_id"])
+                out[oid] = out.get(oid, 0.0) + (qty if side == "yes" else -qty)
+            if not data.get("cursor"):
+                return out
+            params["cursor"] = data["cursor"]
+        raise RuntimeError("fills: too many pages")
+
     def cancel(self, order_id: str, ticker: str) -> bool:
         try:
             self._signed("DELETE", f"/portfolio/events/orders/{order_id}", {"market_ticker": ticker})
@@ -464,6 +482,7 @@ class Crypto15Sleeve:
         self._n_resting = 0
         self._real_clock = False
         self._index: dict[str, int] = {}                 # series -> the exchange index its cash comes from
+        self._hand_said: dict[str, float] = {}           # market -> the operator's own contracts, last logged
         self._by_hand: set[str] = set()                  # markets the operator holds and this book never traded
         self._minute: dict[int, int] = {}                # position id -> the last minute logged for it
         self._peer_at: tuple = (0, 0)
@@ -526,6 +545,8 @@ class Crypto15Sleeve:
         self._log_books(clock())
         self._log_minutes(clock())
         self._check_cash(clock())
+        if self.explore_max > self.explore and clock() % WINDOW_S >= 300 and self._due("confidence", clock(), 600.0):
+            self.explore_size(1, clock())                  # refreshed between windows, not when an order needs it
         if self._conf and self._conf_saved != self._conf_at:
             self._conf_saved = self._conf_at
             self.store.set_kv("explore_size", {f"run_of_{r}": {"usd": c[0], "why": c[1], **c[2]}
@@ -734,7 +755,9 @@ class Crypto15Sleeve:
         run = min(max(int(run), 1), 2)
         if self.explore_max <= self.explore:
             return self.explore, "fixed", {}
-        if run not in self._conf or (now - self._conf_at >= 600 and now % WINDOW_S >= 300):
+        # Asked by an order (seconds into a window) this answers from memory; the pass between windows is what
+        # reads the record again. Until 2026-12-22 only orders asked, so it was never read again after a start.
+        if run not in self._conf or (now - self._conf_at >= 590 and now % WINDOW_S >= 300):
             self._conf_at = now                            # away from the open: the orders come first
             for r in (1, 2):
                 ev = self._explore_evidence(r, now)
@@ -1104,7 +1127,8 @@ class Crypto15Sleeve:
         for t in set(venue) | set(ours):
             if t in closing or t in resting:
                 continue                                   # settling, or a fill the next poll will book
-            if abs(venue.get(t, 0.0) - ours.get(t, 0.0)) > 1e-6:
+            if abs(venue.get(t, 0.0) - ours.get(t, 0.0)) > 1e-6 \
+                    and not self._bet_by_hand(t, venue.get(t, 0.0) - ours.get(t, 0.0), now):
                 diffs.append(f"{t}: venue {venue.get(t, 0.0):+.2f} book {ours.get(t, 0.0):+.2f}")
         found = "; ".join(sorted(diffs)) or None
         if found and self._mismatch_seen:
@@ -1112,6 +1136,29 @@ class Crypto15Sleeve:
         elif not found:
             self.guard.set_mismatch(None)
         self._mismatch_seen = found
+
+    def _bet_by_hand(self, ticker: str, extra: float, now: float) -> bool:
+        """Is the whole difference the operator's own orders in a market this
+        book also trades? Kalshi names the order behind every fill, so it can
+        be known, not guessed: the fills of orders this book did not send must
+        add up to exactly the difference. An order of ours with no id yet, or
+        fills that cannot be read, explain nothing (fail closed)."""
+        mine = [o for o in self.store.orders("live") if o["market"] == ticker]
+        if any(not o["order_id"] and not o["raw"].get("never_placed") and o["status"] != "rejected" for o in mine) \
+                or not hasattr(self.venue, "net_by_order"):
+            return False
+        ids = {str(o["order_id"]) for o in mine if o["order_id"]}
+        try:
+            other = sum(q for oid, q in self.venue.net_by_order(ticker).items() if oid not in ids)
+        except Exception as exc:                           # noqa: BLE001
+            log.warning("fills unread for %s: %r", ticker, exc)
+            return False
+        if abs(other - extra) > 1e-6:
+            return False
+        if self._hand_said.get(ticker) != round(extra, 2):
+            self._hand_said[ticker] = round(extra, 2)
+            self.store.log("by_hand", market=ticker, ts=now, detail=f"{extra:+.2f} contracts from orders this test did not send")
+        return True
 
     # ---------------------------------------------------------------- shutdown
     def cancel_resting(self, reason: str) -> int:
