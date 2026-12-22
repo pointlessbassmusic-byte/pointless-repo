@@ -4,15 +4,15 @@
   graded_fills: 1
   net_5min_markout_per_share: -0.0001
   net_5min_markout_lower_bound: None
-  entry_orders: 4
-  entries_filled: 1
+  entry_orders: 5
+  entries_filled: 2
   entries_missed: 3
   exit_orders_missed: 0
-  open: 1
+  open: 2
   closed: 0
-  fees_paid: 0.0002
+  fees_paid: 0.0135
   realised_pnl: 0
-  open_cost: 0.0034
+  open_cost: 0.7567
   mid_5min_after_entry_minus_price: 0.015
   n_mid5: 1
   stop_usd: 20.0
