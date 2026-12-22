@@ -60,7 +60,9 @@ status keeps them apart.
 Every match (the operator, 2026-12-22: "do not skip any ... tennis matches
 ... if little to no confidence always do minimum bet"): with `explore: true`
 each match gets ONE one-share order the first time it is priceable (score
-read, anchored, a two-sided book within 3c, mid in 0.08-0.92), on the side
+read, anchored, one game played since the anchor, a two-sided book within
+3c, mid in 0.08-0.92; at the anchor itself the model equals the price and
+has no side), on the side
 the model leans to, whatever the edge. It is tagged `explore`, held to
 settlement, never exited, never counted with the rule's own trades or by the
 ladder, and does not stop the rule from trading the same match.
@@ -443,7 +445,7 @@ class TennisSleeve:
         elif act and act[0] == "exit":
             self._exit(row, act[1], now)
         M = self.S["m"].get(slug, {})
-        if self.explore and not M.get("explored") and st and f is not None and ok_book \
+        if self.explore and not M.get("explored") and st and f is not None and ok_book and (games_since or 0) >= 1 \
                 and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter") and not self._pending(slug):
             side = "long" if f >= (bid + ask) / 2 else "short"
             M["explored"] = t                              # one try a match, filled or not

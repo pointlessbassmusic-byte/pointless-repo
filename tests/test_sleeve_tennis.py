@@ -630,7 +630,10 @@ def test_every_match_gets_one_one_share_order_that_never_blocks_the_rule(tmp_pat
     s.explore = True
     m = {"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}
     v.q[SLUG] = {"bid": 0.40, "ask": 0.42}
-    s._one(dict(m), T0)                                           # anchored at this price: no edge at all
+    s._one(dict(m), T0)
+    assert v.bought == []                                         # just anchored: the model IS the price, no side yet
+    m["score"] = "6-4, 2-2:0-0"                                   # the other player won a game, the price did not move
+    s._one(dict(m), T0 + 10)
     assert v.bought == [(SLUG, "short", 0.6, 1)]                  # one share, the side the model leans to
     o = store.orders("live")[0]
     assert o["purpose"] == "explore" and o["raw"]["signal"]["rule"] == "explore" and s.naps == []
