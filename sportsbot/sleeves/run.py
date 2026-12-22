@@ -36,7 +36,7 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     cfg = load_sleeve_config(config_path or default_config(name))
     store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite")
     guard = Guard(name, store, str(cfg.get("mode", "paper")), float(cfg.get("stop_usd", 0)))
-    mode = mode or ("live" if store.orders("live") or guard.mode == "live" else "paper")
+    mode = mode or ("live" if store.orders("live") or guard.mode == "live" or _started_live(store) else "paper")
     if name == "crypto15":
         from sportsbot.sleeves.crypto15 import report as rep
     else:
@@ -44,6 +44,60 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     out = rep(store, mode, guard.stop_usd)
     out.update(sleeve=name, armed=guard.armed, armed_reason=guard.armed_reason,
                blocked=guard.blocked(), db=store.path)
+    return out
+
+
+def _started_live(store: SleeveStore) -> bool:
+    """Did the sleeve's latest start come up armed? A status read runs
+    without the unit's environment, so its own guard always says paper; an
+    armed sleeve that has not ordered yet must still report its live book."""
+    starts = store.logs("start")
+    return bool(starts) and starts[-1]["data"].get("mode") == "live"
+
+
+# what a venue answer may show in a status page: quantities, prices, states and reasons, never an account
+_SHOW = {"executions", "type", "lastShares", "lastPx", "orderRejectReason", "text", "state", "status", "quantity",
+         "cumQuantity", "leavesQuantity", "avgPx", "price", "value", "commissionNotionalTotalCollected", "intent",
+         "tif", "response", "venue", "venue_avg_px", "fee_source", "ms", "error", "reject_reason", "order",
+         "fill_count_fp", "remaining_count_fp", "initial_count_fp", "taker_fees_dollars", "maker_fees_dollars",
+         "yes_price_dollars", "no_price_dollars", "side", "action", "expiration_time", "signal", "bid", "ask", "f",
+         "score", "shares", "streak", "direction", "why", "detail", "stake", "n", "mean", "lo", "pnl", "err",
+         "mode", "reason", "filled", "fee", "late_s", "side_mid", "what"}
+
+
+def _show(v):
+    if isinstance(v, dict):
+        return {k: _show(x) for k, x in v.items() if k in _SHOW}
+    if isinstance(v, list):
+        return [_show(x) for x in v[:6]]
+    return v
+
+
+def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = None, n: int = 20) -> list[str]:
+    """The newest `n` orders with what the venue answered, the open
+    positions, and the newest guard / sizing / error log rows. For reading a
+    first live order without a shell on the box. Offline."""
+    import json
+
+    from sportsbot.sleeves.base import iso
+
+    _check_name(name)
+    cfg = load_sleeve_config(config_path or default_config(name))
+    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite")
+    mode = mode or ("live" if store.orders("live") or _started_live(store) else "paper")
+    out = [f"-- last {n} {mode} orders (newest last)"]
+    for o in store.orders(mode)[-n:]:
+        out.append(f"{iso(o['ts'])} {o['status']:<9} {o['purpose']:<6} {o['market']} {o['side']} "
+                   f"px {o['price']} size {o['size']} filled {o['filled']} fill_px {o['fill_price']} fee {o['fee']}")
+        out.append("    " + json.dumps(_show(o.get("raw") or {}), default=str)[:900])
+    out.append(f"-- open {mode} positions")
+    for p in store.positions(mode, open_only=True):
+        out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
+    out.append("-- newest log rows")
+    for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder"):
+        for r in store.logs(kind)[-3:]:
+            out.append(f"{iso(r['ts'])} {kind} {r.get('market') or ''} "
+                       + json.dumps(_show(r["data"]), default=str)[:400])
     return out
 
 
