@@ -50,7 +50,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
   closed; kill switches; fractional limits follow the live bankroll),
   executor, arb, runner, `touch.py` (touch-maker arm: rests at the best
   bid/ask at minimum size, no model; measured edge on MLB/NHL/NFL (NBA: tape
-  upper bound PASS 2026-12-22, queue-counted check pending, not traded), and in
+  upper bound PASS 2026-12-22, then FAIL once the queue is counted: not traded), and in
   the paper sim it quotes every game book the venue carries with size —
   including `signal: touch` sports with no model at all (soccer, esports,
   mma, college_football, cricket, tennis-in-sim); Result 15's live fill-share test,

@@ -196,6 +196,13 @@
       "verdict": "FAIL",
       "result": "15 decided games (10 NBA, 4 NHL, 1 NFL), both venues: 0 of 15 qualified on either. No winner ask was present at any moment from ESPN final onward; only 0.99 bids (0.9975 on Polymarket US NFL). All 1,472 Kalshi post-final prints were takers SELLING the winner at 0.99. Trading halts a median 41-45 s after ESPN final. All 30 settlements matched ESPN.",
       "doc": "docs/SETTLEMENT_LAG_RESULT_2026-12-21.md"
+    },
+    {
+      "date": "2026-12-22",
+      "test": "NBA touch, Amendment 1: queue-counted check on the box's recorded Kalshi books (Result 29's joins split by sport; NBA kept only if basketball's GROSS CLV per fill has its 95% upper bound >= 0 and is not below the lowest current sport) (docs/NBA_TOUCH_PREREG_2026-12-22.md; scripts/queue_fill_model.py --by-sport)",
+      "verdict": "FAIL",
+      "result": "basketball: 41,330 joins, 3,503 fills in 149 games, gross -0.43c [-0.88, -0.09], net -0.79c. The upper bound is below 0, so NBA is removed despite the tape PASS and stays off the live touch arm. For information only: hockey gross -0.47c [-0.67, -0.30], football -0.41c [-0.94, -0.03], tennis -0.33c; baseball has 2 games. Joining the Kalshi queue loses in every sport with a sample.",
+      "doc": "docs/NBA_TOUCH_RESULT_2026-12-22.md"
     }
   ]
 }

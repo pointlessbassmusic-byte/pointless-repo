@@ -2754,3 +2754,12 @@ NHL and NFL. The tape cannot see the queue in front of a new order. Result
 pooled over all sports. The prereg's Amendment 1 splits that by sport and
 can only remove NBA. Until that per-sport number is in, nothing on NBA
 trades.
+
+**Amendment 1, the queue-counted check (2026-12-22): NBA removed.** This
+splits Result 29's joins on the box's Kalshi books by sport. Basketball:
+3,503 fills in 149 games, gross −0.43c [−0.88, −0.09] per fill (net
+−0.79c). The upper bound is below zero, so the tape PASS is not acted on.
+Hockey (−0.47c gross) and football (−0.41c) show the same picture, so on
+Kalshi joining the queue behind others loses in every sport with a
+sample. The live Polymarket US $1 test remains the measurement of that
+venue's queue.

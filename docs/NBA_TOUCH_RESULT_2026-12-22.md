@@ -77,3 +77,43 @@ decision. It needs no code: `basketball` goes into `touch.sports` in the
 local config, the arm gets its own budget line in the local allocation
 file, and the service restarts. The ladder holds the new arm at $1 until
 it has 200 graded fills of its own.
+
+## Amendment 1: the queue-counted check (box, 2026-12-22) — NBA removed
+
+The operator ran this read-only on the box:
+`scripts/queue_fill_model.py data/queue_forward.sqlite --by-sport`, from
+5eb523c. The output is exactly as printed. The registered Result 29 lines
+came out unchanged.
+
+```
+baseball    joins    540  fill share 9.63%  fills    52  games    2  net -2.27c [-2.82, -2.16]  gross -1.85c [-2.39, -1.73]
+basketball  joins  41330  fill share 8.48%  fills  3503  games  149  net -0.79c [-1.24, -0.45]  gross -0.43c [-0.88, -0.09]
+football    joins  11540  fill share 2.10%  fills   242  games   30  net -0.80c [-1.33, -0.40]  gross -0.41c [-0.94, -0.03]
+hockey      joins  39662  fill share 3.31%  fills  1313  games  135  net -0.88c [-1.08, -0.71]  gross -0.47c [-0.67, -0.30]
+tennis      joins 284476  fill share 3.56%  fills 10124  games  832  net -0.48c [-0.59, -0.36]  gross -0.33c [-0.45, -0.22]
+```
+
+**Against the amendment's rule:**
+- `basketball` has 3,503 filled joins in 149 games, so the check counts.
+- Its gross CLV per fill is −0.43c [−0.88, −0.09]. The upper bound is
+  below zero, which fails the first condition.
+- Its point estimate, −0.43c, is not below the lowest current sport
+  (baseball, −1.85c, on 2 games). The second condition holds, but both
+  are required.
+- **The tape PASS is therefore not recommended. NBA stays off the live
+  touch arm.**
+
+**Reading.** Count the queue and the touch edge is gone. NBA's tape showed
++0.54c per fill at the front of the queue, but a $1 order that joins
+behind the existing queue loses about 0.4c gross per fill on Kalshi's
+book. The same holds on every sport with a sample. Hockey shows −0.47c
+[−0.67, −0.30] gross and football −0.41c [−0.94, −0.03]. Both live
+touch-arm sports would fail this same rule, which was written for NBA
+only and is applied to them here for information.
+
+This does not remove those arms. The live $1 test on Polymarket US exists
+to measure that venue's own queue (`docs/MAKER_TEST.md`). Polymarket US
+charges makers no fee, and its NBA and NHL touches are thinner than
+Kalshi's. Its live record so far, 8 graded fills at a mean of −0.37c,
+agrees in sign but is far too small to read. The ladder turns an arm off
+if its own mean CLV is at or below zero once it has 200 graded fills.
