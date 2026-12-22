@@ -1,25 +1,25 @@
-maker fill-share test, arm signal 'touch': 1695 orders
-  status: {'canceled': 1674, 'filled': 15, 'open': 6}
-  contracts posted 3896.65, filled 41.21 (15 orders)
-  tape shadow on 1662 orders: the tape rule would have filled 510 orders / 
-1295.63 contracts
-  fill share: orders 2.7%, contracts 3.0%  (paper self-check mismatches: 0)
+maker fill-share test, arm signal 'touch': 1728 orders
+  status: {'canceled': 1707, 'filled': 17, 'open': 4}
+  contracts posted 3965.18, filled 44.55 (17 orders)
+  tape shadow on 1693 orders: the tape rule would have filled 527 orders / 
+1330.43 contracts
+  fill share: orders 3.0%, contracts 3.2%  (paper self-check mismatches: 0)
   by queue at entry (tape printed through): queue cleared 5/5 (100%), not 
-cleared 8/505 (2%)
+cleared 10/522 (2%)
   real fills vs the three references (1.0 = real fills match that rule):
-    front of queue (upper)   reference 1295.63 contracts on 1662 orders -> 
+    front of queue (upper)   reference 1330.43 contracts on 1693 orders -> 
 real/ref 0.03
-    behind the queue         reference 9.96 contracts on 1662 orders -> real/ref
-3.93
-    level swept (lower)      reference 16.31 contracts on 1662 orders -> 
-real/ref 2.40
+    behind the queue         reference 9.96 contracts on 1693 orders -> real/ref
+4.26
+    level swept (lower)      reference 16.31 contracts on 1693 orders -> 
+real/ref 2.60
   CLV per fill vs venue close: -0.0020 [-0.0150, +0.0050] n=10 markets=3
   CLV per fill vs sharp close: —
     wait < 30 s    —
     wait 30–120 s  +0.0017 [-0.0150, +0.0050] n=9 markets=3
     wait > 120 s   -0.0350 (n=1)
-  locked pairs: 1 of 7 markets with fills have both sides filled; 4.68 contracts
-locked at +0.51 pt per contract ($+0.0237 before fees, outcome-independent); 
-naked yes 12.95 / no 18.9 carry direction
+  locked pairs: 2 of 7 markets with fills have both sides filled; 8.02 contracts
+locked at +0.30 pt per contract ($+0.0237 before fees, outcome-independent); 
+naked yes 12.95 / no 15.56 carry direction
   gate: 10/200 graded fills; interval lower bound not above zero; realised PnL 
-+13.03 on 15 bets
++13.03 on 17 bets
