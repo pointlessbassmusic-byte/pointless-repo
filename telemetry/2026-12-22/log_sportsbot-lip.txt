@@ -1,0 +1,40 @@
+Dec 21 07:42:21 localhost python[13177]: 2026-12-21 07:42:21,550 INFO lip: 6206 active liquidity programs
+Dec 21 08:16:48 localhost python[13177]: 2026-12-21 08:16:48,501 INFO lip: 6206 active liquidity programs
+Dec 21 08:51:48 localhost python[13177]: 2026-12-21 08:51:48,104 INFO lip: 6206 active liquidity programs
+Dec 21 09:24:00 localhost python[13177]: 2026-12-21 09:24:00,061 INFO lip: 6206 active liquidity programs
+Dec 21 09:54:20 localhost python[13177]: 2026-12-21 09:54:20,216 INFO lip: 6206 active liquidity programs
+Dec 21 10:28:03 localhost python[13177]: 2026-12-21 10:28:03,493 INFO lip: 6206 active liquidity programs
+Dec 21 11:02:53 localhost python[13177]: 2026-12-21 11:02:53,477 INFO lip: 6206 active liquidity programs
+Dec 21 11:34:44 localhost python[13177]: 2026-12-21 11:34:44,516 INFO lip: 6206 active liquidity programs
+Dec 21 12:07:48 localhost python[13177]: 2026-12-21 12:07:48,891 INFO lip: 6206 active liquidity programs
+Dec 21 12:41:12 localhost python[13177]: 2026-12-21 12:41:12,202 INFO lip: 6206 active liquidity programs
+Dec 21 13:16:52 localhost python[13177]: 2026-12-21 13:16:52,962 INFO lip: 6197 active liquidity programs
+Dec 21 13:52:42 localhost python[13177]: 2026-12-21 13:52:42,355 INFO lip: 6197 active liquidity programs
+Dec 21 14:24:20 localhost python[13177]: 2026-12-21 14:24:20,457 INFO lip: 6197 active liquidity programs
+Dec 21 14:56:40 localhost python[13177]: 2026-12-21 14:56:40,207 INFO lip: 6197 active liquidity programs
+Dec 21 15:29:24 localhost python[13177]: 2026-12-21 15:29:24,774 INFO lip: 6132 active liquidity programs
+Dec 21 16:01:41 localhost python[13177]: 2026-12-21 16:01:41,693 INFO lip: 6141 active liquidity programs
+Dec 21 16:35:02 localhost python[13177]: 2026-12-21 16:35:02,008 INFO lip: 6137 active liquidity programs
+Dec 21 17:09:43 localhost python[13177]: 2026-12-21 17:09:43,228 INFO lip: 6137 active liquidity programs
+Dec 21 17:41:43 localhost python[13177]: 2026-12-21 17:41:43,081 INFO lip: 6101 active liquidity programs
+Dec 21 18:12:57 localhost python[13177]: 2026-12-21 18:12:57,033 INFO lip: 6101 active liquidity programs
+Dec 21 18:46:24 localhost python[13177]: 2026-12-21 18:46:24,211 INFO lip: 6101 active liquidity programs
+Dec 21 19:18:17 localhost python[13177]: 2026-12-21 19:18:17,583 INFO lip: 6101 active liquidity programs
+Dec 21 19:49:54 localhost python[13177]: 2026-12-21 19:49:54,454 INFO lip: 6100 active liquidity programs
+Dec 21 19:51:09 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
+Dec 21 19:51:10 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
+Dec 21 19:51:10 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 21 19:51:10 localhost systemd[1]: sportsbot-lip.service: Consumed 1min 58.640s CPU time, 159.1M memory peak, 31.6M memory swap peak.
+Dec 21 19:51:10 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 21 19:51:13 localhost python[22764]: 2026-12-21 19:51:13,979 INFO lip: 6100 active liquidity programs
+Dec 21 20:22:40 localhost python[22764]: 2026-12-21 20:22:40,610 INFO lip: 6116 active liquidity programs
+Dec 21 20:57:38 localhost python[22764]: 2026-12-21 20:57:38,096 INFO lip: 6041 active liquidity programs
+Dec 21 21:29:00 localhost python[22764]: 2026-12-21 21:29:00,489 INFO lip: 6041 active liquidity programs
+Dec 21 22:04:25 localhost python[22764]: 2026-12-21 22:04:25,848 INFO lip: 6041 active liquidity programs
+Dec 21 22:36:30 localhost python[22764]: 2026-12-21 22:36:30,529 INFO lip: 6047 active liquidity programs
+Dec 21 23:10:29 localhost python[22764]: 2026-12-21 23:10:29,171 INFO lip: 6046 active liquidity programs
+Dec 21 23:45:50 localhost python[22764]: 2026-12-21 23:45:50,007 INFO lip: 6051 active liquidity programs
+Dec 22 00:15:53 localhost python[22764]: 2026-12-22 00:15:53,492 INFO lip: 6054 active liquidity programs
+Dec 22 00:53:00 localhost python[22764]: 2026-12-22 00:53:00,313 INFO lip: 6054 active liquidity programs
+Dec 22 01:29:18 localhost python[22764]: 2026-12-22 01:29:18,965 INFO lip: 6055 active liquidity programs
+Dec 22 02:05:09 localhost python[22764]: 2026-12-22 02:05:09,406 INFO lip: 6055 active liquidity programs

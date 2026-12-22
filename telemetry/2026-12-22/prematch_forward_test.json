@@ -1,0 +1,52 @@
+{
+ "n_obs": 2054,
+ "cells": {
+  "polymarket_us/tennis/LONG-NO": {
+   "n": 109,
+   "mean_cents": -1.41,
+   "t": -0.51
+  },
+  "polymarket_us/tennis/DOG": {
+   "n": 109,
+   "mean_cents": -0.77,
+   "t": -0.28
+  },
+  "polymarket_us/tennis/FAV": {
+   "n": 175,
+   "mean_cents": 1.84,
+   "t": 1.02
+  }
+ },
+ "calibration": {
+  "polymarket_us/tennis/<.65": {
+   "n": 905,
+   "diff_cents": 4.36
+  },
+  "polymarket_us/tennis/<.85": {
+   "n": 453,
+   "diff_cents": -3.39
+  },
+  "polymarket_us/tennis/<.35": {
+   "n": 402,
+   "diff_cents": -1.63
+  },
+  "polymarket_us/tennis/<.15": {
+   "n": 109,
+   "diff_cents": 0.35
+  },
+  "polymarket_us/tennis/>=.85": {
+   "n": 175,
+   "diff_cents": 2.93
+  },
+  "polymarket_us/baseball/<.65": {
+   "n": 5,
+   "diff_cents": -8.35
+  },
+  "kalshi/baseball/<.65": {
+   "n": 5,
+   "diff_cents": 8.1
+  }
+ },
+ "verdict": "PENDING",
+ "no_winner_settled": 45
+}
