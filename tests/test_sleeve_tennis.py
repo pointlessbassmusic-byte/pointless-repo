@@ -442,3 +442,24 @@ def test_fifty_dollar_stop_latches(tmp_path):
     s.S["m"][SLUG] = {}
     s._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0)
     assert v.bought == [] and s.guard.stopped()["realised_loss"] == 50.0
+
+
+def test_a_signal_left_by_a_stopped_process_only_arms_again_after_a_restart(tmp_path):
+    """Live 2026-12-22: a restarted sleeve sent two orders in the second it came up, on signals the
+    previous process had armed. The rule is the match's PREVIOUS tick, 15 s earlier."""
+    s, store, v = make(tmp_path, live=True)
+    st = parse_score("6-4, 2-1:15-0")
+    assert s._decide(row(T0, 0.40, 0.42, 0.55), st) is None       # first sighting arms
+    s._save()
+    again = TennisSleeve({"stake_usd": 0.5, "stop_usd": 20.0}, store, v, s.guard)      # the unit restarts
+    assert again.S["m"][SLUG].get("want") is None
+    assert again._decide(row(T0 + 15, 0.40, 0.42, 0.55), st) is None                   # arms again
+    assert again._decide(row(T0 + 30, 0.40, 0.42, 0.55), st) == ("enter", "long", 0.42)
+
+
+def test_a_signal_older_than_a_minute_is_not_the_previous_tick(tmp_path):
+    s, _, _ = make(tmp_path)
+    st = parse_score("6-4, 2-1:15-0")
+    assert s._decide(row(T0, 0.40, 0.42, 0.55), st) is None
+    assert s._decide(row(T0 + 300, 0.40, 0.42, 0.55), st) is None                      # the loop stalled: re-arm
+    assert s._decide(row(T0 + 315, 0.40, 0.42, 0.55), st) == ("enter", "long", 0.42)
