@@ -1,9 +1,9 @@
   mode: live
-  bet_size_usd: 0.5
-  bet_size_why: base: ladder off: base stake
-  graded_fills: 1
-  net_5min_markout_per_share: -0.0001
-  net_5min_markout_lower_bound: None
+  bet_size_usd: 1.0
+  bet_size_why: base: accruing evidence (2/200 graded fills)
+  graded_fills: 2
+  net_5min_markout_per_share: 0.0358
+  net_5min_markout_lower_bound: -0.0001
   entry_orders: 5
   entries_filled: 2
   entries_missed: 3
@@ -13,9 +13,9 @@
   fees_paid: 0.0135
   realised_pnl: 0
   open_cost: 0.7567
-  mid_5min_after_entry_minus_price: 0.015
-  n_mid5: 1
-  stop_usd: 20.0
+  mid_5min_after_entry_minus_price: 0.05
+  n_mid5: 2
+  stop_usd: 50.0
   stopped: None
   last: []
   sleeve: tennis
@@ -23,3 +23,21 @@
   armed_reason: mode=live but SPORTSBOT_LIVE!=1
   blocked: None
   db: data/sleeve_tennis.sqlite
+-- last 25 live orders (newest last)
+2026-12-22T06:47:23Z filled    entry  aec-itfme-jansoe-rafgas-2026-12-22 long px 0.32 size 1.0 filled 0.01 fill_px 0.32 fee 0.000151
+    {"signal": {"side": "long", "price": 0.32, "shares": 1, "bid": 0.31, "ask": 0.32, "f": 0.3773, "score": "0-1:0-30", "mode": "live"}, "ms": 89, "response": {"response": {"executions": [{"order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.32"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}, "action": "ORDER_ACTION_BUY"}, "lastShares": "0.0000", "lastPx": {"value": "0.0000"}, "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION"}, {"order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.32"}, "quantity": 1, "cumQuantity": 0.01, "leavesQuantity": 0.99, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_
+2026-12-22T06:47:23Z missed    entry  aec-itfme-mikfuf-matcara-2026-12-22 long px 0.53 size 1.0 filled 0.0 fill_px None fee 0.0
+    {"signal": {"side": "long", "price": 0.53, "shares": 1, "bid": 0.52, "ask": 0.53, "f": 0.6013, "score": "0-1:40-40", "mode": "live"}, "ms": 138, "response": {"response": {"executions": [{"order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.53"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}, "action": "ORDER_ACTION_BUY"}, "lastShares": "0.0000", "lastPx": {"value": "0.0000"}, "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION"}, {"order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.53"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANC
+2026-12-22T06:49:04Z missed    entry  aec-itfwo-andglu-mongos-2026-12-22 short px 0.33 size 1.0 filled 0.0 fill_px None fee 0.0
+    {"signal": {"side": "short", "price": 0.33, "shares": 1, "bid": 0.67, "ask": 0.68, "f": 0.6113, "score": "1-1:15-15", "mode": "live"}, "ms": 114, "response": {"response": {"executions": [{"order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.67"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}, "action": "ORDER_ACTION_BUY"}, "lastShares": "0.0000", "lastPx": {"value": "0.0000"}, "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION"}, {"order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.67"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_
+2026-12-22T06:56:34Z missed    entry  aec-itfme-samche-artafa-2026-12-22 short px 0.65 size 1.0 filled 0.0 fill_px None fee 0.0
+    {"signal": {"side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.36, "f": 0.2901, "score": "2-2:0-0", "mode": "live"}, "ms": 127, "response": {"response": {"executions": [{"order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.35"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}, "action": "ORDER_ACTION_BUY"}, "lastShares": "0.0000", "lastPx": {"value": "0.0000"}, "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION"}, {"order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.35"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CA
+2026-12-22T06:58:15Z filled    entry  aec-itfwo-yukmat-aisjad-2026-12-22 long px 0.74 size 1.0 filled 1.0 fill_px 0.74 fee 0.013372
+    {"signal": {"side": "long", "price": 0.74, "shares": 1, "bid": 0.73, "ask": 0.74, "f": 0.7915, "score": "2-3:0-15", "mode": "live"}, "ms": 107, "response": {"response": {"executions": [{"order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.74"}, "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}, "action": "ORDER_ACTION_BUY"}, "lastShares": "0.0000", "lastPx": {"value": "0.0000"}, "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION"}, {"order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "price": {"value": "0.74"}, "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCE
+-- open live positions
+2026-12-22T06:47:23Z aec-itfme-jansoe-rafgas-2026-12-22 long size 0.01 px 0.32 cost 0.003351
+2026-12-22T06:58:15Z aec-itfwo-yukmat-aisjad-2026-12-22 long size 1.0 px 0.74 cost 0.753372
+-- newest log rows
+2026-12-22T06:47:23Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 0.5}
+2026-12-22T07:08:12Z start  {"mode": "live", "reason": "armed at approved commit 7756419682", "stake": 1.0}
+2026-12-22T07:08:49Z start  {"mode": "live", "reason": "armed at approved commit 7756419682", "stake": 1.0}

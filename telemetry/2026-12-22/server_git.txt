@@ -1,3 +1,3 @@
-server HEAD:  77564196820b3171f63e0f6b759d4fb15126464c 2026-12-22T06:55:28+00:00 Tennis sleeve, registration 2: a $50 book and the maker test's bet sizing (#170)
-origin/main:  77564196820b3171f63e0f6b759d4fb15126464c
+server HEAD:  c4231200fd3e98118e012fc1852840ba8fdb31d9 2026-12-22T07:09:14+00:00 Sleeve status: show the live book once armed, and the newest orders with the venue's answer (#171)
+origin/main:  c4231200fd3e98118e012fc1852840ba8fdb31d9
 local changes (block the ff-only pull if a merged commit touches them):
