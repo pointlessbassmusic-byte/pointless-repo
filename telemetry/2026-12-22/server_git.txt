@@ -1,3 +1,3 @@
-server HEAD:  271295358bdd1e3c8452ca6bd732bf2e3b393fb6 2026-12-22T07:17:01+00:00 Tennis sleeve: a signal a stopped process left behind only arms again after a restart (#173)
-origin/main:  271295358bdd1e3c8452ca6bd732bf2e3b393fb6
+server HEAD:  db403e325fe46ea2263373d64148d4f1e249af71 2026-12-22T07:56:27+00:00 Recorders: two runs a day, and report the hour each fire was detected (#175)
+origin/main:  db403e325fe46ea2263373d64148d4f1e249af71
 local changes (block the ff-only pull if a merged commit touches them):
