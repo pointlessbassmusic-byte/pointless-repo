@@ -50,7 +50,7 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     start = next(iter(reversed(store.logs("start"))), None)
     out.update(sleeve=name, last_start=(f"{start['data'].get('mode')} at {iso(start['ts'])}: "
                                         f"{start['data'].get('reason')}") if start else "never started",
-               blocked=guard.blocked(), db=store.path)        # this reader is never armed itself, so it does not say so
+               blocked=guard.peek(), db=store.path)        # this reader is never armed itself, so it does not say so
     return out
 
 

@@ -385,6 +385,10 @@ class Crypto15Sleeve:
         # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
         # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early.
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
+        if not 0 < self.wide_stop <= 20.0:
+            raise ValueError("wide_stop_usd above the agreed $20")
+        if set(self.series) - set(DEFAULT_SERIES):
+            raise ValueError(f"series never registered: {sorted(set(self.series) - set(DEFAULT_SERIES))}")
         self.min_streak = int(cfg.get("min_streak", 3))
         if self.min_streak < 3:
             raise ValueError("min_streak below the registered 3")
@@ -790,6 +794,10 @@ class Crypto15Sleeve:
             self.store.put_order(**rec)
 
     def _book_fill(self, rec: dict, total: float, now: float) -> None:
+        with self.store.atomic():
+            self._book_fill_rows(rec, total, now)
+
+    def _book_fill_rows(self, rec: dict, total: float, now: float) -> None:
         """The venue reports `total` contracts filled on this order: book the
         increment as position and start the per-second book log."""
         inc = total - float(rec["filled"])

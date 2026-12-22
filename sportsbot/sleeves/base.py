@@ -24,6 +24,7 @@ import logging
 import os
 import sqlite3
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -101,9 +102,30 @@ class SleeveStore:
         self.conn = sqlite3.connect(path, timeout=30)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
-        self.conn.commit()
+        self._commit()
 
     # ---------------------------------------------------------------- kv
+    _held = 0
+
+    def _commit(self) -> None:
+        if not self._held:
+            self.conn.commit()
+
+    @contextmanager
+    def atomic(self):
+        """Everything written inside is kept together or not at all: a crash
+        between an order row and its position must not lose the position."""
+        self._held += 1
+        try:
+            yield
+        except BaseException:
+            self._held -= 1
+            if not self._held:
+                self.conn.rollback()
+            raise
+        self._held -= 1
+        self._commit()
+
     def get_kv(self, key: str, default: Any = None) -> Any:
         row = self.conn.execute("SELECT v FROM kv WHERE k = ?", (key,)).fetchone()
         return default if row is None else json.loads(row["v"])
@@ -111,13 +133,13 @@ class SleeveStore:
     def set_kv(self, key: str, value: Any) -> None:
         self.conn.execute("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
                           (key, json.dumps(value)))
-        self.conn.commit()
+        self._commit()
 
     # --------------------------------------------------------------- log
     def log(self, kind: str, market: Optional[str] = None, ts: Optional[float] = None, **data: Any) -> None:
         self.conn.execute("INSERT INTO log (ts, kind, market, data) VALUES (?, ?, ?, ?)",
                           (time.time() if ts is None else ts, kind, market, json.dumps(data, default=str)))
-        self.conn.commit()
+        self._commit()
 
     def logs(self, kind: str, market: Optional[str] = None) -> list[dict]:
         sql, args = "SELECT * FROM log WHERE kind = ?", [kind]
@@ -147,7 +169,7 @@ class SleeveStore:
             "ON CONFLICT(client_id) DO UPDATE SET filled=excluded.filled, fill_price=excluded.fill_price, "
             "fee=excluded.fee, status=excluded.status, order_id=excluded.order_id, raw=excluded.raw",
             tuple(o[c] for c in cols))
-        self.conn.commit()
+        self._commit()
 
     def orders(self, mode: Optional[str] = None, status: Optional[str] = None) -> list[dict]:
         sql, args = "SELECT * FROM orders WHERE 1=1", []
@@ -171,7 +193,7 @@ class SleeveStore:
             "INSERT INTO positions (mode, market, grp, side, size, price, cost, opened, raw) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (mode, market, grp, side, size, price, cost, opened, json.dumps(raw or {}, default=str)))
-        self.conn.commit()
+        self._commit()
         return int(cur.lastrowid)
 
     def update_position(self, pos_id: int, **fields: Any) -> None:
@@ -179,7 +201,7 @@ class SleeveStore:
             fields["raw"] = json.dumps(fields["raw"] or {}, default=str)
         sets = ", ".join(f"{k} = ?" for k in fields)
         self.conn.execute(f"UPDATE positions SET {sets} WHERE id = ?", (*fields.values(), pos_id))
-        self.conn.commit()
+        self._commit()
 
     def positions(self, mode: Optional[str] = None, open_only: bool = False) -> list[dict]:
         sql, args = "SELECT * FROM positions WHERE 1=1", []
@@ -265,6 +287,14 @@ class Guard:
             _alert("halt", f"sleeve {self.name}: PERMANENT STOP, realised loss ${loss:.2f}")
             return s
         return None
+
+    def peek(self) -> Optional[str]:
+        """`blocked` for a reader (the status page): writes nothing."""
+        if os.path.exists(self.halt_file()):
+            return f"manual halt: {self.halt_file()} exists"
+        if self.stopped():
+            return f"permanent stop: {self.stopped()}"
+        return f"venue mismatch: {self.mismatch}" if self.mismatch else None
 
     def blocked(self) -> Optional[str]:
         """Why no NEW risk may be taken right now, or None. Exits, cancels
