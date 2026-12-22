@@ -74,6 +74,9 @@ DEFAULT_SERIES = (
 )
 CATEGORIES = ("Crypto", "Commodities", "Financials")    # where Kalshi files its 15-minute series
 SETTLED = ("settled", "finalized", "determined")
+MINUTES = (2, 13)                   # `_log_minutes`: the minutes of a window recorded for each open fill
+MINUTE_READS = 4                    # fills recorded per pass of the loop, at most
+PEERS = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXXRP15M", "KXDOGE15M")
 WAKE_CHECK_S = 300                  # a series with no market is asked again this far into each window
 LAGS_KEPT = 8                       # recent settlement delays remembered for each series
 LAG_MARGIN_S = 0.3                  # a window is first asked for this long after the slowest of those
@@ -423,6 +426,9 @@ class Crypto15Sleeve:
         self._refused = {"w": 0, "n": 0}                 # reads the venue refused (429) in the current window
         self._n_resting = 0
         self._real_clock = False
+        self._minute: dict[int, int] = {}                # position id -> the last minute logged for it
+        self._peer_at: tuple = (0, 0)
+        self._peer_mids: dict[str, Optional[float]] = {}
         self._seeded: dict[str, int] = {}                # series -> the window its history was last read in
         self._book_logs: dict[str, dict] = {}            # ticker -> {"t0", "until", "last"}
         for pos in store.positions(self.mode, open_only=True):   # resume a fill's book log after a restart
@@ -479,6 +485,7 @@ class Crypto15Sleeve:
                 log.exception("%s entry step failed", series)
                 self.store.log("error", series=series, where="entry", err=repr(exc)[:300])
         self._log_books(clock())
+        self._log_minutes(clock())
         self._settle(clock())
         self._reconcile(clock())
         self._coverage(clock())
@@ -877,6 +884,53 @@ class Crypto15Sleeve:
                 continue
             self.store.log("book", market=ticker, ts=now, t_rel=round(now - st["t0"], 2), **b)
 
+    def _log_minutes(self, now: float) -> None:
+        """Data for the exit question (Mandel T-990), no order: for every open
+        fill, once in each of minutes 2 to 13 of its window, what our side
+        could be sold and bought at, and where the five big coins stand. Any
+        exit or switch rule can then be scored on these real fills. A few
+        reads a pass, so it never holds up an order."""
+        budget = MINUTE_READS
+        for pos in self.store.positions(self.mode, open_only=True):
+            w = int(pos["raw"].get("window_open") or 0)
+            minute = int((now - w) // 60)
+            if budget <= 0:
+                return
+            if not w or not MINUTES[0] <= minute <= MINUTES[1] or self._minute.get(pos["id"]) == minute:
+                continue
+            budget -= 1
+            try:
+                b = self.venue.book(pos["market"])
+                peers = self._peers(w, minute)
+            except Exception as exc:                       # noqa: BLE001 — a missing row, never a stall
+                log.info("minute row unread for %s: %r", pos["market"], exc)
+                self._minute[pos["id"]] = minute
+                continue
+            self._minute[pos["id"]] = minute
+            own, opp = pos["side"], "yes" if pos["side"] == "no" else "no"
+            other = b.get(f"{opp}_bid")
+            self.store.log("minute", market=pos["market"], ts=now, minute=minute, s_into_window=round(now - w, 1),
+                           side=own, paid=pos["price"], size=pos["size"], arm=_arm(pos), mode=self.mode,
+                           bid=b.get(f"{own}_bid"), bid_size=b.get(f"{own}_bid_size"),
+                           ask=None if other is None else round(1 - other, 4), ask_size=b.get(f"{opp}_bid_size"),
+                           peers_yes_mid=peers)
+
+    def _peers(self, w: int, minute: int) -> dict[str, Optional[float]]:
+        """The big coins' YES mids in the window opening at `w`, read once a minute."""
+        if self._peer_at != (w, minute):
+            out: dict[str, Optional[float]] = {}
+            for coin in PEERS:
+                if coin not in self.series:
+                    continue
+                try:
+                    b = self.venue.book(ticker_for(coin, w + WINDOW_S))
+                    yb, nb = b.get("yes_bid"), b.get("no_bid")
+                    out[coin] = None if yb is None or nb is None else round((yb + 1 - nb) / 2, 4)
+                except Exception:                          # noqa: BLE001
+                    out[coin] = None
+            self._peer_at, self._peer_mids = (w, minute), out
+        return self._peer_mids
+
     # ---------------------------------------------------------------- settle
     def _settle(self, now: float) -> None:
         # an unarmed process still settles what the live book holds (a public read, no order)
@@ -1038,6 +1092,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "markout60_per_contract": clustered_mean(marks),
         "markout60_per_fill": clustered_mean(per_fill),
         "registered_read": f"{by_arm.get('t967', {}).get('filled_orders', 0)}/150 filled orders of arm t967 (BTC/ETH/SOL)",
+        "minute_rows_for_exit_study": len(store.logs("minute")),
         "unconfirmed_orders": len([o for o in orders if o["raw"].get("unconfirmed")]),
         "stop_usd": stop_usd,
         "stopped": store.get_kv("stopped"),

@@ -789,3 +789,29 @@ def test_a_kalshi_fill_and_its_position_are_written_together(tmp_path, monkeypat
     with pytest.raises(KeyboardInterrupt):
         s._book_fill(store.orders("live")[0], 1.0, W + 25)
     assert SleeveStore(store.path).orders("live")[0]["filled"] == 0.0     # so the next poll books it again
+
+
+def test_each_open_fill_is_priced_every_minute_for_the_exit_study_and_nothing_is_sent(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v, series=[SER, "KXETH15M"])
+    s.step(W + 20)
+    v.fill("o1", store.orders("live")[0]["size"])
+    s.step(W + 22)
+    placed = len(v.placed)
+    eth = ticker_for("KXETH15M", W + WINDOW_S)
+    v.books[eth] = {"yes_bid": 0.60, "yes_bid_size": 5.0, "no_bid": 0.38, "no_bid_size": 5.0}
+    for t in range(60, 900, 20):
+        s.step(W + t)
+    rows = [r["data"] for r in store.logs("minute")]
+    assert [r["minute"] for r in rows] == list(range(2, 14))      # once each, minutes 2 to 13
+    r = rows[0]
+    assert (r["side"], r["bid"], r["ask"], r["bid_size"]) == ("yes", 0.48, 0.5, 900.0) and r["arm"] == "t967"
+    assert r["peers_yes_mid"] == {SER: 0.49, "KXETH15M": 0.61}
+    assert len(v.placed) == placed == 1 and store.positions("live")[0]["closed"] is None
+
+    def down(ticker):
+        raise RuntimeError("unread")
+    v.book = down
+    s._minute.clear()
+    s._log_minutes(W + 400)                                       # an unread book costs a row, nothing else
+    assert len(store.logs("minute")) == 12
