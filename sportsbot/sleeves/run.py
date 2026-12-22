@@ -189,7 +189,7 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
             if key_ok:
                 cash = _patient(v.cash_by_index)
                 for idx in sorted(set(index.values())):
-                    need = sleeve.stake * sum(1 for i in index.values() if i == idx)
+                    need = sum(sleeve._full_stake(s) for s, i in index.items() if i == idx)
                     have = cash.get(idx, 0.0)
                     add(PASS if have >= need else WARN, f"venue.cash_index_{idx}",
                         f"${have:.2f} on index {idx}; a full window can need ${need:.2f}" + ("" if have >= need else

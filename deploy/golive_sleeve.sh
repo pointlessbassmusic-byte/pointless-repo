@@ -37,7 +37,8 @@ if [ "$N" = "crypto15" ]; then
   CUR=${CUR:-$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C)}
   NS=$(grep -cE '^  - KX' $C)
   echo "$NS 15-minute markets are listed; each can take ONE order a window, so several dollars can be at risk at once."
-  read -rp "Dollars per order, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
+  echo "The size below is for BTC, ETH and SOL only. Every other market is capped at 75 cents."
+  read -rp "Dollars per order on BTC, ETH and SOL, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
   echo "$ST" | grep -qE '^[123](\.[0-9]+)?$' || { echo "Not between 1 and 3; nothing changed."; exit 1; }
   sed -i "s/^stake_usd: *[0-9.]*/stake_usd: $ST/" $C
   WHERE=", $NS 15-minute markets"

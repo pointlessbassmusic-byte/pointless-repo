@@ -84,6 +84,9 @@ LAG_MARGIN_S = 0.3                  # a window is first asked for this long afte
 REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429) is left alone this long
 
 
+# Operator, 2026-12-22: "only assign big bets (over $1) to our 3 coins ... all others should be $0.75 max,
+# until we are confident they can move into the > $1 bucket". Raising a market is a new instruction.
+SMALL_MAX = 0.75
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
@@ -434,8 +437,12 @@ class Crypto15Sleeve:
         # `explore`: data only, never counted with the registered arm. 0 switches it off.
         self.explore = float(cfg.get("explore_stake_usd", 0.0))
         self.explore_max = float(cfg.get("explore_max_usd", self.explore))
-        if not (0.0 <= self.explore <= 0.25) or not self.explore <= self.explore_max <= 1.0:
-            raise ValueError("explore_stake_usd is $0-$0.25 and explore_max_usd at most $1.00 (operator, 2026-12-22)")
+        if not (0.0 <= self.explore <= 0.25) or not self.explore <= self.explore_max <= SMALL_MAX:
+            raise ValueError(f"explore_stake_usd is $0-$0.25 and explore_max_usd at most ${SMALL_MAX:.2f}")
+        # Only the registered coins may bet over $1; every other market is capped until its own record earns more.
+        self.wide_stake = float(cfg.get("wide_stake_usd", min(self.stake, SMALL_MAX)))
+        if not 0.0 < self.wide_stake <= SMALL_MAX:
+            raise ValueError(f"wide_stake_usd is at most ${SMALL_MAX:.2f}")
         self._conf: dict[int, tuple] = {}                # run length -> (dollars, why, evidence)
         self._conf_at = 0.0
         self._marks: dict[int, Optional[float]] = {}     # position id -> its 60 s markout, once final
@@ -662,7 +669,7 @@ class Crypto15Sleeve:
             return self._not_this_contract(series, exc, now)
         if direction is None:
             return                                         # settlement not published yet: ask again
-        stake, arm = self.stake, arm_of(series)
+        stake, arm = self._full_stake(series), arm_of(series)
         if n < self.min_streak:
             if not self.explore:
                 return self._decide(series, w, "no_streak", streak=n, direction=direction)
@@ -744,6 +751,11 @@ class Crypto15Sleeve:
         else:
             self.store.put_order(**rec)
         self._decide(series, w, "order", price=bid, size=size, cost=cost, **base)
+
+    def _full_stake(self, series: str) -> float:
+        """Dollars for an order after a run of three: `stake_usd` on the
+        registered coins, `wide_stake_usd` everywhere else."""
+        return self.stake if arm_of(series) == "t967" else self.wide_stake
 
     def explore_size(self, run: int, now: float) -> tuple[float, str, dict]:
         """Dollars for an order in a window with no run of three, by
@@ -1010,7 +1022,7 @@ class Crypto15Sleeve:
             return
         out, low = {}, []
         for idx in sorted(set(self._index.values())):
-            need = round(self.stake * sum(1 for s, i in self._index.items() if i == idx and s not in self._idle), 2)
+            need = round(sum(self._full_stake(s) for s, i in self._index.items() if i == idx and s not in self._idle), 2)
             ok = cash.get(idx, 0.0) >= need
             out[str(idx)] = f"enough for a full window (${need:.2f})" if ok else f"LOW: under the ${need:.2f} a full window can need"
             if not ok:
@@ -1233,8 +1245,26 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     for p in closed:
         a = by_arm.setdefault(_arm(p), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
         a["realised_pnl"] = round(a["realised_pnl"] + float(p["pnl"] or 0), 4)
+    per: dict[str, dict] = {}                          # which market is positive, and on how much evidence
+    for o in orders:
+        if float(o["filled"] or 0) > 0:
+            per.setdefault(str(o["grp"]), {"filled": 0, "pnl": 0.0, "m": []})["filled"] += 1
+    for p in pos:
+        r = per.setdefault(str(p["grp"]), {"filled": 0, "pnl": 0.0, "m": []})
+        r["pnl"] += float(p["pnl"] or 0) if p["closed"] is not None else 0.0
+        m = markout(store, p)
+        if m is not None:
+            r["m"].append((p["raw"].get("window_close"), m))
+    by_market = {}
+    for g, r in sorted(per.items(), key=lambda kv: -kv[1]["pnl"]):
+        c = clustered_mean(r["m"])
+        by_market[g] = {"filled": r["filled"], "pnl": round(r["pnl"], 2),
+                        "after_60s_cents": None if c is None else round(100 * c["mean"], 2),
+                        "lower_bound_cents": None if c is None or c["se"] is None else
+                        round(100 * (c["mean"] - 1.645 * c["se"]), 2)}
     return {
         "mode": mode,
+        "by_market": by_market,
         "markets": (f"{len(listed) - len(idle)} of {len(listed)} listed series have a market now"
                     + (f"; none on Kalshi for: {', '.join(idle)}" if idle else "")) if listed else None,
         "on_kalshi_not_traded": ([f"{s['ticker']} ({s.get('title')})" for s in venue.get("not_traded", [])]
