@@ -146,6 +146,8 @@ class FakePMUS:
         self.live, self.q, self.bought, self.settled, self.venue_positions = [], {}, [], {}, {}
         self.fill = 1.0
         self.fee_value = "0.0100"
+        self.read_back = True          # False: the order cannot be read back (every live entry, 2026-12-22)
+        self.executions = None         # the synchronous answer's executions, when a test sets them
 
     def matches(self, now):
         return list(self.live)
@@ -162,9 +164,11 @@ class FakePMUS:
         self._last = got
         status = OrderStatus.FILLED if got >= shares else OrderStatus.PARTIAL if got > 0 else OrderStatus.CANCELED
         return Order(order_id=f"o{len(self.bought)}", client_id=client_id, market_id=slug, size=shares,
-                     filled=got, status=status, raw={"response": {}})
+                     filled=got, status=status, raw={"response": {"executions": self.executions or []}})
 
     def order(self, order_id):
+        if not self.read_back:
+            return None
         return Order(order_id=order_id, filled=self._last,
                      raw={"venue": {"avgPx": {"value": "0.3700"},
                                     "commissionNotionalTotalCollected": {"value": self.fee_value}}})
@@ -463,3 +467,38 @@ def test_a_signal_older_than_a_minute_is_not_the_previous_tick(tmp_path):
     assert s._decide(row(T0, 0.40, 0.42, 0.55), st) is None
     assert s._decide(row(T0 + 300, 0.40, 0.42, 0.55), st) is None                      # the loop stalled: re-arm
     assert s._decide(row(T0 + 315, 0.40, 0.42, 0.55), st) == ("enter", "long", 0.42)
+
+
+def _fill_exec(commission, avg="0.7400", kind="EXECUTION_TYPE_FILL"):
+    return {"type": kind, "lastShares": "1.0000",
+            "order": {"cumQuantity": 1, "state": "ORDER_STATE_FILLED", "avgPx": {"value": avg},
+                      "commissionNotionalTotalCollected": {"value": commission}}}
+
+
+def test_fee_is_the_venues_fill_execution_figure_when_the_order_cannot_be_read_back(tmp_path):
+    """Live 2026-12-22: 1 share at 0.74, the venue's fill execution charged 0.0100; with no read-back the
+    book had modelled 0.013372. An exit at 0.94 was charged 0.0000, and that zero is the venue's figure."""
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, stop_usd=50.0)
+    v.read_back = False
+    v.executions = [{"type": "EXECUTION_TYPE_NEW", "order": {"commissionNotionalTotalCollected": {"value": "0.0000"}}},
+                    _fill_exec("0.0100")]
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.73, 0.74, 0.7915), parse_score("6-4, 2-1:15-0"), "long", 0.74, now=T0)
+    o = store.orders("live")[0]
+    assert o["fee"] == pytest.approx(0.01) and o["raw"]["fee_source"] == "venue (fill execution)"
+    assert o["raw"]["venue_avg_px"] == "0.7400"
+    assert store.positions("live")[0]["cost"] == pytest.approx(0.75)
+    v.executions = [_fill_exec("0.0000", avg="0.9400")]
+    s._exit(row(T0 + 60, 0.94, 0.95, 0.93), 0.94, T0 + 60)
+    ex = [o for o in store.orders("live") if o["purpose"] == "exit"][0]
+    assert ex["fee"] == 0.0 and ex["raw"]["fee_source"] == "venue (fill execution)"
+    assert store.positions("live")[0]["pnl"] == pytest.approx(0.94 - 0.75)
+
+
+def test_fee_is_modelled_only_when_the_venue_gave_no_figure_at_all(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, stop_usd=50.0)
+    v.read_back = False
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.73, 0.74, 0.7915), parse_score("6-4, 2-1:15-0"), "long", 0.74, now=T0)
+    o = store.orders("live")[0]
+    assert o["fee"] == pytest.approx(0.013372) and o["raw"]["fee_source"] == "modelled 0.0695"

@@ -132,6 +132,14 @@ def solve_d(st: dict, server_a: bool, target: float) -> float:
     return (lo + hi) / 2
 
 
+def _money(v: Any) -> Optional[float]:
+    """A venue amount ({"value": "0.0100"}) as a float, or None when it gave none."""
+    try:
+        return float(v["value"]) if isinstance(v, dict) else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def _iso_ts(s: Any) -> Optional[float]:
     try:
         return datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()
@@ -417,12 +425,19 @@ class TennisSleeve:
         log.info("[%s] ENTER %s %s %.0f @ %.2f f=%.3f [%s]", self.mode, slug, side, filled, price, r["f"], r["score"])
 
     def _read_fill(self, o: Order, limit: float, raw: dict) -> tuple[float, float]:
-        """(shares filled, fee charged) for an immediate-or-cancel order: the
-        synchronous answer first, then the order read-back, which also
-        carries the venue's average price and the commission it collected.
-        Cost is booked at the limit, the worst the order could have paid."""
+        """(shares filled, fee charged) for an immediate-or-cancel order.
+
+        The fee is the venue's own figure wherever it gave one: the order
+        read-back first, else the fill execution in the synchronous answer
+        (`commissionNotionalTotalCollected` on the order as filled). Only
+        with neither is it modelled at 0.0695. Live 2026-12-22: the
+        read-back was missing on every entry, the model booked 1.34c on a
+        share the venue's fill execution charged 1c for, and an exit at 0.94
+        was charged nothing. Cost is booked at the limit, the worst the
+        order could have paid."""
         filled = float(o.filled or 0.0)
         charged = None
+        source = None
         if o.order_id:
             try:
                 back = self.venue.order(o.order_id)
@@ -433,17 +448,23 @@ class TennisSleeve:
                 filled = max(filled, float(back.filled or 0.0))
                 v = (back.raw or {}).get("venue") or {}
                 raw["venue_avg_px"] = (v.get("avgPx") or {}).get("value") if isinstance(v.get("avgPx"), dict) else None
-                c = v.get("commissionNotionalTotalCollected")
-                try:
-                    charged = float(c["value"]) if isinstance(c, dict) else None
-                except (KeyError, TypeError, ValueError):
-                    charged = None
+                charged = _money(v.get("commissionNotionalTotalCollected"))
+                source = "venue" if charged is not None else None
+        if charged is None:
+            for ex in reversed(((o.raw or {}).get("response") or {}).get("executions") or []):
+                if str(ex.get("type") or "") not in ("EXECUTION_TYPE_FILL", "EXECUTION_TYPE_PARTIAL_FILL"):
+                    continue
+                order = ex.get("order") or {}
+                charged = _money(order.get("commissionNotionalTotalCollected"))
+                if raw.get("venue_avg_px") is None and isinstance(order.get("avgPx"), dict):
+                    raw["venue_avg_px"] = order["avgPx"].get("value")
+                source = "venue (fill execution)" if charged is not None else None
+                break
         if charged is None:
             from sportsbot.exchanges.polymarket_us import taker_fee_us
             charged = taker_fee_us(limit, filled)
-            raw["fee_source"] = "modelled 0.0695"
-        else:
-            raw["fee_source"] = "venue"
+            source = "modelled 0.0695"
+        raw["fee_source"] = source
         return filled, float(charged)
 
     # ------------------------------------------------------------------ exit
