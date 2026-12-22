@@ -11,7 +11,7 @@ from sportsbot.sleeves.run import build, preflight
 from sportsbot.sleeves.run import report as run_report
 from sportsbot.sleeves.tabletennis import (SHADOW_NAMES, SLUG_RE, TableTennisSleeve, fair, fee, parse_score,
                                            report, solve_p)
-from tests.test_sleeve_tennis import FakePMUS, iso
+from test_sleeve_tennis import FakePMUS, iso  # pytest puts tests/ on the path
 
 T0 = 1_797_900_000
 SLUG = "aec-setkameua-id123"
