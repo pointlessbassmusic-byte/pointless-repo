@@ -41,8 +41,8 @@
 -- open live positions
 2026-12-22T06:47:23Z aec-itfme-jansoe-rafgas-2026-12-22 long size 0.01 px 0.32 cost 0.003351
 -- newest log rows
-2026-12-22T06:40:35Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 0.5}
 2026-12-22T06:45:32Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 0.5}
 2026-12-22T06:47:23Z start  {"mode": "live", "reason": "armed at approved commit 8cafb980b7", "stake": 0.5}
 2026-12-22T07:08:12Z start  {"mode": "live", "reason": "armed at approved commit 7756419682", "stake": 1.0}
 2026-12-22T07:08:49Z start  {"mode": "live", "reason": "armed at approved commit 7756419682", "stake": 1.0}
+2026-12-22T07:31:48Z start  {"mode": "live", "reason": "armed at approved commit 271295358b", "stake": 1.0}
