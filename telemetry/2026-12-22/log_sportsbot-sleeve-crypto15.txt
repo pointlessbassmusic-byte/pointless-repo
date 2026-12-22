@@ -1,0 +1,13 @@
+Dec 22 06:47:06 localhost systemd[1]: Started sportsbot-sleeve-crypto15.service - sportsbot sleeve crypto15: Kalshi 15-minute crypto streak maker (paper unless deploy/golive_sleeve.sh armed it).
+Dec 22 06:47:06 localhost sportsbot[40725]: 2026-12-22 06:47:06,989 WARNING sportsbot.sleeves.crypto15: crypto15 sleeve starting: mode=live (armed at approved commit 8cafb980b7) series=KXBTC15M,KXETH15M,KXSOL15M stake=$1.00 stop=$50.00
+Dec 22 06:47:07 localhost sportsbot[40725]: 2026-12-22 06:47:07,059 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:48:07 localhost sportsbot[40725]: 2026-12-22 06:48:07,038 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:49:07 localhost sportsbot[40725]: 2026-12-22 06:49:07,040 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:50:07 localhost sportsbot[40725]: 2026-12-22 06:50:07,052 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:51:07 localhost sportsbot[40725]: 2026-12-22 06:51:07,066 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:52:07 localhost sportsbot[40725]: 2026-12-22 06:52:07,068 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:53:07 localhost sportsbot[40725]: 2026-12-22 06:53:07,079 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:54:07 localhost sportsbot[40725]: 2026-12-22 06:54:07,082 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:55:07 localhost sportsbot[40725]: 2026-12-22 06:55:07,087 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:56:07 localhost sportsbot[40725]: 2026-12-22 06:56:07,101 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"
+Dec 22 06:57:07 localhost sportsbot[40725]: 2026-12-22 06:57:07,114 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions "HTTP/1.1 200 OK"

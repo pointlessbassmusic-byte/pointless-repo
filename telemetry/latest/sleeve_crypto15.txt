@@ -1,0 +1,21 @@
+  mode: paper
+  windows_decided: {}
+  orders: 0
+  rejected: 0
+  resting: 0
+  fills: 0
+  contracts: 0
+  settled: 0
+  wins: 0
+  realised_pnl: 0
+  open_cost: 0.0
+  markout60_per_contract: None
+  markout60_per_fill: None
+  gate: 0/150 fills with a 60 s markout
+  stop_usd: 50.0
+  stopped: None
+  sleeve: crypto15
+  armed: False
+  armed_reason: mode=live but SPORTSBOT_LIVE!=1
+  blocked: None
+  db: data/sleeve_crypto15.sqlite

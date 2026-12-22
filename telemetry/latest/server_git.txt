@@ -1,3 +1,3 @@
-server HEAD:  e96543e72458e5a3cfcfe5f7db3d87d7e71b376c 2026-12-22T04:26:47+00:00 Stake ladder on measured CLV, and a $10 underdog maker bucket (#167)
-origin/main:  e96543e72458e5a3cfcfe5f7db3d87d7e71b376c
+server HEAD:  77564196820b3171f63e0f6b759d4fb15126464c 2026-12-22T06:55:28+00:00 Tennis sleeve, registration 2: a $50 book and the maker test's bet sizing (#170)
+origin/main:  77564196820b3171f63e0f6b759d4fb15126464c
 local changes (block the ff-only pull if a merged commit touches them):
