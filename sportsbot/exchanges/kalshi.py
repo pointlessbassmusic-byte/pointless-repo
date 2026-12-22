@@ -809,8 +809,22 @@ class KalshiClient(ExchangeClient):
         except Exception as exc:
             log.error("kalshi order failed: %s", exc)
             order.status = OrderStatus.REJECTED
-            order.raw = {"error": str(exc)}
+            order.raw = {"error": str(exc), "unknown": self._create_unknown(exc)}
         return order
+
+    @staticmethod
+    def _create_unknown(exc: Exception) -> bool:
+        """Could the order exist at the venue despite this failure? Kalshi's
+        order-errors page: a 4xx is a definite refusal, except 408 and the two
+        409 codes that say the client id is already in use; a timeout, a lost
+        connection or a 5xx leaves the outcome unknown."""
+        resp = getattr(exc, "response", None)
+        code = getattr(resp, "status_code", None)
+        if code is None:
+            return isinstance(exc, httpx.TransportError)
+        if code == 409:
+            return any(k in resp.text for k in ("order_already_exists", "order_in_progress"))
+        return code == 408 or code >= 500
 
     def close_position(self, market_id: str, side: Side, quote: MarketQuote,
                        min_price: float = 0.02) -> Optional[dict]:

@@ -49,7 +49,13 @@ from SDT-017 is exactly what differs between the two paper books
 * The $50 stop is unchanged and still covers the whole book: realised loss
   plus money in open positions can never pass it.
 `rule: sdt017` in the config runs registration 2 unchanged (the parity test
-does). UTR stays out: the paper book does not trade it.
+does).
+
+UTR (the operator, 2026-12-22: "yes include UTR"): UTR Pro Tennis Tour
+matches are in, under the same rule and sizes, although neither paper book
+trades them. Their deciding set is a 10-point tiebreak, as in the doubles
+already traded, and no entry is made at one set all. `by_league` in the
+status keeps them apart.
 
 Every match (the operator, 2026-12-22: "do not skip any ... tennis matches
 ... if little to no confidence always do minimum bet"): with `explore: true`
@@ -99,8 +105,13 @@ MAX_SPREAD = 0.03
 MAX_STATE_AGE = 180
 GONE = 600
 WANT_MAX_AGE = 60           # s: a signal older than four 15 s samples is not "the previous tick" (guard, removes only)
-SERIES_RE = re.compile(r"^(itf|atp|wta|chal)")         # never utr, never table tennis
-SLUG_RE = re.compile(r"^aec-(itf|atp|wta|chal)")
+LEAGUES = ("itf", "atp", "wta", "chal", "utr")          # prefixes, never table tennis; utr by the operator, 2026-12-22
+SERIES_RE = re.compile(rf"^({'|'.join(LEAGUES)})")
+SLUG_RE = re.compile(rf"^aec-({'|'.join(LEAGUES)})")
+LOOKBACK_H = 24             # a match started this long ago and still unfinished (rain, a suspended day) is still listed
+DUST = 0.5                  # a fill under half the shares ordered is not the rule's position and is not graded
+RESOLVE_S = 20              # an order with no clear answer is settled from the venue's position after this long
+GRADE_LATE_S = 60           # a five-minute mark read later than this, or from a book wider than 3c, is not graded
 PTS = {"0": 0, "15": 1, "30": 2, "40": 3, "A": 4, "AD": 4}
 MONEYLINE = "SPORTS_MARKET_TYPE_MONEYLINE"
 
@@ -195,7 +206,8 @@ class PMUSTennisVenue:
 
     def __init__(self, client=None, feed=None) -> None:
         from sportsbot.exchanges.polymarket_us import PolymarketUSClient
-        self.client = client or PolymarketUSClient()
+        self.client = client or PolymarketUSClient(timeout=10.0)
+        self.client.idempotent = True                      # client ids here are unique per order
         self._series: Optional[dict[str, Any]] = None
         self.live = None
         if feed is None and getattr(self.client, "key_id", "") and getattr(self.client, "secret_key", ""):
@@ -213,20 +225,25 @@ class PMUSTennisVenue:
         return self._series
 
     def matches(self, now: float) -> list[dict]:
+        """Every unfinished tennis match, from one listing by tag (checked
+        2026-12-22: the same 12 live matches as the 11 per-league reads it
+        replaces, any one of which could fail the whole tick)."""
         t = datetime.fromtimestamp(now, timezone.utc)
-        win = {"startTimeMin": (t - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        win = {"startTimeMin": (t - timedelta(hours=LOOKBACK_H)).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "startTimeMax": (t + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")}
         out, seen = [], set()
-        for lg, sid in self.series().items():
-            evs = (self.client._get("/v1/events", {"seriesId": sid, "limit": 100, **win}) or {}).get("events", [])
+        for offset in range(0, 1000, 100):
+            evs = (self.client._get("/v1/events", {"tagSlug": "tennis", "ended": "false", "limit": 100,
+                                                   "offset": offset, **win}) or {}).get("events", [])
             for ev in evs:
+                lg = str((ev.get("primaryTag") or {}).get("slug") or "")
                 gs = ev.get("eventState") or (ev.get("metadata") or {}).get("gameState") or {}
                 ms = [m for m in ev.get("markets") or [] if m.get("sportsMarketTypeV2") == MONEYLINE]
                 if not ms or gs.get("type") != "tennis":
                     continue
                 m = ms[0]
                 slug = m["slug"]
-                if slug in seen:
+                if slug in seen or not SLUG_RE.match(slug):
                     continue
                 seen.add(slug)
                 long_id = next((s.get("teamId") for s in m.get("marketSides") or [] if s.get("long")), None)
@@ -235,6 +252,8 @@ class PMUSTennisVenue:
                             "srv_a": None if srv is None or long_id is None else srv == long_id,
                             "state_at": gs.get("updatedAt"), "live": bool(gs.get("live")),
                             "ended": bool(gs.get("ended")), "closed": bool(m.get("closed"))})
+            if len(evs) < 100:
+                break
         return out
 
     def _public(self, slug: str) -> dict:
@@ -283,8 +302,9 @@ class PMUSTennisVenue:
     def order(self, order_id: str) -> Optional[Order]:
         return self.client.get_order(order_id)
 
-    def positions(self) -> dict[str, float]:
-        return {p.market_id: (p.size if p.side == Side.YES else -p.size) for p in self.client.get_positions()}
+    def positions(self, market: Optional[str] = None) -> dict[str, float]:
+        """Net shares by market, long positive. Raises when it cannot be read."""
+        return self.client.net_positions(market)
 
     def balance(self) -> float:
         return self.client.get_balance()
@@ -328,7 +348,7 @@ class TennisSleeve:
     # ------------------------------------------------------------------ book
     def _pos(self, slug: str) -> Optional[dict]:
         return next((p for p in self.store.positions(self.mode, open_only=True)
-                     if p["market"] == slug and not p["raw"].get("explore")), None)
+                     if p["market"] == slug and not _aside(p)), None)
 
     def _held(self, slug: str) -> list[dict]:
         """Every open position in the market, the one-share `explore` one included."""
@@ -341,6 +361,7 @@ class TennisSleeve:
     def tick(self, now: Optional[float] = None) -> None:
         now = time.time() if now is None else now
         seen = set()
+        self._resolve(now)
         ms = self.venue.matches(now)
         if hasattr(self.venue, "watch"):                   # the live book for every match in play or about to be
             self.venue.watch([m["slug"] for m in ms if not (m["ended"] or m["closed"])]
@@ -359,9 +380,11 @@ class TennisSleeve:
             except Exception as exc:                       # noqa: BLE001
                 log.exception("tick failed for %s", slug)
                 self.store.log("error", market=slug, err=repr(exc)[:300])
-        for pos in self.store.positions(self.mode, open_only=True):
-            if pos["market"] not in seen:                  # the event left the listing: try to settle
-                self._settle(pos["market"], now)
+        for slug in {p["market"] for p in self.store.positions(self.mode, open_only=True)} - seen:
+            self._settle(slug, now)                        # the event left the listing: try to settle
+        if self.mode != "live":                            # not armed: what the live book holds is still settled
+            for pos in self.store.positions("live", open_only=True):
+                self._settle_row(pos, now)
         self._mid5(now)
         self._reconcile(now)
         self._quotes(now)
@@ -386,6 +409,13 @@ class TennisSleeve:
         """One live match, one tick: the recorder's row, then the book's decision."""
         slug, t = m["slug"], int(now)
         st = parse_score(str(m.get("score") or ""))
+        if st and (max(st["sets_a"], st["sets_b"]) >= 2 or max(st["games_a"], st["games_b"]) >= 7):
+            # a live match cannot have a winner: this is a match tiebreak's points (or a best of five) read as
+            # games, which the model would price as won. No decision on it.
+            if not self.S["m"].setdefault(slug, {}).get("odd_score"):
+                self.S["m"][slug]["odd_score"] = m.get("score")
+                self.store.log("score", market=slug, ts=now, score=m.get("score"), why="live score reads as finished")
+            st = None
         srv_a = m.get("srv_a")
         q = self.venue.bbo(slug)
         bid, ask = q.get("bid"), q.get("ask")
@@ -404,6 +434,8 @@ class TennisSleeve:
                "ask": ask, "state_at": m.get("state_at"), "f": f, "games_since": games_since or 0,
                "src": q.get("src")}
         act = self._decide(row, st)
+        if self._pending(slug):                            # an order there has no clear answer yet: send nothing more
+            return
         if self.log_all_ticks or act or self._pos(slug) or self.S["m"].get(slug, {}).get("want"):
             self.store.log("tick", market=slug, ts=now, **{k: v for k, v in row.items() if k != "slug"})
         if act and act[0] == "enter":
@@ -412,7 +444,7 @@ class TennisSleeve:
             self._exit(row, act[1], now)
         M = self.S["m"].get(slug, {})
         if self.explore and not M.get("explored") and st and f is not None and ok_book \
-                and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter"):
+                and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter") and not self._pending(slug):
             side = "long" if f >= (bid + ask) / 2 else "short"
             M["explored"] = t                              # one try a match, filled or not
             self._enter(row, st, side, ask if side == "long" else 1 - bid, now=now, explore=True)
@@ -532,12 +564,18 @@ class TennisSleeve:
         filled, paid, raw = float(shares), fee(price) * shares, {"signal": base, "tags": tg}
         order_id = None
         if self.mode == "live":
+            sent = dict(client_id=cid, ts=now, mode=self.mode, market=slug, grp=r["lg"], side=side,
+                        purpose="explore" if explore else "entry", price=price, size=shares, status="unknown", raw=raw)
+            self.store.put_order(**sent)                   # on record before it goes out
             t0 = time.time()
             o = self.venue.buy(slug, side, price, shares, cid)
             raw["ms"] = round((time.time() - t0) * 1000)
             raw["response"] = o.raw
             order_id = o.order_id or None
             filled, paid = self._read_fill(o, price, raw)
+            if filled <= 0 and not _final(o, raw):
+                self.store.put_order(**{**sent, "order_id": order_id})
+                return self.store.log("unknown", market=slug, ts=now, err=(o.raw or {}).get("error"), **base)
             if o.status == OrderStatus.REJECTED or filled <= 0:
                 self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=r["lg"], side=side,
                                      purpose="explore" if explore else "entry", price=price, size=shares,
@@ -551,7 +589,8 @@ class TennisSleeve:
                              fee=paid, status="filled", order_id=order_id, raw=raw)
         self.store.open_position(self.mode, slug, side, filled, price, round(filled * price + paid, 6), now,
                                  grp=r["lg"], raw={"f": r["f"], "score": r["score"], "tags": tg, "fee": paid,
-                                                   "client_id": cid, **({"explore": True} if explore else {})})
+                                                   "client_id": cid, **({"explore": True} if explore else {}),
+                                                   **({"dust": True} if filled < DUST * shares else {})})
         self.S["mid5"].append({"cid": cid, "slug": slug, "due": now + 300,
                                "what": "explore" if explore else "entry", "side": side, "price": price})
         self.store.log("enter", market=slug, ts=now, filled=filled, fee=paid, tags=tg, **base)
@@ -580,6 +619,7 @@ class TennisSleeve:
             if back is not None:
                 filled = max(filled, float(back.filled or 0.0))
                 v = (back.raw or {}).get("venue") or {}
+                raw["read_back"] = back.status.value
                 raw["venue_avg_px"] = (v.get("avgPx") or {}).get("value") if isinstance(v.get("avgPx"), dict) else None
                 charged = _money(v.get("commissionNotionalTotalCollected"))
                 source = "venue" if charged is not None else None
@@ -609,15 +649,37 @@ class TennisSleeve:
         other = "short" if pos["side"] == "long" else "long"
         buy_px = round(1.0 - value, 4)
         size = float(pos["size"])
+        if self.mode == "live":
+            # Buying more of the other side than the venue holds would open a new position there. Send at most
+            # what it holds of this one (its net, less what our other rows in the match account for).
+            sign = 1.0 if pos["side"] == "long" else -1.0
+            rest = sum(float(p["size"]) * (1.0 if p["side"] == "long" else -1.0) for p in self._held(slug)
+                       if p["id"] != pos["id"])
+            try:
+                held = sign * (self.venue.positions(slug).get(slug, 0.0) - rest)
+            except Exception as exc:                       # noqa: BLE001 — next tick asks again
+                return self.store.log("exit_blocked", market=slug, ts=now, why=f"positions unread: {exc!r}"[:200])
+            if held < size - 1e-6:
+                self.store.log("exit_blocked" if held < 1e-6 else "exit_reduced", market=slug, ts=now, size=size,
+                               held=round(held, 4), why="the venue holds less than the book")
+                if held < 1e-6:
+                    return
+                size = round(held, 4)
         cid = f"tx-{self.mode[0]}-{slug}-{r['t']}"
         filled, paid, raw, order_id = size, fee(value) * size, {"f": r["f"], "bid": r["bid"], "ask": r["ask"]}, None
         if self.mode == "live":
             t0 = time.time()
+            sent = dict(client_id=cid, ts=now, mode=self.mode, market=slug, grp=pos["grp"], side=other,
+                        purpose="exit", price=buy_px, size=size, status="unknown", raw=raw)
+            self.store.put_order(**sent)
             o = self.venue.buy(slug, other, buy_px, size, cid)
             raw["ms"] = round((time.time() - t0) * 1000)
             raw["response"] = o.raw
             order_id = o.order_id or None
             filled, paid = self._read_fill(o, buy_px, raw)
+            if filled <= 0 and not _final(o, raw):
+                self.store.put_order(**{**sent, "order_id": order_id})
+                return self.store.log("unknown", market=slug, ts=now, err=(o.raw or {}).get("error"), exit=True)
             if o.status == OrderStatus.REJECTED or filled <= 0:
                 self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=pos["grp"], side=other,
                                      purpose="exit", price=buy_px, size=size, status="missed", order_id=order_id,
@@ -654,9 +716,64 @@ class TennisSleeve:
                  pos["side"], shares, pos["price"], value, pnl)
         self.guard.check_stop()
 
+    def _pending(self, slug: str) -> bool:
+        return self.mode == "live" and any(o["market"] == slug for o in self.store.orders("live", status="unknown"))
+
+    def _resolve(self, now: float) -> None:
+        """Orders with no clear answer (a timeout, a lost connection, a 5xx):
+        what the venue holds in that market, against this book, says what
+        they filled. Nothing else is sent in the match until then."""
+        if self.mode != "live":
+            return
+        for o in self.store.orders("live", status="unknown"):
+            if now - float(o["ts"]) < RESOLVE_S:
+                continue
+            slug, sign = o["market"], (1.0 if o["side"] == "long" else -1.0)
+            try:
+                venue = self.venue.positions(slug).get(slug, 0.0)
+            except Exception as exc:                       # noqa: BLE001 — asked again next tick
+                log.warning("order %s still unknown, positions unread: %r", o["client_id"], exc)
+                continue
+            ours = sum(float(p["size"]) * (1.0 if p["side"] == "long" else -1.0) for p in self._held(slug))
+            got = round(min(max(sign * (venue - ours), 0.0), float(o["size"])), 4)
+            paid = fee(float(o["price"]), 0.0695) * got
+            raw = {**o["raw"], "resolved": now, "fee_source": "modelled 0.0695"}
+            rec = {k: o[k] for k in ("client_id", "ts", "mode", "market", "grp", "side", "purpose", "price", "size",
+                                     "order_id")}
+            self.store.log("resolved", market=slug, ts=now, filled=got, purpose=o["purpose"])
+            if got <= 0:
+                self.store.put_order(**rec, status="missed", raw=raw)
+                continue
+            self.store.put_order(**rec, status="filled", filled=got, fill_price=o["price"], fee=paid, raw=raw)
+            if o["purpose"] == "exit":
+                pos = self._pos(slug)
+                if pos:
+                    self._close(pos, got, 1.0 - float(o["price"]), paid, "exit", now)
+                continue
+            sig = raw.get("signal") or {}
+            self.store.open_position("live", slug, o["side"], got, float(o["price"]),
+                                     round(got * float(o["price"]) + paid, 6), float(o["ts"]), grp=o["grp"],
+                                     raw={"f": sig.get("f"), "score": sig.get("score"), "tags": raw.get("tags"),
+                                          "fee": paid, "client_id": o["client_id"],
+                                          **({"explore": True} if o["purpose"] == "explore" else {}),
+                                          **({"dust": True} if got < DUST * float(o["size"]) else {})})
+
+    def _settle_row(self, pos: dict, now: float) -> None:
+        M = self.S["m"].setdefault(pos["market"], {})
+        if now - M.get(f"try{pos['id']}", 0) < 60:
+            return
+        M[f"try{pos['id']}"] = now
+        try:
+            px = self.venue.settlement(pos["market"])
+        except Exception:                                  # noqa: BLE001
+            log.exception("settlement read failed for %s", pos["market"])
+            return
+        if px is not None:
+            self._close(pos, float(pos["size"]), px if pos["side"] == "long" else 1 - px, 0.0, "settle", now)
+
     def _settle(self, slug: str, now: float) -> None:
         held = self._held(slug)
-        if not held:
+        if not held or self._pending(slug):
             return
         M = self.S["m"].setdefault(slug, {})
         if now - M.get("settle_try", 0) < 60:
@@ -685,7 +802,11 @@ class TennisSleeve:
             except Exception:                              # noqa: BLE001
                 q = {}
             bid, ask = q.get("bid"), q.get("ask")
-            mid = (bid + ask) / 2 if bid is not None and ask is not None else None
+            ok = bid is not None and ask is not None and ask - bid <= MAX_SPREAD + 1e-9
+            if not ok and now - w["due"] < GRADE_LATE_S:   # unread, one-sided or wide: ask again until it is too late
+                keep.append(w)
+                continue
+            mid = (bid + ask) / 2 if ok and now - w["due"] <= GRADE_LATE_S + 1e-9 else None
             side_mid = None if mid is None else (mid if w["side"] == "long" else 1 - mid)
             self.store.log("mid5", market=w["slug"], ts=now, cid=w["cid"], what=w["what"], side=w["side"],
                            price=w["price"], bid=bid, ask=ask, side_mid=side_mid, late_s=round(now - w["due"], 1))
@@ -706,7 +827,7 @@ class TennisSleeve:
         for p in self.store.positions("live", open_only=True):
             ours[p["market"]] = ours.get(p["market"], 0.0) + (p["size"] if p["side"] == "long" else -p["size"])
         diffs = [f"{s}: venue {venue.get(s, 0.0):+.2f} book {ours.get(s, 0.0):+.2f}"
-                 for s in set(venue) | set(ours) if abs(venue.get(s, 0.0) - ours.get(s, 0.0)) > 1e-6]
+                 for s in set(venue) | set(ours) if not self._pending(s) and abs(venue.get(s, 0.0) - ours.get(s, 0.0)) > 1e-6]
         found = "; ".join(sorted(diffs)) or None
         if found and self._mismatch_seen:
             self.guard.set_mismatch(found)
@@ -727,6 +848,7 @@ class TennisSleeve:
                     self.guard.armed_reason, self.stake, self.guard.stop_usd)
         self.store.log("start", mode=self.mode, reason=self.guard.armed_reason, stake=self.stake,
                        stop_usd=self.guard.stop_usd)
+        self.guard.warn_left_live()
         while not stop["now"]:
             t0 = time.time()
             try:
@@ -734,10 +856,30 @@ class TennisSleeve:
             except Exception as exc:                       # noqa: BLE001
                 log.exception("tick failed")
                 self.store.log("error", err=repr(exc)[:300])
-            end = t0 + max(1.0, self.every - (time.time() - t0))
+            end = t0 + max(self.every, time.time() - t0 + 1.0)     # 15 s start to start, as the recorder samples
             while not stop["now"] and time.time() < end:
                 time.sleep(0.5)
         log.warning("tennis sleeve stopping (it holds no resting orders; open positions stay to settle)")
+
+
+def _aside(p: dict) -> bool:
+    """A position the rule does not manage: the one-share-a-match order, or a
+    dust fill (Polymarket US fills 0.01 share). Held to settlement; it must
+    not stop the rule from trading the match."""
+    return bool(p["raw"].get("explore") or p["raw"].get("dust")) or float(p["size"]) < DUST
+
+
+def _final(o: Order, raw: dict) -> bool:
+    """Did the venue say this unfilled order is over (refused, expired or
+    cancelled)? If not, it may still be, or have been, a live order."""
+    if (o.raw or {}).get("unknown"):
+        return False
+    if (o.raw or {}).get("error") or (o.raw or {}).get("reject_reason"):
+        return True
+    if raw.get("read_back") in (OrderStatus.CANCELED.value, OrderStatus.REJECTED.value):
+        return True
+    kinds = {str(e.get("type") or "") for e in ((o.raw or {}).get("response") or {}).get("executions") or []}
+    return bool(kinds & {"EXECUTION_TYPE_EXPIRED", "EXECUTION_TYPE_CANCELED", "EXECUTION_TYPE_REJECTED"})
 
 
 def evidence(store: SleeveStore, mode: str, last: Optional[int] = None) -> dict:
@@ -758,7 +900,9 @@ def evidence(store: SleeveStore, mode: str, last: Optional[int] = None) -> dict:
         if o is None or d.get("what") != "entry" or d.get("side_mid") is None:
             continue
         filled = float(o["filled"] or 0)
-        if filled <= 0:
+        if filled <= 0 or filled < DUST * float(o["size"] or 0):   # 0.01 share of an order is not a graded fill
+            continue
+        if (d.get("late_s") or 0) > GRADE_LATE_S:
             continue
         paid = float(o["fill_price"] if o["fill_price"] is not None else o["price"])
         vals.append(float(d["side_mid"]) - paid - float(o["fee"] or 0) / filled)
@@ -789,6 +933,12 @@ def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] =
         "graded_fills": ev["n_clv"],
         "net_5min_markout_per_share": (None if ev["mean_clv"] is None else round(ev["mean_clv"], 4)),
         "net_5min_markout_lower_bound": (None if ev["clv_lo"] is None else round(ev["clv_lo"], 4)),
+        "by_league": {g: {"orders": len(os), "filled": len([o for o in os if o["status"] == "filled"]),
+                          "realised_pnl": round(sum(float(p["pnl"] or 0) for p in closed if p["grp"] == g), 4)}
+                      for g in sorted({str(o["grp"]) for o in orders})
+                      if (os := [o for o in orders if o["grp"] == g and o["purpose"] != "exit"])},
+        "live_prices": (store.get_kv(f"quotes:{mode}") or {}).get("live_stream"),
+        "waiting_for_an_answer": len([o for o in orders if o["status"] == "unknown"]),
         "explore_orders": len([o for o in orders if o["purpose"] == "explore"]),
         "explore_filled": len([o for o in orders if o["purpose"] == "explore" and o["status"] == "filled"]),
         "explore_realised_pnl": round(sum(float(p["pnl"] or 0) for p in closed if p["raw"].get("explore")), 4),

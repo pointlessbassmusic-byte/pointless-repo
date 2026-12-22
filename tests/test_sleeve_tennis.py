@@ -164,11 +164,15 @@ class FakePMUS:
 
     def buy(self, slug, side, price, shares, client_id):
         self.bought.append((slug, side, price, shares))
+        if getattr(self, "lost", False):
+            return Order(client_id=client_id, market_id=slug, size=shares, status=OrderStatus.REJECTED,
+                         raw={"error": "timed out", "unknown": True})
         got = round(shares * self.fill, 6)
         self._last = got
         status = OrderStatus.FILLED if got >= shares else OrderStatus.PARTIAL if got > 0 else OrderStatus.CANCELED
         return Order(order_id=f"o{len(self.bought)}", client_id=client_id, market_id=slug, size=shares,
-                     filled=got, status=status, raw={"response": {"executions": self.executions or []}})
+                     filled=got, status=status, raw={"response": {"executions": self.executions or
+                                                  ([] if got else [{"type": "EXECUTION_TYPE_EXPIRED"}])}})
 
     def order(self, order_id):
         if not self.read_back:
@@ -177,8 +181,15 @@ class FakePMUS:
                      raw={"venue": {"avgPx": {"value": "0.3700"},
                                     "commissionNotionalTotalCollected": {"value": self.fee_value}}})
 
-    def positions(self):
-        return dict(self.venue_positions)
+    def positions(self, market=None):
+        if getattr(self, 'positions_down', False):
+            raise RuntimeError('unread')
+        if self.venue_positions or getattr(self, "own_view", False):
+            return dict(self.venue_positions)
+        net = {}                                                  # by default the venue holds what the book holds
+        for p in self.store.positions("live", open_only=True):
+            net[p["market"]] = net.get(p["market"], 0.0) + (p["size"] if p["side"] == "long" else -p["size"])
+        return net
 
 
 def make(tmp_path, live=False, **cfg):
@@ -188,6 +199,7 @@ def make(tmp_path, live=False, **cfg):
     if live:
         guard.armed, guard.mode = True, "live"
     v = FakePMUS()
+    v.store = store
     return TennisSleeve(conf, store, v, guard), store, v
 
 
@@ -630,3 +642,169 @@ def test_every_match_gets_one_one_share_order_that_never_blocks_the_rule(tmp_pat
     v.settled[SLUG] = 1.0
     s._settle(SLUG, T0 + 4000)
     assert s._held(SLUG) == [] and report(store, "live", 50.0)["explore_orders"] == 1
+
+
+# ------------------------------------------------ audit fixes of 2026-12-22
+ST = parse_score("6-4, 2-1:15-0")
+
+
+def _enter(s, t=T0):
+    s.S["m"].setdefault(SLUG, {})
+    s._enter(row(t, 0.40, 0.42, 0.55), ST, "long", 0.42, now=t)
+
+
+def test_a_lost_answer_is_not_a_miss_and_is_settled_from_the_venues_position(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0)
+    v.lost, v.own_view = True, True
+    _enter(s)
+    o = store.orders("live")[0]
+    assert o["status"] == "unknown" and s._pending(SLUG) and store.resting_cost("live") == pytest.approx(0.84)
+    v.q[SLUG] = {"bid": 0.40, "ask": 0.42}
+    s._one({"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}, T0 + 15)
+    assert len(v.bought) == 1                                     # nothing more goes to that match meanwhile
+    v.positions_down = True
+    s._resolve(T0 + 30)
+    assert s._pending(SLUG)                                       # "could not read" is not "flat"
+    v.positions_down, v.venue_positions = False, {SLUG: 2.0}
+    s._resolve(T0 + 45)
+    pos = s._pos(SLUG)
+    assert not s._pending(SLUG) and pos["size"] == 2.0 and store.orders("live")[0]["status"] == "filled"
+    v.lost = True                                                 # the exit's answer is lost too, and it did fill
+    s._exit(row(T0 + 60, 0.60, 0.62, 0.50), 0.60, T0 + 60)
+    v.venue_positions = {}
+    s._resolve(T0 + 90)
+    assert s._pos(SLUG) is None and store.realised_pnl("live") > 0 and len(v.bought) == 2
+
+
+def test_a_lost_answer_that_filled_nothing_becomes_a_miss(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0)
+    v.lost, v.own_view = True, True
+    _enter(s)
+    s._resolve(T0 + 30)
+    assert store.orders("live")[0]["status"] == "missed" and store.positions("live") == []
+
+
+def test_an_exit_never_sells_more_than_the_venue_holds(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    store.open_position("live", SLUG, "long", 3.0, 0.4, 1.2, T0, raw={})
+    v.own_view = True                                             # cashed out in the app: the venue is flat
+    s._exit(row(T0 + 60, 0.60, 0.62, 0.50), 0.60, T0 + 60)
+    assert v.bought == [] and s._pos(SLUG)["size"] == 3.0 and len(store.logs("exit_blocked")) == 1
+    v.venue_positions = {SLUG: 1.0}
+    s._exit(row(T0 + 75, 0.60, 0.62, 0.50), 0.60, T0 + 75)
+    assert v.bought[-1][3] == 1.0 and s._pos(SLUG)["size"] == 2.0
+    # the one-share order on the other side nets at the venue: 2 long and 1 short are 1 long there
+    store.open_position("live", SLUG, "short", 1.0, 0.6, 0.6, T0, raw={"explore": True})
+    v.venue_positions = {SLUG: 1.0}
+    s._exit(row(T0 + 90, 0.60, 0.62, 0.50), 0.60, T0 + 90)
+    assert v.bought[-1][3] == 2.0 and s._pos(SLUG) is None
+
+
+def test_a_dust_fill_neither_blocks_the_match_nor_counts_for_the_ladder(tmp_path):
+    from sportsbot.sleeves.tennis import evidence
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0)
+    v.fill = 0.005                                                # 0.01 of 2 shares, as live on 2026-12-22
+    _enter(s)
+    assert s._pos(SLUG) is None and s._held(SLUG)[0]["size"] == pytest.approx(0.01)
+    store.log("mid5", cid=store.orders("live")[0]["client_id"], what="entry", side_mid=0.9, late_s=1)
+    assert evidence(store, "live")["n_clv"] == 0
+    store.open_position("live", "aec-atp-x-y", "long", 0.01, 0.3, 0.003, T0, raw={})     # booked before the flag existed
+    assert s._pos("aec-atp-x-y") is None
+
+
+def test_a_live_score_that_reads_as_finished_makes_no_decision(tmp_path):
+    s, store, v = make(tmp_path)
+    v.q[SLUG] = {"bid": 0.40, "ask": 0.42}
+    s.S["anchor"][SLUG] = {"d": 0.0, "done": 0, "t": T0, "mid": 0.4, "score": "0-0"}
+    m = {"lg": "atpdb", "slug": SLUG, "srv_a": True, "state_at": iso(T0)}
+    for i, sc in enumerate(("6-4, 4-6, 7-6", "6-4, 4-6, 8-7", "6-4, 4-6, 6-4")):
+        s._one({**m, "score": sc}, T0 + 15 * i)
+    assert store.orders("paper") == [] and len(store.logs("score")) == 1
+
+
+def test_a_mark_is_graded_only_in_time_and_from_a_tight_book(tmp_path):
+    s, store, v = make(tmp_path)
+    s.S["mid5"] = [{"cid": "c", "slug": SLUG, "due": T0, "what": "entry", "side": "long", "price": 0.4}]
+    v.q[SLUG] = {"bid": 0.30, "ask": 0.60}
+    s._mid5(T0 + 5)
+    assert store.logs("mid5") == []                               # 30c wide: ask again
+    s._mid5(T0 + 75)
+    assert store.logs("mid5")[0]["data"]["side_mid"] is None
+
+
+def test_the_listing_is_every_unfinished_tennis_match_utr_included_and_pages():
+    from sportsbot.sleeves.tennis import SLUG_RE, PMUSTennisVenue
+    asked = []
+
+    def ev(slug, lg):
+        return {"primaryTag": {"slug": lg}, "eventState": {"type": "tennis", "live": True, "score": "1-0"},
+                "markets": [{"slug": slug, "sportsMarketTypeV2": "SPORTS_MARKET_TYPE_MONEYLINE"}]}
+
+    class C:
+        key_id = secret_key = ""
+
+        def _get(self, path, params=None, auth=False):
+            asked.append(params["offset"])
+            full = [ev(f"aec-itfme-a{i}-b-2026-12-22", "itfme") for i in range(100)]
+            return {"events": full if params["offset"] == 0 else
+                    [ev("aec-utr-a-b-2026-12-22", "utr"), ev("aec-ttcup-a-b-2026-12-22", "ttcup")]}
+    ms = PMUSTennisVenue(client=C()).matches(T0)
+    assert asked == [0, 100] and len(ms) == 101 and ms[-1]["lg"] == "utr"
+    assert SLUG_RE.match("aec-utr-a-b") and not SLUG_RE.match("aec-ttcup-a-b")
+
+
+def test_utr_is_reconciled_and_reported_apart_and_a_mismatch_survives_a_restart(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    slug = "aec-utr-a-b-2026-12-22"
+    v.venue_positions = {slug: 1.0}
+    s._reconcile(T0)
+    s._reconcile(T0 + 61)
+    assert slug in s.guard.mismatch and Guard("tennis", store, "paper", 20.0).mismatch == s.guard.mismatch
+    v.positions_down = True
+    s._reconcile(T0 + 130)
+    assert s.guard.mismatch                                       # an unread position list clears nothing
+    store.put_order(client_id="u", ts=T0, mode="live", market=slug, grp="utr", side="long", purpose="entry",
+                    price=0.4, size=1, filled=1, status="filled")
+    assert report(store, "live", 50.0)["by_league"]["utr"]["filled"] == 1
+
+
+def test_an_unarmed_restart_still_settles_the_live_book(tmp_path):
+    s, store, v = make(tmp_path)                                  # paper process
+    store.open_position("live", SLUG, "long", 2.0, 0.4, 0.8, T0, raw={})
+    v.settled[SLUG] = 1.0
+    s.guard.warn_left_live()
+    s.tick(T0 + 100)
+    assert store.realised_pnl("live") == pytest.approx(1.2) and v.bought == [] and len(store.logs("left_live")) == 1
+
+
+def test_pmus_client_sends_the_idempotency_key_and_tells_refused_from_unknown(monkeypatch):
+    import httpx
+
+    from sportsbot.core.types import OrderType, Side
+    from sportsbot.exchanges.polymarket_us import PolymarketUSClient
+    import base64
+    seen, answer = [], {}
+
+    def handler(req):
+        seen.append(req)
+        if answer.get("raise"):
+            raise httpx.ReadTimeout("slow", request=req)
+        return httpx.Response(answer["code"], json=answer.get("json", {}))
+    c = PolymarketUSClient(key_id="k", secret_key=base64.b64encode(b"1" * 32).decode(),
+                           http=httpx.Client(transport=httpx.MockTransport(handler)))
+
+    def order():
+        return c.place_order(Order(client_id="cid-1", market_id="s", side=Side.YES, price=0.4, size=1,
+                                   order_type=OrderType.IOC, post_only=False))
+    answer.update(code=400)
+    assert order().raw["unknown"] is False and "Idempotency-Key" not in seen[-1].headers   # the main bot is unchanged
+    c.idempotent = True
+    answer.update(code=503)
+    assert order().raw["unknown"] is True and seen[-1].headers["Idempotency-Key"] == "cid-1"
+    answer.update({"raise": True})
+    assert order().raw["unknown"] is True
+    answer.clear()
+    pages = [{"positions": {"a": {"netPositionDecimal": "1.5"}}, "nextCursor": "n"},
+             {"positions": {"b": {"netPositionDecimal": "-2"}}, "eof": True}]
+    c._get = lambda path, params=None, auth=False: pages.pop(0)
+    assert c.net_positions() == {"a": 1.5, "b": -2.0}

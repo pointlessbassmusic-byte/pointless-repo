@@ -187,6 +187,7 @@ class PolymarketUSClient(ExchangeClient):
             "User-Agent": "sportsbot/1.0", "Accept": "application/json"})
         self._series: Optional[dict[str, dict]] = None
         self._slug_by_order: dict[str, str] = {}
+        self.idempotent = False          # send Idempotency-Key = client_id with each order (the caller's ids are unique)
         self._tape_store: Any = tape if tape is not None else False   # False = look it up on first use
 
     # ------------------------------------------------------------------ http
@@ -207,9 +208,10 @@ class PolymarketUSClient(ExchangeClient):
             return resp.json()
         return None
 
-    def _post_once(self, path: str, body: dict) -> Any:
+    def _post_once(self, path: str, body: dict, idempotency_key: str = "") -> Any:
         """One authenticated POST, never retried (order placement / cancel)."""
         headers = {"Content-Type": "application/json",
+                   **({"Idempotency-Key": idempotency_key[:255]} if idempotency_key else {}),
                    **sign_headers(self.key_id, self.secret_key, "POST", path)}
         resp = self.http.post(f"{API}{path}", json=body, headers=headers)
         resp.raise_for_status()
@@ -459,11 +461,15 @@ class PolymarketUSClient(ExchangeClient):
             return order
         body = self.order_body(order)
         try:
-            resp = self._post_once("/v1/orders", body)
+            resp = self._post_once("/v1/orders", body, order.client_id) if self.idempotent \
+                else self._post_once("/v1/orders", body)
         except Exception as exc:                       # noqa: BLE001 — never retried
             log.error("polymarket-us order failed: %s", exc)
             order.status = OrderStatus.REJECTED
-            order.raw = {**(order.raw or {}), "error": str(exc)[:300]}
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            # a 4xx is a refusal; a timeout, a lost connection, a 5xx or an unreadable answer may be a live order
+            order.raw = {**(order.raw or {}), "error": str(exc)[:300],
+                         "unknown": code is None or code in (408, 409) or not 400 <= code < 500}
             return order
         order.order_id = str(resp.get("id") or "")
         if order.order_id:
@@ -561,6 +567,28 @@ class PolymarketUSClient(ExchangeClient):
                 self._slug_by_order[order.order_id] = order.market_id
             out.append(order)
         return out
+
+    def net_positions(self, market: Optional[str] = None) -> dict[str, float]:
+        """{slug: net shares, long positive}. Raises when it cannot be read:
+        for a caller to whom "could not read" must never look like "flat"."""
+        if not self.has_credentials:
+            raise RuntimeError("no Polymarket US key")
+        out: dict[str, float] = {}
+        params: dict[str, Any] = {"market": market} if market else {"limit": 100}
+        for _ in range(50):
+            data = self._get("/v1/portfolio/positions", params, auth=True)
+            if not isinstance(data, dict):
+                raise RuntimeError("positions: no answer")
+            for slug, p in (data.get("positions") or {}).items():
+                net = _px(p.get("netPositionDecimal"))
+                net = (_px(p.get("netPosition")) or 0.0) if net is None else net
+                if abs(net) >= 1e-9:
+                    out[str(slug)] = net
+            cur = data.get("nextCursor")
+            if market or not cur or data.get("eof") or cur == params.get("cursor"):
+                return out
+            params = {**params, "cursor": cur}
+        raise RuntimeError("positions: too many pages")
 
     def get_positions(self) -> list[Position]:
         if not self.has_credentials:
