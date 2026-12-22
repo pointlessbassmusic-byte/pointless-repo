@@ -1,24 +1,25 @@
- open exposure: $3.00 across 2 positions {'hockey': 2.0, 'football': 1.0}
+ open exposure: $2.00 across 1 positions {'hockey': 2.0}
 {
-    'n_bets': 9,
-    'n_settled': 9,
+    'n_bets': 10,
+    'n_settled': 10,
     'n_closed_early': 0,
-    'total_staked': 9.0,
-    'pnl': 2.28,
-    'roi': 0.2533,
-    'hit_rate': 0.4444,
-    'brier': 0.3673,
-    'log_loss': 0.9352,
+    'total_staked': 10.0,
+    'pnl': 7.63,
+    'roi': 0.763,
+    'hit_rate': 0.5,
+    'brier': 0.4014,
+    'log_loss': 1.0257,
     'mean_clv': -0.0037,
     'clv_positive_rate': 0.375
 }
 max drawdown: $3.22
-                    per category (adaptive layer state)                     
-┏━━━━━━━━┳━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
-┃ sport  ┃ bets ┃ PnL   ┃ mean CLV ┃ hit   ┃ state  ┃ min edge ┃ stake cap ┃
-┡━━━━━━━━╇━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
-│ hockey │ 9    │ $2.28 │ -0.0037  │ 44.4% │ normal │ 0.030    │ $4        │
-└────────┴──────┴───────┴──────────┴───────┴────────┴──────────┴───────────┘
+                      per category (adaptive layer state)                      
+┏━━━━━━━━━━┳━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ sport    ┃ bets ┃ PnL   ┃ mean CLV ┃ hit    ┃ state  ┃ min edge ┃ stake cap ┃
+┡━━━━━━━━━━╇━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ football │ 1    │ $5.35 │ —        │ 100.0% │ normal │ 0.030    │ $4        │
+│ hockey   │ 9    │ $2.28 │ -0.0037  │ 44.4%  │ normal │ 0.030    │ $4        │
+└──────────┴──────┴───────┴──────────┴────────┴────────┴──────────┴───────────┘
 effective Kelly multiplier: 0.2500 (drawdown $0.00 below peak)
         fill markouts (cents/share after our fills; 1 fills)         
 ┏━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓

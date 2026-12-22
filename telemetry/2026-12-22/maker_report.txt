@@ -22,4 +22,4 @@ real/ref 0.04
 locked at +0.51 pt per contract ($+0.0237 before fees, outcome-independent); 
 naked yes 12.95 / no 11.82 carry direction
   gate: 8/200 graded fills; interval lower bound not above zero; realised PnL 
-+2.28 on 12 bets
++7.63 on 12 bets

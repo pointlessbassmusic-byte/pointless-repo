@@ -1,8 +1,3 @@
-Dec 21 10:26:06 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
-Dec 21 10:31:00 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
-Dec 21 10:33:18 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
-Dec 21 10:50:49 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
-Dec 21 11:02:24 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
 Dec 21 11:04:02 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
 Dec 21 11:06:09 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
 Dec 21 11:12:03 localhost sportsbot[571]: us-tape: no message in 90 s; reconnecting
@@ -38,3 +33,8 @@ Dec 22 00:29:18 localhost sportsbot[22948]: us-tape: connection failed: received
 Dec 22 01:37:47 localhost sportsbot[22948]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 22 02:27:23 localhost sportsbot[22948]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 22 03:36:51 localhost sportsbot[22948]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 22 04:31:29 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
+Dec 22 04:31:29 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
+Dec 22 04:31:29 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 22 04:31:29 localhost systemd[1]: sportsbot-ustape.service: Consumed 50.650s CPU time, 69.8M memory peak, 0B memory swap peak.
+Dec 22 04:31:29 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).

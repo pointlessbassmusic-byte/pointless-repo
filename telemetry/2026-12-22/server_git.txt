@@ -1,3 +1,3 @@
-server HEAD:  3d96cde00b0080bd76760eb01ec807b0527bc2de 2026-12-22T04:18:33+00:00 Research: conviction sizing and three weekly data-release ladders all FAIL (#166)
-origin/main:  3d96cde00b0080bd76760eb01ec807b0527bc2de
+server HEAD:  e96543e72458e5a3cfcfe5f7db3d87d7e71b376c 2026-12-22T04:26:47+00:00 Stake ladder on measured CLV, and a $10 underdog maker bucket (#167)
+origin/main:  e96543e72458e5a3cfcfe5f7db3d87d7e71b376c
 local changes (block the ff-only pull if a merged commit touches them):
