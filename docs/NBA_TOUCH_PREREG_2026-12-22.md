@@ -72,3 +72,27 @@ Anything else is a **FAIL**.
 
 Either way the verdict is a ledger row and an EDGE_VERDICT addendum, and
 the verdict is never edited afterwards.
+
+## Amendment 1 (2026-12-22, before the queue-counted numbers are seen)
+
+The tape bar above is a front-of-queue upper bound. Result 29 later
+counted the queue on the box's own record (`data/queue_forward.sqlite`,
+Kalshi books every 30 s plus Kalshi's tape, days 7..29). A $1 order that
+joins the queue loses −0.60c per fill net of the maker fee, pooled over
+every sport the recorder logged, NBA included. That pooled number is
+Kalshi's, and it includes Kalshi's maker fee. The live venue is
+Polymarket US, where makers pay nothing.
+
+This amendment adds a queue-counted check. `scripts/queue_fill_model.py
+data/queue_forward.sqlite --by-sport` prints, per sport, every scored
+join's fill share and CLV per fill, net of Kalshi's maker fee and gross of
+it. It is run read-only on the box. The registered Result 29 lines it
+prints are unchanged.
+
+* This check can only **remove** NBA. A tape PASS is recommended to the
+  operator only if `basketball`'s **gross** CLV per fill has its 95%
+  upper bound at or above zero, and its point estimate is not below the
+  lowest of `baseball`, `hockey` and `football`.
+* If `basketball` has fewer than 30 filled joins in 10 games, the check
+  is reported as "not measured" and the tape verdict stands as written
+  above.

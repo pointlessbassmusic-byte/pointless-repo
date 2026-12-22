@@ -73,7 +73,8 @@ def joins_for_game(samples, prints, start, ticker):
                     else:                        # short = buy the other side at 1 - level
                         price = 1.0 - level
                         clv = level - close
-                    row["clv"] = clv - kalshi_maker_fee_per_share(ticker or "", price=price)
+                    row["fee"] = kalshi_maker_fee_per_share(ticker or "", price=price)
+                    row["clv"] = clv - row["fee"]
                 out.append(row)
     return out
 
