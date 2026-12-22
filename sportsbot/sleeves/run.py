@@ -66,10 +66,13 @@ _SHOW = {"executions", "type", "lastShares", "lastPx", "orderRejectReason", "tex
 
 
 def _show(v):
+    """Whitelisted keys only; plain values before nested ones, and only the
+    last two rows of a list (an order's final execution carries its fill)."""
     if isinstance(v, dict):
-        return {k: _show(x) for k, x in v.items() if k in _SHOW}
+        kept = {k: _show(x) for k, x in v.items() if k in _SHOW}
+        return dict(sorted(kept.items(), key=lambda kv: isinstance(kv[1], (dict, list))))
     if isinstance(v, list):
-        return [_show(x) for x in v[:6]]
+        return [_show(x) for x in v[-2:]]
     return v
 
 
@@ -89,13 +92,13 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     for o in store.orders(mode)[-n:]:
         out.append(f"{iso(o['ts'])} {o['status']:<9} {o['purpose']:<6} {o['market']} {o['side']} "
                    f"px {o['price']} size {o['size']} filled {o['filled']} fill_px {o['fill_price']} fee {o['fee']}")
-        out.append("    " + json.dumps(_show(o.get("raw") or {}), default=str)[:900])
+        out.append("    " + json.dumps(_show(o.get("raw") or {}), default=str)[:1500])
     out.append(f"-- open {mode} positions")
     for p in store.positions(mode, open_only=True):
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
     for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder"):
-        for r in store.logs(kind)[-3:]:
+        for r in store.logs(kind)[-5:]:
             out.append(f"{iso(r['ts'])} {kind} {r.get('market') or ''} "
                        + json.dumps(_show(r["data"]), default=str)[:400])
     return out

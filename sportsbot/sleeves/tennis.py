@@ -64,6 +64,7 @@ COOLDOWN = 120
 MAX_SPREAD = 0.03
 MAX_STATE_AGE = 180
 GONE = 600
+WANT_MAX_AGE = 60           # s: a signal older than four 15 s samples is not "the previous tick" (guard, removes only)
 SERIES_RE = re.compile(r"^(itf|atp|wta|chal)")         # never utr, never table tennis
 SLUG_RE = re.compile(r"^aec-(itf|atp|wta|chal)")
 PTS = {"0": 0, "15": 1, "30": 2, "40": 3, "A": 4, "AD": 4}
@@ -233,6 +234,11 @@ class TennisSleeve:
                                     float(cfg.get("stop_usd", STOP)))
         self.mode = self.guard.mode
         self.S: dict = store.get_kv(f"state:{self.mode}") or {"anchor": {}, "m": {}, "mid5": []}
+        # "The same side signalled on the match's PREVIOUS tick": a signal a stopped process left behind is
+        # not the previous tick, however old it is. After a restart the first sighting only arms again.
+        # (Live 2026-12-22: two orders went out in the second a restarted sleeve came up.)
+        for M in self.S.get("m", {}).values():
+            M.pop("want", None)
         self._mismatch_seen: Optional[str] = None
         self._last_reconcile = 0.0
 
@@ -316,6 +322,8 @@ class TennisSleeve:
         M["hi"], M["st"] = st["done"], st
         f, bid, ask = r.get("f"), r.get("bid"), r.get("ask")
         want = M.pop("want", None)                                # a signal lasts one tick unless renewed
+        if want and t - want.get("t", t) > WANT_MAX_AGE:          # a stalled loop: that was not the previous tick
+            want = None
         if f is None or bid is None or ask is None or not (0 < ask - bid <= MAX_SPREAD + 1e-9):
             return None
         pos = self._pos(slug)
@@ -337,7 +345,7 @@ class TennisSleeve:
             return None
         price = ask if side == "long" else 1 - bid
         if not want or want["side"] != side or price > want["price"] + 1e-9:
-            M["want"] = {"side": side, "price": price}            # first sighting: must hold on the next tick
+            M["want"] = {"side": side, "price": price, "t": t}    # first sighting: must hold on the next tick
             return None
         return ("enter", side, price)                             # unrounded, as paper sized from it
 
