@@ -1,44 +1,51 @@
   mode: live
   bet_size_usd: 0.5
-  net_5min_markout_per_share: -0.085
+  net_5min_markout_per_share: -0.09
   net_5min_markout_lower_bound: -0.275
-  by_league: {'setkameua': {'orders': 5, 'filled': 5, 'realised_pnl': -0.27}}
+  by_league: {'setkamecz': {'orders': 1, 'filled': 1, 'realised_pnl': 0}, 
+'setkameua': {'orders': 6, 'filled': 6, 'realised_pnl': -1.1}}
   live_prices: in use
   waiting_for_an_answer: 0
-  entry_orders: 5
-  entries_filled: 5
+  entry_orders: 7
+  entries_filled: 7
   entries_missed: 0
   exit_orders_missed: 0
-  open: 2
-  closed: 3
-  fees_paid: 0.13
-  realised_pnl: -0.27
-  open_cost: 1.21
-  mid_5min_after_entry_minus_price: -0.065
-  n_mid5: 2
+  open: 1
+  closed: 6
+  fees_paid: 0.21
+  realised_pnl: -1.1
+  open_cost: 0.35
+  mid_5min_after_entry_minus_price: -0.0725
+  n_mid5: 4
   stop_usd: 10.0
   stopped: None
-  exits: {'exit_model': {'n': 2, 'pnl': -0.05}, 'exit_stop': {'n': 1, 'pnl': 
--0.22}}
+  exits: {'exit_model': {'n': 3, 'pnl': -0.11}, 'exit_stop': {'n': 1, 'pnl': 
+-0.22}, 'exit_time': {'n': 1, 'pnl': -0.42}, 'settle': {'n': 1, 'pnl': -0.35}}
   last: [{'when': '2026-12-22T09:38:16Z', 'market': 
 'aec-setkameua-binole-romiva-2026-12-22', 'side': 'short', 'how': 'exit_stop', 
 'pnl': -0.22}, {'when': '2026-12-22T09:43:04Z', 'market': 
 'aec-setkameua-ziaole-kurole-2026-12-22', 'side': 'long', 'how': 'exit_model', 
 'pnl': -0.09}, {'when': '2026-12-22T09:43:19Z', 'market': 
 'aec-setkameua-dunvol-bolole-2026-12-22', 'side': 'short', 'how': 'exit_model', 
-'pnl': 0.04}]
-  underdog_trades: {'closed': 1, 'pnl': -0.22}
+'pnl': 0.04}, {'when': '2026-12-22T09:53:26Z', 'market': 
+'aec-setkameua-dunvol-bolole-2026-12-22', 'side': 'short', 'how': 'exit_time', 
+'pnl': -0.42}, {'when': '2026-12-22T09:49:39Z', 'market': 
+'aec-setkameua-ziaole-kurole-2026-12-22', 'side': 'short', 'how': 'exit_model', 
+'pnl': -0.06}, {'when': '2026-12-22T09:56:13Z', 'market': 
+'aec-setkameua-ziaole-kurole-2026-12-22', 'side': 'short', 'how': 'settle', 
+'pnl': -0.35}]
+  underdog_trades: {'closed': 3, 'pnl': -0.63}
   skipped_for_old_price: 3
-  price_jumps_without_a_point: 1
-  contrarian_paper_only: {'away15': {'trades': 0, 'settled': 0, 'won': 0, 'pnl':
-0, 'per_share': None, 't': None}, 'away10': {'trades': 1, 'settled': 0, 'won': 
-0, 'pnl': 0, 'per_share': None, 't': None}, 'away15_next': {'trades': 0, 
-'settled': 0, 'won': 0, 'pnl': 0, 'per_share': None, 't': None}, 'toward15': 
-{'trades': 0, 'settled': 0, 'won': 0, 'pnl': 0, 'per_share': None, 't': None}, 
-'inverse': {'trades': 3, 'settled': 1, 'won': 1, 'pnl': 0.3834, 'per_share': 
-0.3834, 't': None}}
+  price_jumps_without_a_point: 6
+  contrarian_paper_only: {'away15': {'trades': 2, 'settled': 2, 'won': 0, 'pnl':
+-0.9499, 'per_share': -0.3768, 't': -2.09}, 'away10': {'trades': 3, 'settled': 
+3, 'won': 1, 'pnl': -0.6809, 'per_share': -0.227, 't': -0.77}, 'away15_next': 
+{'trades': 2, 'settled': 2, 'won': 0, 'pnl': -0.9499, 'per_share': -0.3768, 't':
+-2.09}, 'toward15': {'trades': 0, 'settled': 0, 'won': 0, 'pnl': 0, 'per_share':
+None, 't': None}, 'inverse': {'trades': 8, 'settled': 4, 'won': 2, 'pnl': 
+-0.4043, 'per_share': -0.1011, 't': -0.47}}
   sleeve: tabletennis
-  last_start: live at 2026-12-22T09:35:59Z: armed at approved commit bed9128e2a
+  last_start: live at 2026-12-22T10:08:52Z: armed at approved commit 80e15b70e4
   blocked: None
   db: data/sleeve_tabletennis.sqlite
 -- last 25 live orders (newest last)
@@ -58,16 +65,33 @@
     {"ms": 145, "venue_avg_px": "0.2800", "fee_source": "venue (fill execution)", "signal": {"side": "short", "price": 0.72, "shares": 1, "bid": 0.28, "ask": 0.29, "f": 0.2253, "score": "9-11, 2-1", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.28"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.28"}, "commissionNotionalTotalCollected": {"value": "0.0100"}, "avgPx": {"value": "0.2800"}}, "lastPx": {"value": "0.2800"}}]}}}
 2026-12-22T09:46:52Z filled    entry  aec-setkameua-ziaole-kurole-2026-12-22 short px 0.23 size 2.0 filled 2.0 fill_px 0.23 fee 0.02
     {"ms": 146, "venue_avg_px": "0.7700", "fee_source": "venue (fill execution)", "signal": {"side": "short", "price": 0.23, "shares": 2, "bid": 0.77, "ask": 0.78, "f": 0.6345, "score": "11-8, 12-14, 11-10", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 0, "leavesQuantity": 2, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.77"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "2.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 2, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.77"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.7700"}}, "lastPx": {"value": "0.7700"}}]}}}
+2026-12-22T09:49:39Z filled    exit   aec-setkameua-ziaole-kurole-2026-12-22 long px 0.78 size 2.0 filled 2.0 fill_px 0.78 fee 0.02
+    {"f": 0.8125, "bid": 0.77, "ask": 0.78, "ms": 115, "venue_avg_px": "0.7800", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 0, "leavesQuantity": 2, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.78"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "2.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 2, "cumQuantity": 2, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.78"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.7800"}}, "lastPx": {"value": "0.7800"}}]}}}
+2026-12-22T09:51:10Z filled    entry  aec-setkameua-ziaole-kurole-2026-12-22 short px 0.33 size 1.0 filled 1.0 fill_px 0.33 fee 0.02
+    {"ms": 110, "venue_avg_px": "0.6700", "fee_source": "venue (fill execution)", "signal": {"side": "short", "price": 0.33, "shares": 1, "bid": 0.67, "ask": 0.69, "f": 0.6018, "score": "11-8, 12-14, 12-10, 7-9", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.67"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.67"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.6700"}}, "lastPx": {"value": "0.6700"}}]}}}
+2026-12-22T09:53:26Z filled    exit   aec-setkameua-dunvol-bolole-2026-12-22 long px 0.67 size 1.0 filled 1.0 fill_px 0.67 fee 0.02
+    {"f": 0.5844, "bid": 0.55, "ask": 0.67, "ms": 208, "venue_avg_px": "0.6700", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.67"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.67"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.6700"}}, "lastPx": {"value": "0.6700"}}]}}}
+2026-12-22T10:11:55Z filled    entry  aec-setkamecz-drbmar-honvla-2026-12-22 long px 0.33 size 1.0 filled 1.0 fill_px 0.33 fee 0.02
+    {"ms": 154, "venue_avg_px": "0.3300", "fee_source": "venue (fill execution)", "signal": {"side": "long", "price": 0.33, "shares": 1, "bid": 0.31, "ask": 0.33, "f": 0.4026, "score": "11-9, 6-11, 0-5", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.33"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.33"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.3300"}}, "lastPx": {"value": "0.3300"}}]}}}
 -- open live positions
-2026-12-22T09:45:20Z aec-setkameua-dunvol-bolole-2026-12-22 short size 1.0 px 0.72 cost 0.73
-2026-12-22T09:46:52Z aec-setkameua-ziaole-kurole-2026-12-22 short size 2.0 px 0.23 cost 0.48
+2026-12-22T10:11:55Z aec-setkamecz-drbmar-honvla-2026-12-22 long size 1.0 px 0.33 cost 0.35
 -- newest log rows
 2026-12-22T09:30:38Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
 2026-12-22T09:31:52Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
 2026-12-22T09:35:59Z start  {"mode": "live", "reason": "armed at approved commit bed9128e2a", "stake": 0.5}
-2026-12-22T09:32:08Z skip aec-setkameua-binole-romiva-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.42, "mode": "live", "src": "public"}
-2026-12-22T09:32:38Z skip aec-setkameua-binole-romiva-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.42, "mode": "live", "src": "public"}
-2026-12-22T09:33:09Z skip aec-setkameua-binole-romiva-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.42, "mode": "live", "src": "public"}
+2026-12-22T10:08:52Z start  {"mode": "live", "reason": "armed at approved commit 80e15b70e4", "stake": 0.5}
+2026-12-22T09:52:11Z mismatch  {"detail": "aec-setkameua-dunvol-bolole-2026-12-22: venue -3.40 book -1.00"}
+2026-12-22T10:09:54Z mismatch_cleared  {}
+2026-12-22T10:04:04Z skip aec-setkamecz-kocmar-heiluk-2026-12-22 {"why": "venue mismatch: aec-setkameua-dunvol-bolole-2026-12-22: venue -6.42 book +0.00", "side": "long", "price": 0.45, "shares": 1, "bid": 0.43, "ask": 0.45, "f": 0.5619, "score": "11-3, 2-11, 2-3", "mode": "live", "src": "live", "rule": "sdt018"}
+2026-12-22T10:04:19Z skip aec-setkamecz-drbmar-honvla-2026-12-22 {"why": "venue mismatch: aec-setkameua-dunvol-bolole-2026-12-22: venue -6.42 book +0.00", "side": "short", "price": 0.26, "shares": 1, "bid": 0.74, "ask": 0.76, "f": 0.6824, "score": "7-6", "mode": "live", "src": "live", "rule": "sdt018"}
+2026-12-22T10:06:36Z skip aec-setkamecz-kocmar-heiluk-2026-12-22 {"why": "venue mismatch: aec-setkameua-dunvol-bolole-2026-12-22: venue -3.28 book +0.00", "side": "long", "price": 0.26, "shares": 1, "bid": 0.25, "ask": 0.26, "f": 0.3327, "score": "11-3, 2-11, 8-11, 0-0", "mode": "live", "src": "live", "rule": "sdt018"}
+2026-12-22T10:07:06Z skip aec-setkamecz-kocmar-heiluk-2026-12-22 {"why": "venue mismatch: aec-setkameua-dunvol-bolole-2026-12-22: venue -3.28 book +0.00", "side": "long", "price": 0.26, "shares": 1, "bid": 0.25, "ask": 0.26, "f": 0.3327, "score": "11-3, 2-11, 8-11, 0-0", "mode": "live", "src": "live", "rule": "sdt018"}
+2026-12-22T10:08:22Z skip aec-setkameua-kuzdmy-hubmak-2026-12-22 {"why": "venue mismatch: aec-setkameua-dunvol-bolole-2026-12-22: venue -3.28 book +0.00", "side": "short", "price": 0.45, "shares": 1, "bid": 0.55, "ask": 0.56, "f": 0.4589, "score": "11-9, 8-8", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-22T09:33:09Z quotes aec-setkameua-savvol-nitiva-2026-12-22 {"agree": true, "trusted": true, "public": [0.54, 0.55], "live": [0.54, 0.55]}
 2026-12-22T09:37:15Z quotes aec-setkameua-senmyk-shcyur-2026-12-22 {"agree": true, "trusted": true, "public": [0.14, 0.15], "live": [0.14, 0.15]}
-2026-12-22T09:38:31Z jump aec-setkameua-zaiboh-volyur-2026-12-22 {"moved": 0.1, "away": true, "f": 0.5856, "mid": 0.715, "score": "11-4, 9-9", "src": "live", "lg": "setkameua"}
+2026-12-22T10:10:09Z quotes aec-setkamecz-hanjos-sabdav-2026-12-22 {"agree": true, "trusted": true, "public": [0.6, 0.61], "live": [0.6, 0.61]}
+2026-12-22T09:54:27Z jump aec-setkameua-stuvla-osiser-2026-12-22 {"moved": -0.175, "away": true, "f": 0.6479, "mid": 0.475, "score": "12-10, 4-11, 8-11, 11-6, 2-0", "src": "live", "lg": "setkameua"}
+2026-12-22T10:04:04Z jump aec-setkameua-dunvol-bolole-2026-12-22 {"moved": 0.11, "away": true, "f": 0.4297, "mid": 0.575, "score": "9-11, 11-9, 11-9, 13-15, 4-4", "src": "live", "lg": "setkameua"}
+2026-12-22T10:04:34Z jump aec-setkameua-dunvol-bolole-2026-12-22 {"moved": -0.12, "away": false, "f": 0.5459, "mid": 0.455, "score": "9-11, 11-9, 11-9, 13-15, 5-4", "src": "live", "lg": "setkameua"}
+2026-12-22T10:05:20Z jump aec-setkameua-dunvol-bolole-2026-12-22 {"moved": 0.23, "away": true, "f": 0.2075, "mid": 0.465, "score": "9-11, 11-9, 11-9, 13-15, 5-7", "src": "live", "lg": "setkameua"}
+2026-12-22T10:07:06Z jump aec-setkameua-dunvol-bolole-2026-12-22 {"moved": 0.17, "away": true, "f": 0.2718, "mid": 0.455, "score": "9-11, 11-9, 11-9, 13-15, 8-9", "src": "live", "lg": "setkameua"}
