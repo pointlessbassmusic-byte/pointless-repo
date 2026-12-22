@@ -966,3 +966,23 @@ def test_the_stop_sells_the_one_share_order_too(tmp_path):
     s._one({"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0)}, T0 + 15)
     assert v.bought == [(SLUG, "short", pytest.approx(0.71), 1.0)]
     assert store.positions("live")[0]["how"] == "exit_half"
+
+
+def test_a_finished_match_waiting_for_its_result_is_not_a_mismatch(tmp_path):
+    """Live 2026-12-22 09:35: the venue had cleared the position, the result came 7 minutes later, and
+    every new entry was blocked in between."""
+    s, store, v = make(tmp_path, live=True)
+    store.open_position("live", SLUG, "long", 1.0, 0.69, 0.70, T0, raw={})
+    v.own_view = True                                             # the venue is flat
+    for i in range(3):
+        s.tick(T0 + 61 * i)                                       # the match has left the listing
+    assert s.guard.mismatch is None and s._held(SLUG)
+    v.live = [{"lg": "itfwo", "slug": SLUG, "score": "6-4, 2-1:15-0", "srv_a": True, "state_at": iso(T0),
+               "live": True, "ended": False, "closed": False}]
+    for i in range(3, 6):
+        s.tick(T0 + 61 * i)                                       # in play and flat at the venue: a real one
+    assert SLUG in s.guard.mismatch
+    v.live, v.venue_positions = [], {"aec-itfwo-x-y-2026-12-22": 2.0}
+    for i in range(6, 9):
+        s.tick(T0 + 61 * i)
+    assert "x-y" in s.guard.mismatch                              # held there and unknown here always counts

@@ -140,3 +140,10 @@ def test_detail_shows_orders_with_the_venues_answer_and_never_unlisted_fields(tm
     assert "filled 0.01" in text and '"lastShares": "0.01"' in text and "modelled 0.0695" in text
     assert "venue +1.00 book +0.01" in text and "size 0.01 px 0.32" in text
     assert "SECRET-ACCT" not in text and "accountId" not in text
+
+
+def test_private_repo_script_changes_nothing_until_the_key_works():
+    sh = (ROOT / "deploy" / "private_repo.sh").read_text()
+    subprocess.run(["bash", "-n", str(ROOT / "deploy" / "private_repo.sh")], check=True)
+    assert sh.index("NOT SAFE: GitHub does not accept") < sh.index("remote set-url")
+    assert "cat $KEY.pub" in sh and "cat $KEY\n" not in sh and "systemctl" not in sh
