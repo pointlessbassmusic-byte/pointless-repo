@@ -1,3 +1,3 @@
-server HEAD:  ea0fe71de0d648270f0d54a5e9a4576aa6b8298e 2026-12-22T09:20:32+00:00 Tennis: $1-$8 ladder back on, exit rules kept (#178)
-origin/main:  ea0fe71de0d648270f0d54a5e9a4576aa6b8298e
+server HEAD:  bed9128e2af55bdfd2652217be91ee8a2acf83eb 2026-12-22T09:32:03+00:00 Kalshi 15-minute test: record every fill's price each minute (data for an exit rule) (#179)
+origin/main:  bed9128e2af55bdfd2652217be91ee8a2acf83eb
 local changes (block the ff-only pull if a merged commit touches them):

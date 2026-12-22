@@ -1,0 +1,50 @@
+  mode: live
+  bet_size_usd: 0.5
+  net_5min_markout_per_share: None
+  net_5min_markout_lower_bound: None
+  by_league: {'setkameua': {'orders': 1, 'filled': 1, 'realised_pnl': 0}}
+  live_prices: in use
+  waiting_for_an_answer: 0
+  entry_orders: 1
+  entries_filled: 1
+  entries_missed: 0
+  exit_orders_missed: 0
+  open: 1
+  closed: 0
+  fees_paid: 0.02
+  realised_pnl: 0
+  open_cost: 0.36
+  mid_5min_after_entry_minus_price: None
+  n_mid5: 0
+  stop_usd: 10.0
+  stopped: None
+  exits: {}
+  last: []
+  underdog_trades: {'closed': 0, 'pnl': 0}
+  skipped_for_old_price: 3
+  price_jumps_without_a_point: 0
+  contrarian_paper_only: {'away15': {'trades': 0, 'settled': 0, 'won': 0, 'pnl':
+0, 'per_share': None, 't': None}, 'away10': {'trades': 0, 'settled': 0, 'won': 
+0, 'pnl': 0, 'per_share': None, 't': None}, 'away15_next': {'trades': 0, 
+'settled': 0, 'won': 0, 'pnl': 0, 'per_share': None, 't': None}, 'toward15': 
+{'trades': 0, 'settled': 0, 'won': 0, 'pnl': 0, 'per_share': None, 't': None}, 
+'inverse': {'trades': 1, 'settled': 0, 'won': 0, 'pnl': 0, 'per_share': None, 
+'t': None}}
+  sleeve: tabletennis
+  last_start: live at 2026-12-22T09:35:59Z: armed at approved commit bed9128e2a
+  blocked: None
+  db: data/sleeve_tabletennis.sqlite
+-- last 25 live orders (newest last)
+2026-12-22T09:34:09Z filled    entry  aec-setkameua-binole-romiva-2026-12-22 short px 0.34 size 1.0 filled 1.0 fill_px 0.34 fee 0.02
+    {"ms": 93, "venue_avg_px": "0.6600", "fee_source": "venue (fill execution)", "signal": {"side": "short", "price": 0.34, "shares": 1, "bid": 0.66, "ask": 0.67, "f": 0.5205, "score": "11-5, 8-11, 4-3", "mode": "live", "src": "live", "rule": "sdt018"}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.66"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.66"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.6600"}}, "lastPx": {"value": "0.6600"}}]}}}
+-- open live positions
+2026-12-22T09:34:09Z aec-setkameua-binole-romiva-2026-12-22 short size 1.0 px 0.34 cost 0.36
+-- newest log rows
+2026-12-22T09:30:38Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
+2026-12-22T09:31:52Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
+2026-12-22T09:35:59Z start  {"mode": "live", "reason": "armed at approved commit bed9128e2a", "stake": 0.5}
+2026-12-22T09:32:08Z skip aec-setkameua-binole-romiva-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.42, "mode": "live", "src": "public"}
+2026-12-22T09:32:38Z skip aec-setkameua-binole-romiva-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.42, "mode": "live", "src": "public"}
+2026-12-22T09:33:09Z skip aec-setkameua-binole-romiva-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.42, "mode": "live", "src": "public"}
+2026-12-22T09:33:09Z quotes aec-setkameua-savvol-nitiva-2026-12-22 {"agree": true, "trusted": true, "public": [0.54, 0.55], "live": [0.54, 0.55]}
+2026-12-22T09:37:15Z quotes aec-setkameua-senmyk-shcyur-2026-12-22 {"agree": true, "trusted": true, "public": [0.14, 0.15], "live": [0.14, 0.15]}
