@@ -1,28 +1,24 @@
 {
-    'prints': 180240,
+    'prints': 180244,
     'slugs_with_prints': 45,
     'slugs_subscribed': 45,
-    'sessions': 111,
-    'last_seen': 1797932448.101222,
+    'sessions': 113,
+    'last_seen': 1797932810.8131876,
     'alive': True
 }
 {
-    'ok': False,
+    'ok': True,
     'trade_samples': 50,
     'parsed': 50,
     'no_side': 8,
     'frame': {
-        'agree': 0,
+        'agree': 3,
         'flipped': 0,
         'other_trade': 0,
-        'not_covered': 40,
+        'not_covered': 37,
         'near_half': 0
     },
     'slugs_checked': 40,
-    'problems': [
-        "price frame unconfirmed: no covered print matched the venue's last 
-trade yet (run it while the recorder is live)"
-    ]
+    'problems': []
 }
-us-tape verify: CHECK — price frame unconfirmed: no covered print matched the 
-venue's last trade yet (run it while the recorder is live)
+us-tape verify: OK
