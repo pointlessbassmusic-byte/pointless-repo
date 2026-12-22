@@ -1,5 +1,5 @@
 {
-  "_about": "Every pre-registered strategy test and its verdict. The board renders this; the allocator funds nothing that is not a PASS here AND past the go-live gate. Add a row per results doc; never edit a verdict after the fact \u2014 add a new row.",
+  "_about": "Every pre-registered strategy test and its verdict. The board renders this; the allocator funds nothing that is not a PASS here AND past the go-live gate. Add a row per results doc; never edit a verdict after the fact — add a new row.",
   "tests": [
     {
       "date": "2026-09-23",
@@ -147,6 +147,34 @@
       "verdict": "PASS",
       "result": "As printed: 377,548 scored joins on days 7..28; all joins fill share 4.03% (15,234 fills, 1,148 games), net CLV/fill -0.60c [-0.73, -0.48]; top quintile 75,510 joins fill share 12.11% (9,146 fills, 935 games), net CLV/fill -0.51c [-0.68, -0.36] (p >= 0.0000). Lift 3.002x against the > 3x bar (six fills to spare); CLV leg holds (not worse). Predictable, not profitable: both CLV intervals are below zero net of Kalshi's maker fee. A PASS is only a proposal (post only above the threshold, at $1); not adopted before the first live orders, which stay the unfiltered $1 touch arm on Polymarket US.",
       "doc": "docs/EDGE_VERDICT_2026-09-23.md"
+    },
+    {
+      "date": "2026-12-21",
+      "test": "Conviction sizing: does return per $ rise with |model - price|? (edge buckets; scripts/edge_buckets.py, rule fixed in the script before its first run; soccer sportsbook consensus + Pinnacle close, Kalshi mid vs Polymarket, DraftKings vs Polymarket US forward record, in-house Elo restated)",
+      "verdict": "FAIL",
+      "result": "No panel rises with the gap. Soccer opening consensus slopes -1.29%/-1.38%/+3.16% per 1c gap (t -0.57/-0.56/+0.67) at 1/6/24 h; Pinnacle close (look-ahead) negative at 1 h in every bucket; Kalshi mid vs Polymarket one slope t +2.46 on 7 rows of 8 tested, others t < 1; DraftKings vs Polymarket US T-15 net of fee falls with the margin: 1c -5.0 (n 96), 2c -19.3 (t -2.06, n 18), 3c -29.7 (n 2). In-house Elo: weight on its own disagreement 0.065 (t 0.2) Kalshi, -0.95 Polymarket. Stakes stay flat at the minimum; budgets follow realised CLV, never model confidence.",
+      "doc": "docs/EDGE_BUCKETS_2026-12-21.md"
+    },
+    {
+      "date": "2026-12-21",
+      "test": "Kalshi weekly 30y mortgage rate (FRM / KX30YMORTW, settles on Freddie Mac PMMS) vs Optimal Blue daily index OBMMIC30YF, DGS10, last print (pre-registered, docs/MORTGAGE_WEEKLY_PREREG_2026-12-21.md; kalshi-engine/src/mortgage_weekly_study.py)",
+      "verdict": "FAIL",
+      "result": "149 settled events (132 FRM 2021-07..2024-02, 17 KX30YMORTW), 174 trades in 86 events at the primary horizon (release - 1 h). Optimal Blue: Brier model 0.1737 vs book 0.1330 (t +2.16, book better); taker net +0.042 +- 0.035 per contract (t 1.18), halves +0.176 / -0.043. The index tracks the print (error 0.047 pt vs 0.120 unchanged) but the book already uses it; on the current product the book wins (Brier 0.107 vs 0.208). One post-look amendment (a blank-settlement event kept, results agree with FRED); both runs FAIL.",
+      "doc": "docs/MORTGAGE_WEEKLY_RESULT_2026-12-21.md"
+    },
+    {
+      "date": "2026-12-21",
+      "test": "Kalshi weekly TSA check-ins (TSAW / KXTSAW) vs a partial-sum model on published TSA days + YoY forecast of the rest; daily KXTSA secondary (pre-registered, docs/TSA_WEEKLY_PREREG_2026-12-21.md; kalshi-engine/src/tsa_weekly_study.py)",
+      "verdict": "FAIL",
+      "result": "201 settled weeks (2023-01..2026-12-20), 840 trades in 186 events. Primary (Thu/Fri 12:00 ET + close - 2 h) Brier model 0.142 vs book 0.098 (gap +0.044 +- 0.018); regression beta 0.075 (t 1.07); taker -2.9c +- 1.9c per contract (t -1.55), halves -4.5c / -1.8c, -1.5c even before fees. Daily: Brier 0.160 vs 0.138, 219 trades -2.8c (t -0.74). TSA history from Wayback (tsa.gov blocks the sandbox); amendments before scoring only.",
+      "doc": "docs/TSA_WEEKLY_RESULT_2026-12-21.md"
+    },
+    {
+      "date": "2026-12-21",
+      "test": "Kalshi weekly gas (KXAAAGASW, AAA Monday value) vs AAA daily print + drift; EIA-settled KXGAS arm untestable (no AAA daily history overlapping it) (pre-registered, docs/GAS_WEEKLY_PREREG_2026-12-21.md; kalshi-engine/src/gas_weekly_study.py)",
+      "verdict": "FAIL",
+      "result": "38 events (2026-04-06..12-21), 492 trades. Pooled Brier model 0.221 vs book 0.122 (+0.099 +- 0.035); taker -2.59c +- 2.62c per contract (t -0.99), halves -0.15c / -4.96c; regression beta -0.01 +- 0.07. KXGAS vs EIA's last print: Brier 0.330 vs 0.107, 62 trades -9.6c (t -2.38). The EIA-vs-AAA arm (the brief's) is INCONCLUSIVE: untestable.",
+      "doc": "docs/GAS_WEEKLY_RESULT_2026-12-21.md"
     }
   ]
 }
