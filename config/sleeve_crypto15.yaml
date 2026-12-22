@@ -1,0 +1,15 @@
+# Kalshi 15-minute crypto streak maker (Mandel T-967, amendments 1-2).
+# docs/SLEEVES_2026-12-22.md. The live copy is config/sleeve_crypto15.local.yaml,
+# written by deploy/golive_sleeve.sh; this tracked file stays paper.
+mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
+venue: kalshi
+db: data/sleeve_crypto15.sqlite      # its own book; never the sim or maker-test file
+series: [KXBTC15M, KXETH15M, KXSOL15M]   # 15-minute Up/Down series to watch
+stake_usd: 1.0             # ONE fixed order cost, $1-$3 (operator, 2026-12-22); never raised after a loss
+stop_usd: 50.0             # realised loss that halts the sleeve for good
+min_streak: 3              # same-direction settled windows before a reversal bid (registered: 3 or more)
+cancel_after_s: 120        # cancel what is unfilled two minutes into the window
+latest_entry_s: 110        # no new order later than this into the window (it could not rest)
+book_log_s: 300            # log the book each second for this long after a fill
+order_poll_s: 1.0          # how often a resting order's fill count is read
+min_contracts: 0.01        # venue minimum (fractional contracts)

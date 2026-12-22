@@ -67,6 +67,18 @@ mode; Kalshi client implements the same interface for the US-legal path.
   book — adverse selection, data only). Resting orders a previous process
   left are restored (fills booked, the rest cancelled) at `run` start,
   never in `__init__`, so a read-only `scan` cannot touch a running book.
+- `sportsbot/sleeves/` — small, separately guarded live tests, each one
+  registered rule at minimum size on its own sqlite file
+  (`docs/SLEEVES_2026-12-22.md`): `crypto15` (Kalshi 15-minute crypto streak
+  maker, Mandel T-967: $1-3 fixed order, $50 permanent stop) and `tennis`
+  (Polymarket US in-play micro book, sportsdaytrader SDT-017: $0.50 a bet,
+  $20 permanent stop; decision code ported line for line, a parity test
+  replays it against the paper book). Same three live gates as the main
+  loop, set only by `deploy/golive_sleeve.sh`; `data/KILL_SWITCH` halts
+  them too. Never change a sleeve's rule or size in code: that is a new
+  registration. Kalshi serves a series' market LIST from a 15 s edge cache
+  (one market's page 5 s, the book uncached): read a just-closed window by
+  ticker, never from the list.
 - `sportsbot/backtest/` — walk-forward with side randomization.
 - `sportsbot/substrate_bridge/` — data adapters feeding `substrate/`
   (bot-log export, Kalshi weather snapshots) and venue measurements
@@ -162,6 +174,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   much of a sportsbook bonus bet a Kalshi / Polymarket US hedge locks (DraftKings
   via ESPN, public reads); `--odds +276 --price 0.75 --venue kalshi` prices one
   pair exactly (`core/hedge.py`). Operator-executed; log rows in `docs/PERKS_LEDGER.md`.
+- Sleeves (`docs/SLEEVES_2026-12-22.md`): `sportsbot sleeve-run|sleeve-status|sleeve-doctor
+  crypto15|tennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
+  Kalshi key alone via `deploy/keys_kalshi.sh`.
 - Maker fill-share test: `sportsbot maker-report` (offline; fill share vs
   the tape rule, CLV per fill, adverse selection by wait; `docs/MAKER_TEST.md`).
 - Polymarket US tape: `sportsbot us-tape` (needs the US keys; data only),
