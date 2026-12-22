@@ -1,3 +1,3 @@
-server HEAD:  503cdd49072599005b88fcd46fe89419bf1d650e 2026-12-21T19:49:56+00:00 Polymarket US: read a filled order back, so live fills are booked (#164)
-origin/main:  503cdd49072599005b88fcd46fe89419bf1d650e
+server HEAD:  3d96cde00b0080bd76760eb01ec807b0527bc2de 2026-12-22T04:18:33+00:00 Research: conviction sizing and three weekly data-release ladders all FAIL (#166)
+origin/main:  3d96cde00b0080bd76760eb01ec807b0527bc2de
 local changes (block the ff-only pull if a merged commit touches them):
