@@ -71,8 +71,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   registered rule at minimum size on its own sqlite file
   (`docs/SLEEVES_2026-12-22.md`): `crypto15` (Kalshi 15-minute crypto streak
   maker, Mandel T-967: $1-3 fixed order, $50 permanent stop) and `tennis`
-  (Polymarket US in-play micro book, sportsdaytrader SDT-017: $0.50 a bet,
-  $20 permanent stop; decision code ported line for line, a parity test
+  (Polymarket US in-play micro book, sportsdaytrader SDT-017: $1 a bet moved
+  only by the maker test's ladder on the sleeve's own graded fills, $50
+  permanent stop (registration 2, the operator's 2026-12-22 instruction); decision code ported line for line, a parity test
   replays it against the paper book). Same three live gates as the main
   loop, set only by `deploy/golive_sleeve.sh`; `data/KILL_SWITCH` halts
   them too. Never change a sleeve's rule or size in code: that is a new

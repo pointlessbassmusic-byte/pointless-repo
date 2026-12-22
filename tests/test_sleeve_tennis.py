@@ -259,7 +259,7 @@ def test_signal_must_persist_one_tick_and_not_at_one_set_all(tmp_path):
 
 
 def test_stake_stays_inside_the_agreed_range(tmp_path):
-    for bad in (0.1, 0.75, 5):
+    for bad in (0.1, 1.5, 5):
         with pytest.raises(ValueError):
             make(tmp_path, stake_usd=bad)
 
@@ -360,3 +360,85 @@ def test_venue_position_mismatch_blocks_entries(tmp_path):
     s._reconcile(T0 + 61)
     assert "aec-itfwo" in s.guard.mismatch and "nhl" not in s.guard.mismatch
     assert s.guard.blocked().startswith("venue mismatch")
+
+
+# ------------------------------------------------- registration 2: $50 book, the maker test's sizing
+LADDER = {"ladder": {"enabled": True, "max_stake": 8.0}}
+
+
+def graded(store, n, net, mode="live", fee_per_share=0.01, matches=40, start=0):
+    """n filled entries with their five-minute mid read, each `net` a share after the fee."""
+    for i in range(start, start + n):
+        cid, slug = f"tn-{mode[0]}-g{i}", f"aec-atp-g{i % matches}"
+        store.put_order(client_id=cid, ts=T0 - 9000 + i, mode=mode, market=slug, grp="atp", side="long",
+                        purpose="entry", price=0.40, size=2.0, filled=2.0, fill_price=0.40,
+                        fee=2 * fee_per_share, status="filled", order_id=None, raw={})
+        store.log("mid5", market=slug, ts=T0 - 8000 + i, cid=cid, what="entry", side="long", price=0.40,
+                  side_mid=0.40 + fee_per_share + net)
+
+
+def test_registered_money_is_one_dollar_a_bet_and_a_fifty_dollar_stop(tmp_path):
+    from sportsbot.sleeves.tennis import LADDER_MAX, STAKE, STOP
+    assert (STAKE, STOP, LADDER_MAX) == (1.00, 50.0, 8.0)
+    for bad in ({"stake_usd": 1.5}, {"stop_usd": 60.0}, {"stake_usd": 1.0, "ladder": {"enabled": True}},
+                {"stake_usd": 1.0, "ladder": {"enabled": True, "max_stake": 10.0}}):
+        with pytest.raises(ValueError):
+            make(tmp_path, **bad)
+    s, _, _ = make(tmp_path, stake_usd=1.0, stop_usd=50.0, **LADDER)
+    assert s.guard.stop_usd == 50.0 and s.bet_size(T0)[:2] == (1.0, "base")
+
+
+def test_evidence_is_the_five_minute_mid_net_of_price_and_fee_on_filled_entries_only(tmp_path):
+    from sportsbot.sleeves.tennis import evidence
+    s, store, _ = make(tmp_path, live=True)
+    graded(store, 3, 0.02)
+    store.put_order(client_id="tn-l-miss", ts=T0, mode="live", market="aec-atp-m", grp="atp", side="long",
+                    purpose="entry", price=0.40, size=2.0, status="missed", order_id=None, raw={})
+    store.log("mid5", market="aec-atp-m", ts=T0, cid="tn-l-miss", what="entry", side="long", price=0.4, side_mid=0.9)
+    store.log("mid5", market="aec-atp-g0", ts=T0, cid="tn-l-g0", what="exit", side="long", price=0.4, side_mid=0.9)
+    store.log("mid5", market="aec-atp-g1", ts=T0, cid="tn-l-g1", what="entry", side="long", price=0.4, side_mid=None)
+    graded(store, 5, 0.50, mode="paper", start=100)               # the paper book never sizes the live one
+    ev = evidence(store, "live")
+    assert ev["n_clv"] == 3 and ev["mean_clv"] == pytest.approx(0.02)
+    assert evidence(store, "live", last=1)["n_clv"] == 1
+
+
+def test_bet_size_follows_the_maker_tests_ladder_on_this_books_own_fills(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, stop_usd=50.0, **LADDER)
+    graded(store, 199, 0.02)
+    assert s.bet_size(T0)[:2] == (1.0, "base")                    # 199 graded: still accruing
+    graded(store, 1, 0.02, start=199)
+    assert s.bet_size(T0 + 1)[:2] == (2.0, "up")                  # 200 graded, bound > 0, PnL not negative
+    assert store.logs("ladder")[-1]["data"]["stake"] == 2.0
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0 + 2)
+    assert v.bought == [(SLUG, "long", 0.42, 4)]                  # floor(2.00 / 0.42) = 4 shares
+    pid = store.open_position("live", "aec-atp-loss", "long", 1.0, 0.5, 0.5, T0, raw={})
+    store.update_position(pid, closed=T0 + 3, proceeds=0.0, pnl=-5.0, how="settle")
+    assert s.bet_size(T0 + 4)[:2] == (1.0, "base")                # a record that has not paid earns no step
+
+
+def test_bet_size_steps_down_then_off_when_the_record_weakens(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, stop_usd=50.0, **LADDER)
+    for i in range(200):                                          # mean +0.005 but half the matches lose:
+        graded(store, 1, 0.05 if i % 2 else -0.04, start=i, matches=200)      # the lower bound is below zero
+    assert s.bet_size(T0)[:2] == (0.5, "down")
+    s2, store2, v2 = make(tmp_path / "b", live=True, stake_usd=1.0, stop_usd=50.0, **LADDER)
+    graded(store2, 200, -0.01)
+    assert s2.bet_size(T0)[:2] == (0.0, "off")
+    s2.S["m"][SLUG] = {}
+    s2._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0)
+    assert v2.bought == [] and store2.logs("skip")[0]["data"]["why"].startswith("ladder off")
+
+
+def test_fifty_dollar_stop_latches(tmp_path):
+    s, store, v = make(tmp_path, live=True, stake_usd=1.0, stop_usd=50.0, **LADDER)
+    for i in range(50):
+        pid = store.open_position("live", f"aec-atp-x{i}", "long", 1.0, 0.99, 0.99, T0, raw={})
+        store.update_position(pid, closed=T0 + 1, proceeds=0.0, pnl=-0.99, how="settle")
+    assert s.guard.check_stop() is None                           # $49.50 lost: still under
+    pid = store.open_position("live", "aec-atp-last", "long", 1.0, 0.5, 0.5, T0, raw={})
+    store.update_position(pid, closed=T0 + 1, proceeds=0.0, pnl=-0.5, how="settle")
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0)
+    assert v.bought == [] and s.guard.stopped()["realised_loss"] == 50.0

@@ -21,9 +21,16 @@ What is different, and only this:
   next tick the rule still holds.
 * The signal's fee is the registered 0.11 x p x (1 - p) (so the signals
   match paper); the fee booked is what the venue charged.
-* Money: $0.50 a bet as registered, a $20 book, and a permanent stop at $20
-  realised loss (`base.Guard`). A guard that blocks stops ENTRIES only;
-  exits and settlements always run.
+* Money (registration 2, the operator's instruction of 2026-12-22): a $50
+  book with a permanent stop at $50 realised loss (`base.Guard`), and the
+  maker test's sizing: $1 a bet, moved only by `bot/ladder.py` on this
+  sleeve's OWN graded fills (`evidence`: the five-minute mid minus the
+  price and the fee paid, clustered by match). Same steps and gates as the
+  maker test: base until 200 graded fills, then $2..$8 while the lower
+  bound stays above zero and realised PnL is not negative; a step down, or
+  off, when it weakens. Registration 1 was $0.50 a bet and a $20 stop. The
+  entry and exit rules did not change. A guard that blocks stops ENTRIES
+  only; exits and settlements always run.
 
 Known gaps carried over from the spec, unchanged: prices are sampled every
 15 s, sets one and two are priced as if a full third set follows, doubles
@@ -39,6 +46,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any, Optional
 
+from sportsbot.bot.ladder import STATE_OFF, LadderConfig, arm_stake
 from sportsbot.core import markov
 from sportsbot.core.types import Order, OrderStatus, OrderType, Side
 from sportsbot.sleeves.base import Guard, SleeveStore, iso
@@ -49,7 +57,9 @@ log = logging.getLogger(__name__)
 FEE = 0.11                  # venue feeCoefficient as registered, used in the signal only
 BASE = 0.60
 EDGE = 0.03
-STAKE = 0.50
+STAKE = 1.00                # base dollars a bet (registration 2: the maker test's base; was 0.50)
+STOP = 50.0                 # the book and its permanent stop (registration 2; was 20)
+LADDER_MAX = 8.0            # the maker test's ladder ceiling; a config may lower it, never raise it
 COOLDOWN = 120
 MAX_SPREAD = 0.03
 MAX_STATE_AGE = 180
@@ -210,11 +220,17 @@ class TennisSleeve:
         self.venue = venue
         self.stake = float(cfg.get("stake_usd", STAKE))
         if not (0.25 <= self.stake <= STAKE):
-            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-$0.50 a bet")
+            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-$1.00 base bet")
+        self.ladder = LadderConfig.from_cfg(cfg)
+        if self.ladder.enabled and (self.ladder.max_stake is None or self.ladder.max_stake > LADDER_MAX):
+            raise ValueError(f"ladder.max_stake must be set and at most ${LADDER_MAX:.0f}, the maker test's ceiling")
+        if float(cfg.get("stop_usd", STOP)) > STOP:
+            raise ValueError(f"stop_usd above the agreed ${STOP:.0f} book")
+        self._stake_at: tuple = (None, 0.0, (self.stake, "base", "not read yet"))
         self.every = float(cfg.get("tick_s", 15))
         self.log_all_ticks = bool(cfg.get("log_all_ticks", False))
         self.guard = guard or Guard(self.name, store, str(cfg.get("mode", "paper")),
-                                    float(cfg.get("stop_usd", 20.0)))
+                                    float(cfg.get("stop_usd", STOP)))
         self.mode = self.guard.mode
         self.S: dict = store.get_kv(f"state:{self.mode}") or {"anchor": {}, "m": {}, "mid5": []}
         self._mismatch_seen: Optional[str] = None
@@ -325,11 +341,34 @@ class TennisSleeve:
             return None
         return ("enter", side, price)                             # unrounded, as paper sized from it
 
+    # ----------------------------------------------------------------- sizing
+    def bet_size(self, now: float) -> tuple[float, str, str]:
+        """(dollars a bet, ladder state, reason): `bot/ladder.arm_stake` on
+        this book's own graded fills. Re-read when a new fill is graded or a
+        position closes, and at most every ten minutes otherwise."""
+        key = (len(self.store.logs("mid5")), len(self.store.positions(self.mode)) -
+               len(self.store.positions(self.mode, open_only=True)))
+        if key == self._stake_at[0] and now - self._stake_at[1] < 600:
+            return self._stake_at[2]
+        ev = evidence(self.store, self.mode)
+        recent = evidence(self.store, self.mode, last=self.ladder.recent_window)
+        out = arm_stake(self.stake, ev, recent, self.ladder)
+        if out[:2] != self._stake_at[2][:2]:
+            self.store.log("ladder", ts=now, stake=out[0], state=out[1], why=out[2], n=ev["n_clv"],
+                           mean=ev["mean_clv"], lo=ev["clv_lo"], pnl=ev["pnl"])
+            log.warning("[%s] bet size $%.2f (%s): %s", self.mode, out[0], out[1], out[2])
+        self._stake_at = (key, now, out)
+        return out
+
     # ----------------------------------------------------------------- entry
     def _enter(self, r: dict, st: dict, side: str, price: float, now: float) -> None:
         slug = r["slug"]
         M = self.S["m"][slug]
-        shares = max(1, int(self.stake // price))                 # paper's arithmetic, on the raw float
+        stake, state, why = self.bet_size(now)
+        if state == STATE_OFF or stake <= 0:
+            return self.store.log("skip", market=slug, ts=now, why=f"ladder {why}", side=side,
+                                  price=round(price, 4), mode=self.mode)
+        shares = max(1, int(stake // price))                      # paper's arithmetic, on the raw float
         cost = shares * (price + fee(price))
         price = round(price, 4)                                   # what the venue is sent and the book records
         base = {"side": side, "price": price, "shares": shares, "bid": r["bid"], "ask": r["ask"], "f": r["f"],
@@ -538,7 +577,37 @@ class TennisSleeve:
         log.warning("tennis sleeve stopping (it holds no resting orders; open positions stay to settle)")
 
 
-def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
+def evidence(store: SleeveStore, mode: str, last: Optional[int] = None) -> dict:
+    """What this book's own filled entries say, in the shape `bot/ladder`
+    reads (`portfolio.arm_evidence`). One graded fill = one filled entry
+    whose five-minute mid was read: the side's mid five minutes later, minus
+    the price paid, minus the fee paid per share. Net of the fee, so a size
+    step is never earned on an edge the fee eats. Clustered by match.
+    `last` keeps the newest N graded fills."""
+    from sportsbot.signals.sharp import cluster_bootstrap_mean
+
+    entries = {o["client_id"]: o for o in store.orders(mode, "filled") if o["purpose"] == "entry"}
+    vals: list[float] = []
+    clusters: list[str] = []
+    for r in store.logs("mid5"):
+        d = r["data"]
+        o = entries.get(d.get("cid"))
+        if o is None or d.get("what") != "entry" or d.get("side_mid") is None:
+            continue
+        filled = float(o["filled"] or 0)
+        if filled <= 0:
+            continue
+        paid = float(o["fill_price"] if o["fill_price"] is not None else o["price"])
+        vals.append(float(d["side_mid"]) - paid - float(o["fee"] or 0) / filled)
+        clusters.append(str(o["market"]))
+    if last is not None:
+        vals, clusters = vals[-last:], clusters[-last:]
+    ci = cluster_bootstrap_mean(vals, clusters, n_boot=1000, seed=3) if vals else None
+    return {"n_clv": len(vals), "mean_clv": (ci["mean"] if ci else None), "clv_lo": (ci["lo"] if ci else None),
+            "clv_hi": (ci["hi"] if ci else None), "pnl": round(store.realised_pnl(mode), 2)}
+
+
+def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] = None) -> dict:
     pos = store.positions(mode)
     closed = [p for p in pos if p["closed"] is not None]
     orders = store.orders(mode)
@@ -546,8 +615,17 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     mids = [r["data"] for r in store.logs("mid5") if r["data"].get("what") == "entry"
             and r["data"].get("side_mid") is not None]
     drift = [m["side_mid"] - m["price"] for m in mids]
+    ev = evidence(store, mode)
+    lad = LadderConfig.from_cfg(cfg or {})
+    base = float((cfg or {}).get("stake_usd", STAKE))
+    size = arm_stake(base, ev, evidence(store, mode, last=lad.recent_window), lad)
     return {
         "mode": mode,
+        "bet_size_usd": size[0],
+        "bet_size_why": f"{size[1]}: {size[2]}",
+        "graded_fills": ev["n_clv"],
+        "net_5min_markout_per_share": (None if ev["mean_clv"] is None else round(ev["mean_clv"], 4)),
+        "net_5min_markout_lower_bound": (None if ev["clv_lo"] is None else round(ev["clv_lo"], 4)),
         "entry_orders": len(entries),
         "entries_filled": len([o for o in entries if o["status"] == "filled"]),
         "entries_missed": len([o for o in entries if o["status"] == "missed"]),
