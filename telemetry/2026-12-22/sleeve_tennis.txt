@@ -4,34 +4,32 @@
   graded_fills: 43
   net_5min_markout_per_share: -0.0216
   net_5min_markout_lower_bound: -0.0558
-  by_league: {'itfme': {'orders': 24, 'filled': 21, 'realised_pnl': -1.2775}, 
+  by_league: {'itfme': {'orders': 24, 'filled': 21, 'realised_pnl': -0.4075}, 
 'itfwo': {'orders': 36, 'filled': 28, 'realised_pnl': -0.1484}, 'utr': 
-{'orders': 14, 'filled': 14, 'realised_pnl': -2.67}}
+{'orders': 14, 'filled': 14, 'realised_pnl': -3.24}}
   live_prices: in use
   waiting_for_an_answer: 0
   explore_orders: 17
   explore_filled: 16
-  explore_realised_pnl: -0.9
+  explore_realised_pnl: -0.03
   entry_orders: 57
   entries_filled: 47
   entries_missed: 10
   exit_orders_missed: 3
-  open: 2
-  closed: 64
-  fees_paid: 2.6313
-  realised_pnl: -4.0959
-  open_cost: 1.15
+  open: 0
+  closed: 66
+  fees_paid: 2.6613
+  realised_pnl: -3.7959
+  open_cost: 0.0
   mid_5min_after_entry_minus_price: -0.0069
   n_mid5: 45
   stop_usd: 50.0
   stopped: None
-  exits: {'exit': {'n': 20, 'pnl': 4.6524}, 'exit_half': {'n': 35, 'pnl': 
--13.45}, 'settle': {'n': 9, 'pnl': 4.7017}}
-  last: [{'when': '2026-12-22T15:16:58Z', 'market': 
-'aec-itfme-mikfufgoksar-alemujdrapet-2026-12-22', 'side': 'short', 'how': 
-'exit_half', 'pnl': -0.07}, {'when': '2026-12-22T15:24:51Z', 'market': 
-'aec-itfwo-sankenannsni-dursokdogtur-2026-12-22', 'side': 'long', 'how': 
-'exit_half', 'pnl': -0.08}, {'when': '2026-12-22T16:10:21Z', 'market': 
+  exits: {'exit': {'n': 20, 'pnl': 4.6524}, 'exit_half': {'n': 36, 'pnl': 
+-14.02}, 'settle': {'n': 10, 'pnl': 5.5717}}
+  last: [{'when': '2026-12-22T16:49:57Z', 'market': 
+'aec-itfme-gabboscricam-nicrobsydzic-2026-12-22', 'side': 'long', 'how': 
+'settle', 'pnl': 0.87}, {'when': '2026-12-22T16:10:21Z', 'market': 
 'aec-itfwo-sangarmarsem-cosbilcatchi-2026-12-22', 'side': 'long', 'how': 
 'exit_half', 'pnl': -0.6}, {'when': '2026-12-22T16:26:51Z', 'market': 
 'aec-utr-savlar-barema-2026-12-22', 'side': 'long', 'how': 'exit_half', 'pnl': 
@@ -41,17 +39,16 @@
 'aec-itfme-omaknaamioma-chrdjovicpag-2026-12-22', 'side': 'short', 'how': 
 'exit_half', 'pnl': -0.49}, {'when': '2026-12-22T16:42:20Z', 'market': 
 'aec-utr-blafre-tomnao-2026-12-22', 'side': 'long', 'how': 'exit', 'pnl': 
-0.376667}, {'when': '2026-12-22T16:42:05Z', 'market': 
+0.376667}, {'when': '2026-12-22T16:43:36Z', 'market': 
+'aec-utr-swacha-curjac-2026-12-22', 'side': 'short', 'how': 'exit_half', 'pnl': 
+-0.57}, {'when': '2026-12-22T16:42:05Z', 'market': 
 'aec-utr-blafre-tomnao-2026-12-22', 'side': 'long', 'how': 'exit', 'pnl': 
 0.703333}]
   sleeve: tennis
   last_start: live at 2026-12-22T10:23:23Z: armed at approved commit 0426937297
-  blocked: venue mismatch: aec-utr-blafre-tomnao-2026-12-22: venue +6.77 book 
-+0.00
+  blocked: None
   db: data/sleeve_tennis.sqlite
 -- last 25 live orders (newest last)
-2026-12-22T14:36:42Z filled    entry  aec-itfme-mahche-fedalt-2026-12-22 short px 0.19 size 5.0 filled 5.0 fill_px 0.19 fee 0.05
-    {"ms": 104, "venue_avg_px": "0.8100", "fee_source": "venue (fill execution)", "signal": {"side": "short", "price": 0.19, "shares": 5, "bid": 0.81, "ask": 0.82, "f": 0.7584, "score": "3-0:40-40", "mode": "live", "src": "live", "rule": "sdt007", "price2": 0.19, "depth": 2344.0}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 5, "cumQuantity": 0, "leavesQuantity": 5, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.81"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "5.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 5, "cumQuantity": 5, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.81"}, "commissionNotionalTotalCollected": {"value": "0.0500"}, "avgPx": {"value": "0.8100"}}, "lastPx": {"value": "0.8100"}}]}}}
 2026-12-22T14:41:48Z filled    entry  aec-itfwo-valartevazab-vickapmaruo-2026-12-22 long px 0.22 size 4.0 filled 4.0 fill_px 0.22 fee 0.05
     {"ms": 119, "venue_avg_px": "0.2200", "fee_source": "venue (fill execution)", "signal": {"side": "long", "price": 0.22, "shares": 4, "bid": 0.21, "ask": 0.22, "f": 0.284, "score": "0-5:15-30", "mode": "live", "src": "live", "rule": "sdt007", "price2": 0.22, "depth": 6.0}, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 4, "cumQuantity": 0, "leavesQuantity": 4, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.22"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "4.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 4, "cumQuantity": 4, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.22"}, "commissionNotionalTotalCollected": {"value": "0.0500"}, "avgPx": {"value": "0.2200"}}, "lastPx": {"value": "0.2200"}}]}}}
 2026-12-22T14:42:49Z filled    entry  aec-itfme-julsch-timrit-2026-12-22 long px 0.48 size 2.0 filled 2.0 fill_px 0.48 fee 0.03
@@ -100,9 +97,9 @@
     {"f": 0.5991, "bid": 0.64, "ask": 0.67, "ms": 87, "venue_avg_px": "0.6400", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "2.0000", "type": "EXECUTION_TYPE_PARTIAL_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 3, "cumQuantity": 2, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_PARTIALLY_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.64"}, "commissionNotionalTotalCollected": {"value": "0.0300"}, "avgPx": {"value": "0.6400"}}, "lastPx": {"value": "0.6400"}}, {"lastShares": "0.0000", "type": "EXECUTION_TYPE_EXPIRED", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 3, "cumQuantity": 2, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_EXPIRED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.64"}, "commissionNotionalTotalCollected": {"value": "0.0300"}, "avgPx": {"value": "0.6400"}}, "lastPx": {"value": "0.0000"}}]}}}
 2026-12-22T16:42:20Z filled    exit   aec-utr-blafre-tomnao-2026-12-22 short px 0.33 size 1.0 filled 1.0 fill_px 0.33 fee 0.02
     {"f": 0.5991, "bid": 0.67, "ask": 0.68, "ms": 104, "venue_avg_px": "0.6700", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.67"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.67"}, "commissionNotionalTotalCollected": {"value": "0.0200"}, "avgPx": {"value": "0.6700"}}, "lastPx": {"value": "0.6700"}}]}}}
+2026-12-22T16:43:36Z filled    exit   aec-utr-swacha-curjac-2026-12-22 long px 0.94 size 8.0 filled 8.0 fill_px 0.94 fee 0.03
+    {"f": 0.9014, "bid": 0.91, "ask": 0.94, "ms": 88, "venue_avg_px": "0.9400", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 8, "cumQuantity": 0, "leavesQuantity": 8, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.94"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "8.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 8, "cumQuantity": 8, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.94"}, "commissionNotionalTotalCollected": {"value": "0.0300"}, "avgPx": {"value": "0.9400"}}, "lastPx": {"value": "0.9400"}}]}}}
 -- open live positions
-2026-12-22T15:46:13Z aec-itfme-gabboscricam-nicrobsydzic-2026-12-22 long size 1.0 px 0.12 cost 0.13
-2026-12-22T16:32:11Z aec-utr-swacha-curjac-2026-12-22 short size 8.0 px 0.12 cost 1.02
 -- newest log rows
 2026-12-22T07:08:49Z start  {"mode": "live", "reason": "armed at approved commit 7756419682", "stake": 1.0}
 2026-12-22T07:31:48Z start  {"mode": "live", "reason": "armed at approved commit 271295358b", "stake": 1.0}
@@ -116,10 +113,12 @@
 2026-12-22T09:43:06Z mismatch_cleared  {}
 2026-12-22T09:53:16Z mismatch_cleared  {}
 2026-12-22T12:55:17Z mismatch_cleared  {}
+2026-12-22T18:23:33Z mismatch_cleared  {}
 2026-12-22T09:25:03Z skip aec-itfwo-andglu-mongos-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.57, "shares": 1, "bid": 0.43, "ask": 0.45, "f": 0.3566, "score": "3-6, 5-4:15-30", "mode": "live", "src": "public", "rule": "sdt007"}
 2026-12-22T10:09:07Z skip aec-itfme-danste-eneper-2026-12-22 {"why": "price is the 30 s old public copy", "side": "short", "price": 0.44, "shares": 2, "bid": 0.56, "ask": 0.57, "f": 0.4946, "score": "1-2:0-15", "mode": "live", "src": "public", "rule": "sdt007"}
 2026-12-22T13:05:28Z skip aec-itfme-xincheminzha-malqurbadidr-2026-12-22 {"why": "price is the 30 s old public copy", "side": "long", "price": 0.67, "shares": 1, "bid": 0.65, "ask": 0.67, "f": 0.7262, "score": "0-2:0-0", "mode": "live", "src": "public", "rule": "sdt007"}
 2026-12-22T13:05:43Z skip aec-itfme-xincheminzha-malqurbadidr-2026-12-22 {"why": "price is the 30 s old public copy", "side": "long", "price": 0.67, "shares": 1, "bid": 0.65, "ask": 0.67, "f": 0.7262, "score": "0-2:0-0", "mode": "live", "src": "public", "rule": "sdt007"}
+2026-12-22T17:16:33Z skip aec-itfme-alialsmahche-aledubrusser-2026-12-22 {"why": "venue mismatch: aec-utr-blafre-tomnao-2026-12-22: venue +6.77 book +0.00", "side": "long", "price": 0.17, "shares": 1, "bid": 0.14, "ask": 0.17, "f": 0.1903, "score": "3-6, 0-0:0-0", "mode": "live", "src": "live", "rule": "explore"}
 2026-12-22T09:25:03Z quotes aec-itfwo-gloreuellsei-vasshiikuyam-2026-12-22 {"agree": true, "trusted": true, "public": [0.41, 0.68], "live": [0.41, 0.68]}
 2026-12-22T10:09:53Z quotes aec-utr-reyell-faueli-2026-12-20 {"agree": true, "trusted": true, "public": [0.67, 0.86], "live": [0.67, 0.86]}
 2026-12-22T10:24:39Z quotes aec-utr-zmaden-peralb-2026-12-22 {"agree": true, "trusted": true, "public": [0.75, 0.76], "live": [0.75, 0.76]}
@@ -128,8 +127,8 @@
 2026-12-22T13:54:53Z miss aec-itfme-evagaljiplan-rodchericvit-2026-12-22 {"price2": 0.29000000000000004, "depth": 1.0, "why": "depth", "side": "short", "price": 0.29, "shares": 3, "bid": 0.71, "ask": 0.72, "f": 0.6547, "score": "5-1:0-0", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-22T14:34:24Z miss aec-itfme-mahche-fedalt-2026-12-22 {"price2": 0.18999999999999995, "depth": null, "why": "price moved", "side": "short", "price": 0.18, "shares": 5, "bid": 0.82, "ask": 0.83, "f": 0.7697, "score": "3-0:30-15", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-22T15:57:54Z miss aec-utr-weipho-jefhen-2026-12-22 {"price2": 0.11, "depth": 3.0, "why": "depth", "side": "long", "price": 0.11, "shares": 9, "bid": 0.09, "ask": 0.11, "f": 0.1553, "score": "6-6:4-6", "mode": "live", "src": "live", "rule": "sdt007"}
-2026-12-22T16:05:16Z score aec-itfwo-yoamonabivos-ekadotmajpaw-2026-12-22 {"score": "0-6, 3-6:0-0", "why": "live score reads as finished"}
-2026-12-22T16:08:19Z score aec-itfme-andmeifinrei-artkukyassmi-2026-12-22 {"score": "4-6, 4-6:0-0", "why": "live score reads as finished"}
 2026-12-22T16:14:40Z score aec-itfwo-sankenannsni-dursokdogtur-2026-12-22 {"score": "2-6, 6-7:0-0", "why": "live score reads as finished"}
 2026-12-22T16:22:47Z score aec-itfme-julsch-timrit-2026-12-22 {"score": "3-6, 7-5, 2-10:0-0", "why": "live score reads as finished"}
 2026-12-22T16:31:25Z score aec-itfme-gabboscricam-nicrobsydzic-2026-12-22 {"score": "2-6, 6-2, 10-5:0-0", "why": "live score reads as finished"}
+2026-12-22T17:08:58Z score aec-itfwo-sangarmarsem-cosbilcatchi-2026-12-22 {"score": "1-6, 7-5, 10-8:0-0", "why": "live score reads as finished"}
+2026-12-22T17:16:33Z score aec-itfme-kylcolpiecar-ammelakriwyk-2026-12-22 {"score": "4-6, 2-6:0-0", "why": "live score reads as finished"}
