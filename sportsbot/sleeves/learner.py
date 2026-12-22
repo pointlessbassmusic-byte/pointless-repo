@@ -14,7 +14,7 @@ below holds the mean of `bid - won` for windows that looked like this one
            stricter standard, because it puts money back at risk.
 
 A pattern in the table is not enough. On 29,487 windows (2026-12-01 to 22),
-walked forward, acting on the table alone lost 0.8c to 1.8c a contract
+walked forward, acting on the table alone lost 0.8c to 2.9c a contract
 against holding, and a model with price moves and the other coins in it lost
 too (docs/KALSHI_EXITS_2026-12-22.md). So before a finished window is
 learned from, the learner says what it would have done in it (`POLICIES`, a
