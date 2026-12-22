@@ -1,0 +1,566 @@
+"""Polymarket US in-play tennis micro book: sportsdaytrader's SDT-017, live.
+
+Every entry and exit rule is the registered one, ported from the paper
+implementation (`polymarket-arbitrage`, branch claude/sportsdaytrader,
+experimental/sportsdaytrader: reports/SDT-017_execution_spec.md at a9559b1,
+harness/live_paper.py for the recorder and harness/micro_paper.py for the
+book). `parse_score`, `fair`, `solve_d` and the order of the checks in
+`_decide` follow that code line for line, so the paper book and this sleeve
+see the same signals; a test replays one tick stream through both shapes.
+
+What is different, and only this:
+
+* A signal sends a real order when the sleeve is armed: an
+  immediate-or-cancel LIMIT at the price the signal saw (the displayed ask
+  for the long side, 1 - bid for the other side). It can fill at that price
+  or better, or not at all. Paper assumed a full fill at the touch.
+* An exit "sells" by buying the opposite side at the registered exit price,
+  also immediate-or-cancel. Polymarket US nets YES against NO into cash
+  (seen on this account 2026-12-21), and buy orders are the path already
+  proven live; a sell intent is not. An unfilled exit is retried on the
+  next tick the rule still holds.
+* The signal's fee is the registered 0.11 x p x (1 - p) (so the signals
+  match paper); the fee booked is what the venue charged.
+* Money: $0.50 a bet as registered, a $20 book, and a permanent stop at $20
+  realised loss (`base.Guard`). A guard that blocks stops ENTRIES only;
+  exits and settlements always run.
+
+Known gaps carried over from the spec, unchanged: prices are sampled every
+15 s, sets one and two are priced as if a full third set follows, doubles
+use the singles serve model, and positions have no stop or time limit.
+"""
+from __future__ import annotations
+
+import logging
+import re
+import signal
+import time
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from typing import Any, Optional
+
+from sportsbot.core import markov
+from sportsbot.core.types import Order, OrderStatus, OrderType, Side
+from sportsbot.sleeves.base import Guard, SleeveStore, iso
+
+log = logging.getLogger(__name__)
+
+# --- registered constants (SDT-017 / SDT-007); changing one is a new registration
+FEE = 0.11                  # venue feeCoefficient as registered, used in the signal only
+BASE = 0.60
+EDGE = 0.03
+STAKE = 0.50
+COOLDOWN = 120
+MAX_SPREAD = 0.03
+MAX_STATE_AGE = 180
+GONE = 600
+SERIES_RE = re.compile(r"^(itf|atp|wta|chal)")         # never utr, never table tennis
+SLUG_RE = re.compile(r"^aec-(itf|atp|wta|chal)")
+PTS = {"0": 0, "15": 1, "30": 2, "40": 3, "A": 4, "AD": 4}
+MONEYLINE = "SPORTS_MARKET_TYPE_MONEYLINE"
+
+
+def fee(p: float, coef: float = FEE) -> float:
+    return coef * p * (1.0 - p)
+
+
+def parse_score(score: str) -> Optional[dict]:
+    """'3-6, 1-1:15-30' -> sets, games in the current set, points, games completed."""
+    try:
+        parts = [p.strip() for p in score.split(",") if p.strip()]
+        sets_a = sets_b = done = 0
+        ga = gb = pa = pb = 0
+        for i, part in enumerate(parts):
+            games, _, pts = part.partition(":")
+            games = re.sub(r"\(.*?\)", "", games)
+            a, b = (int(x) for x in games.split("-"))
+            over = (max(a, b) >= 6 and abs(a - b) >= 2) or max(a, b) == 7
+            if i < len(parts) - 1 or over:
+                sets_a += a > b
+                sets_b += b > a
+                done += a + b
+                ga = gb = pa = pb = 0
+            else:
+                ga, gb, done = a, b, done + a + b
+                if pts:
+                    x, y = pts.split("-")
+                    if ga == 6 and gb == 6:
+                        pa, pb = int(x), int(y)
+                    else:
+                        pa, pb = PTS[x.upper()], PTS[y.upper()]
+        return {"sets_a": sets_a, "sets_b": sets_b, "games_a": ga, "games_b": gb, "pts_a": pa, "pts_b": pb,
+                "done": done}
+    except (ValueError, KeyError):
+        return None
+
+
+@lru_cache(maxsize=8192)
+def _model(d: float, server_a: bool, state: tuple) -> float:
+    return markov.tennis_win_prob_from_state(BASE + d, BASE - d, server_a=server_a, best_of=3, **dict(state))
+
+
+def fair(d: float, st: dict, server_a: bool) -> float:
+    s = dict(st)
+    s.pop("done")
+    if s["games_a"] == 6 and s["games_b"] == 6:          # markov wants the tiebreak's first server
+        n = s["pts_a"] + s["pts_b"]
+        if ((n + 1) // 2) % 2 == 1:
+            server_a = not server_a
+    # same call as the paper recorder's; cached because a score repeats for many 15 s ticks
+    return _model(d, server_a, tuple(sorted(s.items())))
+
+
+def solve_d(st: dict, server_a: bool, target: float) -> float:
+    lo, hi = -0.35, 0.35
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        if fair(mid, st, server_a) < target:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def _iso_ts(s: Any) -> Optional[float]:
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def tags(st: dict, side: str, price: float, srv_a, lost2: bool) -> dict:
+    own, opp = (st["games_a"], st["games_b"]) if side == "long" else (st["games_b"], st["games_a"])
+    sets = st["sets_a"] + st["sets_b"]
+    phase = "tiebreak" if st["games_a"] == 6 and st["games_b"] == 6 else f"set{sets + 1}"
+    return {"dog": price <= 0.35 + 1e-9, "phase": phase,
+            "margin": "behind" if own < opp else "ahead" if own > opp else "level",
+            "lost2": lost2, "serving": None if srv_a is None else srv_a == (side == "long")}
+
+
+class PMUSTennisVenue:
+    """Gateway reads (keyless, as the paper recorder used) and keyed orders."""
+
+    def __init__(self, client=None) -> None:
+        from sportsbot.exchanges.polymarket_us import PolymarketUSClient
+        self.client = client or PolymarketUSClient()
+        self._series: Optional[dict[str, Any]] = None
+
+    def series(self) -> dict[str, Any]:
+        if self._series is None:
+            sports = (self.client._get("/v1/sports") or {}).get("sports", [])
+            self._series = {s["sport"]: s["series"] for s in sports
+                            if SERIES_RE.match(str(s.get("sport", ""))) and s.get("isOperational", True)}
+        return self._series
+
+    def matches(self, now: float) -> list[dict]:
+        t = datetime.fromtimestamp(now, timezone.utc)
+        win = {"startTimeMin": (t - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+               "startTimeMax": (t + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        out, seen = [], set()
+        for lg, sid in self.series().items():
+            evs = (self.client._get("/v1/events", {"seriesId": sid, "limit": 100, **win}) or {}).get("events", [])
+            for ev in evs:
+                gs = ev.get("eventState") or (ev.get("metadata") or {}).get("gameState") or {}
+                ms = [m for m in ev.get("markets") or [] if m.get("sportsMarketTypeV2") == MONEYLINE]
+                if not ms or gs.get("type") != "tennis":
+                    continue
+                m = ms[0]
+                slug = m["slug"]
+                if slug in seen:
+                    continue
+                seen.add(slug)
+                long_id = next((s.get("teamId") for s in m.get("marketSides") or [] if s.get("long")), None)
+                srv = (gs.get("tennisState") or {}).get("servingTeamId")
+                out.append({"lg": lg, "slug": slug, "title": ev.get("title"), "score": gs.get("score"),
+                            "srv_a": None if srv is None or long_id is None else srv == long_id,
+                            "state_at": gs.get("updatedAt"), "live": bool(gs.get("live")),
+                            "ended": bool(gs.get("ended")), "closed": bool(m.get("closed"))})
+        return out
+
+    def bbo(self, slug: str) -> dict:
+        q = self.client.get_bbo(slug)
+        return {"bid": q.get("bid"), "ask": q.get("ask")}
+
+    def settlement(self, slug: str) -> Optional[float]:
+        return self.client._settlement(slug)
+
+    def buy(self, slug: str, side: str, price: float, shares: float, client_id: str) -> Order:
+        """Immediate-or-cancel limit buy of the long side ("long") or the
+        other side ("short") at that side's own price."""
+        order = Order(client_id=client_id, market_id=slug, side=Side.YES if side == "long" else Side.NO,
+                      price=price, size=shares, order_type=OrderType.IOC, post_only=False)
+        return self.client.place_order(order)
+
+    def order(self, order_id: str) -> Optional[Order]:
+        return self.client.get_order(order_id)
+
+    def positions(self) -> dict[str, float]:
+        return {p.market_id: (p.size if p.side == Side.YES else -p.size) for p in self.client.get_positions()}
+
+    def balance(self) -> float:
+        return self.client.get_balance()
+
+
+class TennisSleeve:
+    name = "tennis"
+
+    def __init__(self, cfg: dict, store: SleeveStore, venue, guard: Optional[Guard] = None) -> None:
+        self.cfg = cfg
+        self.store = store
+        self.venue = venue
+        self.stake = float(cfg.get("stake_usd", STAKE))
+        if not (0.25 <= self.stake <= STAKE):
+            raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-$0.50 a bet")
+        self.every = float(cfg.get("tick_s", 15))
+        self.log_all_ticks = bool(cfg.get("log_all_ticks", False))
+        self.guard = guard or Guard(self.name, store, str(cfg.get("mode", "paper")),
+                                    float(cfg.get("stop_usd", 20.0)))
+        self.mode = self.guard.mode
+        self.S: dict = store.get_kv(f"state:{self.mode}") or {"anchor": {}, "m": {}, "mid5": []}
+        self._mismatch_seen: Optional[str] = None
+        self._last_reconcile = 0.0
+
+    # ------------------------------------------------------------------ book
+    def _pos(self, slug: str) -> Optional[dict]:
+        return next((p for p in self.store.positions(self.mode, open_only=True) if p["market"] == slug), None)
+
+    def _save(self) -> None:
+        self.store.set_kv(f"state:{self.mode}", self.S)
+
+    # ------------------------------------------------------------------ tick
+    def tick(self, now: Optional[float] = None) -> None:
+        now = time.time() if now is None else now
+        seen = set()
+        for m in self.venue.matches(now):
+            slug = m["slug"]
+            seen.add(slug)
+            try:
+                if m["ended"] or m["closed"]:
+                    if self._pos(slug):
+                        self._settle(slug, now)
+                    continue
+                if not m["live"]:
+                    continue
+                self._one(m, now)
+            except Exception as exc:                       # noqa: BLE001
+                log.exception("tick failed for %s", slug)
+                self.store.log("error", market=slug, err=repr(exc)[:300])
+        for pos in self.store.positions(self.mode, open_only=True):
+            if pos["market"] not in seen:                  # the event left the listing: try to settle
+                self._settle(pos["market"], now)
+        self._mid5(now)
+        self._reconcile(now)
+        self._prune(now)
+        self._save()
+
+    def _one(self, m: dict, now: float) -> None:
+        """One live match, one tick: the recorder's row, then the book's decision."""
+        slug, t = m["slug"], int(now)
+        st = parse_score(str(m.get("score") or ""))
+        srv_a = m.get("srv_a")
+        q = self.venue.bbo(slug)
+        bid, ask = q.get("bid"), q.get("ask")
+        ok_book = bid is not None and ask is not None and 0 < ask - bid <= MAX_SPREAD + 1e-9
+        f = games_since = None
+        if st and srv_a is not None:
+            a = self.S["anchor"].get(slug)
+            if a is None and ok_book and 0.10 <= (bid + ask) / 2 <= 0.90:
+                mid = (bid + ask) / 2
+                a = self.S["anchor"][slug] = {"d": solve_d(st, srv_a, mid), "done": st["done"], "t": t,
+                                              "mid": mid, "score": m.get("score")}
+            if a:
+                f = round(fair(a["d"], st, srv_a), 4)      # the book read f from the tick file at 4 dp
+                games_since = st["done"] - a["done"]
+        row = {"t": t, "lg": m["lg"], "slug": slug, "score": m.get("score"), "srv_a": srv_a, "bid": bid,
+               "ask": ask, "state_at": m.get("state_at"), "f": f, "games_since": games_since or 0}
+        act = self._decide(row, st)
+        if self.log_all_ticks or act or self._pos(slug) or self.S["m"].get(slug, {}).get("want"):
+            self.store.log("tick", market=slug, ts=now, **{k: v for k, v in row.items() if k != "slug"})
+        if act and act[0] == "enter":
+            self._enter(row, st, *act[1:], now=now)
+        elif act and act[0] == "exit":
+            self._exit(row, act[1], now)
+
+    def _decide(self, r: dict, st: Optional[dict]) -> Optional[tuple]:
+        """micro_paper.on_tick, check for check. Returns ("exit", value),
+        ("enter", side, price) or None; all per-match memory is updated here."""
+        slug, t = r["slug"], r["t"]
+        M = self.S["m"].setdefault(slug, {})
+        M["seen"] = t
+        if not st:
+            return None
+        if st["done"] < M.get("hi", 0):                           # the feed went backwards; ignore the tick
+            return None
+        prev = M.get("st")
+        if prev and st["done"] == prev["done"] + 1:               # one game completed: who won it
+            a_won = st["games_a"] > prev["games_a"] or st["sets_a"] > prev["sets_a"]
+            M["hist"] = (M.get("hist", "") + ("a" if a_won else "b"))[-4:]
+        elif prev and st["done"] > prev["done"] + 1:
+            M["hist"] = ""                                        # missed a game: no momentum tag
+        M["hi"], M["st"] = st["done"], st
+        f, bid, ask = r.get("f"), r.get("bid"), r.get("ask")
+        want = M.pop("want", None)                                # a signal lasts one tick unless renewed
+        if f is None or bid is None or ask is None or not (0 < ask - bid <= MAX_SPREAD + 1e-9):
+            return None
+        pos = self._pos(slug)
+        if pos:
+            if pos["side"] == "long" and bid - fee(bid) >= f:
+                return ("exit", bid)
+            if pos["side"] == "short" and (1 - ask) - fee(ask) >= 1 - f:
+                return ("exit", 1 - ask)
+            return None
+        mid = (bid + ask) / 2
+        if r.get("games_since", 0) < 1 or not (0.08 <= mid <= 0.92):
+            return None
+        if t - (_iso_ts(r.get("state_at")) or 0) > MAX_STATE_AGE or t - M.get("exit_t", 0) < COOLDOWN:
+            return None
+        if st["sets_a"] == 1 and st["sets_b"] == 1:               # amendment 1: no entry at one set all
+            return None
+        side = "long" if f - ask - fee(ask) >= EDGE else "short" if bid - f - fee(bid) >= EDGE else None
+        if side is None:
+            return None
+        price = ask if side == "long" else 1 - bid
+        if not want or want["side"] != side or price > want["price"] + 1e-9:
+            M["want"] = {"side": side, "price": price}            # first sighting: must hold on the next tick
+            return None
+        return ("enter", side, price)                             # unrounded, as paper sized from it
+
+    # ----------------------------------------------------------------- entry
+    def _enter(self, r: dict, st: dict, side: str, price: float, now: float) -> None:
+        slug = r["slug"]
+        M = self.S["m"][slug]
+        shares = max(1, int(self.stake // price))                 # paper's arithmetic, on the raw float
+        cost = shares * (price + fee(price))
+        price = round(price, 4)                                   # what the venue is sent and the book records
+        base = {"side": side, "price": price, "shares": shares, "bid": r["bid"], "ask": r["ask"], "f": r["f"],
+                "score": r["score"], "mode": self.mode}
+        blocked = self.guard.blocked()
+        if blocked:
+            return self.store.log("skip", market=slug, ts=now, why=blocked, **base)
+        if not self.guard.room(cost):                             # paper: "skip if cash is short"
+            return self.store.log("skip", market=slug, ts=now, why="no room under the cap", **base)
+        hist = M.get("hist", "")
+        lost2 = len(hist) >= 2 and set(hist[-2:]) == {"b" if side == "long" else "a"}
+        tg = tags(st, side, price, r.get("srv_a"), lost2)
+        cid = f"tn-{self.mode[0]}-{slug}-{r['t']}"
+        filled, paid, raw = float(shares), fee(price) * shares, {"signal": base, "tags": tg}
+        order_id = None
+        if self.mode == "live":
+            t0 = time.time()
+            o = self.venue.buy(slug, side, price, shares, cid)
+            raw["ms"] = round((time.time() - t0) * 1000)
+            raw["response"] = o.raw
+            order_id = o.order_id or None
+            filled, paid = self._read_fill(o, price, raw)
+            if o.status == OrderStatus.REJECTED or filled <= 0:
+                self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=r["lg"], side=side,
+                                     purpose="entry", price=price, size=shares, status="missed",
+                                     order_id=order_id, raw=raw)
+                self.store.log("missed", market=slug, ts=now, **base)
+                return
+        self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=r["lg"], side=side,
+                             purpose="entry", price=price, size=shares, filled=filled, fill_price=price,
+                             fee=paid, status="filled", order_id=order_id, raw=raw)
+        self.store.open_position(self.mode, slug, side, filled, price, round(filled * price + paid, 6), now,
+                                 grp=r["lg"], raw={"f": r["f"], "score": r["score"], "tags": tg, "fee": paid,
+                                                   "client_id": cid})
+        self.S["mid5"].append({"cid": cid, "slug": slug, "due": now + 300, "what": "entry", "side": side,
+                               "price": price})
+        self.store.log("enter", market=slug, ts=now, filled=filled, fee=paid, tags=tg, **base)
+        log.info("[%s] ENTER %s %s %.0f @ %.2f f=%.3f [%s]", self.mode, slug, side, filled, price, r["f"], r["score"])
+
+    def _read_fill(self, o: Order, limit: float, raw: dict) -> tuple[float, float]:
+        """(shares filled, fee charged) for an immediate-or-cancel order: the
+        synchronous answer first, then the order read-back, which also
+        carries the venue's average price and the commission it collected.
+        Cost is booked at the limit, the worst the order could have paid."""
+        filled = float(o.filled or 0.0)
+        charged = None
+        if o.order_id:
+            try:
+                back = self.venue.order(o.order_id)
+            except Exception:                              # noqa: BLE001
+                log.exception("fill read-back failed for %s", o.order_id)
+                back = None
+            if back is not None:
+                filled = max(filled, float(back.filled or 0.0))
+                v = (back.raw or {}).get("venue") or {}
+                raw["venue_avg_px"] = (v.get("avgPx") or {}).get("value") if isinstance(v.get("avgPx"), dict) else None
+                c = v.get("commissionNotionalTotalCollected")
+                try:
+                    charged = float(c["value"]) if isinstance(c, dict) else None
+                except (KeyError, TypeError, ValueError):
+                    charged = None
+        if charged is None:
+            from sportsbot.exchanges.polymarket_us import taker_fee_us
+            charged = taker_fee_us(limit, filled)
+            raw["fee_source"] = "modelled 0.0695"
+        else:
+            raw["fee_source"] = "venue"
+        return filled, float(charged)
+
+    # ------------------------------------------------------------------ exit
+    def _exit(self, r: dict, value: float, now: float) -> None:
+        """Sell the position at `value` a share (the registered exit price) by
+        buying the opposite side at 1 - value, immediate-or-cancel."""
+        slug = r["slug"]
+        pos = self._pos(slug)
+        other = "short" if pos["side"] == "long" else "long"
+        buy_px = round(1.0 - value, 4)
+        size = float(pos["size"])
+        cid = f"tx-{self.mode[0]}-{slug}-{r['t']}"
+        filled, paid, raw, order_id = size, fee(value) * size, {"f": r["f"], "bid": r["bid"], "ask": r["ask"]}, None
+        if self.mode == "live":
+            t0 = time.time()
+            o = self.venue.buy(slug, other, buy_px, size, cid)
+            raw["ms"] = round((time.time() - t0) * 1000)
+            raw["response"] = o.raw
+            order_id = o.order_id or None
+            filled, paid = self._read_fill(o, buy_px, raw)
+            if o.status == OrderStatus.REJECTED or filled <= 0:
+                self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=pos["grp"], side=other,
+                                     purpose="exit", price=buy_px, size=size, status="missed", order_id=order_id,
+                                     raw=raw)
+                self.store.log("exit_missed", market=slug, ts=now, value=value, f=r["f"])
+                return
+        self.store.put_order(client_id=cid, ts=now, mode=self.mode, market=slug, grp=pos["grp"], side=other,
+                             purpose="exit", price=buy_px, size=size, filled=filled, fill_price=buy_px, fee=paid,
+                             status="filled", order_id=order_id, raw=raw)
+        self._close(pos, filled, value, paid, "exit", now, f=r["f"])
+        self.S["mid5"].append({"cid": cid, "slug": slug, "due": now + 300, "what": "exit", "side": pos["side"],
+                               "price": value})
+
+    def _close(self, pos: dict, shares: float, value: float, paid: float, how: str, now: float, f=None) -> None:
+        """Book `shares` of the position closed at `value` a share, less the
+        fee charged. A partial close splits the row; the rest stays open."""
+        size = float(pos["size"])
+        shares = min(shares, size)
+        part_cost = float(pos["cost"]) * shares / size
+        proceeds = round(shares * value - paid, 6)
+        pnl = round(proceeds - part_cost, 6)
+        raw = {**pos["raw"], "exit_f": f, "exit_fee": paid}
+        if shares >= size - 1e-9:
+            self.store.update_position(pos["id"], closed=now, proceeds=proceeds, pnl=pnl, how=how, raw=raw)
+        else:
+            self.store.update_position(pos["id"], size=size - shares, cost=round(float(pos["cost"]) - part_cost, 6))
+            pid = self.store.open_position(pos["mode"], pos["market"], pos["side"], shares, pos["price"],
+                                           round(part_cost, 6), pos["opened"], grp=pos["grp"], raw=raw)
+            self.store.update_position(pid, closed=now, proceeds=proceeds, pnl=pnl, how=how)
+        self.S["m"].setdefault(pos["market"], {})["exit_t"] = int(now)
+        self.store.log(how, market=pos["market"], ts=now, side=pos["side"], shares=shares, entry=pos["price"],
+                       value=round(value, 4), pnl=pnl, f=f, mode=pos["mode"], tags=pos["raw"].get("tags"))
+        log.info("[%s] %s %s %s %.0f @ %.2f -> %.3f pnl %+.2f", pos["mode"], how.upper(), pos["market"],
+                 pos["side"], shares, pos["price"], value, pnl)
+        self.guard.check_stop()
+
+    def _settle(self, slug: str, now: float) -> None:
+        pos = self._pos(slug)
+        if pos is None:
+            return
+        M = self.S["m"].setdefault(slug, {})
+        if now - M.get("settle_try", 0) < 60:
+            return
+        M["settle_try"] = now
+        try:
+            px = self.venue.settlement(slug)
+        except Exception:                                  # noqa: BLE001
+            log.exception("settlement read failed for %s", slug)
+            px = None
+        if px is None:
+            return                                         # not settled yet; keep the position
+        self._close(pos, float(pos["size"]), px if pos["side"] == "long" else 1 - px, 0.0, "settle", now)
+
+    # ------------------------------------------------------- bookkeeping
+    def _mid5(self, now: float) -> None:
+        """The US mid five minutes after each fill, for the paper comparison."""
+        keep = []
+        for w in self.S.get("mid5", []):
+            if now < w["due"]:
+                keep.append(w)
+                continue
+            try:
+                q = self.venue.bbo(w["slug"])
+            except Exception:                              # noqa: BLE001
+                q = {}
+            bid, ask = q.get("bid"), q.get("ask")
+            mid = (bid + ask) / 2 if bid is not None and ask is not None else None
+            side_mid = None if mid is None else (mid if w["side"] == "long" else 1 - mid)
+            self.store.log("mid5", market=w["slug"], ts=now, cid=w["cid"], what=w["what"], side=w["side"],
+                           price=w["price"], bid=bid, ask=ask, side_mid=side_mid, late_s=round(now - w["due"], 1))
+        self.S["mid5"] = keep
+
+    def _reconcile(self, now: float) -> None:
+        """Live only: the venue's tennis positions must equal the book's.
+        Seen on two checks in a row, a difference blocks new entries."""
+        if self.mode != "live" or now - self._last_reconcile < 60:
+            return
+        self._last_reconcile = now
+        try:
+            venue = {s: v for s, v in self.venue.positions().items() if SLUG_RE.match(s)}
+        except Exception:                                  # noqa: BLE001
+            log.exception("reconcile: positions read failed")
+            return
+        ours: dict[str, float] = {}
+        for p in self.store.positions("live", open_only=True):
+            ours[p["market"]] = ours.get(p["market"], 0.0) + (p["size"] if p["side"] == "long" else -p["size"])
+        diffs = [f"{s}: venue {venue.get(s, 0.0):+.2f} book {ours.get(s, 0.0):+.2f}"
+                 for s in set(venue) | set(ours) if abs(venue.get(s, 0.0) - ours.get(s, 0.0)) > 1e-6]
+        found = "; ".join(sorted(diffs)) or None
+        if found and self._mismatch_seen:
+            self.guard.set_mismatch(found)
+        elif not found:
+            self.guard.set_mismatch(None)
+        self._mismatch_seen = found
+
+    def _prune(self, now: float) -> None:
+        held = {p["market"] for p in self.store.positions(self.mode, open_only=True)}
+        for slug in [s for s, M in self.S["m"].items() if now - M.get("seen", now) > 86400 and s not in held]:
+            self.S["m"].pop(slug, None)
+            self.S["anchor"].pop(slug, None)
+
+    def run(self) -> None:
+        stop = {"now": False}
+        signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
+        log.warning("tennis sleeve starting: mode=%s (%s) stake=$%.2f stop=$%.2f", self.mode,
+                    self.guard.armed_reason, self.stake, self.guard.stop_usd)
+        self.store.log("start", mode=self.mode, reason=self.guard.armed_reason, stake=self.stake,
+                       stop_usd=self.guard.stop_usd)
+        while not stop["now"]:
+            t0 = time.time()
+            try:
+                self.tick(t0)
+            except Exception as exc:                       # noqa: BLE001
+                log.exception("tick failed")
+                self.store.log("error", err=repr(exc)[:300])
+            end = t0 + max(1.0, self.every - (time.time() - t0))
+            while not stop["now"] and time.time() < end:
+                time.sleep(0.5)
+        log.warning("tennis sleeve stopping (it holds no resting orders; open positions stay to settle)")
+
+
+def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
+    pos = store.positions(mode)
+    closed = [p for p in pos if p["closed"] is not None]
+    orders = store.orders(mode)
+    entries = [o for o in orders if o["purpose"] == "entry"]
+    mids = [r["data"] for r in store.logs("mid5") if r["data"].get("what") == "entry"
+            and r["data"].get("side_mid") is not None]
+    drift = [m["side_mid"] - m["price"] for m in mids]
+    return {
+        "mode": mode,
+        "entry_orders": len(entries),
+        "entries_filled": len([o for o in entries if o["status"] == "filled"]),
+        "entries_missed": len([o for o in entries if o["status"] == "missed"]),
+        "exit_orders_missed": len([o for o in orders if o["purpose"] == "exit" and o["status"] == "missed"]),
+        "open": len(pos) - len(closed),
+        "closed": len(closed),
+        "fees_paid": round(sum(float(o["fee"] or 0) for o in orders if o["status"] == "filled"), 4),
+        "realised_pnl": round(sum(float(p["pnl"] or 0) for p in closed), 4),
+        "open_cost": round(store.open_cost(mode), 4),
+        "mid_5min_after_entry_minus_price": (round(sum(drift) / len(drift), 4) if drift else None),
+        "n_mid5": len(drift),
+        "stop_usd": stop_usd,
+        "stopped": store.get_kv("stopped"),
+        "last": [{"when": iso(p["closed"]), "market": p["market"], "side": p["side"], "how": p["how"],
+                  "pnl": p["pnl"]} for p in closed[-8:]],
+    }

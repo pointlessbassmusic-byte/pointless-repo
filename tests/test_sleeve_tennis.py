@@ -1,0 +1,362 @@
+"""Polymarket US tennis micro book (SDT-017): the live port must make the
+paper book's decisions, tick for tick, and its orders must stay inside the
+guards."""
+import os
+import random
+from datetime import datetime, timezone
+
+import pytest
+
+from sportsbot.core.types import Order, OrderStatus
+from sportsbot.sleeves.base import Guard, SleeveStore
+from sportsbot.sleeves.tennis import (COOLDOWN, EDGE, TennisSleeve, fair, fee, parse_score, report, solve_d)
+
+T0 = 1_797_900_000
+SLUG = "aec-itfwo-aaa-bbb-2026-12-22"
+NAMES = ["0", "15", "30", "40"]
+
+
+def iso(t):
+    return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ------------------------------------------------------------ a synthetic match
+def play(seed: int, d_true: float = 0.04):
+    """Point-by-point score strings in the venue's format, with the current
+    server, for one best-of-three match."""
+    rng = random.Random(seed)
+    sets, ga, gb, pa, pb = [], 0, 0, 0, 0
+    first_srv = srv = rng.random() < 0.5
+    out = []
+
+    def text():
+        tb = ga == 6 and gb == 6
+        if tb:
+            pts = f"{pa}-{pb}"
+        elif pa >= 3 and pb >= 3:
+            pts = "40-40" if pa == pb else ("A-40" if pa > pb else "40-A")
+        else:
+            pts = f"{NAMES[pa]}-{NAMES[pb]}"
+        return ", ".join([f"{a}-{b}" for a, b in sets] + [f"{ga}-{gb}:{pts}"])
+
+    while True:
+        tb = ga == 6 and gb == 6
+        cur = srv
+        if tb:
+            n = pa + pb
+            cur = first_srv if ((n + 1) // 2) % 2 == 0 else not first_srv
+        out.append((text(), cur))
+        p_srv = 0.60 + (d_true if cur else -d_true)
+        a_wins = (rng.random() < p_srv) == cur
+        pa, pb = pa + a_wins, pb + (not a_wins)
+        need = 7 if tb else 4
+        if max(pa, pb) >= need and abs(pa - pb) >= 2:
+            ga, gb = ga + (pa > pb), gb + (pb > pa)
+            pa = pb = 0
+            if tb:
+                srv = not first_srv
+            else:
+                srv = not srv
+            first_srv = srv
+            if (max(ga, gb) >= 6 and abs(ga - gb) >= 2) or max(ga, gb) == 7:
+                sets.append((ga, gb))
+                ga = gb = 0
+                if max(sum(a > b for a, b in sets), sum(b > a for a, b in sets)) == 2:
+                    return out
+
+
+def stream(seed: int):
+    """Tick rows as the recorder wrote them, from a match with a noisy book."""
+    rng = random.Random(seed * 7 + 1)
+    rows, anchor, t = [], None, T0
+    for score, srv_a in play(seed):
+        t += 15
+        st = parse_score(score)
+        true = fair(0.04, st, srv_a)
+        mid = min(0.97, max(0.03, true + rng.choice([0, 0, 0.02, -0.02, 0.07, -0.07, 0.1, -0.1])))
+        half = rng.choice([0.005, 0.01, 0.015, 0.03])
+        bid, ask = round(mid - half, 2), round(mid + half, 2)
+        row = {"t": t, "lg": "itfwo", "slug": SLUG, "score": score, "srv_a": srv_a, "bid": bid, "ask": ask,
+               "state_at": iso(t - rng.choice([5, 20, 200]))}
+        ok_book = 0 < ask - bid <= 0.03 + 1e-9
+        if anchor is None and ok_book and 0.10 <= (bid + ask) / 2 <= 0.90:
+            anchor = {"d": solve_d(st, srv_a, (bid + ask) / 2), "done": st["done"]}
+        if anchor:
+            row.update(f=round(fair(anchor["d"], st, srv_a), 4), games_since=st["done"] - anchor["done"])
+        rows.append(row)
+    return rows
+
+
+# --------------------------------------- the paper book, as micro_paper.py has it
+def paper_book(rows):
+    """harness/micro_paper.on_tick at a9559b1, with the ledger kept in memory."""
+    S = {"pos": {}, "m": {}}
+    ledger = []
+
+    def close(slug, value, why, t):
+        pos = S["pos"].pop(slug)
+        ledger.append((t, why, pos["side"], pos["shares"], round(value, 6),
+                       round(pos["shares"] * value - pos["cost"], 6)))
+        S["m"].setdefault(slug, {})["exit_t"] = t
+
+    for r in rows:
+        slug, t = r["slug"], r["t"]
+        M = S["m"].setdefault(slug, {})
+        st = parse_score(str(r.get("score") or ""))
+        if not st:
+            continue
+        if st["done"] < M.get("hi", 0):
+            continue
+        M["hi"] = st["done"]
+        f, bid, ask = r.get("f"), r.get("bid"), r.get("ask")
+        want = M.pop("want", None)
+        if f is None or bid is None or ask is None or not (0 < ask - bid <= 0.03 + 1e-9):
+            continue
+        pos = S["pos"].get(slug)
+        if pos:
+            if pos["side"] == "long" and bid - fee(bid) >= f:
+                close(slug, bid - fee(bid), "exit", t)
+            elif pos["side"] == "short" and (1 - ask) - fee(ask) >= 1 - f:
+                close(slug, (1 - ask) - fee(ask), "exit", t)
+            continue
+        mid = (bid + ask) / 2
+        if r.get("games_since", 0) < 1 or not (0.08 <= mid <= 0.92):
+            continue
+        state_at = datetime.fromisoformat(r["state_at"].replace("Z", "+00:00")).timestamp()
+        if t - state_at > 180 or t - M.get("exit_t", 0) < COOLDOWN:
+            continue
+        if st["sets_a"] == 1 and st["sets_b"] == 1:
+            continue
+        side = "long" if f - ask - fee(ask) >= EDGE else "short" if bid - f - fee(bid) >= EDGE else None
+        if side is None:
+            continue
+        price = ask if side == "long" else 1 - bid
+        if not want or want["side"] != side or price > want["price"] + 1e-9:
+            M["want"] = {"side": side, "price": price}
+            continue
+        shares = max(1, int(0.50 // price))
+        S["pos"][slug] = {"side": side, "shares": shares, "price": price, "cost": shares * (price + fee(price))}
+        ledger.append((t, "enter", side, shares, round(price, 6), None))
+    return ledger
+
+
+# ------------------------------------------------------------------ fakes
+class FakePMUS:
+    def __init__(self):
+        self.live, self.q, self.bought, self.settled, self.venue_positions = [], {}, [], {}, {}
+        self.fill = 1.0
+        self.fee_value = "0.0100"
+
+    def matches(self, now):
+        return list(self.live)
+
+    def bbo(self, slug):
+        return dict(self.q.get(slug, {}))
+
+    def settlement(self, slug):
+        return self.settled.get(slug)
+
+    def buy(self, slug, side, price, shares, client_id):
+        self.bought.append((slug, side, price, shares))
+        got = round(shares * self.fill, 6)
+        self._last = got
+        status = OrderStatus.FILLED if got >= shares else OrderStatus.PARTIAL if got > 0 else OrderStatus.CANCELED
+        return Order(order_id=f"o{len(self.bought)}", client_id=client_id, market_id=slug, size=shares,
+                     filled=got, status=status, raw={"response": {}})
+
+    def order(self, order_id):
+        return Order(order_id=order_id, filled=self._last,
+                     raw={"venue": {"avgPx": {"value": "0.3700"},
+                                    "commissionNotionalTotalCollected": {"value": self.fee_value}}})
+
+    def positions(self):
+        return dict(self.venue_positions)
+
+
+def make(tmp_path, live=False, **cfg):
+    store = SleeveStore(str(tmp_path / "data" / "sleeve_tennis.sqlite"))
+    conf = {"stake_usd": 0.5, "stop_usd": 20.0, **cfg}
+    guard = Guard("tennis", store, "paper", conf["stop_usd"])
+    if live:
+        guard.armed, guard.mode = True, "live"
+    v = FakePMUS()
+    return TennisSleeve(conf, store, v, guard), store, v
+
+
+def row(t, bid, ask, f, score="6-4, 2-1:15-0", **kw):
+    return {"t": t, "lg": "itfwo", "slug": SLUG, "score": score, "srv_a": True, "bid": bid, "ask": ask,
+            "state_at": iso(t - 5), "f": f, "games_since": 3, **kw}
+
+
+# ------------------------------------------------------------------ pure parts
+def test_parse_score_reads_sets_games_points_and_tiebreaks():
+    assert parse_score("3-6, 1-1:15-30") == {"sets_a": 0, "sets_b": 1, "games_a": 1, "games_b": 1, "pts_a": 1,
+                                             "pts_b": 2, "done": 11}
+    tb = parse_score("6-6:5-4")
+    assert (tb["games_a"], tb["games_b"], tb["pts_a"], tb["pts_b"]) == (6, 6, 5, 4)
+    assert parse_score("7-6(4), 0-0")["sets_a"] == 1 and parse_score("2-1:A-40")["pts_a"] == 4
+    assert parse_score("garbage") is None and parse_score("") == {"sets_a": 0, "sets_b": 0, "games_a": 0,
+                                                                  "games_b": 0, "pts_a": 0, "pts_b": 0, "done": 0}
+
+
+def test_anchor_solves_the_serve_gap_that_reproduces_the_mid():
+    st = parse_score("3-6, 1-1:15-30")
+    d = solve_d(st, True, 0.30)
+    assert fair(d, st, True) == pytest.approx(0.30, abs=1e-6) and -0.35 <= d <= 0.35
+
+
+# ------------------------------------------------------------------ parity
+@pytest.mark.parametrize("seed", [1, 2, 4, 6, 8, 9, 10])
+def test_paper_mode_makes_exactly_the_registered_books_trades(tmp_path, seed):
+    rows = stream(seed)
+    want = paper_book(rows)
+    s, store, v = make(tmp_path)
+    for r in rows:
+        v.q[SLUG] = {"bid": r["bid"], "ask": r["ask"]}
+        s._one({"lg": "itfwo", "slug": SLUG, "score": r["score"], "srv_a": r["srv_a"],
+                "state_at": r["state_at"]}, r["t"])
+    got = []
+    for kind in ("enter", "exit"):
+        for e in store.logs(kind):
+            d = e["data"]
+            if kind == "enter":
+                got.append((int(e["ts"]), "enter", d["side"], d["shares"], round(d["price"], 6), None))
+            else:
+                per_share = (d["pnl"] + [p for p in store.positions("paper") if p["closed"] == e["ts"]][0]["cost"]) / d["shares"]
+                got.append((int(e["ts"]), "exit", d["side"], int(d["shares"]), round(per_share, 6), round(d["pnl"], 6)))
+    got.sort()
+    assert [g[:4] for g in got] == [w[:4] for w in sorted(want)]
+    for g, w in zip(got, sorted(want)):
+        assert g[4] == pytest.approx(w[4], abs=1e-5)
+        if w[5] is not None:
+            assert g[5] == pytest.approx(w[5], abs=1e-5)
+
+
+def test_the_synthetic_streams_do_trade():
+    n = sum(len(paper_book(stream(seed))) for seed in (1, 2, 4, 6, 8, 9, 10))
+    assert n >= 15                                                # the parity test is not vacuous
+
+
+# ------------------------------------------------------------------ rules
+def test_signal_must_persist_one_tick_and_not_at_one_set_all(tmp_path):
+    s, store, v = make(tmp_path)
+    st = parse_score("6-4, 2-1:15-0")
+    assert s._decide(row(T0, 0.40, 0.42, 0.55), st) is None       # first sighting only arms it
+    assert s._decide(row(T0 + 15, 0.40, 0.42, 0.55), st) == ("enter", "long", 0.42)
+    s.S["m"].clear()
+    s._decide(row(T0, 0.40, 0.42, 0.55), st)
+    assert s._decide(row(T0 + 15, 0.41, 0.43, 0.55), st) is None  # a worse price re-arms instead of entering
+    s.S["m"].clear()
+    even = parse_score("6-4, 4-6, 1-0:15-0")
+    s._decide(row(T0, 0.40, 0.42, 0.55), even)
+    assert s._decide(row(T0 + 15, 0.40, 0.42, 0.55), even) is None
+    s.S["m"].clear()
+    s._decide(row(T0, 0.60, 0.62, 0.45), st)
+    assert s._decide(row(T0 + 15, 0.60, 0.62, 0.45), st) == ("enter", "short", 0.4)
+    s.S["m"].clear()
+    s._decide(row(T0, 0.40, 0.45, 0.60), st)                      # 5c wide: not a book to trade
+    assert s._decide(row(T0 + 15, 0.40, 0.45, 0.60), st) is None
+
+
+def test_stake_stays_inside_the_agreed_range(tmp_path):
+    for bad in (0.1, 0.75, 5):
+        with pytest.raises(ValueError):
+            make(tmp_path, stake_usd=bad)
+
+
+# ------------------------------------------------------------------ live orders
+def test_live_entry_is_an_immediate_limit_at_the_signal_price(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    st = parse_score("6-4, 2-1:15-0")
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.60, 0.63, 0.45), st, "short", 0.40, now=T0)
+    assert v.bought == [(SLUG, "short", 0.40, 1)]                 # floor(0.50 / 0.40) = 1 share of the other side
+    pos = store.positions("live", open_only=True)[0]
+    assert pos["side"] == "short" and pos["size"] == 1 and pos["cost"] == pytest.approx(0.40 + 0.01)
+    o = store.orders("live")[0]
+    assert o["status"] == "filled" and o["fee"] == pytest.approx(0.01) and o["raw"]["fee_source"] == "venue"
+    assert o["raw"]["signal"]["bid"] == 0.60 and o["raw"]["signal"]["f"] == 0.45 and "ms" in o["raw"]
+    assert o["raw"]["tags"]["phase"] == "set2"
+
+
+def test_live_entry_that_does_not_fill_leaves_no_position(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    v.fill = 0.0
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0)
+    assert len(v.bought) == 1 and store.positions("live") == []
+    assert store.orders("live")[0]["status"] == "missed" and len(store.logs("missed")) == 1
+
+
+def test_exit_buys_the_opposite_side_at_the_registered_price(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    store.open_position("live", SLUG, "long", 2.0, 0.25, 0.52, T0, grp="itfwo", raw={"tags": {}})
+    s._exit(row(T0 + 60, 0.40, 0.42, 0.38), 0.40, T0 + 60)
+    assert v.bought == [(SLUG, "short", 0.60, 2.0)]               # selling the long at 0.40 = buying the other at 0.60
+    done = store.positions("live")[0]
+    assert done["closed"] and done["pnl"] == pytest.approx(2 * 0.40 - 0.01 - 0.52)
+    assert s.S["m"][SLUG]["exit_t"] == T0 + 60                    # the 120 s cooldown starts
+
+
+def test_partial_exit_keeps_the_rest_open(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    store.open_position("live", SLUG, "short", 2.0, 0.30, 0.62, T0, grp="itfwo", raw={"tags": {}})
+    v.fill = 0.5
+    s._exit(row(T0 + 60, 0.50, 0.52, 0.60), 0.48, T0 + 60)        # other side sells at 1 - ask
+    assert v.bought == [(SLUG, "long", 0.52, 2.0)]
+    open_, closed = store.positions("live", open_only=True), [p for p in store.positions("live") if p["closed"]]
+    assert len(open_) == 1 and open_[0]["size"] == 1.0 and open_[0]["cost"] == pytest.approx(0.31)
+    assert len(closed) == 1 and closed[0]["pnl"] == pytest.approx(1 * 0.48 - 0.01 - 0.31)
+
+
+def test_a_halt_blocks_entries_but_never_exits(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    open(os.path.join(tmp_path, "data", "KILL_SWITCH"), "w").close()
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0)
+    assert v.bought == [] and store.logs("skip")[0]["data"]["why"].startswith("manual halt")
+    store.open_position("live", SLUG, "long", 1.0, 0.25, 0.27, T0, grp="itfwo", raw={"tags": {}})
+    s._exit(row(T0 + 60, 0.40, 0.42, 0.38), 0.40, T0 + 60)
+    assert len(v.bought) == 1 and store.positions("live")[0]["closed"]
+
+
+def test_twenty_dollar_stop_latches_and_blocks_entries(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    for i in range(40):
+        pid = store.open_position("live", f"aec-atp-x{i}", "long", 1.0, 0.5, 0.5, T0, raw={})
+        store.update_position(pid, closed=T0 + 1, proceeds=0.0, pnl=-0.5, how="settle")
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0)
+    assert v.bought == [] and s.guard.stopped()["realised_loss"] == 20.0
+
+
+def test_cap_counts_open_positions(tmp_path):
+    s, store, v = make(tmp_path, live=True, stop_usd=1.0)
+    store.open_position("live", "aec-atp-x", "long", 1.0, 0.8, 0.82, T0, raw={})
+    s.S["m"][SLUG] = {}
+    s._enter(row(T0, 0.40, 0.42, 0.55), parse_score("6-4, 2-1:15-0"), "long", 0.42, now=T0)
+    assert v.bought == [] and store.logs("skip")[0]["data"]["why"] == "no room under the cap"
+
+
+def test_ended_match_settles_from_the_venue_and_reports(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    store.open_position("live", SLUG, "short", 1.0, 0.40, 0.41, T0, grp="itfwo", raw={"tags": {}})
+    v.live = [{"lg": "itfwo", "slug": SLUG, "score": "6-4, 6-2", "srv_a": True, "state_at": iso(T0), "live": False,
+               "ended": True, "closed": True}]
+    s.tick(T0 + 100)
+    assert store.positions("live", open_only=True) != []          # not settled yet: the position stays
+    v.settled[SLUG] = 0.0                                         # the long side lost: the other side pays 1
+    s.tick(T0 + 200)
+    done = store.positions("live")[0]
+    assert done["how"] == "settle" and done["pnl"] == pytest.approx(1.0 - 0.41)
+    rep = report(store, "live", 20.0)
+    assert rep["closed"] == 1 and rep["realised_pnl"] == pytest.approx(0.59)
+
+
+def test_venue_position_mismatch_blocks_entries(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+    v.venue_positions = {SLUG: 3.0, "aec-nhl-a-b-2026-12-22": 5.0}    # the maker test's games are not ours
+    s._reconcile(T0)
+    s._reconcile(T0 + 61)
+    assert "aec-itfwo" in s.guard.mismatch and "nhl" not in s.guard.mismatch
+    assert s.guard.blocked().startswith("venue mismatch")

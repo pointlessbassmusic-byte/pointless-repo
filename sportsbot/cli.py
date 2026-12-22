@@ -1534,6 +1534,67 @@ def doctor(config: str = CONFIG_OPT,
         raise typer.Exit(1)
 
 
+def _sleeve_setup() -> None:
+    load_dotenv()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+                        handlers=[logging.StreamHandler(sys.stdout)])
+
+
+SLEEVE_CONFIG_OPT = typer.Option(None, "--config", "-c", help="default: config/sleeve_<name>.yaml (paper)")
+
+
+@app.command("sleeve-run")
+def sleeve_run(name: str, config: str = SLEEVE_CONFIG_OPT,
+               once: bool = typer.Option(False, help="one step, then exit (crypto15: one second; tennis: one tick)")):
+    """Run a small guarded live test (docs/SLEEVES_2026-12-22.md): `crypto15`
+    (Kalshi 15-minute crypto streak maker) or `tennis` (Polymarket US in-play
+    micro book). Paper unless the config says live AND deploy/golive_sleeve.sh
+    armed this process; its own sqlite file; honours data/KILL_SWITCH."""
+    _sleeve_setup()
+    from sportsbot.sleeves.run import build
+
+    sleeve = build(name, config)
+    if once:
+        (sleeve.step if name == "crypto15" else sleeve.tick)()
+        console.print(f"{name}: one step done in mode {sleeve.mode} ({sleeve.guard.armed_reason})")
+        return
+    sleeve.run()
+
+
+@app.command("sleeve-status")
+def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
+                  mode: str = typer.Option(None, help="paper | live (default: live once it has orders)")):
+    """A sleeve's book: orders, fills, its registered measure, realised PnL
+    and whether its permanent stop has latched. Offline."""
+    load_dotenv()
+    from sportsbot.sleeves.run import report
+
+    for k, v in report(name, config, mode).items():
+        console.print(f"  {k}: {v}")
+
+
+@app.command("sleeve-doctor")
+def sleeve_doctor(name: str, config: str = SLEEVE_CONFIG_OPT,
+                  offline: bool = typer.Option(False, help="skip venue reads")):
+    """Preflight for a sleeve: config, own database, live gate, keys, venue
+    reads, balance, kill switch, permanent stop. Exits non-zero on any FAIL."""
+    load_dotenv()
+    from sportsbot.sleeves.run import FAIL, preflight, worst
+
+    rows = preflight(name, config, offline=offline)
+    table = Table(title=f"sportsbot sleeve-doctor {name}")
+    for col in ("check", "status", "detail"):
+        table.add_column(col)
+    style = {"PASS": "green", "WARN": "yellow", "FAIL": "red"}
+    for level, check, detail in rows:
+        table.add_row(check, f"[{style[level]}]{level}[/{style[level]}]", detail)
+    console.print(table)
+    w = worst(rows)
+    console.print(f"overall: [{style[w]}]{w}[/{style[w]}]")
+    if w == FAIL:
+        raise typer.Exit(1)
+
+
 @app.command("reset-kill-switch")
 def reset_kill_switch(config: str = CONFIG_OPT):
     cfg = _setup(config)

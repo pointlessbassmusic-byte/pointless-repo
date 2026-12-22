@@ -1,0 +1,10 @@
+# Polymarket US in-play tennis micro book (sportsdaytrader SDT-017).
+# docs/SLEEVES_2026-12-22.md. The live copy is config/sleeve_tennis.local.yaml,
+# written by deploy/golive_sleeve.sh; this tracked file stays paper.
+mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
+venue: polymarket_us
+db: data/sleeve_tennis.sqlite        # its own book; never the sim or maker-test file
+stake_usd: 0.50            # dollars a bet as registered ($0.25-$0.50 agreed); never raised
+stop_usd: 20.0             # the sleeve's whole budget: realised loss that halts it for good
+tick_s: 15                 # the registered sampling interval
+log_all_ticks: false       # true stores every match tick (large); default keeps ticks around signals and positions

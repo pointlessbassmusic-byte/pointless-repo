@@ -42,6 +42,13 @@ if [ -f "$MT" ] && [ -f "$APP/data/maker_test.sqlite" ]; then
   run SPORTSBOT_LIVE=1 "$BIN/sportsbot" allocation -c "$MT" > "$OUT/allocation_maker_test.txt" 2>&1 || true
   run SPORTSBOT_LIVE=1 "$BIN/sportsbot" maker-report -c "$MT" --mode live > "$OUT/maker_report.txt" 2>&1 || true
 fi
+# The small guarded live tests (docs/SLEEVES_2026-12-22.md), each on its own database.
+for SL in crypto15 tennis; do
+  SC="$APP/config/sleeve_$SL.local.yaml"; [ -f "$SC" ] || SC="$APP/config/sleeve_$SL.yaml"
+  if [ -f "$APP/data/sleeve_$SL.sqlite" ]; then
+    run "$BIN/sportsbot" sleeve-status "$SL" -c "$SC" > "$OUT/sleeve_$SL.txt" 2>&1 || true
+  fi
+done
 run "$BIN/sportsbot" status -c "$APP/config/sim.yaml" > "$OUT/status_sim.txt" 2>&1 || true
 run "$BIN/sportsbot" allocation -c "$APP/config/sim.yaml" > "$OUT/allocation_sim.txt" 2>&1 || true
 
@@ -111,7 +118,7 @@ PY
 # Service health and the last lines of each recorder's log.
 systemctl --no-pager --type=service --state=running | grep -E "sportsbot|weather|arb-scanner|kalshi-engine|polymarket-edge" > "$OUT/services.txt" 2>&1 || true
 [ -f "$APP/data/update_status.json" ] && cp "$APP/data/update_status.json" "$OUT/update_status.json" || true
-for u in sportsbot-update sportsbot sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-queuelog sportsbot-reddit arb-scanner kalshi-engine polymarket-edge kalshi-weather-calibrate; do
+for u in sportsbot-update sportsbot sportsbot-sleeve-crypto15 sportsbot-sleeve-tennis sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-queuelog sportsbot-reddit arb-scanner kalshi-engine polymarket-edge kalshi-weather-calibrate; do
   journalctl -u "$u" -n 40 --no-pager > "$OUT/log_$u.txt" 2>/dev/null || true
 done
 
