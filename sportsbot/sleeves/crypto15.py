@@ -18,6 +18,9 @@ The registered rule, executed as written and nothing more:
   post-only bid, at the best bid, on the reversal side of the window that
   just opened (three "yes" in a row -> bid on NO).
 * One fixed order cost (`stake_usd`, $1-$3), never raised, not weighted.
+* Orders outside the registered three coins' streak test (arms `wide15`,
+  `explore`) may be sold early or switched when `learner.py` allows it;
+  the registered arm (`t967`) is always held.
 * Cancel whatever is unfilled two minutes into the window; the venue is
   also given that expiry. Hold a fill to settlement. One order per window,
   so never more than one position per market, and no adding.
@@ -39,8 +42,10 @@ settlement not published before the two-minute deadline (counted, as
 """
 from __future__ import annotations
 
+import json
 import logging
 import math
+import os
 import re
 import signal
 import time
@@ -50,6 +55,7 @@ from typing import Any, Optional
 
 from sportsbot.core.types import Order, OrderStatus, OrderType, Side
 from sportsbot.sleeves.base import Guard, SleeveStore, _alert, clustered_mean, iso
+from sportsbot.sleeves.learner import POLICIES, ExitTable, feed, own_record, taker_fee
 
 log = logging.getLogger(__name__)
 
@@ -87,6 +93,7 @@ REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429
 # Operator, 2026-12-22: "only assign big bets (over $1) to our 3 coins ... all others should be $0.75 max,
 # until we are confident they can move into the > $1 bucket". Raising a market is a new instruction.
 SMALL_MAX = 0.75
+WIDE_STOP_MAX = 35.0                # the operator's $20, then "I still want the $15" (2026-12-22)
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
@@ -97,7 +104,17 @@ def arm_of(series: Optional[str]) -> str:
     return "t967" if series in REGISTERED else "wide15"
 
 
-CONF_BASE = {1: 0.10, 2: 0.25}          # dollars before there is a record, by run length
+def _seed_table(path: Optional[str]) -> Optional[dict]:
+    """The table built from Kalshi's public history, so a first start does not begin from nothing."""
+    if path and not os.path.isabs(path):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), path)
+    if not path or not os.path.exists(path):
+        return None
+    with open(path) as fh:
+        return json.load(fh)
+
+
+CONF_BASE = {1: 0.10, 2: 0.25, 3: 0.50}      # dollars before there is a record, by run length (3: the other markets)
 CONF_STEPS = ((300, 60, 1.00), (100, 20, 0.50))      # (fills, distinct windows, dollars), largest first
 
 
@@ -335,7 +352,29 @@ class KalshiCryptoVenue:
         return [{"yes_price": _f(t.get("yes_price_dollars")), "size": _f(t.get("count_fp")),
                  "taker": trade_taker_side(t)} for t in data.get("trades", []) or []]
 
+    def settled_since(self, series: str, since: int) -> list[dict]:
+        """Finished windows closing at or after `since` (three days of one series is under 300)."""
+        data = self._get("/markets", {"series_ticker": series, "status": "settled", "limit": 1000,
+                                      "min_close_ts": int(since)})
+        return [self._row(m) for m in data.get("markets", []) or []]
+
+    def candles(self, tickers: list[str], start: int, end: int) -> dict[str, list[dict]]:
+        """One-minute quotes of several markets in one read."""
+        if not tickers:
+            return {}
+        data = self._get("/markets/candlesticks", {"market_tickers": ",".join(tickers), "start_ts": int(start),
+                                                   "end_ts": int(end), "period_interval": 1})
+        return {str(m["market_ticker"]): m.get("candlesticks") or [] for m in data.get("markets") or []}
+
     # ------------------------------------------------------------ trading
+    def take(self, ticker: str, side: str, price: float, size: float, client_id: str, reduce_only: bool) -> Order:
+        """Buy `side` now at `price` or better, or not at all. Buying the
+        other side of a holding is how Kalshi sells it; `reduce_only` makes
+        the venue itself cap that at what the account holds."""
+        order = Order(client_id=client_id, market_id=ticker, side=Side.YES if side == "yes" else Side.NO,
+                      price=price, size=size, order_type=OrderType.IOC, reduce_only=reduce_only)
+        return self.trader.place_order(order)
+
     def place(self, ticker: str, side: str, price: float, size: float, expires_ts: int,
               client_id: str) -> Order:
         order = Order(client_id=client_id, market_id=ticker,
@@ -445,12 +484,21 @@ class Crypto15Sleeve:
             raise ValueError(f"wide_stake_usd is at most ${SMALL_MAX:.2f}")
         self._conf: dict[int, tuple] = {}                # run length -> (dollars, why, evidence)
         self._conf_at = 0.0
+        self._market_ev: dict[str, dict] = {}            # market -> its own 60 s record, for its own size
         self._marks: dict[int, Optional[float]] = {}     # position id -> its 60 s markout, once final
         # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
-        # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early.
+        # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early. $20, then
+        # "$15 more" the same evening: $35.
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
-        if not 0 < self.wide_stop <= 20.0:
-            raise ValueError("wide_stop_usd above the agreed $20")
+        if not 0 < self.wide_stop <= WIDE_STOP_MAX:
+            raise ValueError(f"wide_stop_usd above the agreed ${WIDE_STOP_MAX:.0f}")
+        self.learn = bool(cfg.get("learn_exits", False))
+        self.table = ExitTable.load(store.get_kv("exit_table") or (_seed_table(cfg.get("learn_seed")) if self.learn
+                                                                   else None))
+        if self.learn and self.table.upto and not store.get_kv("exit_table"):
+            store.set_kv("exit_table", self.table.dump())  # the status page reads it from here
+        self._feed: Any = None
+        self._ungraded: Optional[list[int]] = None       # sold positions whose window's result is still to be read
         if set(self.series) - set(DEFAULT_SERIES):
             raise ValueError(f"series never registered: {sorted(set(self.series) - set(DEFAULT_SERIES))}")
         self.min_streak = int(cfg.get("min_streak", 3))
@@ -559,8 +607,10 @@ class Crypto15Sleeve:
             self.store.set_kv("explore_size", {f"run_of_{r}": {"usd": c[0], "why": c[1], **c[2]}
                                                for r, c in self._conf.items()})
         self._settle(clock())
+        self._grade(clock())
         self._reconcile(clock())
         self._coverage(clock())
+        self._learn(clock())
 
     # ---------------------------------------------------------------- streak
     def _read_refused(self, series: str, now: float) -> None:
@@ -670,10 +720,12 @@ class Crypto15Sleeve:
         if direction is None:
             return                                         # settlement not published yet: ask again
         stake, arm = self._full_stake(series), arm_of(series)
+        if arm != "t967" and self.learn:                  # sized by what these fills have done, $0.10 to the cap
+            stake = min(self.wide_stake, self.explore_size(3, now, series)[0])
         if n < self.min_streak:
             if not self.explore:
                 return self._decide(series, w, "no_streak", streak=n, direction=direction)
-            stake, arm = self.explore_size(n, now)[0], "explore"
+            stake, arm = self.explore_size(n, now, series)[0], "explore"
         blocked = self.guard.blocked()
         if blocked:
             return self._decide(series, w, "blocked", reason=blocked, streak=n, direction=direction)
@@ -757,33 +809,45 @@ class Crypto15Sleeve:
         registered coins, `wide_stake_usd` everywhere else."""
         return self.stake if arm_of(series) == "t967" else self.wide_stake
 
-    def explore_size(self, run: int, now: float) -> tuple[float, str, dict]:
+    def explore_size(self, run: int, now: float, series: Optional[str] = None) -> tuple[float, str, dict]:
         """Dollars for an order in a window with no run of three, by
         confidence (operator, 2026-12-22: "size them $.1 - $1 based on
         confidence"). Confidence is what can be measured: how close the run
         is to the registered three, then how that group's OWN fills have
         done 60 s later. Never a model's opinion (that failed:
         docs/EDGE_BUCKETS_2026-12-21.md) and never larger after a loss."""
-        run = min(max(int(run), 1), 2)
+        run = min(max(int(run), 1), 3)
         if self.explore_max <= self.explore:
             return self.explore, "fixed", {}
         # Asked by an order (seconds into a window) this answers from memory; the pass between windows is what
         # reads the record again. Until 2026-12-22 only orders asked, so it was never read again after a start.
         if run not in self._conf or (now - self._conf_at >= 590 and now % WINDOW_S >= 300):
             self._conf_at = now                            # away from the open: the orders come first
-            for r in (1, 2):
+            for r in (1, 2, 3) if self.learn else (1, 2):
                 ev = self._explore_evidence(r, now)
                 size, why = confidence_size(r, ev, self.explore, self.explore_max)
                 if r in self._conf and self._conf[r][0] != size:
                     self.store.log("ladder", ts=now, stake=size, why=f"run of {r}: {why}", n=ev["n"], mean=ev["mean"],
                                    lo=ev["lo"], pnl=ev["pnl"])
                 self._conf[r] = (size, why, ev)
+            if self.learn:
+                self._market_ev = {s: self._explore_evidence(None, now, s) for s in self.series if s not in self._idle}
+        own = self._market_ev.get(series or "")
+        if own and own["n"] >= CONF_STEPS[-1][0] and (own["mean"] < 0 or ((own["lo"] or 0) > 0 and own["pnl"] >= 0)):
+            size, why = confidence_size(run, own, self.explore, self.explore_max)      # this market's own record decides
+            return size, f"{series}: {why}", own
         return self._conf[run]
 
-    def _explore_evidence(self, run: int, now: float) -> dict:
+    def _explore_evidence(self, run: Optional[int], now: float, series: Optional[str] = None) -> dict:
+        """The 60 s record of one run length, or of one market whatever the run."""
         rows, pnl = [], 0.0
         for p in self.store.positions(self.mode):
-            if _arm(p) != "explore" or min(int(p["raw"].get("streak") or 1), 2) != run:
+            if series is not None:
+                if p["grp"] != series or _arm(p) == "t967" or p["raw"].get("switch_of"):
+                    continue
+                run = min(int(p["raw"].get("streak") or 1), 2) if _arm(p) == "explore" else 3      # any run counts
+            if p["raw"].get("switch_of") or _arm(p) != ("wide15" if run == 3 else "explore") or \
+                    (run < 3 and min(int(p["raw"].get("streak") or 1), 2) != run):
                 continue
             pnl += float(p["pnl"] or 0) if p["closed"] is not None else 0.0
             if p["id"] not in self._marks and now - float(p["opened"]) > 90:
@@ -799,18 +863,23 @@ class Crypto15Sleeve:
         """Money the arms outside the registered test have lost, plus what
         they have open or resting, plus this order, against their own stop.
         Once their realised loss reaches it they stop for good."""
-        if self.store.get_kv(f"wide_stopped:{self.mode}"):
+        was = self.store.get_kv(f"wide_stopped:{self.mode}")
+        if was and float(was.get("stop_usd") or 20.0) >= self.wide_stop:
             return False
         pos = [p for p in self.store.positions(self.mode) if _arm(p) != "t967"]
         lost = -sum(float(p["pnl"] or 0) for p in pos if p["closed"] is not None)
+        if was and lost < self.wide_stop:                  # the operator raised this limit after it was hit
+            self.store.set_kv(f"wide_stopped:{self.mode}", None)
+            self.store.log("wide_reopened", realised_loss=round(lost, 4), old=was, stop_usd=self.wide_stop)
         if lost >= self.wide_stop:
-            self.store.set_kv(f"wide_stopped:{self.mode}", {"realised_loss": round(lost, 4)})
+            self.store.set_kv(f"wide_stopped:{self.mode}", {"realised_loss": round(lost, 4), "stop_usd": self.wide_stop})
             self.store.log("wide_stopped", realised_loss=round(lost, 4), stop_usd=self.wide_stop, mode=self.mode)
             log.error("[%s] the wider arms lost $%.2f: stopped for good; the registered arm goes on", self.mode, lost)
             return False
         held = sum(float(p["cost"] or 0) for p in pos if p["closed"] is None)
         rest = sum((float(o["size"]) - float(o["filled"] or 0)) * float(o["price"])
-                   for o in self.store.orders(self.mode, status="resting") if _arm(o) != "t967")
+                   for o in self.store.orders(self.mode) if _arm(o) != "t967" and
+                   (o["status"] == "resting" or (o["status"] == "unknown" and o["purpose"] == "switch")))
         return max(lost, 0.0) + held + rest + cost <= self.wide_stop + 1e-9
 
     # -------------------------------------------------------------- coverage
@@ -867,6 +936,11 @@ class Crypto15Sleeve:
 
     # ---------------------------------------------------------------- orders
     def _orders(self, now: float) -> None:
+        for rec in self.store.orders("live", status="unknown") if self.mode == "live" else []:
+            try:
+                self._find_taken(rec, now)
+            except Exception as exc:                       # noqa: BLE001
+                log.info("order %s not found out yet: %r", rec["client_id"], exc)
         resting = self.store.orders(self.mode, status="resting")
         self._n_resting = len(resting)
         for rec in resting:
@@ -1066,6 +1140,215 @@ class Crypto15Sleeve:
                            bid=b.get(f"{own}_bid"), bid_size=b.get(f"{own}_bid_size"),
                            ask=None if other is None else round(1 - other, 4), ask_size=b.get(f"{opp}_bid_size"),
                            peers_yes_mid=peers)
+            if self.learn and _arm(pos) != "t967" and not pos["raw"].get("switch_of"):
+                try:
+                    self._consider_exit(pos, minute, b.get(f"{own}_bid"), b.get(f"{own}_bid_size"),
+                                        None if other is None else round(1 - other, 4), now)
+                except Exception as exc:                   # noqa: BLE001 — a failed exit leaves a held bet, never a stall
+                    log.exception("exit step failed for %s", pos["market"])
+                    self.store.log("error", market=pos["market"], where="exit", err=repr(exc)[:300])
+
+    # --------------------------------------------------- learned exits (every arm but the registered one)
+    def _learn(self, now: float) -> None:
+        """Keep learning from every finished window Kalshi publishes, traded
+        or not: one read a pass, away from the open, a round every hour."""
+        if not self.learn or not 240 <= now % WINDOW_S <= 840 or not hasattr(self.venue, "candles"):
+            return
+        if self._feed is None:
+            if not self._due("learn", now, 3000.0):
+                return
+            self._feed = feed(self.table, self.venue, [s for s in self.series if s not in self._skip and
+                                                       s not in self._idle], now)
+        if not self._due("learn_read", now, 2.0):
+            return
+        try:
+            if next(self._feed) == "refused":
+                self._next["learn_read"] = now + 5.0
+            return
+        except StopIteration:
+            self.store.set_kv("exit_table", self.table.dump())
+        except Exception as exc:                           # noqa: BLE001 — what went in whole is kept; asked again
+            log.info("learning read failed: %r", exc)
+            self._next["learn"] = now + 300.0
+        self._feed = None
+
+    def _calls(self) -> list[dict]:
+        """The learner's own finished exit calls: what selling made over
+        holding, a contract, after the fee."""
+        out = []
+        for p in self.store.positions(self.mode):
+            c = p["raw"].get("exit_call")
+            if c and p["raw"].get("final") in ("yes", "no"):
+                out.append({"ts": c["at"], "gain": c["net_price"] - (1.0 if p["raw"]["final"] == p["side"] else 0.0),
+                            "acted": c.get("acted", False)})
+        return out
+
+    def _consider_exit(self, pos: dict, minute: int, bid: Optional[float], depth: Optional[float],
+                       ask: Optional[float], now: float) -> None:
+        """Sell this bet now if finished windows like it say selling beats
+        holding after the fee AND such calls have been paying; buy the other
+        side with the money only at the stricter bar. One call a bet."""
+        if pos["raw"].get("exit_call") or bid is None or ask is None or pos["market"] in self._hand_said \
+                or pos["market"] in self._by_hand:
+            return
+        seen = self.table.look(pos["raw"].get("series") or pos["grp"], minute, bid, ask)
+        if seen is None or seen["act"] == "hold":
+            return
+        if any(o["market"] == pos["market"] and o["status"] in ("resting", "unknown")
+               for o in self.store.orders(self.mode)):
+            return                                         # our own order is still being settled: look next minute
+        rec = own_record(self._calls())
+        call = {"at": now, "minute": minute, "bid": bid, "net_price": round(bid - taker_fee(bid), 5),
+                "seen": seen, "acted": bool(rec["may_act"])}
+        raw = {**pos["raw"], "exit_call": call}
+        self.store.update_position(pos["id"], raw=raw)
+        self.store.log("exit_call", market=pos["market"], ts=now, side=pos["side"], paid=pos["price"], **call)
+        if not rec["may_act"]:
+            return                                         # its last calls lost to holding: noted and graded, not sent
+        pos["raw"] = raw
+        sold = self._sell(pos, bid, depth, now)
+        if sold and seen["act"] == "switch":
+            self._switch(pos, minute, bid, sold, now)
+
+    def _take(self, pos: dict, purpose: str, side: str, price: float, size: float, depth: Optional[float],
+              now: float) -> Optional[tuple[float, float, float]]:
+        """Send one take-it-now order: (contracts, price, fee a contract), or
+        None when nothing is known to have filled. The row is written first."""
+        cid = f"c15-{self.mode[0]}-{pos['market']}-{'x' if purpose == 'exit' else 's'}"
+        raw = {"arm": _arm(pos), "series": pos["raw"].get("series"), "of": pos["id"]}
+        rec = dict(client_id=cid, ts=now, mode=self.mode, market=pos["market"], grp=pos["grp"], side=side,
+                   purpose=purpose, price=price, size=size, filled=0.0, fill_price=None, fee=0.0,
+                   status="unknown" if self.mode == "live" else "done",
+                   order_id=None, raw=raw)
+        self.store.put_order(**rec)
+        if self.mode != "live":
+            got, at, fee = min(size, float(depth or 0.0)), price, taker_fee(price)
+        else:
+            o = self.venue.take(pos["market"], side, price, size, cid, purpose == "exit")
+            self.guard.note_answer(o.raw)
+            if not o.order_id and ((o.raw or {}).get("unknown") or o.status != OrderStatus.REJECTED):
+                raw["unconfirmed"] = True
+                self.store.put_order(**rec)
+                self.store.log("unconfirmed", market=pos["market"], ts=now, err=(o.raw or {}).get("error"))
+                return None                                # `_find_taken` asks the venue what happened
+            rec["order_id"] = o.order_id or None
+            raw["response"] = o.raw or {}
+            got, at, fee = float(o.filled or 0.0), *self._paid(o, side, price)
+        rec.update(filled=got, fill_price=at if got else None, fee=round(got * fee, 6),
+                   status="filled" if got >= size - 1e-9 else "done" if rec["order_id"] or self.mode != "live" else "rejected")
+        self.store.put_order(**rec)
+        return (got, at, fee) if got > 1e-9 else None
+
+    @staticmethod
+    def _paid(o: Order, side: str, limit: float) -> tuple[float, float]:
+        """Average price of the side bought and the fee a contract, from the
+        venue's answer (its prices are in YES terms); the limit and the fee
+        schedule when it does not say, or says something worse than the limit."""
+        r = (o.raw or {}).get("response") or {}
+        r = r.get("order", r) if isinstance(r, dict) else {}
+        px, fee = _f(r.get("average_fill_price")), _f(r.get("average_fee_paid"))
+        at = limit if px is None else px if side == "yes" else round(1.0 - px, 6)
+        at = at if 0 < at <= limit + 1e-6 else limit
+        return at, taker_fee(at) if fee is None or not 0 <= fee < 0.05 else fee
+
+    def _sell(self, pos: dict, bid: float, depth: Optional[float], now: float) -> Optional[float]:
+        """Sell the whole bet at its bid. Returns the dollars it brought, only
+        when all of it is gone."""
+        other = "yes" if pos["side"] == "no" else "no"
+        got = self._take(pos, "exit", other, round(1.0 - bid, 4), float(pos["size"]), depth, now)
+        return None if got is None else self._book_sale(pos, *got, now)
+
+    def _book_sale(self, pos: dict, size: float, at: float, fee: float, now: float) -> Optional[float]:
+        """`size` contracts of the other side bought at `at`: that much of the
+        bet is sold at 1 - at. A part sold comes off the cost, so what is
+        left carries exactly the money still at risk."""
+        money = round(size * (1.0 - at - fee), 6)
+        left = round(float(pos["size"]) - size, 6)
+        self.store.log("exit", market=pos["market"], ts=now, side=pos["side"], paid=pos["price"], sold=round(1 - at, 4),
+                       size=size, fee=round(size * fee, 6), left=max(left, 0.0), mode=self.mode)
+        if left > 1e-6:
+            self.store.update_position(pos["id"], size=left, cost=round(float(pos["cost"]) - money, 6))
+            return None
+        self.store.update_position(pos["id"], closed=now, proceeds=money, pnl=round(money - float(pos["cost"]), 6),
+                                   how="sold early", raw={**pos["raw"], "sold_size": size})
+        if self._ungraded is not None:
+            self._ungraded.append(pos["id"])
+        self.guard.check_stop()
+        return money
+
+    def _switch(self, pos: dict, minute: int, bid: float, money: float, now: float) -> None:
+        """Put at most what the sale brought (and never over the cap) on the
+        other side, held to the end. Everything that stops a new bet stops this."""
+        if self.guard.blocked() or money <= 0:
+            return
+        book = self.venue.book(pos["market"])
+        side = "yes" if pos["side"] == "no" else "no"
+        now_bid, opp = book.get(f"{pos['side']}_bid"), book.get(f"{side}_bid")
+        if now_bid is None or opp is None:
+            return
+        again = self.table.look(pos["raw"].get("series") or pos["grp"], minute, now_bid, round(1 - opp, 4))
+        if again is None or again["act"] != "switch":
+            return                                         # the price moved: the case for it is gone
+        price = round(1.0 - now_bid, 4)
+        each = price + taker_fee(price)
+        size = math.floor(min(money, self.wide_stake) / each * 100 + 1e-9) / 100
+        if size < self.min_size or not self._wide_room(size * each) or not self.guard.room(size * each):
+            return
+        got = self._take(pos, "switch", side, price, size, book.get(f"{pos['side']}_bid_size"), now)
+        if got is not None:
+            self._book_switch(pos, side, *got, now)
+
+    def _book_switch(self, pos: dict, side: str, size: float, at: float, fee: float, now: float) -> None:
+        self.store.open_position(self.mode, pos["market"], side, size, at, round(size * (at + fee), 6), now,
+                                 grp=pos["grp"], raw={k: pos["raw"].get(k) for k in
+                                                      ("series", "window_open", "window_close", "streak", "arm")}
+                                 | {"switch_of": pos["id"]})
+        self.store.log("switch", market=pos["market"], ts=now, side=side, price=at, size=size, mode=self.mode)
+
+    def _find_taken(self, rec: dict, now: float) -> None:
+        """An exit or switch whose answer was lost: the venue says what
+        happened. A take-it-now order is final at once, so what it reports is all."""
+        if not self._due(f"poll:{rec['client_id']}", now, 2.0):
+            return
+        o = self.venue.find(rec["market"], rec["client_id"])
+        if o is None and now < float(rec["ts"]) + 60:
+            return                                         # reads can trail the order
+        rec["raw"].pop("unconfirmed", None)
+        pos = next((p for p in self.store.positions(self.mode) if p["id"] == rec["raw"].get("of")), None)
+        got = float(o.filled or 0.0) if o is not None else 0.0
+        at, fee = float(rec["price"]), taker_fee(float(rec["price"]))
+        rec.update(order_id=o.order_id if o is not None else None, filled=got, fill_price=at if got else None,
+                   fee=round(got * fee, 6), status="rejected" if o is None else "filled" if
+                   got >= float(rec["size"]) - 1e-9 else "done")
+        with self.store.atomic():
+            self.store.put_order(**rec)
+            if got > 1e-9 and pos is not None:
+                if rec["purpose"] == "switch":
+                    self._book_switch(pos, rec["side"], got, at, fee, now)
+                elif pos["closed"] is None:
+                    self._book_sale(pos, got, at, fee, now)
+        self.store.log("found", market=rec["market"], ts=now, filled=got)
+
+    def _grade(self, now: float) -> None:
+        """How each bet sold early would have ended, so every exit is judged
+        against holding, and the learner against itself."""
+        if not self.learn:
+            return
+        if self._ungraded is None:
+            self._ungraded = [p["id"] for p in self.store.positions(self.mode)
+                              if p["how"] == "sold early" and not p["raw"].get("final")]
+        if not self._ungraded or not self._due("grade", now, 5.0):
+            return
+        rows = {p["id"]: p for p in self.store.positions(self.mode) if p["id"] in self._ungraded}
+        for i in list(self._ungraded):
+            p = rows.get(i)
+            if p is None or now < float(p["raw"].get("window_close") or 0) + 10:
+                continue
+            result = self.venue.result(p["market"])
+            if result is not None:
+                self.store.update_position(i, raw={**p["raw"], "final": result})
+                self._ungraded.remove(i)
+            return                                         # one read a pass
 
     def _peers(self, w: int, minute: int) -> dict[str, Optional[float]]:
         """The big coins' YES mids in the window opening at `w`, read once a minute."""
@@ -1090,7 +1373,8 @@ class Crypto15Sleeve:
         rows += self.store.positions("live", open_only=True) if self.mode != "live" else []
         for pos in rows:
             close_ts = float(pos["raw"].get("window_close") or 0)
-            if now < close_ts + 3:
+            if now < close_ts + 3 or any(o["market"] == pos["market"] and o["status"] == "unknown"
+                                         for o in self.store.orders(pos["mode"], status="unknown")):
                 continue
             late = now - close_ts > 300
             if not self._due(f"settle:{pos['market']}", now, 30.0 if late else 3.0):
@@ -1102,12 +1386,12 @@ class Crypto15Sleeve:
                 continue
             if result is None:
                 continue
-            fee = self._maker_fee(pos["raw"].get("series") or pos["grp"] or "", float(pos["price"]),
-                                  float(pos["size"]))
+            fee = 0.0 if pos["raw"].get("switch_of") else self._maker_fee(   # a switch's fee is already in its cost
+                pos["raw"].get("series") or pos["grp"] or "", float(pos["price"]), float(pos["size"]))
             proceeds = round(float(pos["size"]) * (1.0 if result == pos["side"] else 0.0) - fee, 6)
             pnl = round(proceeds - float(pos["cost"]), 6)
             self.store.update_position(pos["id"], closed=now, proceeds=proceeds, pnl=pnl, how=f"settled {result}",
-                                       raw={**pos["raw"], "fee": fee})
+                                       raw={**pos["raw"], "fee": fee, "final": result})
             self.store.log("settle", market=pos["market"], result=result, side=pos["side"], pnl=pnl, mode=self.mode)
             log.info("[%s] SETTLE %s %s -> %s pnl %+.2f", self.mode, pos["market"], pos["side"], result, pnl)
             self.guard.check_stop()
@@ -1134,7 +1418,7 @@ class Crypto15Sleeve:
             ours[p["market"]] = ours.get(p["market"], 0.0) + (p["size"] if p["side"] == "yes" else -p["size"])
             if now >= float(p["raw"].get("window_close") or 0) - 5:
                 closing.add(p["market"])
-        resting = {o["market"] for o in self.store.orders("live", status="resting")}
+        resting = {o["market"] for s in ("resting", "unknown") for o in self.store.orders("live", status=s)}
         diffs = []
         for t in set(venue) | set(ours):
             if t in closing or t in resting:
@@ -1222,11 +1506,29 @@ def markout(store: SleeveStore, pos: dict, horizon: float = 60.0, slack: float =
     return None
 
 
+def _exits_report(store: SleeveStore, mode: str, closed: list[dict]) -> dict:
+    """What the learner knows, what it sold, and what holding would have made."""
+    table = ExitTable.load(store.get_kv("exit_table"))
+    sold = [p for p in closed if p["how"] == "sold early" and p["raw"].get("final") in ("yes", "no")]
+    held = sum(float(p["raw"].get("sold_size") or 0) * (p["raw"]["final"] == p["side"]) - float(p["cost"]) for p in sold)
+    sw = [p for p in closed if p["raw"].get("switch_of")]
+    calls = [{"ts": p["raw"]["exit_call"]["at"], "gain": p["raw"]["exit_call"]["net_price"]
+              - (1.0 if p["raw"]["final"] == p["side"] else 0.0)}
+             for p in closed if p["raw"].get("exit_call") and p["raw"].get("final") in ("yes", "no")]
+    return {"learned_up_to": iso(table.upto) if table.upto else "nothing learned yet",
+            "days_of_windows": len(table.days),
+            "calls_graded_on_every_window": {k: table.record(k) for k in POLICIES},
+            "sold_early": {"n": len(sold), "pnl": round(sum(float(p["pnl"] or 0) for p in sold), 4),
+                           "if_held": round(held, 4)},
+            "switched": {"n": len(sw), "pnl": round(sum(float(p["pnl"] or 0) for p in sw), 4)},
+            "own_record": own_record(calls)}
+
+
 def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     pos = store.positions(mode)
     closed = [p for p in pos if p["closed"] is not None]
     marks = [(p["raw"].get("window_close"), m, float(p["size"]))
-             for p in pos if (m := markout(store, p)) is not None]
+             for p in pos if not p["raw"].get("switch_of") and (m := markout(store, p)) is not None]
     per_fill = [(k, m) for k, m, _ in marks]
     orders = store.orders(mode)
     actions: dict[str, int] = {}
@@ -1238,7 +1540,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     venue = store.get_kv("venue_15m") or {}
     hour = [r for r in store.logs("decision") if r["data"].get("mode") == mode and r["ts"] >= time.time() - 3600]
     by_arm: dict[str, dict] = {}
-    for o in orders:                                   # the registered arm is read alone, never pooled with the rest
+    for o in [o for o in orders if o["purpose"] == "entry"]:   # the registered arm is read alone, never pooled with the rest
         a = by_arm.setdefault(_arm(o), {"orders": 0, "filled_orders": 0, "realised_pnl": 0.0})
         a["orders"] += o["status"] != "rejected"
         a["filled_orders"] += float(o["filled"] or 0) > 0
@@ -1247,7 +1549,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         a["realised_pnl"] = round(a["realised_pnl"] + float(p["pnl"] or 0), 4)
     per: dict[str, dict] = {}                          # which market is positive, and on how much evidence
     for o in orders:
-        if float(o["filled"] or 0) > 0:
+        if float(o["filled"] or 0) > 0 and o["purpose"] == "entry":
             per.setdefault(str(o["grp"]), {"filled": 0, "pnl": 0.0, "m": []})["filled"] += 1
     for p in pos:
         r = per.setdefault(str(p["grp"]), {"filled": 0, "pnl": 0.0, "m": []})
@@ -1279,7 +1581,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "small_bet_size": store.get_kv("explore_size"),
         "wider_arms_stopped": store.get_kv(f"wide_stopped:{mode}"),
         "windows_decided": actions,
-        "orders": len([o for o in orders if o["status"] != "rejected"]),
+        "orders": len([o for o in orders if o["status"] != "rejected" and o["purpose"] == "entry"]),
         "rejected": len([o for o in orders if o["status"] == "rejected"]),
         "resting": len([o for o in orders if o["status"] == "resting"]),
         "fills": len(pos),
@@ -1291,6 +1593,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "markout60_per_contract": clustered_mean(marks),
         "markout60_per_fill": clustered_mean(per_fill),
         "registered_read": f"{by_arm.get('t967', {}).get('filled_orders', 0)}/150 filled orders of arm t967 (BTC/ETH/SOL)",
+        "learned_exits": _exits_report(store, mode, closed),
         "minute_rows_for_exit_study": len(store.logs("minute")),
         "unconfirmed_orders": len([o for o in orders if o["raw"].get("unconfirmed")]),
         "stop_usd": stop_usd,

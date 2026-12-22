@@ -107,7 +107,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     for p in store.positions(mode, open_only=True):
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
-    for kind in ("start", "mismatch", "mismatch_cleared", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
+    for kind in ("start", "mismatch", "mismatch_cleared", "exit", "switch", "wide_reopened", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
                  "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low", "by_hand",
                  "jump",
                  "wide_stopped"):

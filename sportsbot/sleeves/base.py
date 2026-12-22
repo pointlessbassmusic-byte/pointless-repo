@@ -239,7 +239,7 @@ class SleeveStore:
     def resting_cost(self, mode: str) -> float:
         row = self.conn.execute(
             "SELECT COALESCE(SUM((size - filled) * price), 0) AS c FROM orders "
-            "WHERE mode = ? AND status IN ('resting', 'unknown') AND purpose IN ('entry', 'explore')",
+            "WHERE mode = ? AND status IN ('resting', 'unknown') AND purpose IN ('entry', 'explore', 'switch')",
             (mode,)).fetchone()
         return float(row["c"])
 
