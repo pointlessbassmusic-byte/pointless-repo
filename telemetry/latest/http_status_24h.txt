@@ -15,4 +15,4 @@
 == sportsbot
    4797 api.polymarket.us 200
    4788 gateway.polymarket.us 200
-   1532 gateway.polymarket.us 404
+   1522 gateway.polymarket.us 404

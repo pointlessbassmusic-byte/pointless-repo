@@ -49,7 +49,7 @@
 'away15_next': {'trades': 17, 'settled': 17, 'won': 11, 'pnl': -0.1424, 
 'per_share': 0.0032, 't': 0.03}, 'toward15': {'trades': 0, 'settled': 0, 'won': 
 0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 171, 
-'settled': 169, 'won': 96, 'pnl': -10.0791, 'per_share': -0.0587, 't': -1.6}}
+'settled': 170, 'won': 96, 'pnl': -10.5157, 'per_share': -0.0609, 't': -1.66}}
   sleeve: tabletennis
   last_start: live at 2026-12-22T10:23:46Z: armed at approved commit 0426937297
   blocked: None
