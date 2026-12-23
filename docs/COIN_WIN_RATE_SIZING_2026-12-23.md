@@ -1,26 +1,26 @@
 # Kalshi coins: bet size by win rate (operator, 2026-12-23)
 
 The operator: "2x the bet size for the kalshi coins where we are winning more than 54% of the time, and 4x the bet
-size for any coins where we are winning 75% of the time". Shown the evidence below, they chose: **"4x the 75% and over
-group, 1.5X the others"**. This is an instruction, not a finding: the evidence does not support it.
+size for any coins where we are winning 75% of the time". Shown the evidence below, they first chose
+"4x the 75% and over group, 1.5X the others", then, before anything went live: **"do 1.25x for 54% and 2.5X for 75% or
+more"**. This is an instruction, not a finding: the evidence does not support it.
 
 ## The rule
 
 - For each coin and each kind of bet (streak, breakaway) apart: the share of this book's own finished live bets that won.
-- Over 54%: 1.5 times that kind's normal size. 75% or more: 4 times. Otherwise the normal size, never less.
+- Over 54%: 1.25 times that kind's normal size. 75% or more: 2.5 times. Otherwise the normal size, never less.
 - All live history counts. There is no least number of bets: the operator had seen that the 75% group stood on one
   and two bets. The rate is read at every order, so a coin falls back by itself, and a loss can only lower a size.
-- "The others" is read as the over-54% group the operator was shown, not as every other coin.
 
 | Kind of bet | Normal | Over 54% | 75% or more |
 |---|---|---|---|
-| BTC, ETH, SOL after a run of three | $3 (chosen at go-live, $1 to $3) | $4.50 | $12 |
-| Other coins after a run of three | $0.50 (to $0.99 if proven) | $0.75 | $2 |
-| Breakaway, any coin | $0.50 (to $0.99 if proven) | $0.75 | $2 |
+| BTC, ETH, SOL after a run of three | $3 (chosen at go-live, $1 to $3) | $3.75 | $7.50 |
+| Other coins after a run of three | $0.50 (to $0.99 if proven) | about $0.62 | $1.25 |
+| Breakaway, any coin | $0.50 (to $0.99 if proven) | about $0.62 | $1.25 |
 
 Unchanged: the $50 stop, the $17 stop on everything outside the BTC/ETH/SOL streak test, one order a coin a window,
 maker only, coins only. A bet that does not fit under a stop is not sent. `config/sleeve_crypto15.yaml` `win_x_54`,
-`win_x_75`; the code refuses more than 1.5 and 4. `sleeve-status` prints `win_rate_sizes`.
+`win_x_75`; the code refuses more than 1.25 and 2.5. `sleeve-status` prints `win_rate_sizes`.
 
 The registered streak read (T-967, 150 fills) goes on. Its size is no longer one fixed cost, so read it on
 `markout60_per_fill`, where every fill counts the same, not per contract.

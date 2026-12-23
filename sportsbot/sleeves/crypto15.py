@@ -105,10 +105,10 @@ REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429
 # every other order: "small bets only, $0.5-$0.99 max". Raising a market is a new instruction.
 SMALL_MAX = 0.99
 WIDE_STOP_MAX = 35.0                # the operator's $20, then "I still want the $15" (2026-12-22)
-# Operator, 2026-12-23: "4x the 75% and over group, 1.5X the others" (the others: over 54%). A coin's own share of
+# Operator, 2026-12-23: "1.25x for 54% and 2.5X for 75% or more". A coin's own share of
 # finished bets won, each kind of bet apart, multiplies that kind's normal size. These are the most the config may ask.
 WIN_54, WIN_75 = 0.54, 0.75
-WIN_X54_MAX, WIN_X75_MAX = 1.5, 4.0
+WIN_X54_MAX, WIN_X75_MAX = 1.25, 2.5
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
