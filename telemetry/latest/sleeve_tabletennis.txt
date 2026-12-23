@@ -128,11 +128,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-23T04:06:37Z skip aec-setkameua-abaspa-khavit-2026-12-23 {"why": "no room under the cap", "side": "long", "price": 0.25, "shares": 2, "bid": 0.24, "ask": 0.25, "f": 0.3105, "score": "2-6", "mode": "live", "src": "live", "rule": "sdt018"}
-2026-12-23T04:07:53Z skip aec-setkameua-sukiho-slovik-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.2, "shares": 2, "bid": 0.8, "ask": 0.81, "f": 0.7225, "score": "11-6, 6-7", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-23T04:11:41Z skip aec-setkameua-sukiho-slovik-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.34, "shares": 1, "bid": 0.66, "ask": 0.67, "f": 0.5878, "score": "11-6, 8-11, 3-3", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-23T04:12:27Z skip aec-setkameua-sukiho-slovik-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.3, "shares": 1, "bid": 0.7, "ask": 0.73, "f": 0.6397, "score": "11-6, 8-11, 5-4", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-23T04:13:58Z skip aec-setkameua-sukiho-slovik-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.42, "shares": 1, "bid": 0.58, "ask": 0.59, "f": 0.4843, "score": "11-6, 8-11, 8-9", "mode": "live", "src": "live", "rule": "sdt018"}
+2026-12-23T04:14:29Z skip aec-setkameua-sukiho-slovik-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.18, "shares": 2, "bid": 0.82, "ask": 0.83, "f": 0.6962, "score": "11-6, 8-11, 10-9", "mode": "live", "src": "live", "rule": "sdt018"}
+2026-12-23T04:15:29Z skip aec-setkameua-abaspa-khavit-2026-12-23 {"why": "no room under the cap", "side": "long", "price": 0.23, "shares": 2, "bid": 0.22, "ask": 0.23, "f": 0.3062, "score": "5-11, 11-6, 7-9", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-22T09:33:09Z quotes aec-setkameua-savvol-nitiva-2026-12-22 {"agree": true, "trusted": true, "public": [0.54, 0.55], "live": [0.54, 0.55]}
 2026-12-22T09:37:15Z quotes aec-setkameua-senmyk-shcyur-2026-12-22 {"agree": true, "trusted": true, "public": [0.14, 0.15], "live": [0.14, 0.15]}
 2026-12-22T10:10:09Z quotes aec-setkamecz-hanjos-sabdav-2026-12-22 {"agree": true, "trusted": true, "public": [0.6, 0.61], "live": [0.6, 0.61]}
