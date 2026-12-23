@@ -64,8 +64,7 @@ USDPLN)', 'KXUSDSGD15M (15-minute USDSGD)', 'KXUSDTHB15M (15-minute USDTHB)',
 'wide15': {'orders': 128, 'filled_orders': 93, 'realised_pnl': -10.6056}, 
 'explore': {'orders': 821, 'filled_orders': 642, 'realised_pnl': -9.3352}, 
 'breakaway': {'orders': 3, 'filled_orders': 3, 'realised_pnl': 0.2944}}
-  cash_by_exchange_index: {'0': 'enough for a full window ($7.50)', '2': 'enough
-for a full window ($21.25)'}
+  cash_by_exchange_index: {'2': 'enough for a full window ($7.53)'}
   small_bet_size: {'run_of_3': {'usd': 0.5, 'why': 'no record yet (27/100 graded
 fills)', 'n': 27, 'windows': 16, 'mean': -0.014814814814814822, 'lo': 
 -0.06848270618916838, 'pnl': 3.6291}}
@@ -95,7 +94,7 @@ fills)', 'n': 27, 'windows': 16, 'mean': -0.014814814814814822, 'lo':
 'windows': 134, 'gain_cents': -1.98, 'se_cents': 1.48, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 9294
+  minute_rows_for_exit_study: 9297
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None

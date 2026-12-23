@@ -1,3 +1,3 @@
-server HEAD:  405e5496a3e973abcadd100a4d1ee5be68391011 2026-12-23T05:05:58+00:00 Fresh start: reset loss limits, seven maker sports, Kalshi coins live and the rest on paper (#186)
+server HEAD:  cbedbaa9eb3a6efe7ae58f39a84938bb8f52da21 2026-12-23T06:20:10+00:00 Research: NBA touch edge passes on Kalshi's tape (upper bound); intra-event arb and settlement lag fail (#168)
 origin/main:  cbedbaa9eb3a6efe7ae58f39a84938bb8f52da21
 local changes (block the ff-only pull if a merged commit touches them):
