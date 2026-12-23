@@ -5,37 +5,35 @@
   net_5min_markout_per_share: -0.0152
   net_5min_markout_lower_bound: -0.0495
   by_rule: {'?': {'filled': 7, 'finished': 7, 'pnl': 0.0141}, 'explore': 
-{'filled': 18, 'finished': 17, 'pnl': -0.13}, 'sdt007': {'filled': 44, 
+{'filled': 18, 'finished': 18, 'pnl': -0.01}, 'sdt007': {'filled': 44, 
 'finished': 47, 'pnl': -5.59}}
   by_league: {'itfme': {'orders': 26, 'filled': 23, 'realised_pnl': -0.8075}, 
 'itfwo': {'orders': 36, 'filled': 28, 'realised_pnl': -0.1484}, 'utr': 
-{'orders': 18, 'filled': 18, 'realised_pnl': -4.75}}
+{'orders': 18, 'filled': 18, 'realised_pnl': -4.63}}
   live_prices: in use
   waiting_for_an_answer: 0
   explore_orders: 19
   explore_filled: 18
-  explore_realised_pnl: -0.13
+  explore_realised_pnl: -0.01
   entry_orders: 61
   entries_filled: 51
   entries_missed: 10
   exit_orders_missed: 3
-  open: 1
-  closed: 71
+  open: 0
+  closed: 72
   fees_paid: 2.8813
-  realised_pnl: -5.7059
-  open_cost: 0.88
+  realised_pnl: -5.5859
+  open_cost: 0.0
   mid_5min_after_entry_minus_price: -0.0021
   n_mid5: 52
   stop_usd: 50.0
   stopped: None
   exits: {'exit': {'n': 21, 'pnl': 4.8124}, 'exit_half': {'n': 39, 'pnl': 
--15.15}, 'settle': {'n': 11, 'pnl': 4.6317}}
+-15.15}, 'settle': {'n': 12, 'pnl': 4.7517}}
   sold_early_or_held: {'exit': {'sold': 21, 'result_known': 0, 'would_have_won':
 0, 'pnl_as_sold': 0.0, 'pnl_if_held': 0.0}, 'exit_half': {'sold': 39, 
 'result_known': 0, 'would_have_won': 0, 'pnl_as_sold': 0.0, 'pnl_if_held': 0.0}}
-  last: [{'when': '2026-12-22T16:42:20Z', 'market': 
-'aec-utr-blafre-tomnao-2026-12-22', 'side': 'long', 'how': 'exit', 'pnl': 
-0.376667}, {'when': '2026-12-22T16:43:36Z', 'market': 
+  last: [{'when': '2026-12-22T16:43:36Z', 'market': 
 'aec-utr-swacha-curjac-2026-12-22', 'side': 'short', 'how': 'exit_half', 'pnl': 
 -0.57}, {'when': '2026-12-22T16:42:05Z', 'market': 
 'aec-utr-blafre-tomnao-2026-12-22', 'side': 'long', 'how': 'exit', 'pnl': 
@@ -49,11 +47,13 @@
 'aec-utr-tanren-horich-2026-12-22', 'side': 'long', 'how': 'exit_half', 'pnl': 
 -0.47}, {'when': '2026-12-23T03:46:23Z', 'market': 
 'aec-utr-okude-yagaya-2026-12-22', 'side': 'short', 'how': 'exit_half', 'pnl': 
--0.1}]
+-0.1}, {'when': '2026-12-23T05:08:37Z', 'market': 
+'aec-utr-nakmiy-gotrih-2026-12-22', 'side': 'short', 'how': 'settle', 'pnl': 
+0.12}]
   sleeve: tennis
   last_start: paper at 2026-12-23T04:02:44Z: paper mode
   counted_from: the first bet
-  counted_pnl: -5.7059
+  counted_pnl: -5.5859
   blocked: None
   db: data/sleeve_tennis.sqlite
 -- last 25 live orders (newest last)
@@ -108,7 +108,6 @@
 2026-12-23T03:46:23Z filled    exit   aec-utr-okude-yagaya-2026-12-22 long px 0.95 size 1.0 filled 1.0 fill_px 0.95 fee 0.0
     {"f": 0.927, "bid": 0.91, "ask": 0.95, "ms": 100, "venue_avg_px": "0.9500", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.95"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.95"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.9500"}}, "lastPx": {"value": "0.9500"}}]}}}
 -- open live positions
-2026-12-23T03:45:22Z aec-utr-nakmiy-gotrih-2026-12-22 short size 1.0 px 0.87 cost 0.88
 -- newest log rows
 2026-12-22T07:31:48Z start  {"mode": "live", "reason": "armed at approved commit 271295358b", "stake": 1.0}
 2026-12-22T09:23:47Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 1.0}
