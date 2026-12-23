@@ -1,4 +1,3 @@
-Dec 22 11:17:49 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
 Dec 22 11:30:23 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
 Dec 22 11:31:58 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
 Dec 22 11:34:42 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
@@ -38,3 +37,4 @@ Dec 23 06:09:33 localhost systemd[1]: sportsbot-ustape.service: Deactivated succ
 Dec 23 06:09:33 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
 Dec 23 06:09:33 localhost systemd[1]: sportsbot-ustape.service: Consumed 57.645s CPU time, 84.0M memory peak, 35.3M memory swap peak.
 Dec 23 06:09:33 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 23 06:44:23 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
