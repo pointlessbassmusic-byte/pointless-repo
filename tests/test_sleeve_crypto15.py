@@ -5,7 +5,7 @@ import pytest
 
 from sportsbot.core.types import Order, OrderStatus, Side
 from sportsbot.sleeves.base import Guard, SleeveStore, clustered_mean
-from sportsbot.sleeves.crypto15 import (DEFAULT_SERIES, WINDOW_S, Crypto15Sleeve, KalshiCryptoVenue, NotUpDown,
+from sportsbot.sleeves.crypto15 import (COINS, DEFAULT_SERIES, WINDOW_S, Crypto15Sleeve, KalshiCryptoVenue, NotUpDown,
                                         event_for, markout, report, streak, ticker_for)
 
 W = 1_797_900_300 - 1_797_900_300 % WINDOW_S      # a window open, 2026-12-22
@@ -389,7 +389,43 @@ def test_the_list_is_every_price_up_down_series_and_none_of_the_other_products()
         assert never not in DEFAULT_SERIES
     import yaml
     cfg = yaml.safe_load(open("config/sleeve_crypto15.yaml"))
-    assert tuple(cfg["series"]) == DEFAULT_SERIES and cfg["stake_usd"] == 1.0 and cfg["stop_usd"] == 50.0
+    other = yaml.safe_load(open("config/sleeve_other15.yaml"))
+    assert tuple(cfg["series"]) == COINS and cfg["stake_usd"] == 1.0 and cfg["stop_usd"] == 50.0
+    assert tuple(cfg["series"]) + tuple(other["series"]) == DEFAULT_SERIES                  # every market, in exactly one
+    assert other["mode"] == "paper" and other["record_only"] is True and other["db"] != cfg["db"]
+
+
+# ------------------------------------------------ coins live, everything else on paper (operator, 2026-12-23)
+def test_no_market_but_a_coin_can_take_a_real_order(tmp_path):
+    for i, bad in enumerate(({"series": [SER, "KXGOLD15M"]}, {"series": ["KXEURUSD15M"]}, {"record_only": True})):
+        with pytest.raises(ValueError, match="paper only"):
+            make(tmp_path / str(i), fx_venue("nnn"), **bad)
+    v = fx_venue("nnn")                                           # and at the order itself, should a list ever change
+    s, store = make(tmp_path / "x", v)
+    s.series = ("KXEURUSD15M",)
+    s.step(W + 20)
+    assert v.placed == [] and decisions(store) == ["paper_only"] and store.orders("live") == []
+
+
+def test_the_paper_record_of_the_other_markets_is_never_ended_by_a_loss_limit(tmp_path):
+    v = fx_venue("nnn")
+    s, store = make(tmp_path, v, live=False, series=["KXEURUSD15M"], record_only=True, wide_stake_usd=0.99)
+    pid = store.open_position("paper", "KXEURUSD15M-X", "no", 200, 0.5, 100.0, W - 2000, grp="KXEURUSD15M", raw={"arm": "wide15"})
+    store.update_position(pid, closed=W - 1000, proceeds=0.0, pnl=-100.0, how="settle")
+    s.step(W + 20)
+    assert v.placed == [] and [o["price"] for o in store.orders("paper")] == [0.40] and s.name == "other15"
+
+
+def test_a_bet_still_open_in_a_market_now_on_paper_is_not_a_mismatch(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v)
+    store.put_order(client_id="old", ts=W, mode="live", market="KXGOLD15M-X", grp="KXGOLD15M", side="yes", purpose="entry", price=0.5,
+                    size=2.0, filled=2.0, fill_price=0.5, fee=0.0, status="filled", order_id="o9", raw={})
+    store.open_position("live", "KXGOLD15M-X", "yes", 2.0, 0.5, 1.0, W, grp="KXGOLD15M", raw={"window_close": W + 9000})
+    v.venue_positions = {"KXGOLD15M-X": 2.0}
+    s._reconcile(W + 200)
+    s._reconcile(W + 270)
+    assert s.guard.mismatch is None
 
 
 def test_event_ticker_is_the_series_and_the_eastern_close():
@@ -412,11 +448,12 @@ def fx_venue(history="nnn"):
 
 def test_a_window_is_found_by_its_event_whatever_the_ticker_ends_in(tmp_path):
     v = fx_venue("nnn")
-    s, store = make(tmp_path, v, series=["KXEURUSD15M"])
+    s, store = make(tmp_path, v, live=False, series=["KXEURUSD15M"])
     s.step(W + 20)
-    assert len(v.placed) == 1 and v.placed[0]["ticker"] == f"{event_for('KXEURUSD15M', W + WINDOW_S)}-30"
-    assert v.placed[0]["side"] == "yes" and v.placed[0]["price"] == 0.40 and v.placed[0]["size"] == 1.87     # $0.75: not a registered coin
-    assert store.orders("live")[0]["raw"]["s_into_window"] == 20.0
+    (o,) = store.orders("paper")
+    assert o["market"] == f"{event_for('KXEURUSD15M', W + WINDOW_S)}-30" and v.placed == []
+    assert o["side"] == "yes" and o["price"] == 0.40 and o["size"] == 2.47        # $0.99: not a registered coin
+    assert o["raw"]["s_into_window"] == 20.0
 
 
 def test_a_window_is_first_asked_for_just_after_its_series_usually_settles(tmp_path):
@@ -496,45 +533,45 @@ def test_refused_reads_back_off_and_are_counted_once_a_window(tmp_path):
 
 def test_a_series_with_no_market_is_asked_once_a_window_and_wakes_when_one_appears(tmp_path):
     v = FakeKalshi("nnn")
-    s, store = make(tmp_path, v, series=[SER, "KXCOFFEE15M"])
+    s, store = make(tmp_path, v, series=[SER, "KXTON15M"])
     for t in (5, 6, 7, 30, 100):
         s.step(W + t)
-    asked = [c for c in v.calls if c[0] == "window" and c[1] == "KXCOFFEE15M"]
+    asked = [c for c in v.calls if c[0] == "window" and c[1] == "KXTON15M"]
     assert len(asked) == 1 and len(v.placed) == 1                # one read, and the running series still trades
-    assert store.get_kv("series_idle") == ["KXCOFFEE15M"]
+    assert store.get_kv("series_idle") == ["KXTON15M"]
     assert [r["data"]["state"] for r in store.logs("series")] == ["no market on the venue"]
     s.step(W + 200)
-    assert len([c for c in v.calls if c[1:2] == ("KXCOFFEE15M",)]) == 1      # not in the first five minutes
+    assert len([c for c in v.calls if c[1:2] == ("KXTON15M",)]) == 1      # not in the first five minutes
     s.step(W + 301)
     s.step(W + 400)
-    assert len([c for c in v.calls if c[1:2] == ("KXCOFFEE15M",)]) == 2      # once a window
-    v.add("KXCOFFEE15M", W + 2 * WINDOW_S, "active", None)       # Kalshi starts running it
+    assert len([c for c in v.calls if c[1:2] == ("KXTON15M",)]) == 2      # once a window
+    v.add("KXTON15M", W + 2 * WINDOW_S, "active", None)       # Kalshi starts running it
     s.step(W + WINDOW_S + 301)
     assert store.get_kv("series_idle") == []
     assert [r["data"]["state"] for r in store.logs("series")][-1] == "running"
-    s2 = Crypto15Sleeve({**s.cfg, "series": [SER, "KXCOFFEE15M"]}, store, v, live_guard(store))
+    s2 = Crypto15Sleeve({**s.cfg, "series": [SER, "KXTON15M"]}, store, v, live_guard(store))
     assert s2._idle == set()                                     # and a restart remembers which are idle
 
 
 def test_idle_series_stay_idle_across_a_restart(tmp_path):
     v = FakeKalshi("nnn")
-    s, store = make(tmp_path, v, series=[SER, "KXCOFFEE15M"])
+    s, store = make(tmp_path, v, series=[SER, "KXTON15M"])
     s.step(W + 5)
     s2 = Crypto15Sleeve(s.cfg, store, v, live_guard(store))
-    assert s2._idle == {"KXCOFFEE15M"}
+    assert s2._idle == {"KXTON15M"}
     n = len(v.calls)
     s2.step(W + 30)
-    assert not [c for c in v.calls[n:] if c[1:2] == ("KXCOFFEE15M",)]         # no read at the open after a restart
+    assert not [c for c in v.calls[n:] if c[1:2] == ("KXTON15M",)]         # no read at the open after a restart
 
 
 def test_a_series_that_is_not_one_up_down_market_is_skipped_and_said(tmp_path):
     v = FakeKalshi("nnn")
-    v.not_updown.add("KXNDQ15M")
-    s, store = make(tmp_path, v, series=["KXNDQ15M", SER])
+    v.not_updown.add("KXBCH15M")
+    s, store = make(tmp_path, v, series=["KXBCH15M", SER])
     for t in (5, 6, 7):
         s.step(W + t)
     assert len(v.placed) == 1 and v.placed[0]["ticker"].startswith(SER)
-    assert len([c for c in v.calls if c[1:2] == ("KXNDQ15M",)]) == 1   # asked once, then left alone
+    assert len([c for c in v.calls if c[1:2] == ("KXBCH15M",)]) == 1   # asked once, then left alone
     assert store.logs("series")[0]["data"]["state"].startswith("not an Up/Down window")
 
 
@@ -656,9 +693,9 @@ def test_hourly_read_names_15_minute_series_the_test_does_not_trade(tmp_path):
 
 def test_every_window_gets_an_order_and_one_with_no_run_of_three_gets_the_minimum(tmp_path):
     v = FakeKalshi("yny")                                         # a run of one "yes"
-    s, store = make(tmp_path, v, explore_stake_usd=0.10)
+    s, store = make(tmp_path, v, explore_stake_usd=0.50)
     s.step(W + 20)
-    assert len(v.placed) == 1 and v.placed[0]["side"] == "no" and v.placed[0]["size"] == 0.2    # $0.10 at 0.50
+    assert len(v.placed) == 1 and v.placed[0]["side"] == "no" and v.placed[0]["size"] == 1.0    # $0.50 at 0.50
     assert store.orders("live")[0]["raw"]["arm"] == "explore" and decisions(store) == ["order"]
     v2 = FakeKalshi("nnn")                                        # the registered run keeps the registered size and arm
     s2, store2 = make(tmp_path / "b", v2, explore_stake_usd=0.10)
@@ -667,7 +704,8 @@ def test_every_window_gets_an_order_and_one_with_no_run_of_three_gets_the_minimu
     with pytest.raises(ValueError):
         make(tmp_path / "c", FakeKalshi("nnn"), explore_stake_usd=1.0)
     import yaml
-    assert yaml.safe_load(open("config/sleeve_crypto15.yaml"))["explore_stake_usd"] == 0.10
+    assert yaml_cfg()["explore_stake_usd"] == 0.0                 # with real money the breakaway rule took its place
+    assert yaml.safe_load(open("config/sleeve_other15.yaml"))["explore_stake_usd"] == 0.50
 
 
 def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tmp_path):
@@ -819,7 +857,7 @@ def test_each_open_fill_is_priced_every_minute_for_the_exit_study_and_nothing_is
     assert len(store.logs("minute")) == 12
 
 
-# ------------------------------------------------ the small bets, $0.10 to $1 by confidence
+# ------------------------------------------------ the small bets, $0.50 to $0.99 by their own record
 def _ev(n, mean, lo, windows=100, pnl=1.0):
     return {"n": n, "windows": windows, "mean": mean, "lo": lo, "pnl": pnl}
 
@@ -828,45 +866,46 @@ def test_small_bets_follow_the_run_length_then_their_own_record():
     from sportsbot.sleeves.crypto15 import confidence_size
 
     def size(run, ev):
-        return confidence_size(run, ev, 0.10, 1.00)[0]
-    assert size(1, _ev(0, None, None)) == 0.10 and size(2, _ev(99, 0.05, 0.02)) == 0.25
-    assert size(1, _ev(100, 0.02, 0.001)) == 0.50 and size(2, _ev(300, 0.02, 0.001)) == 1.00
-    assert size(2, _ev(300, 0.02, 0.001, windows=30)) == 0.50     # 300 fills in 30 windows are not 300 observations
-    assert size(2, _ev(300, 0.02, -0.001)) == 0.25                # positive, not proven
-    assert size(2, _ev(300, 0.02, 0.001, pnl=-0.5)) == 0.25       # and never raised while the group is losing money
-    assert size(2, _ev(100, -0.001, -0.02)) == 0.10               # a losing group goes to the least
+        return confidence_size(run, ev, 0.50, 0.99)[0]
+    assert size(1, _ev(0, None, None)) == 0.50 and size(2, _ev(99, 0.05, 0.02)) == 0.50
+    assert size(1, _ev(100, 0.02, 0.001)) == 0.75 and size(2, _ev(300, 0.02, 0.001)) == 0.99
+    assert size(2, _ev(300, 0.02, 0.001, windows=30)) == 0.75     # 300 fills in 30 windows are not 300 observations
+    assert size(2, _ev(300, 0.02, -0.001)) == 0.50                # positive, not proven
+    assert size(2, _ev(300, 0.02, 0.001, pnl=-0.5)) == 0.50       # and never raised while the group is losing money
+    assert size(2, _ev(100, -0.001, -0.02)) == 0.50               # a losing group goes to the least
 
 
 def test_the_order_uses_the_confidence_size_and_reads_the_groups_own_fills(tmp_path):
     v = FakeKalshi("ynn")                                         # a run of two
-    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=0.75)
+    s, store = make(tmp_path, v, explore_stake_usd=0.50, explore_max_usd=0.99)
     s.step(W + 20)
-    assert v.placed[0]["size"] == pytest.approx(0.52) and store.orders("live")[0]["raw"]["arm"] == "explore"   # 0.25/0.48
-    s2, store2 = make(tmp_path / "b", FakeKalshi("nny"), explore_stake_usd=0.10, explore_max_usd=0.75)
+    assert v.placed[0]["size"] == pytest.approx(1.04) and store.orders("live")[0]["raw"]["arm"] == "explore"   # $0.50 at 0.48
+    s2, store2 = make(tmp_path / "b", FakeKalshi("nny"), series=[SER, "KXXRP15M"], explore_stake_usd=0.50,
+                      explore_max_usd=0.99)
     for i in range(120):                                          # 120 fills in 60 windows, each 3c or 5c better at 60 s
         close, t = W - 900 * (i // 2), W - 900 * (i // 2) - 800
         mk = f"M{i}"
-        store2.open_position("live", mk, "yes", 0.2, 0.50, 0.10, t, grp="KXGOLD15M",
+        store2.open_position("live", mk, "yes", 0.2, 0.50, 0.10, t, grp="KXXRP15M",
                              raw={"arm": "explore", "streak": 1, "window_close": close})
         up = 0.03 if i % 4 < 2 else 0.05
         store2.log("book", market=mk, ts=t + 61, yes_bid=0.50 + up, no_bid=0.50 - up)
     size, why, ev = s2.explore_size(1, W + 400)
-    assert (size, ev["n"], ev["windows"]) == (0.50, 120, 60) and ev["mean"] == pytest.approx(0.04)
-    assert s2.explore_size(2, W + 400)[0] == 0.25                 # the other group has no record of its own
+    assert (size, ev["n"], ev["windows"]) == (0.75, 120, 60) and ev["mean"] == pytest.approx(0.04)
+    assert s2.explore_size(2, W + 400)[0] == 0.50                 # the other group has no record of its own
     s2.step(W + 401)
-    assert report(store2, "live", 50.0)["small_bet_size"]["run_of_1"]["usd"] == 0.50
+    assert report(store2, "live", 50.0)["small_bet_size"]["run_of_1"]["usd"] == 0.75
 
 
-def test_small_bets_are_capped_at_75_cents_and_the_registered_order_is_untouched(tmp_path):
-    for i, bad in enumerate(({"explore_stake_usd": 0.1, "explore_max_usd": 0.8}, {"explore_stake_usd": 0.5},
-                             {"wide_stake_usd": 0.8}, {"wide_stake_usd": 0.0})):
+def test_small_bets_are_capped_at_99_cents_and_the_registered_order_is_untouched(tmp_path):
+    for i, bad in enumerate(({"explore_stake_usd": 0.5, "explore_max_usd": 1.0}, {"explore_stake_usd": 1.0},
+                             {"wide_stake_usd": 1.0}, {"wide_stake_usd": 0.0})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
     v = FakeKalshi("nnn")
-    s, _ = make(tmp_path / "ok", v, explore_stake_usd=0.10, explore_max_usd=0.75)
+    s, _ = make(tmp_path / "ok", v, explore_stake_usd=0.50, explore_max_usd=0.99)
     s.step(W + 20)
     assert v.placed[0]["size"] == 2.08
-    assert yaml_cfg()["explore_max_usd"] == 0.75 and yaml_cfg()["wide_stake_usd"] == 0.75
+    assert yaml_cfg()["wide_stake_usd"] == 0.99 and yaml_cfg()["stake_usd"] == 1.0
 
 
 def test_a_kalshi_bet_placed_by_hand_pauses_nothing_and_is_never_bet_on_top_of(tmp_path):
@@ -883,15 +922,15 @@ def test_a_kalshi_bet_placed_by_hand_pauses_nothing_and_is_never_bet_on_top_of(t
 # ------------------------------------------------ cash sits on each exchange index
 def test_a_short_cash_index_is_said_before_the_next_window_and_never_as_an_amount(tmp_path):
     v = FakeKalshi("nnn")
-    v.add("KXEURUSD15M", W, "finalized", "no", suffix="30")
-    v.add("KXEURUSD15M", W + WINDOW_S, "active", None, suffix="30")
-    v.books[f"{event_for('KXEURUSD15M', W + WINDOW_S)}-30"] = {"yes_bid": 0.4, "yes_bid_size": 5.0, "no_bid": 0.58,
+    v.add("KXXRP15M", W, "finalized", "no")
+    v.add("KXXRP15M", W + WINDOW_S, "active", None)
+    v.books[ticker_for("KXXRP15M", W + WINDOW_S)] = {"yes_bid": 0.4, "yes_bid_size": 5.0, "no_bid": 0.58,
                                                                 "no_bid_size": 5.0}
     for m in v.markets.values():
         m["index"] = 2 if m["ticker"].startswith(SER) else 0
     cash = {0: 40.0, 2: 0.37}
     v.cash_by_index = lambda: dict(cash)
-    s, store = make(tmp_path, v, series=[SER, "KXEURUSD15M"], explore_stake_usd=0.10)
+    s, store = make(tmp_path, v, series=[SER, "KXXRP15M"], explore_stake_usd=0.50)
     s.step(W + 20)
     s.step(W + 100)
     assert store.get_kv("cash_by_index") is None                  # not in the open's rush
@@ -959,41 +998,41 @@ def test_fills_are_summed_by_order_from_the_outcome_side():
 def test_the_running_loop_reads_the_small_bets_record_again(tmp_path):
     """Live, the record stood at 35 fills for an hour while more than 100 were made."""
     v = FakeKalshi("nny")
-    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=0.75)
+    s, store = make(tmp_path, v, series=[SER, "KXXRP15M"], explore_stake_usd=0.50, explore_max_usd=0.99)
     s.step(W + 20)                                                # an order asks: no record yet
     assert s._conf[1][2]["n"] == 0
     for i in range(120):
         close, t = W - 900 * (i // 2), W - 900 * (i // 2) - 800
-        store.open_position("live", f"M{i}", "yes", 0.2, 0.50, 0.10, t, grp="KXGOLD15M",
+        store.open_position("live", f"M{i}", "yes", 0.2, 0.50, 0.10, t, grp="KXXRP15M",
                             raw={"arm": "explore", "streak": 1, "window_close": close})
         up = 0.03 if i % 4 < 2 else 0.05
         store.log("book", market=f"M{i}", ts=t + 61, yes_bid=0.50 + up, no_bid=0.50 - up)
     s.step(W + 100)
     assert s._conf[1][2]["n"] == 0                                # not in the open's rush
     s.step(W + 620)
-    assert s._conf[1][0] == 0.50 and store.get_kv("explore_size")["run_of_1"]["n"] == 120
+    assert s._conf[1][0] == 0.75 and store.get_kv("explore_size")["run_of_1"]["n"] == 120
 
 
 # ------------------------------------------------ over $1 only on BTC, ETH and SOL (operator, 2026-12-22)
 def test_only_the_registered_coins_get_the_full_size(tmp_path):
     v = FakeKalshi("nnn")
     for i in range(3):
-        v.add("KXGOLD15M", W - i * WINDOW_S, "finalized", "no")
-    v.add("KXGOLD15M", W + WINDOW_S, "active", None)
-    v.books[ticker_for("KXGOLD15M", W + WINDOW_S)] = {"yes_bid": 0.48, "yes_bid_size": 9.0, "no_bid": 0.50,
+        v.add("KXXRP15M", W - i * WINDOW_S, "finalized", "no")
+    v.add("KXXRP15M", W + WINDOW_S, "active", None)
+    v.books[ticker_for("KXXRP15M", W + WINDOW_S)] = {"yes_bid": 0.48, "yes_bid_size": 9.0, "no_bid": 0.50,
                                                       "no_bid_size": 9.0}
-    s, store = make(tmp_path, v, series=[SER, "KXGOLD15M"], stake_usd=1.15, wide_stake_usd=0.75)
+    s, store = make(tmp_path, v, series=[SER, "KXXRP15M"], stake_usd=1.15, wide_stake_usd=0.99)
     s.step(W + 20)
     cost = {o["grp"]: o["size"] * o["price"] for o in store.orders("live")}
-    assert cost == {SER: pytest.approx(1.15, abs=0.01), "KXGOLD15M": pytest.approx(0.75, abs=0.01)}
+    assert cost == {SER: pytest.approx(1.15, abs=0.01), "KXXRP15M": pytest.approx(0.99, abs=0.01)}
     assert [o["raw"]["arm"] for o in store.orders("live")] == ["t967", "wide15"]
     s2, _ = make(tmp_path / "b", FakeKalshi("nnn"), stake_usd=3.0)          # capped even without the key
-    assert s2._full_stake("KXGOLD15M") == 0.75 and s2._full_stake("KXETH15M") == 3.0
+    assert s2._full_stake("KXXRP15M") == 0.99 and s2._full_stake("KXETH15M") == 3.0
 
 
-def test_the_top_small_bet_is_75_cents():
+def test_the_top_small_bet_is_99_cents():
     from sportsbot.sleeves.crypto15 import confidence_size
-    assert confidence_size(2, _ev(300, 0.02, 0.001), 0.10, 0.75)[0] == 0.75
+    assert confidence_size(2, _ev(300, 0.02, 0.001), 0.50, 0.99)[0] == 0.99
 
 
 def test_status_shows_each_markets_own_record(tmp_path):
@@ -1008,3 +1047,101 @@ def test_status_shows_each_markets_own_record(tmp_path):
     assert list(r) == ["KXBTC15M", "KXGOLD15M"]
     assert r["KXBTC15M"]["filled"] == 2 and r["KXBTC15M"]["pnl"] == 0.7 and r["KXBTC15M"]["after_60s_cents"] == 3.0
     assert r["KXGOLD15M"]["pnl"] == -0.3 and r["KXGOLD15M"]["lower_bound_cents"] is None
+
+
+# ------------------------------------------------ the breakaway rule (docs/COIN_BREAKAWAY_2026-12-23.md)
+def coins(history="yny", xrp=(0.74, 0.25), big=(0.49, 0.50)):
+    """BTC, ETH, SOL near even and XRP somewhere else, no run of three on any."""
+    v = FakeKalshi(history)
+    for c in ("KXETH15M", "KXSOL15M", "KXXRP15M"):
+        for i, r in enumerate(reversed(history)):
+            v.add(c, W - i * WINDOW_S, "finalized", {"y": "yes", "n": "no"}[r])
+        v.add(c, W + WINDOW_S, "active", None)
+    for c, (yb, nb) in {SER: big, "KXETH15M": big, "KXSOL15M": big, "KXXRP15M": xrp}.items():
+        v.books[ticker_for(c, W + WINDOW_S)] = {"yes_bid": yb, "yes_bid_size": 50.0, "no_bid": nb, "no_bid_size": 50.0}
+    return v
+
+
+FOUR = [SER, "KXETH15M", "KXSOL15M", "KXXRP15M"]
+
+
+def test_a_coin_that_breaks_away_gets_one_resting_bid_on_its_own_side(tmp_path):
+    v = coins()
+    s, store = make(tmp_path, v, series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0)
+    s.step(W + 20)
+    assert v.placed == [] and set(decisions(store)) == {"no_streak"}              # nothing at the open any more
+    for t in (60, 110, 121, 125, 181, 241, 301):
+        s.step(W + t)
+    (o,) = v.placed
+    assert (o["ticker"], o["side"], o["price"]) == (ticker_for("KXXRP15M", W + WINDOW_S), "yes", 0.74)
+    assert o["size"] * 0.74 == pytest.approx(0.50, abs=0.01)
+    raw = store.orders("live")[0]["raw"]
+    assert raw["arm"] == "breakaway" and raw["minute"] == 2 and raw["gap"] == pytest.approx(0.25)
+    assert raw["deadline"] == W + 121 + 120                                        # rests two minutes, then gone
+    low = coins(xrp=(0.24, 0.75))                                                  # broke away downward: the NO side
+    s2, _ = make(tmp_path / "b", low, series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0)
+    s2.step(W + 181)
+    assert low.placed[0]["side"] == "no" and low.placed[0]["price"] == 0.75
+
+
+def test_no_breakaway_bid_on_a_small_gap_a_wide_book_an_unread_coin_or_outside_its_minutes(tmp_path):
+    cases = {"gap": coins(xrp=(0.68, 0.31)), "wide": coins(xrp=(0.74, 0.20)), "anchor": coins(), "late": coins(),
+             "price": coins(xrp=(0.92, 0.07))}
+    cases["anchor"].books[ticker_for("KXSOL15M", W + WINDOW_S)]["no_bid"] = None
+    for k, v in cases.items():
+        s, _ = make(tmp_path / k, v, series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0)
+        for t in ((145, 205, 265, 301, 600) if k == "late" else (121, 181, 241)):
+            s.step(W + t)
+        assert v.placed == [], k
+
+
+def test_a_breakaway_never_joins_another_order_and_respects_every_stop(tmp_path):
+    v = coins("nnn")                                                               # a run of three: the older rule has bet
+    s, store = make(tmp_path, v, series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0)
+    s.step(W + 20)
+    n = len(v.placed)
+    assert n == 4
+    s.step(W + 121)
+    assert len(v.placed) == n and "breakaway_already_in_market" in decisions(store)
+    v2 = coins()
+    s2, st2 = make(tmp_path / "b", v2, series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0)
+    pid = st2.open_position("live", "KXXRP15M-X", "no", 40, 0.5, 17.0, W - 2000, grp="KXXRP15M", raw={"arm": "breakaway"})
+    st2.update_position(pid, closed=W - 1000, proceeds=0.0, pnl=-17.0, how="settle")
+    s2.step(W + 121)
+    assert v2.placed == [] and "breakaway_wide_stopped" in decisions(st2)
+
+
+def test_breakaway_bets_grow_only_on_their_own_results_held_to_the_end(tmp_path):
+    s, store = make(tmp_path, coins(), series=FOUR, breakaway_gap=0.20)
+    assert s.break_size()[0] == 0.50
+    for i in range(120):
+        won = i % 4 != 3                                                           # 75% winners bought at 0.60
+        pid = store.open_position("live", f"M{i}", "yes", 1.0, 0.60, 0.60, W - 900 * i, grp="KXXRP15M",
+                                  raw={"arm": "breakaway", "window_close": W - 900 * i, "final": "yes" if won else "no"})
+        store.update_position(pid, closed=W - 900 * i, proceeds=float(won), pnl=float(won) - 0.6, how="settled")
+    size, why, ev = s.break_size()
+    assert size == 0.75 and ev["n"] == 120 and ev["mean"] == pytest.approx(0.15) and "held to the end" in why
+
+
+def test_a_breakaway_rule_that_fails_its_read_out_places_no_more_orders(tmp_path, monkeypatch):
+    v = coins()
+    s, store = make(tmp_path, v, series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0)
+    monkeypatch.setattr(s, "break_size", lambda: (0.50, "", {"n": 1500, "mean": -0.001}))
+    s.step(W + 121)
+    assert v.placed == [] and "breakaway_failed_its_read_out" in decisions(store)
+
+
+def test_the_other_coins_keep_their_size_with_the_older_small_bet_off(tmp_path):
+    v = coins("nnn")
+    s, store = make(tmp_path, v, series=FOUR, learn_exits=True, wide_stake_usd=0.99, breakaway_gap=0.20, explore_stake_usd=0.0,
+                    explore_max_usd=0.0)
+    s.step(W + 20)
+    cost = {o["grp"]: round(o["size"] * o["price"], 2) for o in store.orders("live")}
+    assert cost["KXXRP15M"] == pytest.approx(0.50, abs=0.01) and cost[SER] == pytest.approx(1.0, abs=0.01)
+
+
+def test_the_breakaway_gap_cannot_go_below_what_was_tested(tmp_path):
+    for i, bad in enumerate(({"breakaway_gap": 0.1}, {"breakaway_gap": 0.2, "series": ["KXXRP15M"]})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), coins(), **{"series": FOUR, **bad})
+    assert yaml_cfg()["breakaway_gap"] == 0.20

@@ -25,9 +25,10 @@ Running a go-live script again restarts nothing: a restart is a commit.
 | Maker, college football / cricket / baseball | live (baseball out of season) | $20 each |
 | Underdog maker, hockey / football | live, $0.50 | $10 each |
 | All maker arms together | | $100 below the best point (or half the account) |
-| Kalshi 15-minute | live | $50, of which $17 outside the BTC/ETH/SOL test |
+| Kalshi 15-minute, coins | live | $50, of which $17 outside the BTC/ETH/SOL streak test |
+| Kalshi 15-minute, every other market | paper (`other15`) | no real orders possible |
 | Tennis, price and serve | paper | $50 once it earns its way live |
-| Table tennis | stopped | it lost $9.75 of its $10 on 202 bets |
+| Table tennis | paper | no real orders; it lost $9.75 of its $10 on 202 bets |
 
 At most $150 now, $200 with tennis. The rest of the $500 is not assigned.
 
@@ -38,6 +39,27 @@ of these results. What the hand bets did was pause the bots (a venue mismatch)
 until the own-bets fix (PR 183). The losses to that date were the bots' own:
 Kalshi -$20.57 (BTC/ETH/SOL test -$2.56, everything else -$18.01), tennis
 -$5.71, table tennis -$9.75. The maker test was up $13.50 on 19 bets.
+
+## Kalshi: coins live, the rest on paper
+
+The operator, later the same night: "make crypto live but all other 15 min markets paper for now", and for
+windows with no streak on any coin, "small bets only, $0.5-$0.99 max".
+
+Live fills to 04:23Z (775, all by the bot) agree with the split:
+
+| Group | Fills | Result |
+|---|---|---|
+| Nine coins | 270 | -$0.92 |
+| Commodities, currencies, stock indices, yields | 505 | -$21.10 |
+
+- `crypto15` lists the coins only, and refuses to start live, or to send an order, on anything else.
+- `other15` is the same code on the other 38 markets, in its own process and book, paper only. It starts by
+  itself when `crypto15` goes live.
+- Sizes: BTC, ETH and SOL after a run of three keep the operator's $1 to $3. Every other coin order is $0.50,
+  $0.75 at 100 graded fills and $0.99 at 300, while that group's own fills are proven to gain.
+
+- With no streak, the coins no longer bet against the last window. They rest a bid behind a coin that breaks away
+  from Bitcoin, Ethereum and Solana: `docs/COIN_BREAKAWAY_2026-12-23.md`.
 
 So the Kalshi arms outside the registered test, which do not look profitable,
 keep what was left of their $35 ($17) instead of a new $35.

@@ -5,7 +5,7 @@ import os
 import time
 from typing import Optional
 
-from sportsbot.sleeves import SLEEVES
+from sportsbot.sleeves import KALSHI15, SLEEVES
 from sportsbot.sleeves.base import Guard, SleeveStore, iso, load_sleeve_config
 
 PASS, WARN, FAIL = "PASS", "WARN", "FAIL"
@@ -25,7 +25,7 @@ def build(name: str, config_path: Optional[str] = None, venue=None):
     _check_name(name)
     cfg = load_sleeve_config(config_path or default_config(name))
     store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite").fresh_start(cfg)
-    if name == "crypto15":
+    if name in KALSHI15:
         from sportsbot.sleeves.crypto15 import Crypto15Sleeve, KalshiCryptoVenue
         return Crypto15Sleeve(cfg, store, venue or KalshiCryptoVenue())
     if name == "tabletennis":
@@ -41,13 +41,13 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite").fresh_start(cfg)
     guard = Guard(name, store, str(cfg.get("mode", "paper")), float(cfg.get("stop_usd", 50.0)))
     mode = mode or ("live" if store.orders("live") or guard.mode == "live" or _started_live(store) else "paper")
-    if name == "crypto15":
+    if name in KALSHI15:
         from sportsbot.sleeves.crypto15 import report as rep
     elif name == "tabletennis":
         from sportsbot.sleeves.tabletennis import report as rep
     else:
         from sportsbot.sleeves.tennis import report as rep
-    out = rep(store, mode, guard.stop_usd, cfg) if name != "crypto15" else rep(store, mode, guard.stop_usd)
+    out = rep(store, mode, guard.stop_usd, cfg) if name not in KALSHI15 else rep(store, mode, guard.stop_usd)
     start = next(iter(reversed(store.logs("start"))), None)
     out.update(sleeve=name, last_start=(f"{start['data'].get('mode')} at {iso(start['ts'])}: "
                                         f"{start['data'].get('reason')}") if start else "never started",
@@ -179,7 +179,7 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
         f"{g.halt_file()} " + ("EXISTS: no new orders until removed" if os.path.exists(g.halt_file()) else "clear"))
 
     missing = FAIL if live_cfg else WARN
-    if name == "crypto15":
+    if name in KALSHI15:
         key_ok = bool(os.environ.get("KALSHI_API_KEY_ID")) and \
             os.path.isfile(os.environ.get("KALSHI_PRIVATE_KEY_PATH") or "")
         add(PASS if key_ok else missing, "keys.kalshi",
@@ -196,7 +196,7 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
 
     v = sleeve.venue
     try:
-        if name == "crypto15":
+        if name in KALSHI15:
             import time
             from sportsbot.sleeves.crypto15 import WINDOW_S, NotUpDown
             w = int(time.time() // WINDOW_S) * WINDOW_S

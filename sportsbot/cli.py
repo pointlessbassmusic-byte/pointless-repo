@@ -1569,7 +1569,7 @@ def sleeve_run(name: str, config: str = SLEEVE_CONFIG_OPT,
 
     sleeve = build(name, config)
     if once:
-        (sleeve.step if name == "crypto15" else sleeve.tick)()
+        (sleeve.step if hasattr(sleeve, "step") else sleeve.tick)()
         console.print(f"{name}: one step done in mode {sleeve.mode} ({sleeve.guard.armed_reason})")
         return
     sleeve.run()

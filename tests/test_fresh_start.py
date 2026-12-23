@@ -205,5 +205,5 @@ def test_the_one_command_script_runs_the_four_steps_and_says_what_did_not_start(
     r = subprocess.run(["bash", str(ROOT / "deploy" / "fresh_start.sh")], env={"FRESH_DIR": str(tmp_path), "PATH": "/usr/bin:/bin"},
                        capture_output=True, text=True)
     lines = [x for x in r.stdout.splitlines() if x.startswith(("sleeve ", "maker "))]
-    assert lines == ["sleeve tabletennis stop", "sleeve tennis paper", "sleeve crypto15 live", "maker fresh"]
+    assert lines == ["sleeve tabletennis paper", "sleeve tennis paper", "sleeve crypto15 live", "maker fresh"]
     assert "Kalshi 15-minute: live" in r.stdout and "Maker test:       NOT started" in r.stdout

@@ -82,9 +82,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `rule: sdt007` (the $50 paper book's entry test: one re-check after 3 s plus touch depth, no cooldown;
   `sdt017` kept for the parity test) and reads live prices from the venue's markets websocket once
   they have matched the public `/bbo`, which is a 30 s cached copy (`exchanges/polymarket_us_quotes.py`);
-  crypto15 lists every 15-minute Up/Down series (50), orders tagged `arm` `t967` (BTC/ETH/SOL, read
-  alone), `wide15` or `explore` (untested, never pooled; their own $35 stop). UTR is in. Every match gets
-  one one-share order and every window an order ($0.10-$0.75 without a streak, by run length then the group's own 60 s markout; with one, over $1 only on BTC/ETH/SOL, $0.75 elsewhere), tagged `explore`. Everything outside the registered BTC/ETH/SOL test stops at $35 and
+  crypto15 lists the 12 coin series (real money goes nowhere else: `crypto15.COINS`, checked at the start and at the order; the other 38 run on paper as `other15`, `record_only`; operator, 2026-12-23), orders tagged `arm` `t967` (BTC/ETH/SOL, read
+  alone), `wide15` or `explore` (untested, never pooled; their own stop: $17 since the fresh start). UTR is in. Every match gets
+  one one-share order and every window an order ($0.50-$0.99 by the group's own 60 s markout; over $1 only on BTC/ETH/SOL after a run of three), tagged `explore`. Coins with no run of three: arm `breakaway`, a no-fee bid behind a coin 20c+ away from the BTC/ETH/SOL average (`docs/COIN_BREAKAWAY_2026-12-23.md`; its taker version FAILED, the resting one is a candidate judged only on bets from now on; the older no-streak reversal had no edge at best fills). Everything outside the registered BTC/ETH/SOL test stops at that limit and
   may exit or switch only while `sleeves/learner.py`'s own graded calls pay (they do not yet: holding beats selling, `docs/KALSHI_EXITS_2026-12-22.md`). Tennis: the $1-$8
   ladder, ONE bet a match (the rule's, else the one-share order in set two). Registration 4 (operator, 2026-12-23): `rule: sdt027`, the price-and-serve model (`sleeves/serve_model.py`), HELD to the end; only the operator sells (`deploy/sell_bet.sh` or the app); UTR one share only (`docs/TENNIS_HOLD_SERVE_2026-12-23.md`). An order row is written BEFORE the order is sent; an unclear
   answer is resolved from the venue, never booked as a miss. Kalshi serves a series' market LIST from a 15 s edge cache
@@ -194,7 +194,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
   via ESPN, public reads); `--odds +276 --price 0.75 --venue kalshi` prices one
   pair exactly (`core/hedge.py`). Operator-executed; log rows in `docs/PERKS_LEDGER.md`.
 - Sleeves (`docs/SLEEVES_2026-12-22.md`): `sportsbot sleeve-run|sleeve-status|sleeve-doctor
-  crypto15|tennis|tabletennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
+  crypto15|other15|tennis|tabletennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
   Kalshi key alone via `deploy/keys_kalshi.sh`.
 - Maker fill-share test: `sportsbot maker-report` (offline; fill share vs
   the tape rule, CLV per fill, adverse selection by wait; `docs/MAKER_TEST.md`).
