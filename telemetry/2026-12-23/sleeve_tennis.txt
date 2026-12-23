@@ -144,11 +144,11 @@
 2026-12-23T05:21:33Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.64, "depth": 0.1, "why": "depth", "side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.38, "f": 0.2938, "score": "1-0:0-15", "mode": "paper", "src": "live", "rule": "sdt007"}
 2026-12-23T05:22:03Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.63, "depth": null, "why": "price moved", "side": "short", "price": 0.6, "shares": 1, "bid": 0.4, "ask": 0.41, "f": 0.3092, "score": "1-0:15-15", "mode": "paper", "src": "live", "rule": "sdt007"}
 2026-12-23T05:52:28Z miss aec-utr-nakmoe-pesali-2026-12-22 {"price2": 0.18000000000000005, "depth": null, "why": "price moved", "side": "short", "price": 0.15, "shares": 6, "bid": 0.85, "ask": 0.88, "f": 0.7454, "score": "6-3, 0-0:40-40", "mode": "paper", "src": "live", "rule": "sdt007"}
-2026-12-23T08:30:02Z score aec-itfwo-alyreg-zuzbed-2026-12-23 {"score": "1-6, 6-3, 2-6:0-0", "why": "live score reads as finished"}
 2026-12-23T09:11:44Z score aec-itfwo-amaban-mincho-2026-12-23 {"score": "6-2, 6-0:0-0", "why": "live score reads as finished"}
 2026-12-23T09:12:30Z score aec-itfme-aliyaz-nikjov-2026-12-23 {"score": "6-2, 6-2:0-0", "why": "live score reads as finished"}
 2026-12-23T09:16:34Z score aec-itfwo-ekaagu-yevzel-2026-12-23 {"score": "6-3, 6-0:0-0", "why": "live score reads as finished"}
 2026-12-23T09:34:23Z score aec-itfwo-edanum-dogtur-2026-12-23 {"score": "0-6, 1-6:0-0", "why": "live score reads as finished"}
+2026-12-23T09:41:15Z score aec-itfme-miksta-robstr-2026-12-23 {"score": "1-6, 3-6:0-0", "why": "live score reads as finished"}
 2026-12-23T03:35:14Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:29Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:44Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}

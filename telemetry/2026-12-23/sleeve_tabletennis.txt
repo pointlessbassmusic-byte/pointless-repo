@@ -17,8 +17,8 @@
   fees_paid: 7.12
   realised_pnl: -9.7475
   open_cost: 0.0
-  mid_5min_after_entry_minus_price: 0.0023
-  n_mid5: 161
+  mid_5min_after_entry_minus_price: 0.0033
+  n_mid5: 163
   stop_usd: 10.0
   stopped: None
   exits: {'exit_model': {'n': 131, 'pnl': 8.04}, 'exit_stop': {'n': 44, 'pnl': 
@@ -54,7 +54,7 @@
 'settled': 46, 'won': 24, 'pnl': -2.1294, 'per_share': -0.0449, 't': -0.67}, 
 'away15_next': {'trades': 18, 'settled': 18, 'won': 12, 'pnl': 0.0775, 
 'per_share': 0.0152, 't': 0.15}, 'toward15': {'trades': 0, 'settled': 0, 'won': 
-0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 212, 
+0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 214, 
 'settled': 211, 'won': 121, 'pnl': -10.1355, 'per_share': -0.0462, 't': -1.42}}
   sleeve: tabletennis
   last_start: paper at 2026-12-23T06:46:35Z: paper mode
