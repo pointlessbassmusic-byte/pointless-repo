@@ -1,4 +1,4 @@
- open exposure: $0.00 across 0 positions {}
+ open exposure: $2.00 across 1 positions {'cricket': 2.0}
 {
     'n_bets': 20,
     'n_settled': 20,
@@ -21,10 +21,11 @@ max drawdown: $3.22
 │ hockey   │ 19   │ $9.59 │ -0.0022  │ 52.6%  │ normal │ 0.030    │ $4        │
 └──────────┴──────┴───────┴──────────┴────────┴────────┴──────────┴───────────┘
 effective Kelly multiplier: 0.2473 (drawdown $1.06 below peak)
-        fill markouts (cents/share after our fills; 9 fills)         
+        fill markouts (cents/share after our fills; 11 fills)        
 ┏━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport    ┃ +5s         ┃ +1m         ┃ +5m         ┃ +30m         ┃
 ┡━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
+│ cricket  │ +0.25 (n 2) │ -0.25 (n 2) │ +0.00 (n 2) │ —            │
 │ football │ -0.12 (n 1) │ -0.12 (n 1) │ -0.12 (n 1) │ +22.62 (n 1) │
 │ hockey   │ +0.00 (n 8) │ -0.19 (n 8) │ -0.12 (n 8) │ -0.31 (n 8)  │
 └──────────┴─────────────┴─────────────┴─────────────┴──────────────┘
