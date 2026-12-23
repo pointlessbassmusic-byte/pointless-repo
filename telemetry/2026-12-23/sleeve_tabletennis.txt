@@ -57,7 +57,7 @@
 0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 179, 
 'settled': 178, 'won': 102, 'pnl': -9.3095, 'per_share': -0.0514, 't': -1.44}}
   sleeve: tabletennis
-  last_start: paper at 2026-12-23T04:27:24Z: paper mode
+  last_start: paper at 2026-12-23T05:54:55Z: paper mode
   counted_from: the first bet
   counted_pnl: -9.7475
   blocked: None
@@ -115,11 +115,11 @@
     {"f": 0.2341, "bid": 0.17, "ask": 0.25, "ms": 112, "venue_avg_px": "0.1700", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.17"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.17"}, "commissionNotionalTotalCollected": {"value": "0.0100"}, "avgPx": {"value": "0.1700"}}, "lastPx": {"value": "0.1700"}}]}}}
 -- open live positions
 -- newest log rows
-2026-12-22T09:31:52Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 0.5}
 2026-12-22T09:35:59Z start  {"mode": "live", "reason": "armed at approved commit bed9128e2a", "stake": 0.5}
 2026-12-22T10:08:52Z start  {"mode": "live", "reason": "armed at approved commit 80e15b70e4", "stake": 0.5}
 2026-12-22T10:23:46Z start  {"mode": "live", "reason": "armed at approved commit 0426937297", "stake": 0.5}
 2026-12-23T04:27:24Z start  {"mode": "paper", "reason": "paper mode", "stake": 0.5}
+2026-12-23T05:54:55Z start  {"mode": "paper", "reason": "paper mode", "stake": 0.5}
 2026-12-22T14:37:15Z mismatch  {"detail": "aec-setkameua-elfiva-shavik-2026-12-22: venue +0.00 book +1.00"}
 2026-12-22T15:31:05Z mismatch  {"detail": "aec-setkameua-mytole-yakste-2026-12-22: venue +3.00 book +0.00"}
 2026-12-22T15:37:10Z mismatch  {"detail": "aec-setkameua-mytole-yakste-2026-12-22: venue +0.00 book +1.00"}

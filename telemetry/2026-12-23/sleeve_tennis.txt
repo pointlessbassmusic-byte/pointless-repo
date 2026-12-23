@@ -51,7 +51,7 @@
 'aec-utr-nakmiy-gotrih-2026-12-22', 'side': 'short', 'how': 'settle', 'pnl': 
 0.12}]
   sleeve: tennis
-  last_start: paper at 2026-12-23T04:02:44Z: paper mode
+  last_start: paper at 2026-12-23T05:55:02Z: paper mode
   counted_from: the first bet
   counted_pnl: -5.5859
   blocked: None
@@ -109,11 +109,11 @@
     {"f": 0.927, "bid": 0.91, "ask": 0.95, "ms": 100, "venue_avg_px": "0.9500", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.95"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.95"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.9500"}}, "lastPx": {"value": "0.9500"}}]}}}
 -- open live positions
 -- newest log rows
-2026-12-22T07:31:48Z start  {"mode": "live", "reason": "armed at approved commit 271295358b", "stake": 1.0}
 2026-12-22T09:23:47Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 1.0}
 2026-12-22T10:08:36Z start  {"mode": "live", "reason": "armed at approved commit 80e15b70e4", "stake": 1.0}
 2026-12-22T10:23:23Z start  {"mode": "live", "reason": "armed at approved commit 0426937297", "stake": 1.0}
 2026-12-23T04:02:44Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0}
+2026-12-23T05:55:02Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0}
 2026-12-22T09:35:59Z mismatch  {"detail": "aec-itfme-mikfuf-matcara-2026-12-22: venue +0.00 book +1.00"}
 2026-12-22T09:52:15Z mismatch  {"detail": "aec-itfwo-anjbia-yarsri-2026-12-22: venue +0.00 book -0.01"}
 2026-12-22T12:54:16Z mismatch  {"detail": "aec-itfwo-ksekrukirvor-lauboeilayor-2026-12-22: venue -1.00 book +0.00"}
