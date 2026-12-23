@@ -2,17 +2,17 @@
   47857 gateway.polymarket.us 200
   23758 clob.polymarket.com 200
   20797 api.elections.kalshi.com 200
-   2242 data-api.polymarket.com 200
+   2241 data-api.polymarket.com 200
     128 gamma-api.polymarket.com 200
      84 api.elections.kalshi.com 429
 == sportsbot-lip
 == sportsbot-prematch
-   2033 api.elections.kalshi.com 200
-    884 gateway.polymarket.us 200
-    456 api.elections.kalshi.com 429
+   2040 api.elections.kalshi.com 200
+    888 gateway.polymarket.us 200
+    457 api.elections.kalshi.com 429
 == sportsbot-booklines
 == sportsbot-ustape
 == sportsbot
-   5993 gateway.polymarket.us 200
+   6006 gateway.polymarket.us 200
    4944 api.polymarket.us 200
-   1586 gateway.polymarket.us 404
+   1588 gateway.polymarket.us 404
