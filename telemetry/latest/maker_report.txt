@@ -13,13 +13,13 @@ real/ref 0.03
 4.51
     level swept (lower)      reference 16.31 contracts on 1836 orders -> 
 real/ref 2.75
-  CLV per fill vs venue close: -0.0017 [-0.0063, +0.0013] n=15 markets=5
+  CLV per fill vs venue close: -0.0019 [-0.0061, +0.0007] n=16 markets=6
   CLV per fill vs sharp close: —
     wait < 30 s    —
-    wait 30–120 s  +0.0017 [-0.0067, +0.0039] n=12 markets=4
+    wait 30–120 s  +0.0012 [-0.0067, +0.0036] n=13 markets=5
     wait > 120 s   -0.0200 [-0.0350, -0.0050] n=2 markets=2
   locked pairs: 2 of 8 markets with fills have both sides filled; 8.02 contracts
 locked at +0.30 pt per contract ($+0.0237 before fees, outcome-independent); 
 naked yes 15.39 / no 15.56 carry direction
-  gate: 15/200 graded fills; interval lower bound not above zero; realised PnL 
-+13.03 on 18 bets
+  gate: 16/200 graded fills; interval lower bound not above zero; realised PnL 
++14.47 on 18 bets

@@ -1,9 +1,9 @@
 {
-    'prints': 256854,
-    'slugs_with_prints': 63,
+    'prints': 259644,
+    'slugs_with_prints': 64,
     'slugs_subscribed': 64,
-    'sessions': 168,
-    'last_seen': 1797999772.5156746,
+    'sessions': 169,
+    'last_seen': 1798001616.5768154,
     'alive': True
 }
 {
@@ -12,10 +12,10 @@
     'parsed': 50,
     'no_side': 8,
     'frame': {
-        'agree': 23,
+        'agree': 18,
         'flipped': 0,
-        'other_trade': 2,
-        'not_covered': 14,
+        'other_trade': 4,
+        'not_covered': 17,
         'near_half': 1
     },
     'slugs_checked': 40,

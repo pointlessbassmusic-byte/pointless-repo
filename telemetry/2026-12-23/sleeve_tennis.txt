@@ -24,8 +24,8 @@
   fees_paid: 2.8813
   realised_pnl: -5.7059
   open_cost: 0.88
-  mid_5min_after_entry_minus_price: -0.0007
-  n_mid5: 49
+  mid_5min_after_entry_minus_price: -0.0021
+  n_mid5: 52
   stop_usd: 50.0
   stopped: None
   exits: {'exit': {'n': 21, 'pnl': 4.8124}, 'exit_half': {'n': 39, 'pnl': 
@@ -123,11 +123,11 @@
 2026-12-22T12:55:17Z mismatch_cleared  {}
 2026-12-22T18:23:33Z mismatch_cleared  {}
 2026-12-23T03:36:46Z mismatch_cleared  {}
-2026-12-22T13:59:45Z exit aec-itfme-haygokramokt-alecirnikjov-2026-12-22 {"side": "short", "shares": 1.0, "value": 0.97, "pnl": 0.15, "f": 0.0416, "mode": "live"}
 2026-12-22T15:00:25Z exit aec-itfme-julsch-timrit-2026-12-22 {"side": "long", "shares": 2.0, "value": 0.63, "pnl": 0.24, "f": 0.5998, "mode": "live"}
 2026-12-22T16:42:05Z exit aec-utr-blafre-tomnao-2026-12-22 {"side": "long", "shares": 2.0, "value": 0.64, "pnl": 0.703333, "f": 0.5991, "mode": "live"}
 2026-12-22T16:42:20Z exit aec-utr-blafre-tomnao-2026-12-22 {"side": "long", "shares": 1.0, "value": 0.67, "pnl": 0.376667, "f": 0.5991, "mode": "live"}
 2026-12-23T02:00:28Z exit aec-itfme-artweb-piedel-2026-12-23 {"side": "long", "shares": 1.0, "value": 0.75, "pnl": 0.16, "f": 0.7254, "mode": "live"}
+2026-12-23T04:38:29Z exit aec-itfwo-vaicha-hirkuw-2026-12-23 {"side": "short", "shares": 5.0, "value": 0.29, "pnl": 0.355575, "f": 0.7557, "mode": "paper"}
 2026-12-23T02:45:57Z skip aec-itfme-pawsor-aarfun-2026-12-23 {"why": "venue mismatch: aec-utr-maetoa-waktai-2026-12-22: venue +0.00 book +3.00", "side": "long", "price": 0.31, "shares": 3, "bid": 0.3, "ask": 0.31, "f": 0.365, "score": "4-6, 3-2:15-40", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-23T02:46:27Z skip aec-itfme-pawsor-aarfun-2026-12-23 {"why": "venue mismatch: aec-utr-maetoa-waktai-2026-12-22: venue +0.00 book +3.00", "side": "long", "price": 0.32, "shares": 3, "bid": 0.31, "ask": 0.32, "f": 0.3801, "score": "4-6, 3-2:30-40", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-23T02:47:13Z skip aec-itfme-pawsor-aarfun-2026-12-23 {"why": "venue mismatch: aec-utr-maetoa-waktai-2026-12-22: venue +0.00 book +3.00", "side": "long", "price": 0.3, "shares": 3, "bid": 0.29, "ask": 0.3, "f": 0.3541, "score": "4-6, 3-3:0-0", "mode": "live", "src": "live", "rule": "sdt007"}
