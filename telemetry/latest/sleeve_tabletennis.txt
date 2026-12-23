@@ -17,8 +17,8 @@
   fees_paid: 7.12
   realised_pnl: -9.7475
   open_cost: 0.0
-  mid_5min_after_entry_minus_price: 0.0033
-  n_mid5: 163
+  mid_5min_after_entry_minus_price: 0.0066
+  n_mid5: 170
   stop_usd: 10.0
   stopped: None
   exits: {'exit_model': {'n': 131, 'pnl': 8.04}, 'exit_stop': {'n': 44, 'pnl': 
@@ -48,14 +48,14 @@
 'pnl': -0.33}]
   underdog_trades: {'closed': 106, 'pnl': -2.55}
   skipped_for_old_price: 3
-  price_jumps_without_a_point: 103
-  contrarian_paper_only: {'away15': {'trades': 19, 'settled': 19, 'won': 12, 
-'pnl': -0.0897, 'per_share': 0.0056, 't': 0.05}, 'away10': {'trades': 46, 
-'settled': 46, 'won': 24, 'pnl': -2.1294, 'per_share': -0.0449, 't': -0.67}, 
-'away15_next': {'trades': 18, 'settled': 18, 'won': 12, 'pnl': 0.0775, 
-'per_share': 0.0152, 't': 0.15}, 'toward15': {'trades': 0, 'settled': 0, 'won': 
-0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 214, 
-'settled': 211, 'won': 121, 'pnl': -10.1355, 'per_share': -0.0462, 't': -1.42}}
+  price_jumps_without_a_point: 111
+  contrarian_paper_only: {'away15': {'trades': 22, 'settled': 21, 'won': 13, 
+'pnl': 0.785, 'per_share': 0.011, 't': 0.1}, 'away10': {'trades': 51, 'settled':
+49, 'won': 25, 'pnl': -1.6298, 'per_share': -0.0472, 't': -0.71}, 'away15_next':
+{'trades': 21, 'settled': 20, 'won': 13, 'pnl': 0.9521, 'per_share': 0.0199, 
+'t': 0.19}, 'toward15': {'trades': 1, 'settled': 1, 'won': 1, 'pnl': 0.0901, 
+'per_share': 0.0901, 't': None}, 'inverse': {'trades': 221, 'settled': 217, 
+'won': 125, 'pnl': -10.3493, 'per_share': -0.0459, 't': -1.44}}
   sleeve: tabletennis
   last_start: paper at 2026-12-23T06:46:35Z: paper mode
   counted_from: the first bet
@@ -140,8 +140,8 @@
 2026-12-23T06:09:59Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:47:51Z quotes aec-czechligapro-id2503634978103564 {"agree": true, "trusted": true, "public": [0.37, 0.55], "live": [0.37, 0.55]}
-2026-12-23T08:15:44Z jump aec-setkamecz-cizmar-kukzde-2026-12-23 {"moved": 0.12, "away": true, "f": 0.4525, "mid": 0.625, "score": "9-11, 11-8, 9-9", "src": "live", "lg": "setkamecz"}
-2026-12-23T08:39:07Z jump aec-setkameua-yurart-herill-2026-12-23 {"moved": 0.1, "away": true, "f": 0.5682, "mid": 0.685, "score": "11-6, 9-11, 11-7, 7-8", "src": "live", "lg": "setkameua"}
-2026-12-23T08:43:11Z jump aec-setkamecz-vydmil-pukjar-2026-12-23 {"moved": -0.14, "away": true, "f": 0.4615, "mid": 0.345, "score": "8-11, 11-6, 11-7, 8-11, 6-6", "src": "live", "lg": "setkamecz"}
-2026-12-23T08:53:21Z jump aec-setkameua-honser-ureyur-2026-12-23 {"moved": -0.22, "away": true, "f": 0.4876, "mid": 0.225, "score": "2-11, 3-11, 13-11, 11-6, 10-10", "src": "live", "lg": "setkameua"}
-2026-12-23T09:25:19Z jump aec-setkameua-zendmy-bonole-2026-12-23 {"moved": 0.11, "away": false, "f": 0.4558, "mid": 0.545, "score": "11-8, 9-11, 4-11, 11-5, 3-3", "src": "live", "lg": "setkameua"}
+2026-12-23T09:58:34Z jump aec-setkameua-osaole-mytole-2026-12-23 {"moved": -0.2, "away": true, "f": 0.5885, "mid": 0.405, "score": "12-12", "src": "live", "lg": "setkameua"}
+2026-12-23T10:01:37Z jump aec-setkameua-dannaz-vervas-2026-12-23 {"moved": 0.1, "away": true, "f": 0.3347, "mid": 0.475, "score": "10-12, 9-11, 11-7, 11-3, 3-5", "src": "live", "lg": "setkameua"}
+2026-12-23T10:20:26Z jump aec-setkameua-konvas-yakste-2026-12-23 {"moved": 0.105, "away": false, "f": 0.7565, "mid": 0.85, "score": "8-11, 11-7, 11-8, 6-11, 7-5", "src": "live", "lg": "setkameua"}
+2026-12-23T10:20:26Z jump aec-setkameua-molant-zendmy-2026-12-23 {"moved": 0.13, "away": true, "f": 0.6089, "mid": 0.715, "score": "7-11, 11-8, 11-11", "src": "live", "lg": "setkameua"}
+2026-12-23T10:20:57Z jump aec-setkameua-matvas-ureyur-2026-12-23 {"moved": 0.255, "away": true, "f": 0.5479, "mid": 0.785, "score": "11-5, 7-11, 4-11, 11-8, 6-6", "src": "live", "lg": "setkameua"}

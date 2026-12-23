@@ -24,8 +24,8 @@
   fees_paid: 2.8813
   realised_pnl: -5.5859
   open_cost: 0.0
-  mid_5min_after_entry_minus_price: -0.0021
-  n_mid5: 68
+  mid_5min_after_entry_minus_price: 0.0035
+  n_mid5: 70
   stop_usd: 50.0
   stopped: None
   exits: {'exit': {'n': 21, 'pnl': 4.8124}, 'exit_half': {'n': 39, 'pnl': 
@@ -139,16 +139,16 @@
 2026-12-23T06:10:06Z quotes aec-itfme-flobax-samzie-2026-12-23 {"agree": true, "trusted": true, "public": [0.82, 0.83], "live": [0.82, 0.83]}
 2026-12-23T06:20:33Z quotes aec-itfme-alecir-artafa-2026-12-23 {"agree": true, "trusted": true, "public": [0.91, 0.92], "live": [0.91, 0.92]}
 2026-12-23T06:47:58Z quotes aec-itfwo-kambarvicmil-anakupmarmik-2026-12-23 {"agree": true, "trusted": true, "public": [0.81, 0.93], "live": [0.81, 0.93]}
-2026-12-22T15:57:54Z miss aec-utr-weipho-jefhen-2026-12-22 {"price2": 0.11, "depth": 3.0, "why": "depth", "side": "long", "price": 0.11, "shares": 9, "bid": 0.09, "ask": 0.11, "f": 0.1553, "score": "6-6:4-6", "mode": "live", "src": "live", "rule": "sdt007"}
-2026-12-23T05:21:18Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.65, "depth": 0.1, "why": "depth", "side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.37, "f": 0.2938, "score": "1-0:0-15", "mode": "paper", "src": "live", "rule": "sdt007"}
 2026-12-23T05:21:33Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.64, "depth": 0.1, "why": "depth", "side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.38, "f": 0.2938, "score": "1-0:0-15", "mode": "paper", "src": "live", "rule": "sdt007"}
 2026-12-23T05:22:03Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.63, "depth": null, "why": "price moved", "side": "short", "price": 0.6, "shares": 1, "bid": 0.4, "ask": 0.41, "f": 0.3092, "score": "1-0:15-15", "mode": "paper", "src": "live", "rule": "sdt007"}
 2026-12-23T05:52:28Z miss aec-utr-nakmoe-pesali-2026-12-22 {"price2": 0.18000000000000005, "depth": null, "why": "price moved", "side": "short", "price": 0.15, "shares": 6, "bid": 0.85, "ask": 0.88, "f": 0.7454, "score": "6-3, 0-0:40-40", "mode": "paper", "src": "live", "rule": "sdt007"}
-2026-12-23T09:11:44Z score aec-itfwo-amaban-mincho-2026-12-23 {"score": "6-2, 6-0:0-0", "why": "live score reads as finished"}
-2026-12-23T09:12:30Z score aec-itfme-aliyaz-nikjov-2026-12-23 {"score": "6-2, 6-2:0-0", "why": "live score reads as finished"}
-2026-12-23T09:16:34Z score aec-itfwo-ekaagu-yevzel-2026-12-23 {"score": "6-3, 6-0:0-0", "why": "live score reads as finished"}
-2026-12-23T09:34:23Z score aec-itfwo-edanum-dogtur-2026-12-23 {"score": "0-6, 1-6:0-0", "why": "live score reads as finished"}
+2026-12-23T09:47:22Z miss aec-itfwo-ulyrom-annsni-2026-12-23 {"price2": 0.72, "depth": 0.01, "why": "depth", "side": "short", "price": 0.72, "shares": 1, "bid": 0.28, "ask": 0.29, "f": 0.2176, "score": "2-2:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
+2026-12-23T10:23:17Z miss aec-itfwo-ariaripolkuh-alyregfraszi-2026-12-23 {"price2": 0.76, "depth": 0.5, "why": "depth", "side": "long", "price": 0.76, "shares": 1, "bid": 0.75, "ask": 0.76, "f": 0.8029, "score": "3-1:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-23T09:41:15Z score aec-itfme-miksta-robstr-2026-12-23 {"score": "1-6, 3-6:0-0", "why": "live score reads as finished"}
+2026-12-23T09:48:23Z score aec-itfwo-hansha-valgar-2026-12-23 {"score": "3-6, 3-6:0-0", "why": "live score reads as finished"}
+2026-12-23T09:49:54Z score aec-itfme-roajon-nicrob-2026-12-23 {"score": "6-2, 7-6:0-0", "why": "live score reads as finished"}
+2026-12-23T09:53:44Z score aec-itfme-aripal-remdug-2026-12-23 {"score": "3-6, 3-6:0-0", "why": "live score reads as finished"}
+2026-12-23T10:11:34Z score aec-itfwo-maruo-matcar-2026-12-23 {"score": "7-6, 6-1:0-0", "why": "live score reads as finished"}
 2026-12-23T03:35:14Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:29Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:44Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
