@@ -143,14 +143,33 @@ def event_date(event_ticker: str) -> Optional[datetime]:
         return None
 
 
+def _team_lookup(series: str):
+    """Code -> team name for a game series (MLB's own table; NBA, NHL and
+    NFL through `data.teams`). An unknown series names no team."""
+    from sportsbot.core.types import Sport
+    from sportsbot.data import teams
+    from sportsbot.exchanges.kalshi import KALSHI_MLB_TEAMS
+
+    if series == "KXMLBGAME":
+        return KALSHI_MLB_TEAMS.get
+    sport = {"KXNBAGAME": Sport.BASKETBALL, "KXNHLGAME": Sport.HOCKEY,
+             "KXNFLGAME": Sport.FOOTBALL}.get(series)
+    if sport is None:
+        return lambda code: None
+    return lambda code: teams.by_code(sport, code)
+
+
 def fetch_settled_games(client, series: str = "KXMLBGAME",
                         max_pages: int = 40) -> list[MarketGame]:
     """Settled two-sided games, with the home team's ticker."""
     from sportsbot.exchanges.kalshi import (
         API_ROOT,
-        KALSHI_MLB_TEAMS,
+        OCCURRENCE_START_SERIES,
+        OCCURRENCE_TO_START,
         split_mlb_event,
     )
+
+    team_name = _team_lookup(series)
 
     by_event: dict[str, list[dict]] = {}
     cursor, pages = None, 0
@@ -180,8 +199,8 @@ def fetch_settled_games(client, series: str = "KXMLBGAME",
         away_code, home_code = split
         home_mkt = next((m for m in group
                          if m["ticker"].rsplit("-", 1)[-1] == home_code), None)
-        home_name = KALSHI_MLB_TEAMS.get(home_code)
-        away_name = KALSHI_MLB_TEAMS.get(away_code)
+        home_name = team_name(home_code)
+        away_name = team_name(away_code)
         when = event_date(ev)
         if not home_mkt or not home_name or not away_name or when is None:
             continue
@@ -194,10 +213,21 @@ def fetch_settled_games(client, series: str = "KXMLBGAME",
                 str(close).replace("Z", "+00:00")).timestamp())
         except (TypeError, ValueError):
             continue
+        start = event_start_ts(ev)
+        if start is None and series in OCCURRENCE_START_SERIES:
+            # NBA/NHL/NFL tickers carry no time: occurrence_datetime is the
+            # scheduled end, and minus 3.5 h runs about half an hour early.
+            # Callers that need the real start re-anchor on a schedule.
+            try:
+                occ = datetime.fromisoformat(
+                    str(home_mkt.get("occurrence_datetime")).replace("Z", "+00:00"))
+                start = int((occ - OCCURRENCE_TO_START).timestamp())
+            except (TypeError, ValueError):
+                start = None
         out.append(MarketGame(date=when, home=home_name, away=away_name,
                               home_ticker=home_mkt["ticker"], close_ts=close_ts,
                               home_won=(result == "yes"),
-                              start_ts=event_start_ts(ev)))
+                              start_ts=start))
     out.sort(key=lambda g: g.date)
     return out
 

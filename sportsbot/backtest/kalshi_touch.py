@@ -58,12 +58,17 @@ class Print:
     taker_yes: bool   # the aggressor bought YES
 
 
-def fetch_tape(client, ticker: str, max_pages: int = 200) -> list[Print]:
-    """Every print on a ticker, oldest first, cached on disk."""
+def fetch_tape(client, ticker: str, max_pages: int = 200,
+               min_ts: Optional[int] = None, max_ts: Optional[int] = None) -> list[Print]:
+    """Every print on a ticker, oldest first, cached on disk. With
+    ``min_ts``/``max_ts`` only that window is fetched (Kalshi filters it
+    server side) and cached under its own name, so an NBA game's in-play
+    tape, most of its volume, is never paged through."""
     from sportsbot.exchanges.kalshi import API_ROOT
 
     os.makedirs(TAPE_CACHE, exist_ok=True)
-    path = os.path.join(TAPE_CACHE, f"{ticker}.json")
+    name = ticker if min_ts is None and max_ts is None else f"{ticker}_{min_ts}_{max_ts}"
+    path = os.path.join(TAPE_CACHE, f"{name}.json")
     rows: Optional[list] = None
     if os.path.exists(path):
         try:
@@ -75,6 +80,10 @@ def fetch_tape(client, ticker: str, max_pages: int = 200) -> list[Print]:
         rows, cursor = [], None
         for _ in range(max_pages):
             params = {"ticker": ticker, "limit": 1000}
+            if min_ts is not None:
+                params["min_ts"] = int(min_ts)
+            if max_ts is not None:
+                params["max_ts"] = int(max_ts)
             if cursor:
                 params["cursor"] = cursor
             try:
@@ -120,6 +129,58 @@ def anchor_starts(games: list[MarketGame], sched: list[dict],
     return out
 
 
+def anchor_on_schedule(games: list[MarketGame], sched: list[dict],
+                       tol_h: float = 12.0) -> list[MarketGame]:
+    """Games re-anchored on the schedule's own start (NBA: ESPN's scheduled
+    tip). The venue's estimate only picks the schedule row: both teams, the
+    nearest start within ``tol_h``. Used where the venue carries no start
+    of its own (NBA's occurrence − 3.5 h runs about half an hour early, so
+    a min() with it would score the T−30 print as the close). A scheduled
+    tip is at or before the real one, so no in-play print becomes the
+    close. A game the schedule does not match is dropped."""
+    out = []
+    for g in games:
+        if g.start_ts is None:
+            continue
+        c = [x for x in sched if {x["home"], x["away"]} == {g.home, g.away}
+             and abs(x["ts"] - g.start_ts) <= tol_h * 3600]
+        if not c:
+            continue
+        s = min(c, key=lambda x: abs(x["ts"] - g.start_ts))["ts"]
+        out.append(MarketGame(date=g.date, home=g.home, away=g.away,
+                              home_ticker=g.home_ticker, close_ts=g.close_ts,
+                              home_won=g.home_won, start_ts=int(s)))
+    return out
+
+
+def nba_schedule(d0: datetime, d1: datetime, http,
+                 base: str = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+                 ) -> list[dict]:
+    """ESPN's scheduled tips between two dates, teams as canonical full
+    names (``data.teams``); a team ESPN names that does not resolve drops
+    its game."""
+    from datetime import timedelta
+
+    from sportsbot.backtest.nfl_latency import scoreboard
+    from sportsbot.core.types import Sport
+    from sportsbot.data import teams
+
+    out, day = [], d0
+    while day <= d1:
+        try:
+            rows = scoreboard(day, http, base=base)
+        except Exception as exc:  # noqa: BLE001 — one day is not fatal
+            log.warning("ESPN scoreboard %s failed: %s", day.date(), exc)
+            rows = []
+        for r in rows:
+            h = teams.canonical(Sport.BASKETBALL, r["home"])
+            a = teams.canonical(Sport.BASKETBALL, r["away"])
+            if h and a:
+                out.append({"pk": r["id"], "ts": r["ts"], "home": h, "away": a})
+        day += timedelta(days=1)
+    return out
+
+
 def close_yes(tape: list[Print], start_ts: float) -> Optional[float]:
     pre = [t for t in tape if t.ts < start_ts]
     if not pre or not (RAIL < pre[-1].p_yes < 1.0 - RAIL):
@@ -150,7 +211,11 @@ def filled(tape: list[Print], i: int, start_ts: float, side: Side, rest: float,
 
 
 def run(games: list[MarketGame], tapes: dict[str, list[Print]], fee_fn,
-        sample: int = 40_000, seed: int = 0) -> dict:
+        sample: int = 40_000, seed: int = 0,
+        window: Optional[tuple[float, float]] = None) -> dict:
+    """``window`` = (earliest, latest) seconds before the start at which a
+    rest may be placed (the live arm quotes 8 h .. 10 min out); fills and
+    the close still use every pre-start print."""
     events = []
     for g in games:
         tape = tapes.get(g.home_ticker) or []
@@ -162,6 +227,9 @@ def run(games: list[MarketGame], tapes: dict[str, list[Print]], fee_fn,
         for i, t in enumerate(tape):
             if t.ts >= g.start_ts:
                 break
+            if window is not None and not (
+                    g.start_ts - window[0] <= t.ts <= g.start_ts - window[1]):
+                continue
             events.append((g, tape, i, c))
     rng = random.Random(seed)
     if len(events) > sample:
@@ -193,8 +261,8 @@ def _ci(d: Optional[dict]) -> str:
     return f"{d['mean']:+.4f} [{d['lo']:+.4f}, {d['hi']:+.4f}]"
 
 
-def format_report(res: dict, fee_note: str) -> str:
-    lines = [f"Kalshi MLB touch-maker baseline: rest one tick under every pre-start taker "
+def format_report(res: dict, fee_note: str, label: str = "Kalshi MLB") -> str:
+    lines = [f"{label} touch-maker baseline: rest one tick under every pre-start taker "
              f"print ({res['prints']} prints, {res['games']} games); {fee_note}",
              f"{'deadline':<15}{'fills':<8}{'fill rate':>10}  {'CLV gross':<28}{'CLV net of maker fee':<28}markets"]
     for label, _ in DEADLINES:

@@ -1,6 +1,12 @@
 """Which touch joins fill? Analysis for docs/QUEUE_FILL_MODEL_PREREG_2026-10-20.md.
 
     python3 scripts/queue_fill_model.py data/queue_forward.sqlite
+    python3 scripts/queue_fill_model.py data/queue_forward.sqlite --by-sport
+
+`--by-sport` adds, per sport, every scored join's fill share and CLV per
+fill net of Kalshi's maker fee and gross of it (Polymarket US makers pay
+none): the queue-counted check of docs/NBA_TOUCH_PREREG_2026-12-22.md
+(Amendment 1). It changes nothing in the registered decision.
 
 Reads a `sportsbot queue-log` db (Kalshi books + Kalshi tape). Joins are
 the JOIN-QUEUE joins of `scripts/queue_join.py`. Each is scored with
@@ -213,7 +219,7 @@ def score(games):
                 near = prints[bisect.bisect_right(pts, j["ts"] - TRAIL_S):bisect.bisect_right(pts, j["ts"])]
                 lam = through_size(window, near, j["side"], j["ts"] - TRAIL_S, j["ts"]) / TRAIL_S
             out.append({"game": gid, "sport": sport, "day": day, "filled": j["filled"], "clv": j["clv"],
-                        "p": fill_prob(lam, tau, sbar, j["queue"])})
+                        "fee": j.get("fee"), "p": fill_prob(lam, tau, sbar, j["queue"])})
     return [r for r in out if r["p"] is not None]
 
 
@@ -244,6 +250,22 @@ def decide(rows):
     return rep
 
 
+def by_sport(rows):
+    """Per sport: joins, fill share, fills, games, CLV per fill net of the
+    Kalshi maker fee and gross of it (game-clustered bootstrap)."""
+    out = {}
+    for sport in sorted({r["sport"] for r in rows}):
+        rs = [r for r in rows if r["sport"] == sport]
+        gross = defaultdict(list)
+        for r in rs:
+            if r["filled"]:
+                gross[r["game"]].append(r["clv"] + (r.get("fee") or 0.0))
+        net, fills, games = _clv(rs)
+        out[sport] = {"joins": len(rs), "share": sum(r["filled"] for r in rs) / len(rs),
+                      "fills": fills, "games": games, "net": net, "gross": qj.boot(gross)}
+    return out
+
+
 def _c(c):
     return "—" if c is None else f"{c[0] * 100:+.2f}c [{c[1] * 100:+.2f}, {c[2] * 100:+.2f}]"
 
@@ -260,6 +282,10 @@ def main():
         print(f"top quintile {rep['top_joins']:5d}  fill share {rep['share_top']:.2%}  fills {rep['fills_top']:4d}"
               f" games {rep['games_top']:3d}  net CLV/fill {_c(rep['clv_top'])}  (p >= {rep['threshold']:.4f})")
     print("VERDICT:", rep["verdict"], rep.get("reason", ""))
+    if "--by-sport" in sys.argv[2:]:
+        for sport, d in by_sport(rows).items():
+            print(f"{sport:<17} joins {d['joins']:6d}  fill share {d['share']:.2%}  fills {d['fills']:5d}"
+                  f"  games {d['games']:4d}  net {_c(d['net'])}  gross {_c(d['gross'])}")
 
 
 if __name__ == "__main__":

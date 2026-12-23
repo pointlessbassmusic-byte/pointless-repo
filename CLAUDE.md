@@ -49,7 +49,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   skip), strategy (market blend, book-walking, maker-first), risk (fails
   closed; kill switches; fractional limits follow the live bankroll),
   executor, arb, runner, `touch.py` (touch-maker arm: rests at the best
-  bid/ask at minimum size, no model; measured edge on MLB/NHL/NFL, and in
+  bid/ask at minimum size, no model; measured edge on MLB/NHL/NFL (NBA: tape
+  upper bound PASS 2026-12-22, then FAIL once Kalshi's queue is counted; live on
+  Polymarket US since 2026-12-23 by the operator's fresh start), and in
   the paper sim it quotes every game book the venue carries with size —
   including `signal: touch` sports with no model at all (soccer, esports,
   mma, college_football, cricket, tennis-in-sim); Result 15's live fill-share test,
@@ -354,7 +356,17 @@ the outcome and fabricates longshot edge.
   inside the gap in the direction Kalshi already moved (no fee, rebate) —
   but whether it fills before the gap closes is adverse selection only real
   fills measure, so it is a minimum-size, pre-live-gate experiment, not a
-  strategy. Cross-venue gaps on the same event are suspect matches, not edges; a
+  strategy. Polymarket US does not lag main either (2026-12-22,
+  `scripts/us_main_lag.py`, `docs/US_MAIN_LAG_RESULT_2026-12-22.md`): on
+  3,226 games of the box's 30 s books the US mid closes 2.5% of the gap
+  to main in 90 s, and the taker at a 3c gap nets −0.94c per contract after
+  the fee (FAIL; every variant negative). The maker version failed the same
+  day (`scripts/skew_touch.py`, `docs/SKEW_TOUCH_RESULT_2026-12-22.md`):
+  queue-counted Kalshi joins kept only when main's mid is >= 1c in our
+  favour net −0.24c [−0.64, +0.09] per fill (2,468 fills); the filter sorts
+  fills (−1.74c when the reference is against us) but not into profit. Picking the cheaper of Kalshi and Polymarket US saves a taker 0.20c a share
+  [0.19, 0.22] on 2,378 games (bar 0.30c, FAIL), and opposite sides lock under $1
+  about once in 21 days (FAIL; `docs/TWO_VENUE_RESULT_2026-12-23.md`). Cross-venue gaps on the same event are suspect matches, not edges; a
   lead-lag reading from last-trade prints is not evidence of anything until
   fresh prints or books say the same.
 - The Cleveland Fed inflation nowcast is not a leading reference for
