@@ -48,7 +48,7 @@
 'settled': 36, 'won': 16, 'pnl': -3.3659, 'per_share': -0.0917, 't': -1.14}, 
 'away15_next': {'trades': 17, 'settled': 17, 'won': 11, 'pnl': -0.1424, 
 'per_share': 0.0032, 't': 0.03}, 'toward15': {'trades': 0, 'settled': 0, 'won': 
-0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 171, 
+0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 172, 
 'settled': 170, 'won': 96, 'pnl': -10.5157, 'per_share': -0.0609, 't': -1.66}}
   sleeve: tabletennis
   last_start: live at 2026-12-22T10:23:46Z: armed at approved commit 0426937297
@@ -122,11 +122,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-23T03:41:47Z skip aec-setkameua-kovole-plapav-2026-12-23 {"why": "no room under the cap", "side": "long", "price": 0.3, "shares": 1, "bid": 0.29, "ask": 0.3, "f": 0.4468, "score": "11-6, 6-11, 3-11, 11-9, 2-3", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-23T03:42:48Z skip aec-setkameua-kovole-plapav-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.51, "shares": 1, "bid": 0.49, "ask": 0.5, "f": 0.4267, "score": "11-6, 6-11, 3-11, 11-9, 4-5", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-23T03:43:34Z skip aec-setkameua-kovole-plapav-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.37, "shares": 1, "bid": 0.63, "ask": 0.64, "f": 0.5363, "score": "11-6, 6-11, 3-11, 11-9, 6-6", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-23T03:50:09Z skip aec-setkameua-fasiva-stoole-2026-12-23 {"why": "no room under the cap", "side": "long", "price": 0.61, "shares": 1, "bid": 0.6, "ask": 0.61, "f": 0.6751, "score": "11-8, 0-1", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-23T03:51:10Z skip aec-setkameua-fasiva-stoole-2026-12-23 {"why": "no room under the cap", "side": "long", "price": 0.52, "shares": 1, "bid": 0.51, "ask": 0.52, "f": 0.5778, "score": "11-8, 1-5", "mode": "live", "src": "live", "rule": "sdt018"}
+2026-12-23T04:03:04Z skip aec-setkameua-sukiho-slovik-2026-12-23 {"why": "no room under the cap", "side": "short", "price": 0.24, "shares": 2, "bid": 0.76, "ask": 0.77, "f": 0.6557, "score": "7-6", "mode": "live", "src": "live", "rule": "sdt018"}
 2026-12-22T09:33:09Z quotes aec-setkameua-savvol-nitiva-2026-12-22 {"agree": true, "trusted": true, "public": [0.54, 0.55], "live": [0.54, 0.55]}
 2026-12-22T09:37:15Z quotes aec-setkameua-senmyk-shcyur-2026-12-22 {"agree": true, "trusted": true, "public": [0.14, 0.15], "live": [0.14, 0.15]}
 2026-12-22T10:10:09Z quotes aec-setkamecz-hanjos-sabdav-2026-12-22 {"agree": true, "trusted": true, "public": [0.6, 0.61], "live": [0.6, 0.61]}

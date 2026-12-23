@@ -14,11 +14,11 @@ KXUSDTWD15M, KXUSDZAR15M
 'explore': {'orders': 815, 'filled_orders': 637, 'realised_pnl': -8.5574}}
   cash_by_exchange_index: {'0': 'enough for a full window ($6.90)', '2': 'LOW: 
 under the $19.55 a full window can need'}
-  small_bet_size: {'run_of_1': {'usd': 0.1, 'why': 'its fills lose: -0.14c after
-60 s over 416', 'n': 416, 'windows': 70, 'mean': -0.0013942307692307702, 'lo': 
--0.012180839350344759, 'pnl': -5.7708}, 'run_of_2': {'usd': 0.1, 'why': 'its 
-fills lose: -0.89c after 60 s over 218', 'n': 218, 'windows': 66, 'mean': 
--0.008892201834862392, 'lo': -0.026167495778145797, 'pnl': -2.6969}}
+  small_bet_size: {'run_of_1': {'usd': 0.1, 'why': 'its fills lose: -0.15c after
+60 s over 417', 'n': 417, 'windows': 71, 'mean': -0.0014508393285371712, 'lo': 
+-0.012210952469805688, 'pnl': -5.9645}, 'run_of_2': {'usd': 0.1, 'why': 'its 
+fills lose: -0.90c after 60 s over 220', 'n': 220, 'windows': 67, 'mean': 
+-0.008993181818181826, 'lo': -0.026106135383289174, 'pnl': -2.5929}}
   wider_arms_stopped: None
   windows_decided: {'no_streak': 20, 'order': 985, 'rejected': 398, 'blocked': 
 48, 'wide_stopped': 473, 'no_result_in_time': 1, 'no_market': 14}
@@ -31,12 +31,12 @@ fills lose: -0.89c after 60 s over 218', 'n': 218, 'windows': 66, 'mean':
   wins: 336
   realised_pnl: -20.57
   open_cost: 1.447
-  markout60_per_contract: {'n': 769, 'weight': 488.2, 'clusters': 78, 'mean': 
--0.01912872798033594, 'se': 0.00991293449624682, 't': -1.929673598426213}
-  markout60_per_fill: {'n': 769, 'weight': 769.0, 'clusters': 78, 'mean': 
--0.006760078023407027, 'se': 0.005588775453240341, 't': -1.2095812544208717}
+  markout60_per_contract: {'n': 770, 'weight': 488.42, 'clusters': 78, 'mean': 
+-0.01909533802874576, 'se': 0.009908005812114247, 't': -1.9272635069913275}
+  markout60_per_fill: {'n': 770, 'weight': 770.0, 'clusters': 78, 'mean': 
+-0.006679870129870134, 'se': 0.00557969488599301, 't': -1.1971748037045804}
   registered_read: 40/150 filled orders of arm t967 (BTC/ETH/SOL)
-  minute_rows_for_exit_study: 9053
+  minute_rows_for_exit_study: 9065
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None

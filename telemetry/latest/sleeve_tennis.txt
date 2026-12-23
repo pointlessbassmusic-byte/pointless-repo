@@ -45,7 +45,7 @@
 'aec-utr-okude-yagaya-2026-12-22', 'side': 'short', 'how': 'exit_half', 'pnl': 
 -0.1}]
   sleeve: tennis
-  last_start: live at 2026-12-22T10:23:23Z: armed at approved commit 0426937297
+  last_start: paper at 2026-12-23T04:02:44Z: paper mode
   blocked: None
   db: data/sleeve_tennis.sqlite
 -- last 25 live orders (newest last)
@@ -102,11 +102,11 @@
 -- open live positions
 2026-12-23T03:45:22Z aec-utr-nakmiy-gotrih-2026-12-22 short size 1.0 px 0.87 cost 0.88
 -- newest log rows
-2026-12-22T07:08:49Z start  {"mode": "live", "reason": "armed at approved commit 7756419682", "stake": 1.0}
 2026-12-22T07:31:48Z start  {"mode": "live", "reason": "armed at approved commit 271295358b", "stake": 1.0}
 2026-12-22T09:23:47Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 1.0}
 2026-12-22T10:08:36Z start  {"mode": "live", "reason": "armed at approved commit 80e15b70e4", "stake": 1.0}
 2026-12-22T10:23:23Z start  {"mode": "live", "reason": "armed at approved commit 0426937297", "stake": 1.0}
+2026-12-23T04:02:44Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0}
 2026-12-22T09:35:59Z mismatch  {"detail": "aec-itfme-mikfuf-matcara-2026-12-22: venue +0.00 book +1.00"}
 2026-12-22T09:52:15Z mismatch  {"detail": "aec-itfwo-anjbia-yarsri-2026-12-22: venue +0.00 book -0.01"}
 2026-12-22T12:54:16Z mismatch  {"detail": "aec-itfwo-ksekrukirvor-lauboeilayor-2026-12-22: venue -1.00 book +0.00"}
@@ -125,6 +125,7 @@
 2026-12-22T09:25:03Z quotes aec-itfwo-gloreuellsei-vasshiikuyam-2026-12-22 {"agree": true, "trusted": true, "public": [0.41, 0.68], "live": [0.41, 0.68]}
 2026-12-22T10:09:53Z quotes aec-utr-reyell-faueli-2026-12-20 {"agree": true, "trusted": true, "public": [0.67, 0.86], "live": [0.67, 0.86]}
 2026-12-22T10:24:39Z quotes aec-utr-zmaden-peralb-2026-12-22 {"agree": true, "trusted": true, "public": [0.75, 0.76], "live": [0.75, 0.76]}
+2026-12-23T04:04:15Z quotes aec-itfme-calmue-mfit-2026-12-23 {"agree": true, "trusted": true, "public": [0.39, 0.4], "live": [0.39, 0.4]}
 2026-12-22T12:23:57Z miss aec-utr-coathe-worhir-2026-12-22 {"price2": 0.42, "depth": null, "why": "price moved", "side": "long", "price": 0.39, "shares": 2, "bid": 0.38, "ask": 0.39, "f": 0.4759, "score": "3-4:30-30", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-22T13:15:24Z miss aec-itfwo-nehdogedanum-valgarsudulu-2026-12-22 {"price2": 0.28, "depth": 1.0, "why": "depth", "side": "long", "price": 0.28, "shares": 3, "bid": 0.26, "ask": 0.28, "f": 0.3344, "score": "0-3:15-40", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-22T13:54:53Z miss aec-itfme-evagaljiplan-rodchericvit-2026-12-22 {"price2": 0.29000000000000004, "depth": 1.0, "why": "depth", "side": "short", "price": 0.29, "shares": 3, "bid": 0.71, "ask": 0.72, "f": 0.6547, "score": "5-1:0-0", "mode": "live", "src": "live", "rule": "sdt007"}
@@ -140,3 +141,4 @@
 2026-12-23T03:35:44Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:36:00Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:36:15Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
+2026-12-23T04:02:44Z left_live  {"detail": "sleeve tennis started NOT LIVE (paper mode) with 1 open live position(s) and 0 live order(s): no new orders; run deploy/golive_sleeve.sh tennis to arm it"}
