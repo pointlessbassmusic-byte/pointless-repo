@@ -5,9 +5,9 @@
 26, 'pnl': 3.31, 'after_60s_cents': 3.9, 'lower_bound_cents': 0.56}, 'KXBNB15M':
 {'filled': 31, 'pnl': 3.03, 'after_60s_cents': 0.92, 'lower_bound_cents': -2.4},
 'KXDOGE15M': {'filled': 26, 'pnl': 2.48, 'after_60s_cents': 0.37, 
-'lower_bound_cents': -2.87}, 'KXXRP15M': {'filled': 33, 'pnl': 1.87, 
-'after_60s_cents': 3.12, 'lower_bound_cents': 0.93}, 'KXAUDUSD15M': {'filled': 
-38, 'pnl': 1.84, 'after_60s_cents': -0.11, 'lower_bound_cents': -3.58}, 
+'lower_bound_cents': -2.87}, 'KXAUDUSD15M': {'filled': 38, 'pnl': 1.84, 
+'after_60s_cents': -0.11, 'lower_bound_cents': -3.58}, 'KXXRP15M': {'filled': 
+33, 'pnl': 1.37, 'after_60s_cents': 3.12, 'lower_bound_cents': 0.93}, 
 'KXEURUSD15M': {'filled': 48, 'pnl': 1.03, 'after_60s_cents': -2.33, 
 'lower_bound_cents': -5.07}, 'KXZEC15M': {'filled': 20, 'pnl': 0.49, 
 'after_60s_cents': -0.75, 'lower_bound_cents': -4.49}, 'KXUSDMXN15M': {'filled':
@@ -58,21 +58,21 @@ USDIDR)', 'KXUSDINR15M (15-minute USDINR)', 'KXUSDJPY15M (Fifteen-min USDJPY)',
 USDPLN)', 'KXUSDSGD15M (15-minute USDSGD)', 'KXUSDTHB15M (15-minute USDTHB)', 
 'KXUSDTRY15M (15-minute USDTRY)', 'KXUSDTWD15M (15-minute USDTWD)', 'KXUSDZAR15M
 (15-minute USDZAR)', 'KXWTI15M (WTI 15-minute)']
-  last_hour: {'windows_judged': 42, 'orders': 1, 'missed': 0}
+  last_hour: {'windows_judged': 40, 'orders': 1, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'t967': {'orders': 62, 'filled_orders': 54, 'realised_pnl': 1.287}, 
 'wide15': {'orders': 135, 'filled_orders': 100, 'realised_pnl': -8.8594}, 
 'explore': {'orders': 821, 'filled_orders': 642, 'realised_pnl': -9.3352}, 
-'breakaway': {'orders': 7, 'filled_orders': 7, 'realised_pnl': -0.2588}}
+'breakaway': {'orders': 7, 'filled_orders': 7, 'realised_pnl': -0.758}}
   cash_by_exchange_index: {'2': 'enough for a full window ($14.94)'}
   small_bet_size: {'run_of_3': {'usd': 0.5, 'why': 'no record yet (34/100 graded
 fills)', 'n': 34, 'windows': 20, 'mean': -0.001911764705882361, 'lo': 
 -0.049809851997580167, 'pnl': 5.3753}}
-  breakaway: {'usd': 0.5, 'why': 'no record yet (6/100 graded fills)', 'n': 6, 
-'windows': 5, 'mean': 0.013333333333333345, 'pnl': -0.2588, 'lo': 
--0.27103153210811115}
+  breakaway: {'usd': 0.5, 'why': 'no record yet (7/100 graded fills)', 'n': 7, 
+'windows': 6, 'mean': -0.05714285714285713, 'pnl': -0.758, 'lo': 
+-0.33203197913162386}
   wider_arms_stopped: None
-  windows_decided: {'no_streak': 116, 'order': 1018, 'rejected': 409, 'blocked':
+  windows_decided: {'no_streak': 125, 'order': 1018, 'rejected': 409, 'blocked':
 48, 'wide_stopped': 620, 'no_result_in_time': 1, 'no_market': 14, 
 'breakaway_order': 7, 'breakaway_rejected': 7, 'breakaway_already_in_market': 8}
   orders: 1025
@@ -80,10 +80,10 @@ fills)', 'n': 34, 'windows': 20, 'mean': -0.001911764705882361, 'lo':
   resting: 0
   fills: 803
   contracts: 542.82
-  settled: 802
+  settled: 803
   wins: 355
-  realised_pnl: -17.1664
-  open_cost: 0.4992
+  realised_pnl: -17.6656
+  open_cost: 0.0
   markout60_per_contract: {'n': 803, 'weight': 542.82, 'clusters': 90, 'mean': 
 -0.01806371356987584, 'se': 0.009562029055462723, 't': -1.88910883507054}
   markout60_per_fill: {'n': 803, 'weight': 803.0, 'clusters': 90, 'mean': 
@@ -102,7 +102,7 @@ fills)', 'n': 34, 'windows': 20, 'mean': -0.001911764705882361, 'lo':
   sleeve: crypto15
   last_start: live at 2026-12-23T06:47:26Z: armed at approved commit cbedbaa9eb
   counted_from: 2026-12-23T04:15:00Z
-  counted_pnl: 4.8506
+  counted_pnl: 4.3514
   blocked: None
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
@@ -157,7 +157,6 @@ fills)', 'n': 34, 'windows': 20, 'mean': -0.001911764705882361, 'lo':
 2026-12-23T09:18:01Z filled    entry  KXXRP15M-26DEC230430-30 yes px 0.48 size 1.04 filled 1.04 fill_px 0.48 fee 0.0
     {"series": "KXXRP15M", "window_open": 1798017300, "queue_ahead": 117.01, "s_into_window": 181.09, "arm": "breakaway", "placed_ms": 69, "response": {"response": {}}}
 -- open live positions
-2026-12-23T09:18:02Z KXXRP15M-26DEC230430-30 yes size 1.04 px 0.48 cost 0.4992
 -- newest log rows
 2026-12-23T04:05:21Z start  {"mode": "live", "reason": "armed at approved commit 1ea79fc653", "stake": 1.25, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-23T05:56:01Z start  {"mode": "live", "reason": "armed at approved commit 405e5496a3", "stake": 1.19, "series": ["KXBCH15M", "KXTON15M"]}
