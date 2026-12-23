@@ -54,10 +54,12 @@
 'settled': 37, 'won': 17, 'pnl': -3.1648, 'per_share': -0.0837, 't': -1.07}, 
 'away15_next': {'trades': 17, 'settled': 17, 'won': 11, 'pnl': -0.1424, 
 'per_share': 0.0032, 't': 0.03}, 'toward15': {'trades': 0, 'settled': 0, 'won': 
-0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 174, 
-'settled': 173, 'won': 98, 'pnl': -10.5116, 'per_share': -0.0599, 't': -1.66}}
+0, 'pnl': 0, 'per_share': None, 't': None}, 'inverse': {'trades': 175, 
+'settled': 174, 'won': 98, 'pnl': -11.0889, 'per_share': -0.0628, 't': -1.74}}
   sleeve: tabletennis
   last_start: paper at 2026-12-23T04:27:24Z: paper mode
+  counted_from: the first bet
+  counted_pnl: -9.7475
   blocked: None
   db: data/sleeve_tabletennis.sqlite
 -- last 25 live orders (newest last)

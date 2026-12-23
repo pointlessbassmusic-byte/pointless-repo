@@ -52,6 +52,8 @@
 -0.1}]
   sleeve: tennis
   last_start: paper at 2026-12-23T04:02:44Z: paper mode
+  counted_from: the first bet
+  counted_pnl: -5.7059
   blocked: None
   db: data/sleeve_tennis.sqlite
 -- last 25 live orders (newest last)
