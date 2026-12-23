@@ -69,7 +69,7 @@ It restarts with this change, so all ten sports gather paper evidence again.
 
 ## Two faults fixed on the way
 
-- **Old prices.** The venue's public book is a copy up to 30 s old, and 24 of 69
+- **Old prices.** The venue's public book is a copy up to 30 s old, and 29 of 69
   first reads on 2026-12-23 were 15 s or older, most on the busiest games. The
   resting arms now quote from the live stream (the tennis sleeve's checked
   feed); without it, only from a copy at most 10 s old.
