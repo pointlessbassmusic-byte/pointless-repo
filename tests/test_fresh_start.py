@@ -197,6 +197,35 @@ def test_golive_fresh_rewrites_the_copies_and_keeps_the_venue_the_deposit_and_th
     assert subprocess.run(["git", "check-ignore", "-q", "config/maker_test.local.yaml.20261223-000000"], cwd=ROOT).returncode == 0
 
 
+@pytest.mark.parametrize("args,typed", [(["fresh"], "\nLIVE\n"), (["fresh"], "200\nLIVE\n"), ([], "LIVE\n")])
+def test_golive_writes_the_approval_where_the_unit_reads_it(tmp_path, args, typed):
+    """2026-12-23: `fresh` read the deposit into the variable that held the drop-in
+    folder, so the approval went to /opt/sportsbot/200 and the bot stayed on paper."""
+    for d in ("config", "deploy", "bin", "etc"):
+        (tmp_path / d).mkdir()
+    for f in ("maker_test.yaml", "allocation.yaml", "allocation_maker_test.yaml"):
+        shutil.copy(ROOT / "config" / f, tmp_path / "config" / f)
+    shutil.copy(ROOT / "deploy" / "maker_local.sh", tmp_path / "deploy")
+    text = (ROOT / "deploy" / "golive.sh").read_text()
+    text = text.replace("B=/opt/sportsbot; D=/etc/systemd/system", f"B={tmp_path}; D={tmp_path}/etc")
+    assert "/etc/systemd/system" not in text
+    (tmp_path / "golive.sh").write_text(text)
+    tools = {"sudo": 'case "$*" in *checkout_head*) echo newcommit;; *git*) echo "new code";; *) echo "overall: PASS";; esac',
+             "journalctl": 'echo "x runner: LIVE: armed at approved commit newcommit"', "systemctl": "exit 0", "sleep": "exit 0",
+             "chown": "exit 0"}
+    for name, body in tools.items():
+        (tmp_path / "bin" / name).write_text(f"#!/bin/sh\n{body}\n")
+        os.chmod(tmp_path / "bin" / name, 0o755)
+    local = (ROOT / "config" / "maker_test.yaml").read_text().replace("starting_balance: 0.0 ", "starting_balance: 198 ")
+    (tmp_path / "config" / "maker_test.local.yaml").write_text(local.replace("mode: paper ", "mode: live  "))
+    env = {"MAKER_DIR": str(tmp_path), "PATH": f"{tmp_path}/bin:/usr/bin:/bin"}
+    r = subprocess.run(["bash", str(tmp_path / "golive.sh"), *args], input=typed, env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    (written,) = tmp_path.rglob("maker_test.conf")
+    assert written == tmp_path / "etc" / "sportsbot.service.d" / "maker_test.conf"
+    assert "SPORTSBOT_LIVE_COMMIT=newcommit" in written.read_text()
+
+
 def test_the_one_command_script_runs_the_four_steps_and_says_what_did_not_start(tmp_path):
     d = tmp_path / "deploy"
     d.mkdir()
