@@ -32,7 +32,7 @@ bankroll:
   max_fraction_per_market: 0.04
   max_fraction_per_sport: 0.20
   max_total_exposure: 0.50
-  max_open_positions: 30    # 200 fills over 30 days means many small open lines
+  max_open_positions: 60    # seven sports of $1 lines
 
 blend:
   model_weight: 0.30
@@ -48,7 +48,12 @@ execution:
 
 touch:                           # THE test: bot/touch.py, Result 15 and its NHL/NFL addendum
   enabled: true
-  sports: [baseball, hockey, football]
+  # Fresh start (operator, 2026-12-23): hockey, football and baseball as before, plus the sports whose
+  # paper touch bets made money: basketball, soccer, cricket, college football. Not here: esports and mma
+  # (lost on paper) and tennis (lost on paper, and a FAIL in the ledger).
+  sports: [baseball, hockey, football, basketball, college_football, soccer, cricket]
+  max_quote_age_s: 10            # the venue's public book is a copy up to 30 s old: use the live stream, else
+                                 # only a copy at most this old (a bid at an old price fills after the move)
   improve: false                 # join the touch (what was measured)
   min_spread_ticks: 1
   max_spread: 0.10
@@ -60,6 +65,7 @@ touch:                           # THE test: bot/touch.py, Result 15 and its NHL
 
 underdog:                        # the $10 underdog bucket (2026-12-22): the SAME join-the-touch
   enabled: true                  # maker order, only on the side whose own price is < 0.35, at
+  max_quote_age_s: 10
   sports: [baseball, hockey, football]   # $0.50 (Result 15's maker edge; taker underdogs are a
   improve: false                 # measured loss and are never placed). Arm <sport>/underdog/maker,
   min_spread_ticks: 1            # funded only by `budget_usd` in allocation.local.yaml.
@@ -94,14 +100,16 @@ adaptive:
   stake_cut: 0.5
 
 allocation:
-  path: config/allocation.local.yaml   # the operator's copy (git-ignored); docs/MAKER_TEST.md step 3
+  path: config/allocation.local.yaml   # the operator's copy of config/allocation_maker_test.yaml (golive.sh fresh)
 
-risk:                            # scaled to $100; the fraction form is the tighter one and wins
-  daily_loss_limit: 10.0
-  daily_loss_fraction: 0.10
+risk:                            # the fraction form binds when it is the tighter one
+  count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): losses before this do not count against
+                                 # any limit here. Every bet stays on record (bot/fresh.py)
+  daily_loss_limit: 25.0
+  daily_loss_fraction: 0.12
   max_daily_new_risk: 0.25
-  max_drawdown: 25.0
-  max_drawdown_fraction: 0.25
+  max_drawdown: 100.0            # the whole maker test stops at this, all sports together
+  max_drawdown_fraction: 0.50    # or half the account, whichever is less
   stale_quote_seconds: 120
   min_minutes_before_start: 10
   max_pre_match_move: 0.08
@@ -121,7 +129,7 @@ sharp:                           # ODDS_API_KEY: the sharp close for CLV grading
 
 scan:
   interval_seconds: 120          # a resting order lives one TTL; re-post on the next cycle
-  sports: [baseball, hockey, football]
+  sports: [baseball, hockey, football, basketball, college_football, soccer, cricket]
 
 sports:
   tennis:
@@ -136,7 +144,17 @@ sports:
     sp_enabled: true
     prob_shrink: 0.8
   basketball:
-    enabled: false               # NBA: not measurable yet (11 pre-season markets); December re-measure
+    enabled: true
+    signal: sharp
+  college_football:
+    enabled: true
+    signal: touch                # no model: only the touch arm quotes it
+  soccer:
+    enabled: true
+    signal: touch
+  cricket:
+    enabled: true
+    signal: touch
   football:
     enabled: true
     signal: sharp                # no rating model; the touch arm needs none

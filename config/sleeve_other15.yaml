@@ -1,0 +1,66 @@
+# Kalshi's 15-minute markets that are NOT coins (commodities, stock indices, currencies, Treasury yields), on
+# paper only (operator, 2026-12-23: "make crypto live but all other 15 min markets paper for now"). The rule and
+# the code are crypto15's; `record_only` makes a live start impossible, and no loss limit ends the record.
+# A paper order fills only when the public tape prints strictly through its price. Runs as
+# sportsbot-sleeve-other15.service, started by deploy/golive_sleeve.sh crypto15.
+mode: paper
+record_only: true
+venue: kalshi
+db: data/sleeve_other15.sqlite
+series:
+  - KXGOLD15M
+  - KXWTI15M
+  - KXSILVER15M
+  - KXNATGAS15M
+  - KXBRENT15M
+  - KXPLATINUM15M
+  - KXCOPPER15M
+  - KXPALLADIUM15M
+  - KXCOFFEE15M
+  - KXINX15M
+  - KXNDQ15M
+  - KXDJIA15M
+  - KXEURUSD15M
+  - KXUSDCAD15M
+  - KXAUDUSD15M
+  - KXGBPUSD15M
+  - KXUSDJPY15M
+  - KXUSDMXN15M
+  - KXUSDCNH15M
+  - KXUSDCNY15M
+  - KXUSDCZK15M
+  - KXUSDHKD15M
+  - KXUSDHUF15M
+  - KXUSDIDR15M
+  - KXUSDINR15M
+  - KXUSDKRW15M
+  - KXUSDMYR15M
+  - KXUSDPHP15M
+  - KXUSDPLN15M
+  - KXUSDSGD15M
+  - KXUSDTHB15M
+  - KXUSDTRY15M
+  - KXUSDTWD15M
+  - KXUSDZAR15M
+  - KX5YRRATE15M
+  - KX2YRRATE15M
+  - KX10YRRATE15M
+  - KX30YRRATE15M
+stake_usd: 1.0             # BTC, ETH and SOL after a run of three: one fixed cost, $1-$3; never raised after a loss
+wide_stake_usd: 0.99       # the other nine coins after a run of three: sized by their own record, up to this
+stop_usd: 50.0             # unused on paper (record_only)
+learn_exits: true          # operator, 2026-12-22: "constantly self improving ... exiting when necessary and rebalancing
+                           # to opposite". Arms wide15 and explore only (sleeves/learner.py): learns from every finished
+                           # window, sells or switches only while its own graded calls pay; also sizes the run-of-three
+                           # orders of the other coins by their own record, $0.50 up to wide_stake_usd
+learn_seed: config/crypto15_exit_seed.json      # 29,349 windows, 2026-12-01 to 22; the bot adds to its own copy hourly
+explore_stake_usd: 0.50    # a window with no run of three (operator, 2026-12-23: "small bets only $0.5-$0.99 max"): $0.50, then
+explore_max_usd: 0.99      # $0.75 at 100 and $0.99 at 300 graded fills while that group's own fills are proven to gain, and
+                           # back to $0.50 once they lose. Arm `explore`, inside wide_stop_usd
+min_streak: 3              # same-direction settled windows before a reversal bid (registered: 3 or more)
+cancel_after_s: 120        # cancel what is unfilled two minutes into the window
+latest_entry_s: 110        # no new order later than this into the window (it could not rest)
+first_read_s: 4.0          # a window's settlement is first asked for this long after its close
+book_log_s: 300            # log the book each second for this long after a fill
+order_poll_s: 1.0          # how often a resting order's fill count is read
+min_contracts: 0.01        # venue minimum (fractional contracts)

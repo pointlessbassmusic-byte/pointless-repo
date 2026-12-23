@@ -210,6 +210,20 @@
       "verdict": "FAIL",
       "result": "2,718 matches: Polymarket US does not move toward it (0.01), Brier 0.170 against 0.156, and its side loses at every threshold (-0.4c to -2.6c a share).",
       "doc": "docs/TENNIS_HOLD_SERVE_2026-12-23.md"
+    },
+    {
+      "date": "2026-12-23",
+      "test": "Kalshi 15-minute coins: buy a coin that breaks away from BTC/ETH/SOL by 25c, minutes 10-12, at the ask (pre-registered; confirmation on unread data)",
+      "verdict": "FAIL",
+      "result": "November, 4,464 bets: +0.29c a contract after the fee (t 0.35; bar 1.65). The mispricing is real at the middle price (+2.4c, t 2.9) but the fee and spread take it.",
+      "doc": "docs/COIN_BREAKAWAY_2026-12-23.md"
+    },
+    {
+      "date": "2026-12-23",
+      "test": "Kalshi 15-minute coins with no run of three: bid against the last window at the open (exploratory)",
+      "verdict": "FAIL",
+      "result": "30,900 fills over 51 days: -0.5c to +0.1c a contract if every touch fills, -0.5c to -2.1c if only prints through the price do.",
+      "doc": "docs/COIN_BREAKAWAY_2026-12-23.md"
     }
   ]
 }

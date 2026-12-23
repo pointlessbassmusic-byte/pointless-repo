@@ -5,7 +5,7 @@ import os
 import time
 from typing import Optional
 
-from sportsbot.sleeves import SLEEVES
+from sportsbot.sleeves import KALSHI15, SLEEVES
 from sportsbot.sleeves.base import Guard, SleeveStore, iso, load_sleeve_config
 
 PASS, WARN, FAIL = "PASS", "WARN", "FAIL"
@@ -24,8 +24,8 @@ def _check_name(name: str) -> None:
 def build(name: str, config_path: Optional[str] = None, venue=None):
     _check_name(name)
     cfg = load_sleeve_config(config_path or default_config(name))
-    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite")
-    if name == "crypto15":
+    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite").fresh_start(cfg)
+    if name in KALSHI15:
         from sportsbot.sleeves.crypto15 import Crypto15Sleeve, KalshiCryptoVenue
         return Crypto15Sleeve(cfg, store, venue or KalshiCryptoVenue())
     if name == "tabletennis":
@@ -38,19 +38,21 @@ def build(name: str, config_path: Optional[str] = None, venue=None):
 def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = None) -> dict:
     _check_name(name)
     cfg = load_sleeve_config(config_path or default_config(name))
-    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite")
+    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite").fresh_start(cfg)
     guard = Guard(name, store, str(cfg.get("mode", "paper")), float(cfg.get("stop_usd", 50.0)))
     mode = mode or ("live" if store.orders("live") or guard.mode == "live" or _started_live(store) else "paper")
-    if name == "crypto15":
+    if name in KALSHI15:
         from sportsbot.sleeves.crypto15 import report as rep
     elif name == "tabletennis":
         from sportsbot.sleeves.tabletennis import report as rep
     else:
         from sportsbot.sleeves.tennis import report as rep
-    out = rep(store, mode, guard.stop_usd, cfg) if name != "crypto15" else rep(store, mode, guard.stop_usd)
+    out = rep(store, mode, guard.stop_usd, cfg) if name not in KALSHI15 else rep(store, mode, guard.stop_usd)
     start = next(iter(reversed(store.logs("start"))), None)
     out.update(sleeve=name, last_start=(f"{start['data'].get('mode')} at {iso(start['ts'])}: "
                                         f"{start['data'].get('reason')}") if start else "never started",
+               stopped=guard.stopped(), counted_from=iso(store.count_from) if store.count_from else "the first bet",
+               counted_pnl=round(store.realised_pnl(mode), 4),       # what the loss limits read; realised_pnl is everything
                blocked=guard.peek(), db=store.path)        # this reader is never armed itself, so it does not say so
     return out
 
@@ -63,7 +65,7 @@ def ask_to_sell(name: str, match: Optional[str] = None, config_path: Optional[st
     if name != "tennis":
         raise ValueError("only the tennis sleeve holds bets that can be sold by hand")
     cfg = load_sleeve_config(config_path or default_config(name))
-    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite")
+    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite").fresh_start(cfg)
     mode = "live" if store.orders("live") or _started_live(store) else "paper"
     held = store.positions(mode, open_only=True)
     if not match:
@@ -118,7 +120,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
 
     _check_name(name)
     cfg = load_sleeve_config(config_path or default_config(name))
-    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite")
+    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite").fresh_start(cfg)
     mode = mode or ("live" if store.orders("live") or _started_live(store) else "paper")
     out = [f"-- last {n} {mode} orders (newest last)"]
     for o in store.orders(mode)[-n:]:
@@ -177,7 +179,7 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
         f"{g.halt_file()} " + ("EXISTS: no new orders until removed" if os.path.exists(g.halt_file()) else "clear"))
 
     missing = FAIL if live_cfg else WARN
-    if name == "crypto15":
+    if name in KALSHI15:
         key_ok = bool(os.environ.get("KALSHI_API_KEY_ID")) and \
             os.path.isfile(os.environ.get("KALSHI_PRIVATE_KEY_PATH") or "")
         add(PASS if key_ok else missing, "keys.kalshi",
@@ -194,7 +196,7 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
 
     v = sleeve.venue
     try:
-        if name == "crypto15":
+        if name in KALSHI15:
             import time
             from sportsbot.sleeves.crypto15 import WINDOW_S, NotUpDown
             w = int(time.time() // WINDOW_S) * WINDOW_S

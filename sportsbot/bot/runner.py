@@ -25,6 +25,7 @@ import yaml
 
 from sportsbot.bot.arb import find_bundle_arb
 from sportsbot.bot.executor import Executor
+from sportsbot.bot.fresh import count_from, counted
 from sportsbot.bot.livegate import live_armed
 from sportsbot.bot.positions import (
     PositionConfig,
@@ -407,6 +408,7 @@ class Runner:
                 calibration_min_bets=int(risk_cfg.get("calibration_min_bets", 50)),
                 calibration_max_brier=float(risk_cfg.get("calibration_max_brier", 0.26)),
                 bankroll=self.staking.bankroll,
+                count_from=count_from(risk_cfg.get("count_from")),
                 daily_loss_fraction=(float(risk_cfg["daily_loss_fraction"])
                                      if risk_cfg.get("daily_loss_fraction") is not None else None),
                 max_drawdown_fraction=(float(risk_cfg["max_drawdown_fraction"])
@@ -724,7 +726,8 @@ class Runner:
                 fees_verified=isinstance(fees, dict) and bool(fees.get("verified")),
                 mode=self.mode, priceable_sports=self._priceable_sports(),
                 base_stakes=_base_stakes_of(self),
-                ladder=getattr(self, "ladder", None))
+                ladder=getattr(self, "ladder", None),
+                count_from=self.risk.cfg.count_from)
             self._arm_budget = dict(port["arm_budget"])
             self._arm_stakes = dict(port["stake_by_arm"])
             self._bankroll = float(port["bankroll"])
@@ -760,7 +763,7 @@ class Runner:
 
         if bool(ad.get("drawdown_stake_scaling", True)) and settled:
             cum = peak = 0.0
-            for r in reversed(settled):  # oldest first
+            for r in reversed(counted(settled, self.risk.cfg.count_from)):  # oldest first
                 cum += r.get("pnl") or 0.0
                 peak = max(peak, cum)
             current_dd = peak - cum
@@ -943,6 +946,22 @@ class Runner:
     def _resting_cfgs(self) -> list:
         return _resting_cfgs_of(self)
 
+    def _watch_live(self, markets) -> Optional[str]:
+        """Ask the venue's live stream for the books the resting arms may
+        quote this cycle. None on a venue without one; a failure leaves the
+        public copy and its age check."""
+        watch = getattr(self.exchange, "watch_live", None)
+        if watch is None:
+            return None
+        want = [m.market_id for m in markets
+                if any(c.runs(m.sport.value if m.sport else "") and in_window(m, c)[0]
+                       for c in self._resting_cfgs())]
+        try:
+            return str(watch(want).get("live_stream"))
+        except Exception:
+            log.exception("live prices: watch failed; the public copy is used")
+            return "failed"
+
     def _touch_pass(self, sm, quote, exposure: dict, strategy_cfg, summary: dict) -> bool:
         """The resting arms' turn on one quoted market (bot/touch.py): the
         touch-maker and, when enabled, the underdog block. Each posts at
@@ -965,6 +984,9 @@ class Runner:
         tally = summary.setdefault("touch", {"posted": 0, "vetoed": 0, "skipped": {}})
         arm = f"{sport_key}/{tcfg.prefix}/maker"
         mid_id = sm.market.market_id
+        live = getattr(getattr(self, "exchange", None), "live_quote", None)
+        if live is not None and (fresh := live(sm.market)) is not None:
+            quote = fresh                       # the live book; else the public copy, if young enough
         # Ladder stake and arm budget from this cycle's allocation. Absent
         # (allocation never ran) = the config's stake and the sport budget
         # alone; allocated but missing this arm = budget 0 (fail closed).
@@ -1190,6 +1212,7 @@ class Runner:
         self._record_scan_drops(drops)
         summary["sharp"] = self._sharp_tick(scanned)
 
+        summary["live_prices"] = self._watch_live(markets)
         exposure = self.store.exposure_by(mode=self.mode)
         quoted: dict[str, tuple] = {}
         edge_seen: dict[str, dict] = {}

@@ -5,10 +5,11 @@
 #   bash /opt/sportsbot/deploy/golive_sleeve.sh crypto15 stop     stop it (resting orders are cancelled)
 # Sleeves: crypto15 (Kalshi 15-minute crypto streak maker), tennis (Polymarket US in-play micro book),
 # tabletennis (Polymarket US, $0.50 a bet on its own $10).
+# other15 (Kalshi 15-minute markets that are not coins) is paper only; going live with crypto15 starts it too.
 # Halt everything at once: touch /opt/sportsbot/data/KILL_SWITCH   (rm it to resume)
 set -e
 B=${SLEEVE_DIR:-/opt/sportsbot}; N=$1; ACT=${2:-live}
-case "$N" in crypto15|tennis|tabletennis) ;; *) echo "usage: golive_sleeve.sh crypto15|tennis|tabletennis [paper|stop]"; exit 1;; esac
+case "$N" in crypto15|other15|tennis|tabletennis) ;; *) echo "usage: golive_sleeve.sh crypto15|other15|tennis|tabletennis [paper|stop]"; exit 1;; esac
 U=sportsbot-sleeve-$N; D=/etc/systemd/system/$U.service.d; C=config/sleeve_$N.local.yaml
 if [ ! -f /etc/systemd/system/$U.service ]; then cp $B/deploy/$U.service /etc/systemd/system/; systemctl daemon-reload; fi
 if [ "$ACT" = "stop" ]; then
@@ -17,10 +18,11 @@ if [ "$ACT" = "stop" ]; then
 fi
 cd $B
 if [ "$ACT" = "paper" ]; then
-  rm -f $D/live.conf; systemctl daemon-reload; systemctl restart $U; sleep 5
+  rm -f $D/live.conf; systemctl daemon-reload; systemctl enable -q $U || true; systemctl restart $U; sleep 5   # a reboot brings it back
   journalctl -u $U --no-pager --since "-20s" | grep -E "sleeve starting" | tail -1
   echo "Paper run started (no orders). See it: sudo -u sportsbot .venv/bin/sportsbot sleeve-status $N --mode paper"; exit 0
 fi
+[ "$N" != "other15" ] || { echo "other15 is paper only: golive_sleeve.sh other15 paper"; exit 1; }
 [ "$ACT" = "live" ] || { echo "unknown action '$ACT' (paper | stop, or nothing to go live)"; exit 1; }
 # The operator's copy: git-ignored, so the daily pull never stalls on it. Its mode: live is one gate of
 # three; without SPORTSBOT_LIVE=1 and the commit pin (the drop-in below) the sleeve still trades paper.
@@ -36,12 +38,13 @@ WHERE=""
 if [ "$N" = "crypto15" ]; then
   CUR=${CUR:-$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C)}
   NS=$(grep -cE '^  - KX' $C)
-  echo "$NS 15-minute markets are listed; each can take ONE order a window, so several dollars can be at risk at once."
-  echo "The size below is for BTC, ETH and SOL only. Every other market is capped at 75 cents."
+  echo "$NS coin markets are listed; each can take ONE order a window, so several dollars can be at risk at once."
+  echo "The size below is for BTC, ETH and SOL after a run of three. Every other coin order is 50 to 99 cents."
+  echo "Markets that are not coins run on paper only."
   read -rp "Dollars per order on BTC, ETH and SOL, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
   echo "$ST" | grep -qE '^[123](\.[0-9]+)?$' || { echo "Not between 1 and 3; nothing changed."; exit 1; }
   sed -i "s/^stake_usd: *[0-9.]*/stake_usd: $ST/" $C
-  WHERE=", $NS 15-minute markets"
+  WHERE=", $NS coin markets"
 fi
 chown sportsbot:sportsbot $C
 SHA=$(sudo -u sportsbot .venv/bin/python -c "from sportsbot.bot.livegate import checkout_head; print(checkout_head() or '')")
@@ -73,7 +76,8 @@ systemctl daemon-reload && systemctl enable -q $U && systemctl restart $U   # en
 sleep 8
 START=$(journalctl -u $U --no-pager --since "-40s" 2>/dev/null | grep -E "sleeve starting" | tail -1)
 case "$START" in
-  *"mode=live"*) echo "Live. Follow it: journalctl -u $U -f   Status: sudo -u sportsbot $B/.venv/bin/sportsbot sleeve-status $N -c $B/$C   Stop: bash $B/deploy/golive_sleeve.sh $N stop" ;;
+  *"mode=live"*) [ "$N" != "crypto15" ] || bash "$0" other15 paper || echo "The paper run of the other markets did not start."
+    echo "Live. Follow it: journalctl -u $U -f   Status: sudo -u sportsbot $B/.venv/bin/sportsbot sleeve-status $N -c $B/$C   Stop: bash $B/deploy/golive_sleeve.sh $N stop" ;;
   *"mode=paper"*) echo "NOT LIVE -- the sleeve started in PAPER mode:"; echo "  ${START##*: }"; exit 1 ;;
   *) echo "NOT CONFIRMED -- no start line yet. Check: journalctl -u $U -n 30"; exit 1 ;;
 esac

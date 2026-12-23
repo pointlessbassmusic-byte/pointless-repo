@@ -80,11 +80,13 @@ def test_golive_script_edits_match_the_config_lines():
     assert "\ncp config/sleeve_$N.yaml $C\n" in sh and "[ ! -f $C ]" not in sh
     assert sh.index('CUR=$(sed -n') < sh.index("\ncp config/sleeve_$N.yaml $C\n")     # the chosen stake is read first
     assert "grep -cE '^  - KX' $C" in sh
-    assert len(re.findall(r"^  - KX[A-Z0-9]+15M$", (ROOT / "config" / "sleeve_crypto15.yaml").read_text(),
-                          flags=re.M)) == 50
+    for name, n in (("crypto15", 12), ("other15", 38)):
+        assert len(re.findall(r"^  - KX[A-Z0-9]+15M$", (ROOT / "config" / f"sleeve_{name}.yaml").read_text(), flags=re.M)) == n
+    assert sh.index('other15 is paper only') < sh.index("\ncp config/sleeve_$N.yaml $C\n")   # refused before a live copy exists
+    assert 'bash "$0" other15 paper' in sh
     for name in SLEEVES:
         text = (ROOT / "config" / f"sleeve_{name}.yaml").read_text()
-        assert len(re.findall(r"^mode: paper ", text, flags=re.M)) == 1
+        assert len(re.findall(r"^mode: paper\b", text, flags=re.M)) == 1
         assert len(re.findall(r"^stake_usd: *[0-9.]+", text, flags=re.M)) == 1
         assert len(re.findall(r"^stop_usd: *[0-9.]+", text, flags=re.M)) == 1
         assert re.search(r"^venue: [a-z_]+", text, flags=re.M)

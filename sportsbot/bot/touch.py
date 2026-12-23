@@ -58,6 +58,7 @@ class TouchConfig:
     max_hours_to_start: float = 8.0
     min_entry_price: float = 0.15
     max_entry_price: float = 0.85
+    max_quote_age_s: Optional[float] = None   # refuse a book older than this (None = no check)
     prefix: str = TOUCH_PREFIX     # reason prefix -> the arm's signal (portfolio.arm_of_intent)
     min_side_price: float = 0.0    # the quoted side's OWN price must be >= this
     max_side_price: float = 1.0    # ... and < this (underdog block: 0.35)
@@ -89,6 +90,7 @@ class TouchConfig:
             max_hours_to_start=float(t.get("max_hours_to_start", 8.0)),
             min_entry_price=float(ex.get("min_entry_price", 0.15)),
             max_entry_price=float(ex.get("max_entry_price", 0.85)),
+            max_quote_age_s=(None if t.get("max_quote_age_s") is None else float(t["max_quote_age_s"])),
             prefix=block,
             min_side_price=float(t.get("min_side_price", 0.0)),
             max_side_price=float(t.get("max_side_price", 0.35 if dog else 1.0)),
@@ -163,6 +165,10 @@ def evaluate_touch(
         return None, "ladder: arm stepped off (no new risk)"
     if quote.bid is None or quote.ask is None:
         return None, "no two-sided book"
+    now = now or datetime.now(timezone.utc)
+    age = max(0.0, (now - quote.ts).total_seconds())
+    if cfg.max_quote_age_s is not None and age > cfg.max_quote_age_s:
+        return None, f"old price ({age:.0f}s): resting at it would only be filled after a move"
     tick = market.tick_size or 0.01
     spread = quote.ask - quote.bid
     if spread <= 0:
@@ -176,7 +182,6 @@ def evaluate_touch(
     if not (cfg.min_entry_price <= mid <= cfg.max_entry_price):
         return None, (f"mid {mid:.3f} outside the tradable band "
                       f"[{cfg.min_entry_price:.2f}, {cfg.max_entry_price:.2f}]")
-    now = now or datetime.now(timezone.utc)
     ok, why = in_window(market, cfg, now)
     if not ok:
         return None, why
@@ -241,7 +246,7 @@ def evaluate_touch(
             continue
         mode = ("reduce" if reducing else "improve" if cfg.improve else "join")
         reason = (f"{cfg.prefix} {mode} bid={quote.bid:.3f} ask={quote.ask:.3f} "
-                  f"spread={spread:.3f} half={prob - price:.4f} fee={fee:.4f} maker")
+                  f"spread={spread:.3f} half={prob - price:.4f} fee={fee:.4f} age={age:.0f}s maker")
         return BetIntent(market=market, side=side, prob=prob, price=price, size=size,
                          edge=edge, kelly_fraction=0.0, reason=reason), reason
     if wanted and all(s in resting for s in wanted):

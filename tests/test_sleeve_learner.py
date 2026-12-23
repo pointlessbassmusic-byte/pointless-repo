@@ -9,7 +9,7 @@ from sportsbot.sleeves.crypto15 import WINDOW_S, KalshiCryptoVenue, _seed_table,
 from sportsbot.sleeves.learner import ExitTable, feed, own_record, taker_fee
 from test_sleeve_crypto15 import SER, FakeKalshi, W, decisions, make
 
-GOLD = "KXGOLD15M"
+GOLD = "KXXRP15M"                                          # a coin outside the registered three (only coins trade live)
 T = ticker_for(GOLD, W + WINDOW_S)
 
 
@@ -47,8 +47,8 @@ def says(act):
 def held(tmp_path, act="exit", venue=None, series=GOLD, **cfg):
     """A filled bet on `series`, three minutes into its window."""
     v = venue or Venue()
-    s, store = make(tmp_path, v, series=[series], learn_exits=True, wide_stop_usd=35.0, explore_stake_usd=0.10,
-                    explore_max_usd=0.75, **cfg)
+    s, store = make(tmp_path, v, series=[series], learn_exits=True, wide_stop_usd=35.0, explore_stake_usd=0.50,
+                    explore_max_usd=0.99, **cfg)
     s.table = says(act)
     s.step(W + 20)
     v.fill("o1", v.placed[0]["size"])
@@ -184,7 +184,7 @@ def test_a_switch_stakes_no_more_than_the_sale_brought_and_is_held(tmp_path):
         s.step(W + t)
     assert [o["reduce_only"] for o in v.taken] == [True, False] and v.taken[1]["side"] == "no"
     sold, sw = store.positions("live")
-    assert sw["raw"]["switch_of"] == sold["id"] and sw["cost"] <= sold["proceeds"] + 1e-9 and sw["cost"] <= 0.75
+    assert sw["raw"]["switch_of"] == sold["id"] and sw["cost"] <= sold["proceeds"] + 1e-9 and sw["cost"] <= 0.99
     v.markets[T].update(status="finalized", result="no")
     s.step(W + WINDOW_S + 40)
     sw = store.positions("live")[1]
@@ -268,11 +268,11 @@ def test_the_raised_limit_reopens_a_stop_set_at_the_old_one_and_never_its_own(tm
 def test_the_other_markets_are_sized_by_their_own_record(tmp_path):
     v, s, store = held(tmp_path, act="hold")
     assert v.placed[0]["size"] * 0.48 == pytest.approx(0.50, abs=0.01)                  # before there is a record
-    s2, st2 = make(tmp_path / "b", Venue(), series=[GOLD], learn_exits=True, explore_stake_usd=0.10, explore_max_usd=0.75)
+    s2, st2 = make(tmp_path / "b", Venue(), series=[GOLD], learn_exits=True, explore_stake_usd=0.50, explore_max_usd=0.99)
     for i in range(110):                                        # 110 graded fills in 55 windows, each 5c worse after 60 s
         st2.open_position("live", f"m{i}", "yes", 1.0, 0.50, 0.50, W - 90000 + i, grp=GOLD,
                           raw={"arm": "wide15", "streak": 3, "window_close": W - (i // 2) * WINDOW_S})
         st2.update_position(i + 1, closed=W - 100, proceeds=0.5, pnl=0.0, how="settled no")
         st2.log("book", market=f"m{i}", ts=W - 90000 + i + 62, yes_bid=0.44, no_bid=0.54)
     s2.step(W + 20)
-    assert s2.venue.placed[0]["size"] * 0.48 == pytest.approx(0.10, abs=0.01)
+    assert s2.venue.placed[0]["size"] * 0.48 == pytest.approx(0.50, abs=0.01)
