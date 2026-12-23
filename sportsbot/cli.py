@@ -701,10 +701,13 @@ def nba_latency(days: int = typer.Option(14, help="resolved-market lookback"),
 
 
 @app.command("kalshi-touch")
-def kalshi_touch(games: int = typer.Option(400, help="most recent settled KXMLBGAME games"),
-                 sample: int = typer.Option(80_000, help="pre-start prints sampled")):
-    """Result 15's touch-maker baseline on Kalshi's public MLB tape: fill
-    rate and CLV per fill, front-of-queue and strict-through. Data only."""
+def kalshi_touch(games: int = typer.Option(400, help="most recent settled games"),
+                 sample: int = typer.Option(80_000, help="pre-start prints sampled"),
+                 series: str = typer.Option("KXMLBGAME", help="KXMLBGAME or KXNBAGAME"),
+                 since: str = typer.Option("", help="KXNBAGAME: first tip date kept, YYYY-MM-DD")):
+    """Result 15's touch-maker baseline on Kalshi's public tape (MLB, or
+    NBA per docs/NBA_TOUCH_PREREG_2026-12-22.md): fill rate and CLV per
+    fill, front-of-queue and strict-through. Data only."""
     _setup("config/default.yaml")
     from datetime import timedelta
 
@@ -716,6 +719,12 @@ def kalshi_touch(games: int = typer.Option(400, help="most recent settled KXMLBG
     from sportsbot.exchanges.kalshi import KalshiClient, kalshi_maker_fee_per_share
 
     client = KalshiClient(env="prod")
+    if series == "KXNBAGAME":
+        _kalshi_touch_nba(client, games, sample, since)
+        return
+    if series != "KXMLBGAME":
+        console.print(f"unsupported series {series}")
+        raise typer.Exit(1)
     gs = [g for g in fetch_settled_games(client, "KXMLBGAME") if g.start_ts][-games:]
     if not gs:
         console.print("no settled games")
@@ -727,6 +736,46 @@ def kalshi_touch(games: int = typer.Option(400, help="most recent settled KXMLBG
     anchored = [g for g in anchored if tapes.get(g.home_ticker)]
     res = kt.run(anchored, tapes, lambda p, t: kalshi_maker_fee_per_share(t), sample=sample)
     console.print(kt.format_report(res, "net of kalshi_maker_fee_per_share"))
+
+
+def _kalshi_touch_nba(client, games: int, sample: int, since: str) -> None:
+    """The pre-registered NBA run: ESPN-anchored tips, a 9 h pre-tip tape,
+    rests in the live arm's 8 h .. 10 min window (primary) and anywhere in
+    the tape (secondary), and the earlier/later halves of the bar."""
+    from datetime import datetime, timedelta, timezone
+
+    import httpx
+
+    from sportsbot.backtest import kalshi_touch as kt
+    from sportsbot.backtest.kalshi_market import fetch_settled_games
+    from sportsbot.exchanges.kalshi import kalshi_maker_fee_per_share
+
+    cut = datetime.fromisoformat(since or "2026-10-20").replace(tzinfo=timezone.utc)
+    gs = [g for g in fetch_settled_games(client, "KXNBAGAME", max_pages=80)
+          if g.start_ts and g.date >= cut][-games:]
+    if not gs:
+        console.print("no settled games")
+        return
+    sched = kt.nba_schedule(gs[0].date - timedelta(days=1), gs[-1].date + timedelta(days=1),
+                            httpx.Client(timeout=60))
+    anchored = kt.anchor_on_schedule(gs, sched)
+    tapes = {g.home_ticker: kt.fetch_tape(client, g.home_ticker, min_ts=g.start_ts - 9 * 3600,
+                                          max_ts=g.start_ts) for g in anchored}
+    anchored = sorted((g for g in anchored if tapes.get(g.home_ticker)), key=lambda g: g.start_ts)
+    fee = lambda p, t: kalshi_maker_fee_per_share(t)  # noqa: E731
+    note = "net of kalshi_maker_fee_per_share"
+    console.print(f"{len(gs)} settled games since {cut.date()}, {len(anchored)} matched to "
+                  f"ESPN with a tape")
+    primary = kt.run(anchored, tapes, fee, sample=sample, window=(8 * 3600, 600))
+    console.print(kt.format_report(primary, note, "PRIMARY Kalshi NBA (rests 8 h..10 min)"))
+    console.print(kt.format_report(kt.run(anchored, tapes, fee, sample=sample, window=None),
+                                   note, "SECONDARY Kalshi NBA (rests anywhere in 9 h)"))
+    half = len(anchored) // 2
+    for name, part in (("earlier half", anchored[:half]), ("later half", anchored[half:])):
+        r = kt.run(part, tapes, fee, sample=sample, window=(8 * 3600, 600))
+        d = r[("cancel 120 s", "front")]
+        console.print(f"{name}: {len(part)} games, front 120 s net {kt._ci(d['net'])}, "
+                      f"{d['markets']} markets")
 
 
 @app.command("updown-maker")

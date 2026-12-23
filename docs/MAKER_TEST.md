@@ -8,7 +8,8 @@ queue-priority fill at the existing bid. Its 2026-10-13 addenda measured
 the same half-point on NHL (27 markets), NFL (24) and college football
 (45; realised return agrees) — the books in season once the World Series
 ends — a point of CLV on EPL outcome markets (21; sample), nothing
-measurable yet on NBA, nothing on UFC, and on LoL/CS2 a positive CLV
+measurable yet on NBA (measured in the regular season on 2026-12-22: the same
+front-of-queue edge, Result 15 addendum 5), nothing on UFC, and on LoL/CS2 a positive CLV
 with a NEGATIVE realised return, which excludes esports from this test
 whatever the paper fill share says. The tape cannot say what share of
 those fills a *new* order would get. That share is the only number standing

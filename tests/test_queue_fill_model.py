@@ -116,3 +116,24 @@ def test_fit_pools_earlier_days_once_and_matches_a_brute_force_pool():
     assert fit.params(1, "nba") == pytest.approx((10.0 / 100.0, 45.0, 3.0))   # pooled fallback, day 0 only
     fit.add(1, "nhl", (0.0, 50.0, [12.0], [120.0]))
     assert fit.params(2, "nhl")[0] == pytest.approx(16.0 / 200.0)  # the add is seen
+
+
+def test_by_sport_splits_fills_and_adds_the_fee_back_for_gross(tmp_path):
+    conn = _db(tmp_path / "q.sqlite", 10)
+    rows = qf.score(qf.load(conn))
+    filled = [r for r in rows if r["filled"]]
+    assert filled and all(r["fee"] is not None and r["fee"] > 0 for r in filled)
+    # a second sport with one losing fill
+    rows = rows + [{"game": g, "sport": "nba", "day": 8, "filled": True, "clv": -0.02,
+                    "fee": 0.005, "p": 0.1} for g in ("x", "z")] + [
+                   {"game": "y", "sport": "nba", "day": 8, "filled": False, "clv": None,
+                    "fee": None, "p": 0.1}]
+    out = qf.by_sport(rows)
+    assert set(out) == {"nhl", "nba"}
+    nba = out["nba"]
+    assert (nba["joins"], nba["fills"], nba["games"]) == (3, 2, 2)
+    assert abs(nba["share"] - 2 / 3) < 1e-12
+    assert abs(nba["net"][0] + 0.02) < 1e-12 and abs(nba["gross"][0] + 0.015) < 1e-12
+    nhl = out["nhl"]
+    fee = sum(r["fee"] for r in filled) / len(filled)
+    assert abs((nhl["gross"][0] - nhl["net"][0]) - fee) < 1e-9

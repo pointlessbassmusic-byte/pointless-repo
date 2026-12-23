@@ -86,6 +86,12 @@ the tape prints through it, a front-of-queue assumption; the live test fills 3%
 of what that rule would, at a closing-line value of -0.2c so far (17 fills).
 Tennis (a ledger FAIL), esports and MMA stay out.
 
+Basketball stays in by the operator's decision, 2026-12-23, made after being told
+of its ledger FAIL (NBA touch, Amendment 1: -0.43c a fill gross once Kalshi's queue
+is counted, `docs/NBA_TOUCH_RESULT_2026-12-22.md`). This is an exception to "nothing
+with a FAIL gets funded", capped at the arm's $25 loss limit. The FAIL was measured on
+Kalshi's book; hockey and football read about the same there and were already live.
+
 That paper book had been halted since 2026-11-01 by its own $25 drawdown limit.
 It restarts with this change, so all ten sports gather paper evidence again.
 

@@ -420,3 +420,9 @@ sportsbot-update`, run `bash deploy/enable_ladder_underdog.sh`, then
 re-run `bash deploy/golive.sh` at the new commit. The live loss bound
 rises by the bucket's $10: $30 touch plus $10 underdog at risk, inside
 the operator's $97.
+
+**Live from 2026-12-22 04:40Z at e96543e.** The operator raised the daily
+stop from $10 to $20 (`risk.daily_loss_limit: 20.0`, `daily_loss_fraction:
+0.20` in the local config, confirmed on the box). Limits now: at most $40
+at risk at once, a $20 daily stop, and the $25 drawdown kill switch. All
+three sit inside the operator's $97.
