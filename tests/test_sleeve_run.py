@@ -28,9 +28,9 @@ def test_tracked_configs_are_paper_with_their_own_books_and_registered_limits():
     assert c["db"] == "data/sleeve_crypto15.sqlite" and t["db"] == "data/sleeve_tennis.sqlite"
     assert 1.0 <= c["stake_usd"] <= 3.0 and c["stop_usd"] == 50.0 and c["min_streak"] == 3
     assert c["cancel_after_s"] == 120 and c["book_log_s"] == 300
-    # the operator's latest word, 2026-12-22: the $1-$8 ladder, one bet a match, sold at half the price paid
-    assert t["rule"] == "sdt007" and t["stake_usd"] == 1.00 and t["stop_usd"] == 50.0 and t["tick_s"] == 15
-    assert t["ladder"] == {"enabled": True, "max_stake": 8.0} and t["explore"] is True and t["half_stop"] is True
+    # the operator's latest word, 2026-12-23: price and serve model, held to the end; the $1-$8 ladder stays
+    assert t["rule"] == "sdt027" and t["hold"] is True and t["stake_usd"] == 1.00 and t["stop_usd"] == 50.0 and t["tick_s"] == 15
+    assert t["ladder"] == {"enabled": True, "max_stake": 8.0} and t["explore"] is True and t["half_stop"] is False
     m = yaml.safe_load((ROOT / "config" / "maker_test.yaml").read_text())
     assert t["stake_usd"] == m["touch"]["stake_usd"] and t["ladder"] == m["ladder"]   # "the same sizing rules"
 

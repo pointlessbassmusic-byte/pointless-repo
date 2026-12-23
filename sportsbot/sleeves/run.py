@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import Optional
 
 from sportsbot.sleeves import SLEEVES
@@ -54,6 +55,27 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     return out
 
 
+def ask_to_sell(name: str, match: Optional[str] = None, config_path: Optional[str] = None) -> tuple[list[dict], Optional[str]]:
+    """The operator's own sale: (open bets, the market now asked for). The
+    running sleeve does the selling, on its next tick with a live two-sided
+    book; this only leaves the request. `match` is any part of the market's
+    name, and must fit exactly one open bet."""
+    if name != "tennis":
+        raise ValueError("only the tennis sleeve holds bets that can be sold by hand")
+    cfg = load_sleeve_config(config_path or default_config(name))
+    store = SleeveStore(cfg.get("db") or f"data/sleeve_{name}.sqlite")
+    mode = "live" if store.orders("live") or _started_live(store) else "paper"
+    held = store.positions(mode, open_only=True)
+    if not match:
+        return held, None
+    hits = sorted({p["market"] for p in held if match.lower() in p["market"].lower()})
+    if len(hits) != 1:
+        raise ValueError(f"{match!r} fits {len(hits)} open bets; it must fit exactly one")
+    store.set_kv(f"sell:{mode}:{hits[0]}", {"at": iso(time.time())})
+    store.log("sell_asked", market=hits[0], mode=mode)
+    return held, hits[0]
+
+
 def _started_live(store: SleeveStore) -> bool:
     """Did the sleeve's latest start come up armed? A status read runs
     without the unit's environment, so its own guard always says paper; an
@@ -69,7 +91,7 @@ _SHOW = {"executions", "type", "lastShares", "lastPx", "orderRejectReason", "tex
          "fill_count_fp", "remaining_count_fp", "initial_count_fp", "taker_fees_dollars", "maker_fees_dollars",
          "yes_price_dollars", "no_price_dollars", "side", "action", "expiration_time", "signal", "bid", "ask", "f",
          "score", "shares", "streak", "direction", "why", "detail", "stake", "n", "mean", "lo", "pnl", "err",
-         "mode", "reason", "filled", "fee", "late_s", "side_mid", "what", "series", "on_venue", "not_traded",
+         "mode", "reason", "fair", "mid0", "serve", "sa", "sna", "sb", "snb", "ba", "bb", "filled", "fee", "late_s", "side_mid", "what", "series", "on_venue", "not_traded",
          "ticker", "title", "category", "waited_s", "s_into_window", "placed_ms", "queue_ahead", "src", "age_s",
          "live", "watched", "missing", "lg", "slug", "arm", "reads_refused", "signed_reads", "window_open", "public",
          "agree", "trusted", "depth", "price2", "rule", "moved", "away", "mid"}
@@ -107,7 +129,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     for p in store.positions(mode, open_only=True):
         out.append(f"{iso(p['opened'])} {p['market']} {p['side']} size {p['size']} px {p['price']} cost {p['cost']}")
     out.append("-- newest log rows")
-    for kind in ("start", "mismatch", "mismatch_cleared", "exit", "switch", "wide_reopened", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
+    for kind in ("start", "mismatch", "mismatch_cleared", "exit", "manual", "manual_app", "sell_asked", "switch", "wide_reopened", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
                  "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low", "by_hand",
                  "jump",
                  "wide_stopped"):
