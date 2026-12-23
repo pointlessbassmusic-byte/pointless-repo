@@ -34,7 +34,9 @@ def _market(**kw):
 
 
 def _quote(bid, ask, mid="m1"):
-    return MarketQuote(market_id=mid, bid=bid, ask=ask, ts=NOW,
+    # stamped now, not NOW: the risk layer refuses a quote over 120 s old by the
+    # real clock, so a fixed stamp passed only until 2026-12-22 12:02Z
+    return MarketQuote(market_id=mid, bid=bid, ask=ask, ts=datetime.now(timezone.utc),
                        bids=[BookLevel(price=bid, size=500.0)],
                        asks=[BookLevel(price=ask, size=500.0)])
 
