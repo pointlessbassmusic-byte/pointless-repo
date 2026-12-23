@@ -94,7 +94,7 @@ fills)', 'n': 27, 'windows': 16, 'mean': -0.014814814814814822, 'lo':
 'windows': 134, 'gain_cents': -1.98, 'se_cents': 1.48, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 9297
+  minute_rows_for_exit_study: 9300
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
