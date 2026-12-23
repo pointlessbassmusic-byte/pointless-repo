@@ -78,7 +78,7 @@ fills lose: -0.90c after 60 s over 220', 'n': 220, 'windows': 67, 'mean':
 {'calls': 0, 'may': 'hold'}}, 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 
 'switched': {'n': 0, 'pnl': 0}, 'own_record': {'calls': 0, 'gain_per_contract': 
 None, 'may_act': True}}
-  minute_rows_for_exit_study: 9089
+  minute_rows_for_exit_study: 9101
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
