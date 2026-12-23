@@ -364,7 +364,9 @@ the outcome and fabricates longshot edge.
   day (`scripts/skew_touch.py`, `docs/SKEW_TOUCH_RESULT_2026-12-22.md`):
   queue-counted Kalshi joins kept only when main's mid is >= 1c in our
   favour net −0.24c [−0.64, +0.09] per fill (2,468 fills); the filter sorts
-  fills (−1.74c when the reference is against us) but not into profit. Cross-venue gaps on the same event are suspect matches, not edges; a
+  fills (−1.74c when the reference is against us) but not into profit. Picking the cheaper of Kalshi and Polymarket US saves a taker 0.20c a share
+  [0.19, 0.22] on 2,378 games (bar 0.30c, FAIL), and opposite sides lock under $1
+  about once in 21 days (FAIL; `docs/TWO_VENUE_RESULT_2026-12-23.md`). Cross-venue gaps on the same event are suspect matches, not edges; a
   lead-lag reading from last-trade prints is not evidence of anything until
   fresh prints or books say the same.
 - The Cleveland Fed inflation nowcast is not a leading reference for

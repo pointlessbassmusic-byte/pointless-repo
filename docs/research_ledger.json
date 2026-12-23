@@ -266,6 +266,20 @@
       "verdict": "FAIL",
       "result": "30,900 fills over 51 days: -0.5c to +0.1c a contract if every touch fills, -0.5c to -2.1c if only prints through the price do.",
       "doc": "docs/COIN_BREAKAWAY_2026-12-23.md"
+    },
+    {
+      "date": "2026-12-23",
+      "test": "Best price across two venues: entering on the cheaper of Kalshi and Polymarket US instead of always Polymarket US, after both taker fees, last 3 h before the start; bar >= 0.30c a share with lower bound > 0.15c on >= 200 games (pre-registered from T-995, docs/TWO_VENUE_PREREG_2026-12-23.md; scripts/two_venue.py on the box's queue_forward.sqlite)",
+      "verdict": "FAIL",
+      "result": "2,378 games, 820,392 paired books over 42 days: saves 0.20c a share [0.19, 0.22]; 0.19c when the US quote was read again. Every sport is under the bar (tennis 0.24c, hockey and NBA 0.11c, football 0.06c). Kalshi is cheaper on 17% of quotes. Information only: 8-24 h out it is 0.41c.",
+      "doc": "docs/TWO_VENUE_RESULT_2026-12-23.md"
+    },
+    {
+      "date": "2026-12-23",
+      "test": "Locked pairs: opposite sides on Kalshi and Polymarket US under $1 after both taker fees, ten shares a leg, in two consecutive 30 s books, last 3 h before the start; bar >= 1 episode a day over >= 14 days (pre-registered from T-995, docs/TWO_VENUE_PREREG_2026-12-23.md; scripts/two_venue.py on the box's queue_forward.sqlite)",
+      "verdict": "FAIL",
+      "result": "2 episodes in 42 days (one football 2.78c, one tennis 0.97c a share) over 2,378 games, plus 15 gaps that lasted one book. Repeats the 2026-10-14 FAIL on 20 times the games.",
+      "doc": "docs/TWO_VENUE_RESULT_2026-12-23.md"
     }
   ]
 }
