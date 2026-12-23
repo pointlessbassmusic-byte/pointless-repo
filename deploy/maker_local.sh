@@ -34,7 +34,9 @@ maker_local_config() {   # $1 = dollars actually deposited, $2 = venue (kalshi |
   if [ -n "$X" ]; then sed -i -E "s/^exchange: [a-z_]+/exchange: $X/" "$C"; fi
   sed -i "/^  real:/{n;s/starting_balance: [0-9.]*/starting_balance: $DEP/}" "$C"
   if awk -v d="$DEP" 'BEGIN{exit !(d<100)}'; then sed -i "s/^  amount: [0-9.]* /  amount: $DEP /" "$C"; fi
-  if [ ! -f "$A" ]; then
+  if [ ! -f "$A" ] && [ -f "$B/config/allocation_maker_test.yaml" ]; then
+    cp "$B/config/allocation_maker_test.yaml" "$A"      # per-sport budgets and loss limits
+  elif [ ! -f "$A" ]; then
     cp "$B/config/allocation.yaml" "$A"
     sed -i 's/^  budget_usd: 0.0 /  budget_usd: 30.0 /; s/^  weekly_loss_stop_usd: 0.0 /  weekly_loss_stop_usd: 15.0 /' "$A"
     sed -i -E 's#^(  (baseball|hockey|football)/touch/maker: +\{weight: null, learn: )false#\1true#' "$A"

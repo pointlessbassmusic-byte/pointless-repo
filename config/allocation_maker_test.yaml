@@ -1,0 +1,27 @@
+# The live maker test's money, per sport (operator's fresh start, 2026-12-23: "start live trading over again
+# from scratch for as many models as possible", $500 in all). deploy/golive.sh fresh copies this file to
+# config/allocation.local.yaml, which the live bot reads.
+#
+# budget_usd      most dollars this arm may have open or resting at once
+# loss_limit_usd  this arm stops for good once its own bets, counted from risk.count_from, have been down this much
+#
+# All arms together also stop at risk.max_drawdown ($100). What each arm earned on paper to 1 Nov 2026
+# ($1 orders; closing-line gain per share): basketball +$2.32 on 77 (+0.47c), college football +$2.57 on 36
+# (+0.43c), soccer +$9.95 on 93 (+0.38c), cricket +$8.19 on 50 (+0.47c), hockey +$3.84 on 66 (+0.67c),
+# football -$3.27 on 24 (+0.50c), baseball -$1.82 on 27 (+1.81c). Small samples: a reason to test, not a proven profit.
+bankroll_mode: equity
+
+learning:
+  budget_usd: 0.0
+  weekly_loss_stop_usd: 0.0
+
+arms:
+  hockey/touch/maker:           {budget_usd: 15, loss_limit_usd: 25}
+  football/touch/maker:         {budget_usd: 15, loss_limit_usd: 25}
+  basketball/touch/maker:       {budget_usd: 15, loss_limit_usd: 25}
+  soccer/touch/maker:           {budget_usd: 15, loss_limit_usd: 25}
+  college_football/touch/maker: {budget_usd: 10, loss_limit_usd: 20}
+  cricket/touch/maker:          {budget_usd: 10, loss_limit_usd: 20}
+  baseball/touch/maker:         {budget_usd: 5, loss_limit_usd: 20}     # out of season until spring
+  hockey/underdog/maker:        {budget_usd: 5, loss_limit_usd: 10}     # $0.50 orders on the side under 35c
+  football/underdog/maker:      {budget_usd: 5, loss_limit_usd: 10}

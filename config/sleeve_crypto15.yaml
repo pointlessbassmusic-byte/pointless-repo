@@ -63,10 +63,12 @@ series:
 stake_usd: 1.0             # BTC, ETH and SOL after a run of three: one fixed cost, $1-$3; never raised after a loss
 wide_stake_usd: 0.75       # every OTHER market after a run of three (operator, 2026-12-22: "all others should be
                            # $0.75 max, until we are confident they can move into the > $1 bucket"); the ceiling
+count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): losses before this no longer count against
+                           # the two limits below. Every bet, and all the evidence, stays (bot/fresh.py)
 stop_usd: 50.0             # realised loss that halts the sleeve for good
-wide_stop_usd: 35.0        # operator, 2026-12-22: everything outside the registered BTC/ETH/SOL streak test
-                           # (arms wide15 and explore) stops for good at this loss, inside the $50. $20 first, then
-                           # "I still want the $15"; losses to date still count
+wide_stop_usd: 17.0        # everything outside the registered BTC/ETH/SOL streak test (arms wide15 and explore) stops for good
+                           # at this loss, inside the $50. It is what was left of the operator's $35 at the fresh start: the
+                           # $18 lost was these arms' own bets, and nothing yet says they are a profitable strategy
 learn_exits: true          # operator, 2026-12-22: "constantly self improving ... exiting when necessary and rebalancing
                            # to opposite". Arms wide15 and explore only (sleeves/learner.py): learns from every finished
                            # window, sells or switches only while its own graded calls pay; also sizes the run-of-three

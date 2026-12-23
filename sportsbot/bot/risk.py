@@ -19,6 +19,7 @@ from typing import Optional
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from sportsbot.bot.fresh import before, counted
 from sportsbot.core.calibration import brier_score
 from sportsbot.core.types import BetIntent, MarketQuote
 from sportsbot.data.store import Store
@@ -52,6 +53,9 @@ class RiskConfig:
     # at a loss that means the same thing in percentage terms.
     daily_loss_fraction: Optional[float] = None
     max_drawdown_fraction: Optional[float] = None
+    # A fresh start (bot/fresh.py): the loss limits below read only bets
+    # opened at or after this moment. None = the whole history.
+    count_from: Optional[datetime] = None
 
     def effective_daily_loss(self) -> float:
         lim = abs(self.daily_loss_limit)
@@ -84,7 +88,11 @@ class RiskManager:
         return live_armed(self.mode)[0]
 
     def kill_switch_tripped(self) -> bool:
-        return bool(self.store.get_kv(KILL_SWITCH_KEY, False))
+        """Latched, unless it tripped before the book's fresh start."""
+        ks = self.store.get_kv(KILL_SWITCH_KEY, False)
+        if isinstance(ks, dict) and before(ks.get("at"), self.cfg.count_from):
+            return False
+        return bool(ks)
 
     def halt_file(self) -> str:
         """The operator's manual off-switch: a file named KILL_SWITCH beside
@@ -111,7 +119,8 @@ class RiskManager:
 
             # This book only: the paper and live ledgers may share a file,
             # and every limit here is about the money THIS process risks.
-            settled = self.store.settled_bets(limit=1_000_000, mode=self.mode)
+            settled = counted(self.store.settled_bets(limit=1_000_000, mode=self.mode),
+                              self.cfg.count_from)
             cum = 0.0
             peak = 0.0
             drawdown = 0.0
@@ -125,8 +134,9 @@ class RiskManager:
                 return False, "max drawdown"
 
             today = self.store.bets_today(mode=self.mode)
+            lossy = counted(today, self.cfg.count_from)
             realized_today = sum(
-                (r.get("pnl") or 0.0) for r in today if r.get("pnl") is not None
+                (r.get("pnl") or 0.0) for r in lossy if r.get("pnl") is not None
             )
             if realized_today <= -self.cfg.effective_daily_loss():
                 return False, f"daily loss limit ({realized_today:.2f})"
@@ -137,9 +147,13 @@ class RiskManager:
 
             # Early-closed bets carry pnl but no outcome — they belong in the
             # drawdown/daily-loss sums above but not in calibration scoring.
+            # The resting arms (touch, underdog) claim no probability: their
+            # `model_prob` is the market's own mid, so their Brier only says
+            # how close the games were, and must not stop the book.
             recent = [r for r in settled[: 200]
                       if r.get("model_prob") is not None
-                      and r.get("outcome") is not None]
+                      and r.get("outcome") is not None
+                      and str(r.get("arm") or "").split("/")[1:2] not in (["touch"], ["underdog"])]
             if len(recent) >= self.cfg.calibration_min_bets:
                 b = brier_score(
                     [r["model_prob"] for r in recent],

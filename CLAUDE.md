@@ -142,6 +142,14 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `data/pilot.sqlite`); `sportsbot doctor` FAILs a live config on the sim DB
   or with `accounts.real.starting_balance` 0. Store/risk/runner queries are
   per-mode — keep new queries that way.
+- A restart of a test's loss limits is one dated line, `count_from`, in its
+  tracked config (`bot/fresh.py`, `docs/FRESH_START_2026-12-23.md`): limits read
+  only bets opened since; bets, equity and evidence keep all history. Only the
+  operator's word sets it, never a loss. The live maker test's sports, budgets
+  and per-arm `loss_limit_usd` are `config/allocation_maker_test.yaml`,
+  put on the box by `deploy/golive.sh fresh` (all four tests at once:
+  `deploy/fresh_start.sh`). The resting arms quote the venue's live stream, or a
+  public copy at most `max_quote_age_s` old.
 - `docs/research_ledger.json` is the record of every pre-registered test and
   its verdict (the board renders it). Never edit a verdict; add a row.
   Nothing with a FAIL there gets funded.

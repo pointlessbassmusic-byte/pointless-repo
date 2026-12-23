@@ -682,7 +682,7 @@ def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tm
     store.set_kv(f"decided:{SER}", 0)
     s2.step(W + 20)
     assert len(v2.placed) == 1 and store.orders("live")[-1]["raw"]["arm"] == "t967"
-    assert yaml_cfg()["wide_stop_usd"] == 35.0
+    assert yaml_cfg()["wide_stop_usd"] == 17.0                    # what was left of $35 at the fresh start
 
 
 def yaml_cfg():

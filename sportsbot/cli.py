@@ -287,6 +287,11 @@ def _category_report(cfg: dict, store, mode: str | None = None) -> dict:
     )
 
 
+def _count_from(cfg: dict):
+    from sportsbot.bot.fresh import count_from
+    return count_from(cfg.get("risk", {}).get("count_from"))
+
+
 def _effective_mode(cfg: dict) -> str:
     """The book a config actually writes: live only with BOTH switches."""
     # The book to READ (status, allocation, board). Reporting places no orders,
@@ -332,7 +337,7 @@ def allocation(config: str = CONFIG_OPT,
                          store.settled_bets(limit=1_000_000, mode=mode),
                          running,
                          fees_verified=isinstance(fees, dict) and bool(fees.get("verified")),
-                         mode=mode)
+                         mode=mode, count_from=_count_from(cfg))
     console.print(f"[{acct}] {path}: bankroll ${bankroll:.2f} ({alloc_cfg.bankroll_mode}); "
                   f"allocated ${port['allocated']:.2f} of a ${port['total_cap']:.2f} cap")
     table = Table(title="arms (funded first)")
@@ -405,7 +410,16 @@ def status(config: str = CONFIG_OPT):
             t3.add_row(sport, *["—" if not cells.get(h) or cells[h]["mean_cents"] is None
                                 else f"{cells[h]['mean_cents']:+.2f} (n {cells[h]['n']})" for h in hs])
         console.print(t3)
+    from sportsbot.bot.fresh import before, counted
+
+    since = _count_from(cfg)
+    if since is not None:
+        rows = counted(store.settled_bets(limit=1_000_000, mode=mode), since)
+        console.print(f"since the fresh start ({since:%Y-%m-%d %H:%M} UTC), what the loss limits count: "
+                      f"{len(rows)} bets, ${sum(float(r.get('pnl') or 0) for r in rows):+.2f}")
     ks = store.get_kv("kill_switch_tripped", False)
+    if isinstance(ks, dict) and before(ks.get("at"), since):
+        ks = False
     console.print(f"kill switch: {ks or 'clear'}")
 
 

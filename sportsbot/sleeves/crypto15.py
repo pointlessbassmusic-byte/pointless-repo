@@ -864,15 +864,18 @@ class Crypto15Sleeve:
         they have open or resting, plus this order, against their own stop.
         Once their realised loss reaches it they stop for good."""
         was = self.store.get_kv(f"wide_stopped:{self.mode}")
+        since = self.store.count_from
+        if was and since is not None and float(was.get("ts") or 0.0) < since:
+            was = None                                     # that stop was before the operator's fresh start
         if was and float(was.get("stop_usd") or 20.0) >= self.wide_stop:
             return False
         pos = [p for p in self.store.positions(self.mode) if _arm(p) != "t967"]
-        lost = -sum(float(p["pnl"] or 0) for p in pos if p["closed"] is not None)
+        lost = -sum(float(p["pnl"] or 0) for p in pos if p["closed"] is not None and self.store.counts(p))
         if was and lost < self.wide_stop:                  # the operator raised this limit after it was hit
             self.store.set_kv(f"wide_stopped:{self.mode}", None)
             self.store.log("wide_reopened", realised_loss=round(lost, 4), old=was, stop_usd=self.wide_stop)
         if lost >= self.wide_stop:
-            self.store.set_kv(f"wide_stopped:{self.mode}", {"realised_loss": round(lost, 4), "stop_usd": self.wide_stop})
+            self.store.set_kv(f"wide_stopped:{self.mode}", {"realised_loss": round(lost, 4), "stop_usd": self.wide_stop, "ts": time.time()})
             self.store.log("wide_stopped", realised_loss=round(lost, 4), stop_usd=self.wide_stop, mode=self.mode)
             log.error("[%s] the wider arms lost $%.2f: stopped for good; the registered arm goes on", self.mode, lost)
             return False

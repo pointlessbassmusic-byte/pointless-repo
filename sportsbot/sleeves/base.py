@@ -8,7 +8,8 @@ Guards, all fail closed:
 * halt file: `KILL_SWITCH` beside the sleeve's database (data/KILL_SWITCH,
   the same file that halts the main loop). Not latched.
 * permanent stop: realised loss on the live book at or past `stop_usd`
-  latches `stopped` in the book. Nothing in the code clears it.
+  latches `stopped` in the book. Nothing in the code clears it; only the
+  operator's dated `count_from` in the tracked config starts a new count.
 * budget: realised loss + money in open orders and positions + the next
   order's cost may not exceed `stop_usd`, so the stop cannot be overshot.
 * venue mismatch: a position the venue shows that the book does not (or the
@@ -98,6 +99,7 @@ def iso(ts: float) -> str:
 class SleeveStore:
     def __init__(self, path: str) -> None:
         self.path = path
+        self.count_from: Optional[float] = None      # see `fresh_start`
         if path != ":memory:":
             os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         self.conn = sqlite3.connect(path, timeout=30)
@@ -224,10 +226,24 @@ class SleeveStore:
             out.append(d)
         return out
 
-    def realised_pnl(self, mode: str) -> float:
+    def fresh_start(self, cfg: dict) -> "SleeveStore":
+        """`count_from` in the sleeve's config (bot/fresh.py): the operator's
+        restart. The loss limits read only positions opened since; every row
+        stays, and the evidence keeps reading all of it."""
+        from sportsbot.bot.fresh import count_from
+        d = count_from(cfg.get("count_from"))
+        self.count_from = d.timestamp() if d else None
+        return self
+
+    def counts(self, pos: dict) -> bool:
+        """Does this position's result count against the loss limits?"""
+        return self.count_from is None or float(pos["opened"]) >= self.count_from
+
+    def realised_pnl(self, mode: str, ever: bool = False) -> float:
+        """What the loss limits read: since the fresh start, or `ever`."""
         row = self.conn.execute(
-            "SELECT COALESCE(SUM(pnl), 0) AS p FROM positions WHERE mode = ? AND closed IS NOT NULL",
-            (mode,)).fetchone()
+            "SELECT COALESCE(SUM(pnl), 0) AS p FROM positions WHERE mode = ? AND closed IS NOT NULL AND opened >= ?",
+            (mode, 0.0 if ever or self.count_from is None else self.count_from)).fetchone()
         return float(row["p"])
 
     def open_cost(self, mode: str) -> float:
@@ -277,11 +293,17 @@ class Guard:
         return os.path.join(base or "data", HALT_FILE_NAME)
 
     def stopped(self) -> Optional[dict]:
-        return self.store.get_kv(STOP_KEY)
+        """The latched stop, unless it latched before the fresh start."""
+        s = self.store.get_kv(STOP_KEY)
+        if s and self.store.count_from is not None:
+            from sportsbot.bot.fresh import before, parse_time
+            if before(s.get("at") if isinstance(s, dict) else None, parse_time(iso(self.store.count_from))):
+                return None
+        return s
 
     def check_stop(self) -> Optional[dict]:
         """Latch the permanent stop once the live book has lost `stop_usd`.
-        Only ever sets it; clearing it is a deliberate manual edit."""
+        Only ever sets it; a restart is the operator's dated `count_from`."""
         s = self.stopped()
         if s:
             return s

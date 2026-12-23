@@ -400,13 +400,14 @@ def test_shipped_maker_test_config_is_inert_and_touch_only():
     assert c["mode"] == "paper" and c["exchange"] == "kalshi"
     assert c["accounts"]["real"]["starting_balance"] == 0.0
     t = c["touch"]
-    assert t["enabled"] is True and t["sports"] == ["baseball", "hockey", "football"]
+    assert t["enabled"] is True and t["sports"] == [
+        "baseball", "hockey", "football", "basketball", "college_football", "soccer", "cricket"]
     assert t["improve"] is False and t["stake_usd"] == 1.0 and t["max_stake_per_market"] == 4.0
     assert c["bankroll"]["min_stake"] <= t["stake_usd"]
     assert c["bankroll"]["max_stake_per_market"] >= t["max_stake_per_market"]
     assert c["execution"]["order_ttl_seconds"] == 120           # the measured deadline
     assert c["sports"]["tennis"]["enabled"] is False and c["sports"]["table_tennis"]["enabled"] is False
-    assert c["sports"]["basketball"]["enabled"] is False
+    assert "esports" not in t["sports"] and "mma" not in t["sports"]     # lost on paper
     # funding stays the operator's (git-ignored) copy; missing = nothing funded
     assert c["allocation"]["path"] == "config/allocation.local.yaml"
     # a live book trades its own ledger: flipped live, doctor must not FAIL on the DB
@@ -414,9 +415,8 @@ def test_shipped_maker_test_config_is_inert_and_touch_only():
     live = {**c, "mode": "live", "accounts": {**c["accounts"], "real": {"starting_balance": 100.0}}}
     checks = {k.name: k.level for k in _check_live_book(live)}
     assert checks["live.own_db"] == "PASS" and "FAIL" not in checks.values()
-    assert c["risk"]["daily_loss_fraction"] == 0.10 and c["risk"]["max_drawdown_fraction"] == 0.25
-    assert c["risk"]["daily_loss_limit"] <= 10.0 and c["risk"]["max_drawdown"] <= 25.0
-    assert set(c["scan"]["sports"]) == {"baseball", "hockey", "football"}
+    assert c["risk"]["daily_loss_limit"] <= 25.0 and c["risk"]["max_drawdown"] <= 100.0    # operator, 2026-12-23
+    assert c["risk"]["max_drawdown_fraction"] <= 0.50 and set(c["scan"]["sports"]) == set(t["sports"])
     arms = running_arms_for(c)
     assert {"baseball/touch/maker", "hockey/touch/maker", "football/touch/maker"} <= arms
     assert not any(a.startswith("tennis/") for a in arms)

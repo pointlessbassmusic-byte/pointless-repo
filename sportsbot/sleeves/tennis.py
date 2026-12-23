@@ -1201,7 +1201,7 @@ def evidence(store: SleeveStore, mode: str, last: Optional[int] = None, rule: Op
         vals, clusters = vals[-last:], clusters[-last:]
     ci = cluster_bootstrap_mean(vals, clusters, n_boot=1000, seed=3) if vals else None
     return {"n_clv": len(vals), "mean_clv": (ci["mean"] if ci else None), "clv_lo": (ci["lo"] if ci else None),
-            "clv_hi": (ci["hi"] if ci else None), "pnl": round(store.realised_pnl(mode), 2)}
+            "clv_hi": (ci["hi"] if ci else None), "pnl": round(store.realised_pnl(mode, ever=True), 2)}
 
 
 def sold_or_held(closed: list[dict]) -> dict:
