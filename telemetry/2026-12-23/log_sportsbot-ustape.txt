@@ -1,8 +1,3 @@
-Dec 22 11:04:24 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
-Dec 22 11:05:58 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
-Dec 22 11:07:33 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
-Dec 22 11:09:07 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
-Dec 22 11:10:41 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
 Dec 22 11:17:49 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
 Dec 22 11:30:23 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
 Dec 22 11:31:58 localhost sportsbot[40167]: us-tape: no message in 90 s; reconnecting
@@ -38,3 +33,8 @@ Dec 23 02:04:14 localhost sportsbot[72840]: us-tape: connection failed: received
 Dec 23 03:13:43 localhost sportsbot[72840]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 23 04:25:41 localhost sportsbot[72840]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 23 05:25:46 localhost sportsbot[72840]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 23 06:09:32 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
+Dec 23 06:09:33 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
+Dec 23 06:09:33 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 23 06:09:33 localhost systemd[1]: sportsbot-ustape.service: Consumed 57.645s CPU time, 84.0M memory peak, 35.3M memory swap peak.
+Dec 23 06:09:33 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).

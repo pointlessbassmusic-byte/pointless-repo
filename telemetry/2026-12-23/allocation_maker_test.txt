@@ -1,48 +1,61 @@
- config/allocation.local.yaml: bankroll $212.94 (equity); allocated $40.00 of a 
-$106.47 cap
+ config/allocation.local.yaml: bankroll $214.94 (equity); allocated $95.00 of a 
+$107.47 cap
                               arms (funded first)                               
-┏━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
-┃ arm           ┃ budget ┃ source         ┃ running ┃ learn ┃ CLV n ┃ mean CLV ┃
-┡━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━┩
-│ baseball/tou… │ $10.00 │ learning       │ yes     │ yes   │ 0     │ —        │
-│               │        │ budget (gate   │         │       │       │          │
-│               │        │ not met)       │         │       │       │          │
-│ football/tou… │ $10.00 │ learning       │ yes     │ yes   │ 0     │ —        │
-│               │        │ budget (gate   │         │       │       │          │
-│               │        │ not met)       │         │       │       │          │
-│ hockey/touch… │ $10.00 │ learning       │ yes     │ yes   │ 16    │ -0.0019  │
-│               │        │ budget (gate   │         │       │       │          │
-│               │        │ not met)       │         │       │       │          │
-│ football/und… │ $5.00  │ fixed budget   │ yes     │ no    │ 0     │ —        │
-│               │        │ $5.00          │         │       │       │          │
-│ hockey/under… │ $5.00  │ fixed budget   │ yes     │ no    │ 2     │ -0.0050  │
-│               │        │ $5.00          │         │       │       │          │
-│ baseball/mod… │ $0.00  │ paper only:    │ yes     │ no    │ 0     │ —        │
-│               │        │ gate not met   │         │       │       │          │
-│               │        │ and not marked │         │       │       │          │
-│               │        │ learn          │         │       │       │          │
-│ baseball/mod… │ $0.00  │ paper only:    │ yes     │ no    │ 0     │ —        │
-│               │        │ gate not met   │         │       │       │          │
-│               │        │ and not marked │         │       │       │          │
-│               │        │ learn          │         │       │       │          │
-│ baseball/und… │ $0.00  │ paper only:    │ yes     │ no    │ 0     │ —        │
-│               │        │ gate not met   │         │       │       │          │
-│               │        │ and not marked │         │       │       │          │
-│               │        │ learn          │         │       │       │          │
-│ football/sha… │ $0.00  │ paper only:    │ yes     │ no    │ 0     │ —        │
-│               │        │ gate not met   │         │       │       │          │
-│               │        │ and not marked │         │       │       │          │
-│               │        │ learn          │         │       │       │          │
-│ football/sha… │ $0.00  │ paper only:    │ yes     │ no    │ 0     │ —        │
-│               │        │ gate not met   │         │       │       │          │
-│               │        │ and not marked │         │       │       │          │
-│               │        │ learn          │         │       │       │          │
-│ hockey/sharp… │ $0.00  │ paper only:    │ yes     │ no    │ 0     │ —        │
-│               │        │ gate not met   │         │       │       │          │
-│               │        │ and not marked │         │       │       │          │
-│               │        │ learn          │         │       │       │          │
-│ hockey/sharp… │ $0.00  │ paper only:    │ yes     │ no    │ 0     │ —        │
-│               │        │ gate not met   │         │       │       │          │
-│               │        │ and not marked │         │       │       │          │
-│               │        │ learn          │         │       │       │          │
-└───────────────┴────────┴────────────────┴─────────┴───────┴───────┴──────────┘
+┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
+┃ arm            ┃ budget ┃ source        ┃ running ┃ learn ┃ CLV n ┃ mean CLV ┃
+┡━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━┩
+│ basketball/to… │ $15.00 │ fixed budget  │ yes     │ no    │ 0     │ —        │
+│                │        │ $15.00        │         │       │       │          │
+│ football/touc… │ $15.00 │ fixed budget  │ yes     │ no    │ 0     │ —        │
+│                │        │ $15.00        │         │       │       │          │
+│ hockey/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 16    │ -0.0019  │
+│                │        │ $15.00        │         │       │       │          │
+│ soccer/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 0     │ —        │
+│                │        │ $15.00        │         │       │       │          │
+│ college_footb… │ $10.00 │ fixed budget  │ yes     │ no    │ 0     │ —        │
+│                │        │ $10.00        │         │       │       │          │
+│ cricket/touch… │ $10.00 │ fixed budget  │ yes     │ no    │ 0     │ —        │
+│                │        │ $10.00        │         │       │       │          │
+│ baseball/touc… │ $5.00  │ fixed budget  │ yes     │ no    │ 0     │ —        │
+│                │        │ $5.00         │         │       │       │          │
+│ football/unde… │ $5.00  │ fixed budget  │ yes     │ no    │ 0     │ —        │
+│                │        │ $5.00         │         │       │       │          │
+│ hockey/underd… │ $5.00  │ fixed budget  │ yes     │ no    │ 2     │ -0.0050  │
+│                │        │ $5.00         │         │       │       │          │
+│ baseball/mode… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ baseball/mode… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ baseball/unde… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ basketball/sh… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ basketball/sh… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ football/shar… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ football/shar… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ hockey/sharp/… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+│ hockey/sharp/… │ $0.00  │ paper only:   │ yes     │ no    │ 0     │ —        │
+│                │        │ gate not met  │         │       │       │          │
+│                │        │ and not       │         │       │       │          │
+│                │        │ marked learn  │         │       │       │          │
+└────────────────┴────────┴───────────────┴─────────┴───────┴───────┴──────────┘

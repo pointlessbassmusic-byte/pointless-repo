@@ -24,8 +24,8 @@
   fees_paid: 2.8813
   realised_pnl: -5.5859
   open_cost: 0.0
-  mid_5min_after_entry_minus_price: -0.0002
-  n_mid5: 55
+  mid_5min_after_entry_minus_price: -0.0006
+  n_mid5: 56
   stop_usd: 50.0
   stopped: None
   exits: {'exit': {'n': 21, 'pnl': 4.8124}, 'exit_half': {'n': 39, 'pnl': 
@@ -51,7 +51,7 @@
 'aec-utr-nakmiy-gotrih-2026-12-22', 'side': 'short', 'how': 'settle', 'pnl': 
 0.12}]
   sleeve: tennis
-  last_start: paper at 2026-12-23T05:55:02Z: paper mode
+  last_start: paper at 2026-12-23T06:19:17Z: paper mode
   counted_from: the first bet
   counted_pnl: -5.5859
   blocked: None
@@ -109,11 +109,11 @@
     {"f": 0.927, "bid": 0.91, "ask": 0.95, "ms": 100, "venue_avg_px": "0.9500", "fee_source": "venue (fill execution)", "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 0, "leavesQuantity": 1, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.95"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.0000", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1, "cumQuantity": 1, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_IMMEDIATE_OR_CANCEL", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.95"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.9500"}}, "lastPx": {"value": "0.9500"}}]}}}
 -- open live positions
 -- newest log rows
-2026-12-22T09:23:47Z start  {"mode": "live", "reason": "armed at approved commit ea0fe71de0", "stake": 1.0}
-2026-12-22T10:08:36Z start  {"mode": "live", "reason": "armed at approved commit 80e15b70e4", "stake": 1.0}
 2026-12-22T10:23:23Z start  {"mode": "live", "reason": "armed at approved commit 0426937297", "stake": 1.0}
 2026-12-23T04:02:44Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0}
 2026-12-23T05:55:02Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0}
+2026-12-23T06:08:50Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0}
+2026-12-23T06:19:17Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0}
 2026-12-22T09:35:59Z mismatch  {"detail": "aec-itfme-mikfuf-matcara-2026-12-22: venue +0.00 book +1.00"}
 2026-12-22T09:52:15Z mismatch  {"detail": "aec-itfwo-anjbia-yarsri-2026-12-22: venue +0.00 book -0.01"}
 2026-12-22T12:54:16Z mismatch  {"detail": "aec-itfwo-ksekrukirvor-lauboeilayor-2026-12-22: venue -1.00 book +0.00"}
@@ -134,11 +134,11 @@
 2026-12-23T02:47:13Z skip aec-itfme-pawsor-aarfun-2026-12-23 {"why": "venue mismatch: aec-utr-maetoa-waktai-2026-12-22: venue +0.00 book +3.00", "side": "long", "price": 0.3, "shares": 3, "bid": 0.29, "ask": 0.3, "f": 0.3541, "score": "4-6, 3-3:0-0", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-23T02:47:28Z skip aec-itfme-pawsor-aarfun-2026-12-23 {"why": "venue mismatch: aec-utr-maetoa-waktai-2026-12-22: venue +0.00 book +3.00", "side": "long", "price": 0.3, "shares": 3, "bid": 0.29, "ask": 0.3, "f": 0.3541, "score": "4-6, 3-3:0-0", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-23T02:47:43Z skip aec-itfme-pawsor-aarfun-2026-12-23 {"why": "venue mismatch: aec-utr-maetoa-waktai-2026-12-22: venue +0.00 book +3.00", "side": "long", "price": 0.3, "shares": 3, "bid": 0.29, "ask": 0.3, "f": 0.3541, "score": "4-6, 3-3:0-0", "mode": "live", "src": "live", "rule": "sdt007"}
-2026-12-22T09:25:03Z quotes aec-itfwo-gloreuellsei-vasshiikuyam-2026-12-22 {"agree": true, "trusted": true, "public": [0.41, 0.68], "live": [0.41, 0.68]}
 2026-12-22T10:09:53Z quotes aec-utr-reyell-faueli-2026-12-20 {"agree": true, "trusted": true, "public": [0.67, 0.86], "live": [0.67, 0.86]}
 2026-12-22T10:24:39Z quotes aec-utr-zmaden-peralb-2026-12-22 {"agree": true, "trusted": true, "public": [0.75, 0.76], "live": [0.75, 0.76]}
 2026-12-23T04:04:15Z quotes aec-itfme-calmue-mfit-2026-12-23 {"agree": true, "trusted": true, "public": [0.39, 0.4], "live": [0.39, 0.4]}
 2026-12-23T05:56:19Z quotes aec-itfme-flobax-samzie-2026-12-23 {"agree": true, "trusted": true, "public": [0.82, 0.83], "live": [0.82, 0.83]}
+2026-12-23T06:10:06Z quotes aec-itfme-flobax-samzie-2026-12-23 {"agree": true, "trusted": true, "public": [0.82, 0.83], "live": [0.82, 0.83]}
 2026-12-22T15:57:54Z miss aec-utr-weipho-jefhen-2026-12-22 {"price2": 0.11, "depth": 3.0, "why": "depth", "side": "long", "price": 0.11, "shares": 9, "bid": 0.09, "ask": 0.11, "f": 0.1553, "score": "6-6:4-6", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-23T05:21:18Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.65, "depth": 0.1, "why": "depth", "side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.37, "f": 0.2938, "score": "1-0:0-15", "mode": "paper", "src": "live", "rule": "sdt007"}
 2026-12-23T05:21:33Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.64, "depth": 0.1, "why": "depth", "side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.38, "f": 0.2938, "score": "1-0:0-15", "mode": "paper", "src": "live", "rule": "sdt007"}

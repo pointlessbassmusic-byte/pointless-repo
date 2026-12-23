@@ -20,7 +20,7 @@ max drawdown: $3.22
 │ football │ 1    │ $5.35 │ —        │ 100.0% │ normal │ 0.030    │ $4        │
 │ hockey   │ 19   │ $9.59 │ -0.0022  │ 52.6%  │ normal │ 0.030    │ $4        │
 └──────────┴──────┴───────┴──────────┴────────┴────────┴──────────┴───────────┘
-effective Kelly multiplier: 0.2394 (drawdown $1.06 below peak)
+effective Kelly multiplier: 0.2473 (drawdown $1.06 below peak)
         fill markouts (cents/share after our fills; 9 fills)         
 ┏━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport    ┃ +5s         ┃ +1m         ┃ +5m         ┃ +30m         ┃
@@ -28,4 +28,6 @@ effective Kelly multiplier: 0.2394 (drawdown $1.06 below peak)
 │ football │ -0.12 (n 1) │ -0.12 (n 1) │ -0.12 (n 1) │ +22.62 (n 1) │
 │ hockey   │ +0.00 (n 8) │ -0.19 (n 8) │ -0.12 (n 8) │ -0.31 (n 8)  │
 └──────────┴─────────────┴─────────────┴─────────────┴──────────────┘
+since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 0 
+bets, $+0.00
 kill switch: clear
