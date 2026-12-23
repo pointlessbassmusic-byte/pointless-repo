@@ -865,19 +865,23 @@ class Crypto15Sleeve:
         w = int(now // WINDOW_S) * WINDOW_S
         minute = int((now - w) // 60)
         if not self.brk_gap or minute not in BREAK_MINUTES or now - w - 60 * minute > BREAK_LATE_S \
-                or self._brk_at == (w, minute):
+                or self._brk_at == (w, minute) or not self._due("breakaway", now, 1.0):
             return
-        self._brk_at = (w, minute)
         todo = [c for c in self.series if c not in self._idle and c not in self._skip
                 and int(self.store.get_kv(f"brk:{c}", 0)) < w]
         if not todo:
             return
+        # Every book of one look is read in the same pass. The venue refuses a read now and then (its rate
+        # limit): while one is missing the look is taken again a second later, until it is too late in the minute.
         books: dict[str, dict] = {}
-        for c in dict.fromkeys(REGISTERED + tuple(todo)):
+        want = tuple(dict.fromkeys(REGISTERED + tuple(todo)))
+        for c in want:
             try:
                 books[c] = self.venue.book(ticker_for(c, w + WINDOW_S))
             except Exception as exc:                       # noqa: BLE001 — an unread book is no signal
                 log.info("breakaway: %s unread: %r", c, exc)
+        if len(books) == len(want):
+            self._brk_at = (w, minute)
         mids = {c: _tight_mid(b) for c, b in books.items()}
         for c in todo:
             anchors = [mids.get(x) for x in REGISTERED if x != c]
@@ -1173,10 +1177,15 @@ class Crypto15Sleeve:
     def _paper_finish(self, rec: dict, now: float) -> None:
         """A shadow order's two minutes are up: it filled only if the public
         tape printed strictly through its price while it would have rested."""
+        if now < self._next.get(f"tape:{rec['client_id']}", 0.0):
+            return
         price, side = float(rec["price"]), rec["side"]
         try:
             prints = self.venue.trades(rec["market"], float(rec["ts"]), float(rec["raw"]["deadline"]))
         except Exception:                                  # noqa: BLE001
+            if now < float(rec["raw"]["deadline"]) + 600:  # unread is not unfilled: ask again
+                self._next[f"tape:{rec['client_id']}"] = now + 10.0
+                return
             log.exception("shadow tape read failed for %s", rec["market"])
             prints = None
         through = 0.0
@@ -1202,7 +1211,7 @@ class Crypto15Sleeve:
             if now > st["until"]:
                 self._book_logs.pop(ticker)
                 continue
-            if now - st["last"] < max(1.0, len(self._book_logs) / 6.0):   # about six book reads a second in all
+            if now - st["last"] < max(1.0, len(self._book_logs) / (2.0 if self.record_only else 6.0)):   # reads a second, in all: the paper run leaves room for the live one
                 continue
             st["last"] = now
             try:

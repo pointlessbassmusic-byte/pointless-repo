@@ -1145,3 +1145,37 @@ def test_the_breakaway_gap_cannot_go_below_what_was_tested(tmp_path):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), coins(), **{"series": FOUR, **bad})
     assert yaml_cfg()["breakaway_gap"] == 0.20
+
+
+def test_a_refused_read_is_looked_at_again_within_the_minute(tmp_path):
+    v = coins()
+    real, down = v.book, {"KXSOL15M": 2}
+
+    def book(ticker):
+        c = ticker.split("-")[0]
+        if down.get(c):
+            down[c] -= 1
+            raise RuntimeError("429")
+        return real(ticker)
+    v.book = book
+    s, store = make(tmp_path, v, series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0)
+    s.step(W + 120.5)
+    s.step(W + 121.6)
+    assert v.placed == []                                                          # an anchor is missing: no guess
+    s.step(W + 122.7)
+    s.step(W + 123.8)
+    assert len(v.placed) == 1 and store.orders("live")[0]["raw"]["minute"] == 2
+
+
+def test_a_paper_order_whose_tape_cannot_be_read_is_not_called_unfilled(tmp_path):
+    v = FakeKalshi("nnn")
+    s, store = make(tmp_path, v, live=False)
+    s.step(W + 20)
+    v.trades = lambda *a: (_ for _ in ()).throw(RuntimeError("429"))
+    s.step(W + 121)
+    assert store.orders("paper")[0]["status"] == "resting"
+    v.trades = lambda *a: [{"yes_price": 0.40, "size": 5.0, "taker": "no"}]
+    s.step(W + 125)
+    assert store.orders("paper")[0]["status"] == "resting"                         # asked again after ten seconds
+    s.step(W + 132)
+    assert store.orders("paper")[0]["status"] == "filled"
