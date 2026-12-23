@@ -189,6 +189,27 @@
       "verdict": "FAIL",
       "result": "136,530 coin minutes; slope of the outcome on the prediction 0.09 (1 = right). Selling where it predicts a gain above 0/1/2/4c made -0.94/-0.90/-0.55/-4.48c a contract against holding; buying more of our side made -1.23/-1.66/-0.99/-0.98c.",
       "doc": "docs/KALSHI_EXITS_2026-12-22.md"
+    },
+    {
+      "date": "2026-12-23",
+      "test": "Tennis in play, price half of the SDT-027 model (slope 1.288, drift -0.210, no serve counts): buy the side 3c cheap after the fee on Polymarket US, one bet a match, held to the end; rule and bar fixed before the November data was downloaded",
+      "verdict": "FAIL",
+      "result": "1 Nov - 6 Dec 2026, bought at the next minute's ask: not UTR (primary) 3,292 bets -1.35c a share (t -1.93), both halves negative; UTR 585 -1.47c; all 3,877 -1.37c (t -2.13), -0.59c with the 70% fee rebate. The 7-20 Dec look that suggested it had shown +2.49c on 796. Serve and break counts are not in the archive, so that half is untested here.",
+      "doc": "docs/TENNIS_HOLD_SERVE_2026-12-23.md"
+    },
+    {
+      "date": "2026-12-23",
+      "test": "Kalshi's price as a guide for Polymarket US tennis in play (exploratory, rule fixed before the result)",
+      "verdict": "FAIL",
+      "result": "1,729 matches: Kalshi closes 0.75 of the gap in five minutes, Polymarket US 0.00. Taking Kalshi's side loses 1.5c to 4.8c a share at every threshold.",
+      "doc": "docs/TENNIS_HOLD_SERVE_2026-12-23.md"
+    },
+    {
+      "date": "2026-12-23",
+      "test": "Polymarket main's price as a guide for Polymarket US tennis in play (exploratory, used five minutes late)",
+      "verdict": "FAIL",
+      "result": "2,718 matches: Polymarket US does not move toward it (0.01), Brier 0.170 against 0.156, and its side loses at every threshold (-0.4c to -2.6c a share).",
+      "doc": "docs/TENNIS_HOLD_SERVE_2026-12-23.md"
     }
   ]
 }

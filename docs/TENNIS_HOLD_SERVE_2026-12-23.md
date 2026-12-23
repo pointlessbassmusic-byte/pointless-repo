@@ -18,13 +18,20 @@ venue's app; the book follows an app sale at the live price and marks it `estima
 The ladder reads this rule's own finished bets (result a share, net), not the five-minute mark: the claim is about
 who wins.
 
-## Evidence so far (exploratory; scripts in `research/tennis_inplay_2026-12-23/`)
+## Evidence (scripts in `research/tennis_inplay_2026-12-23/`)
 - SDT-027's own development test: 41 trades, -0.6% a dollar. No verdict; its forward test is running.
 - The price half (slope and drift; the archive has no scores), 7-20 December, 2,557 matches outside the 80 it was
   fitted on: better forecast than the price (log-loss t 3.9); refitted slope 1.33 +- 0.05, but drift -0.05 +- 0.06,
   so the drift number (-0.21) does not replicate. One bet a match bought a minute later and held: all 965 +0.62c a
   share (t 0.5); not UTR 796 +2.49c (t 1.84); UTR 169 -8.15c (t -2.5). The UTR split was made after seeing the data.
-- Out of sample: 1 November - 6 December, rule and bar fixed in `RULE.md` before the download. PENDING.
+- **Out of sample, 1 November - 6 December, rule and bar fixed in `RULE.md` before the download: FAIL.** Not UTR
+  (the primary) 3,292 bets, -1.35c a share (t -1.93), both halves negative; UTR 585, -1.47c; all 3,877, -1.37c
+  (t -2.13), and -0.59c with the 70% fee rebate. Favourites do win a little more than the mid price says (slope
+  1.09 to 1.20 by league), but by less than the spread and the fee. December's +2.5c was luck.
+
+The serve and break counts are not in the archive, so that half is untested at this size; its own development test
+did not make money. By the ledger's rule a FAIL is not funded: this registration is meant for paper
+(`golive_sleeve.sh tennis paper`) unless the operator decides otherwise.
 
 ## A second venue's price does not help
 - Kalshi, 1,729 matches: Kalshi closes 0.75 of the gap to Polymarket US in five minutes, Polymarket US 0.00 of the
