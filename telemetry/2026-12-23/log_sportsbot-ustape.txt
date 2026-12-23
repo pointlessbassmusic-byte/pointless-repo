@@ -1,40 +1,40 @@
-Dec 23 07:06:20 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:15:06 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:17:08 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:23:06 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:26:33 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:28:32 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:36:06 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:39:42 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:50:46 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 07:55:37 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:02:34 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:12:00 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:22:32 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:28:23 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:34:21 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:36:29 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:39:05 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:51:19 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 08:58:01 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:04:10 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:07:08 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:20:49 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:22:24 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:25:42 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:27:18 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:33:53 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:37:34 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:42:11 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:48:31 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:52:41 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:55:40 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 09:59:43 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 10:02:01 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 10:04:00 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 10:05:36 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 10:07:11 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 10:09:03 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
 Dec 23 10:12:44 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
 Dec 23 10:20:18 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
 Dec 23 10:22:32 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:25:12 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:27:48 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:32:49 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:35:29 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:45:43 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:48:27 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:50:03 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:51:52 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:53:27 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:55:38 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 10:57:13 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:01:22 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:03:52 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:08:02 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:11:58 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:24:34 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:26:09 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:29:51 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:32:00 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:33:35 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 11:58:20 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:03:31 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:16:48 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:19:33 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:23:40 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:27:53 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:29:36 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:50:50 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 12:58:10 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 13:29:18 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
+Dec 23 14:20:38 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
+Dec 23 14:20:38 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
+Dec 23 14:20:38 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 23 14:20:38 localhost systemd[1]: sportsbot-ustape.service: Consumed 14.436s CPU time, 80.4M memory peak, 25.0M memory swap peak.
+Dec 23 14:20:38 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 23 14:36:36 localhost sportsbot[107937]: us-tape: no message in 90 s; reconnecting
+Dec 23 15:45:43 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
