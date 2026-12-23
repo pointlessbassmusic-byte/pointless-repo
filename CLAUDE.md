@@ -50,7 +50,8 @@ mode; Kalshi client implements the same interface for the US-legal path.
   closed; kill switches; fractional limits follow the live bankroll),
   executor, arb, runner, `touch.py` (touch-maker arm: rests at the best
   bid/ask at minimum size, no model; measured edge on MLB/NHL/NFL (NBA: tape
-  upper bound PASS 2026-12-22, then FAIL once the queue is counted: not traded), and in
+  upper bound PASS 2026-12-22, then FAIL once Kalshi's queue is counted; live on
+  Polymarket US since 2026-12-23 by the operator's fresh start), and in
   the paper sim it quotes every game book the venue carries with size —
   including `signal: touch` sports with no model at all (soccer, esports,
   mma, college_football, cricket, tennis-in-sim); Result 15's live fill-share test,
@@ -68,6 +69,29 @@ mode; Kalshi client implements the same interface for the US-legal path.
   book — adverse selection, data only). Resting orders a previous process
   left are restored (fills booked, the rest cancelled) at `run` start,
   never in `__init__`, so a read-only `scan` cannot touch a running book.
+- `sportsbot/sleeves/` — small, separately guarded live tests, each one
+  registered rule at minimum size on its own sqlite file
+  (`docs/SLEEVES_2026-12-22.md`): `crypto15` (Kalshi 15-minute crypto streak
+  maker, Mandel T-967: $1-3 fixed order, $50 permanent stop) and `tennis`
+  (Polymarket US in-play micro book, sportsdaytrader SDT-017: $1 a bet moved
+  only by the maker test's ladder on the sleeve's own graded fills, $50
+  permanent stop (registration 2, the operator's 2026-12-22 instruction); decision code ported line for line, a parity test
+  replays it against the paper book). Same three live gates as the main
+  loop, set only by `deploy/golive_sleeve.sh`; `data/KILL_SWITCH` halts
+  them too. `tabletennis` (Polymarket US, SDT-018, $0.50 flat on its own $10; entries only on
+  LIVE prices; contrarian versions recorded on paper under `shadow:*` modes, never an order). Never change a sleeve's rule or size in code: that is a new
+  registration. Since the operator's instructions of 2026-12-22: tennis runs
+  `rule: sdt007` (the $50 paper book's entry test: one re-check after 3 s plus touch depth, no cooldown;
+  `sdt017` kept for the parity test) and reads live prices from the venue's markets websocket once
+  they have matched the public `/bbo`, which is a 30 s cached copy (`exchanges/polymarket_us_quotes.py`);
+  crypto15 lists the 12 coin series (real money goes nowhere else: `crypto15.COINS`, checked at the start and at the order; the other 38 run on paper as `other15`, `record_only`; operator, 2026-12-23), orders tagged `arm` `t967` (BTC/ETH/SOL, read
+  alone), `wide15` or `explore` (untested, never pooled; their own stop: $17 since the fresh start). UTR is in. Every match gets
+  one one-share order and every window an order ($0.50-$0.99 by the group's own 60 s markout; over $1 only on BTC/ETH/SOL after a run of three), tagged `explore`. Coins with no run of three: arm `breakaway`, a no-fee bid behind a coin 20c+ away from the BTC/ETH/SOL average (`docs/COIN_BREAKAWAY_2026-12-23.md`; its taker version FAILED, the resting one is a candidate judged only on bets from now on; the older no-streak reversal had no edge at best fills). Everything outside the registered BTC/ETH/SOL test stops at that limit and
+  may exit or switch only while `sleeves/learner.py`'s own graded calls pay (they do not yet: holding beats selling, `docs/KALSHI_EXITS_2026-12-22.md`). Tennis: the $1-$8
+  ladder, ONE bet a match (the rule's, else the one-share order in set two). Registration 4 (operator, 2026-12-23): `rule: sdt027`, the price-and-serve model (`sleeves/serve_model.py`), HELD to the end; only the operator sells (`deploy/sell_bet.sh` or the app); UTR one share only (`docs/TENNIS_HOLD_SERVE_2026-12-23.md`). An order row is written BEFORE the order is sent; an unclear
+  answer is resolved from the venue, never booked as a miss. Kalshi serves a series' market LIST from a 15 s edge cache
+  (one market's page 5 s, the book uncached): read a just-closed window by
+  ticker, never from the list.
 - `sportsbot/backtest/` — walk-forward with side randomization.
 - `sportsbot/substrate_bridge/` — data adapters feeding `substrate/`
   (bot-log export, Kalshi weather snapshots) and venue measurements
@@ -120,6 +144,14 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `data/pilot.sqlite`); `sportsbot doctor` FAILs a live config on the sim DB
   or with `accounts.real.starting_balance` 0. Store/risk/runner queries are
   per-mode — keep new queries that way.
+- A restart of a test's loss limits is one dated line, `count_from`, in its
+  tracked config (`bot/fresh.py`, `docs/FRESH_START_2026-12-23.md`): limits read
+  only bets opened since; bets, equity and evidence keep all history. Only the
+  operator's word sets it, never a loss. The live maker test's sports, budgets
+  and per-arm `loss_limit_usd` are `config/allocation_maker_test.yaml`,
+  put on the box by `deploy/golive.sh fresh` (all four tests at once:
+  `deploy/fresh_start.sh`). The resting arms quote the venue's live stream, or a
+  public copy at most `max_quote_age_s` old.
 - `docs/research_ledger.json` is the record of every pre-registered test and
   its verdict (the board renders it). Never edit a verdict; add a row.
   Nothing with a FAIL there gets funded.
@@ -163,6 +195,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   much of a sportsbook bonus bet a Kalshi / Polymarket US hedge locks (DraftKings
   via ESPN, public reads); `--odds +276 --price 0.75 --venue kalshi` prices one
   pair exactly (`core/hedge.py`). Operator-executed; log rows in `docs/PERKS_LEDGER.md`.
+- Sleeves (`docs/SLEEVES_2026-12-22.md`): `sportsbot sleeve-run|sleeve-status|sleeve-doctor
+  crypto15|other15|tennis|tabletennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
+  Kalshi key alone via `deploy/keys_kalshi.sh`.
 - Maker fill-share test: `sportsbot maker-report` (offline; fill share vs
   the tape rule, CLV per fill, adverse selection by wait; `docs/MAKER_TEST.md`).
 - Polymarket US tape: `sportsbot us-tape` (needs the US keys; data only),
@@ -426,9 +461,11 @@ the outcome and fabricates longshot edge.
   `single_venue`, needs a 1.5-day lead (Polymarket's endDate can trail the
   announcement by a day) and is scored apart. A failed Kalshi read skips the
   bank; it must never downgrade it to single-venue. Same rule: records only.
-  They run daily from `.github/workflows/recorders.yml` (never from a chat
-  session: one slept 2026-11-13 .. 12-10 and the December FOMC went
-  unrecorded). The live record is the two CSVs on the `records` branch;
+  They run twice daily from `.github/workflows/recorders.yml` (never from a
+  chat session: one slept 2026-11-13 .. 12-10 and the December FOMC went
+  unrecorded). GitHub starts a scheduled run hours after its cron minute
+  (12:51Z asked, 17:21Z .. 21:26Z got), so a row's `detected_at` is the
+  hour the run really started, never the schedule's. The live record is the two CSVs on the `records` branch;
   main's copies under `arb-scanner/docs/` are the seed.
   One writer only: a second recorder with its own table gives a meeting a
   second "first" price. The forward record's bar is pre-registered in

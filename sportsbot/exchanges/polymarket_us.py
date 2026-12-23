@@ -43,9 +43,10 @@ import base64
 import logging
 import os
 import re
+import threading
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 import httpx
 
@@ -75,11 +76,15 @@ ENV_SECRET = "POLYMARKET_US_SECRET_KEY"
 TAKER_THETA = 0.0695
 TAKER_THETA_TABLE_TENNIS = 0.10
 MONEYLINE = "SPORTS_MARKET_TYPE_MONEYLINE"
+# A game that can end level is listed as one Yes/No market per result ("Will X
+# win?", "... end in a draw?"), each with its own book. Read 2026-12-23: 90
+# minutes plus stoppage time, a draw settles the two team markets NO.
+DRAWABLE = "SPORTS_MARKET_TYPE_DRAWABLE_OUTCOME"
 
 # Our sport keys -> the venue's league codes (`sport` in /v1/sports).
-# Soccer is absent on purpose: on 2026-10-13 the UCL events carried no
-# SPORTS_MARKET_TYPE_MONEYLINE market (three-way results are typed
-# differently); add it once its result markets are mapped and tested.
+# Soccer: the leagues the paper touch arm was measured on (UCL, EPL, La Liga,
+# EFL Championship, AFC Champions League Elite), listed as DRAWABLE markets.
+# Cricket: the men's T20 / ODI series the venue lists as moneylines.
 LEAGUES: dict[str, tuple[str, ...]] = {
     "baseball": ("mlb",),
     "hockey": ("nhl",),
@@ -89,13 +94,16 @@ LEAGUES: dict[str, tuple[str, ...]] = {
     "college_football": ("cfb",),
     "esports": ("lol", "cs2", "dota2", "valorant"),
     "mma": ("ufc",),
+    "soccer": ("epl", "ucl", "lal", "eflch", "acle"),
+    "cricket": ("t20icr", "bblcr", "iplcr", "odicr", "sa20", "ilt20"),
 }
 # Config sport keys this venue does not carry as moneylines (see LEAGUES).
-UNSUPPORTED = ("soccer", "cricket", "table_tennis")
+UNSUPPORTED = ("table_tennis",)
 SPORT_FOR_KEY = {
     "baseball": Sport.BASEBALL, "hockey": Sport.HOCKEY, "football": Sport.FOOTBALL,
     "basketball": Sport.BASKETBALL, "tennis": Sport.TENNIS,
     "college_football": Sport.COLLEGE_FOOTBALL, "esports": Sport.ESPORTS, "mma": Sport.MMA,
+    "soccer": Sport.SOCCER, "cricket": Sport.CRICKET,
 }
 STALE_GAME_HOURS = 8
 LOOKAHEAD_DAYS = 7
@@ -187,6 +195,9 @@ class PolymarketUSClient(ExchangeClient):
             "User-Agent": "sportsbot/1.0", "Accept": "application/json"})
         self._series: Optional[dict[str, dict]] = None
         self._slug_by_order: dict[str, str] = {}
+        self.idempotent = False          # send Idempotency-Key = client_id with each order (the caller's ids are unique)
+        self._last = threading.local()   # .age_s: how old this thread's last public answer was (CDN `Age`)
+        self._live: Any = None           # LiveQuotes, once `watch_live` is called with a key
         self._tape_store: Any = tape if tape is not None else False   # False = look it up on first use
 
     # ------------------------------------------------------------------ http
@@ -204,12 +215,17 @@ class PolymarketUSClient(ExchangeClient):
                 time.sleep(pause)
                 continue
             resp.raise_for_status()
+            try:
+                self._last.age_s = max(0.0, float(resp.headers.get("age") or 0.0))
+            except (AttributeError, TypeError, ValueError):
+                self._last.age_s = 0.0
             return resp.json()
         return None
 
-    def _post_once(self, path: str, body: dict) -> Any:
+    def _post_once(self, path: str, body: dict, idempotency_key: str = "") -> Any:
         """One authenticated POST, never retried (order placement / cancel)."""
         headers = {"Content-Type": "application/json",
+                   **({"Idempotency-Key": idempotency_key[:255]} if idempotency_key else {}),
                    **sign_headers(self.key_id, self.secret_key, "POST", path)}
         resp = self.http.post(f"{API}{path}", json=body, headers=headers)
         resp.raise_for_status()
@@ -260,7 +276,11 @@ class PolymarketUSClient(ExchangeClient):
         out = []
         now = datetime.now(timezone.utc)
         for m in ev.get("markets") or []:
-            if m.get("sportsMarketTypeV2") != MONEYLINE:
+            three_way = m.get("sportsMarketTypeV2") == DRAWABLE
+            if three_way:
+                if sport != Sport.SOCCER:
+                    continue
+            elif m.get("sportsMarketTypeV2") != MONEYLINE:
                 continue
             if m.get("closed") or not m.get("active", True):
                 continue
@@ -283,7 +303,16 @@ class PolymarketUSClient(ExchangeClient):
                 "fee_coefficient": m.get("feeCoefficient"),
                 "outcome_names": outcomes,
             }
-            if is_team_sport(sport):
+            if three_way:
+                if [o.strip().lower() for o in outcomes] != ["yes", "no"]:
+                    continue
+                draw = str(m.get("slug") or "").endswith("-draw")
+                title = "Draw" if draw else names[0][1] or names[0][0]
+                if title.strip().lower() == "yes":
+                    continue                      # no team named: skip rather than guess
+                home_name, away_name = title, f"not {title}"
+                meta["three_way"], meta["outcome_title"] = True, title
+            elif is_team_sport(sport):
                 c0 = canonical(sport, names[0][0]) or canonical(sport, names[0][1])
                 c1 = canonical(sport, names[1][0]) or canonical(sport, names[1][1])
                 if not c0 or not c1 or c0 == c1:
@@ -321,7 +350,10 @@ class PolymarketUSClient(ExchangeClient):
         return out
 
     def get_quote(self, market: MarketInfo) -> MarketQuote:
+        """The public book. It is a CDN copy up to 30 s old; `ts` is when the
+        copy was made (the `Age` header), so its age can be checked."""
         data = (self._get(f"/v1/markets/{market.market_id}/book") or {}).get("marketData") or {}
+        age = getattr(self._last, "age_s", 0.0)
 
         def levels(rows: list, reverse: bool) -> list[BookLevel]:
             out = []
@@ -337,7 +369,34 @@ class PolymarketUSClient(ExchangeClient):
         return MarketQuote(market_id=market.market_id,
                            bid=bids[0].price if bids else None,
                            ask=asks[0].price if asks else None,
-                           bids=bids, asks=asks)
+                           bids=bids, asks=asks,
+                           ts=datetime.now(timezone.utc) - timedelta(seconds=age))
+
+    # ---------------------------------------------------------- live quotes
+    def watch_live(self, slugs: Iterable[str]) -> dict:
+        """Hold the live book of these markets (the authenticated websocket,
+        `polymarket_us_quotes`) and make the comparison with the public copy
+        that is due. Nothing without a key. Returns the stream's status."""
+        if not self.has_credentials:
+            return {"live_stream": "no key", "trusted": False}
+        if self._live is None:
+            from sportsbot.exchanges.polymarket_us_quotes import LiveQuotes, QuoteFeed
+            self._live = LiveQuotes(QuoteFeed(self.key_id, self.secret_key), self.get_bbo)
+        self._live.watch(slugs)
+        for _ in range(3):                       # not trusted yet: the two agreements it needs can come in one cycle
+            if self._live.check() is None or self._live.trusted:
+                break
+        return self._live.status()
+
+    def live_quote(self, market: MarketInfo) -> Optional[MarketQuote]:
+        """The live best bid and ask, or None while the stream is not
+        trusted, not connected, or has not sent this market's book."""
+        q = self._live.top(market.market_id) if self._live is not None else None
+        if not q or q.get("bid") is None or q.get("ask") is None:
+            return None
+        return MarketQuote(market_id=market.market_id, bid=q["bid"], ask=q["ask"],
+                           bids=[BookLevel(price=q["bid"], size=q["bid_qty"])],
+                           asks=[BookLevel(price=q["ask"], size=q["ask_qty"])])
 
     def get_bbo(self, slug: str) -> dict:
         """Public top of book plus the venue's running trade counters: the
@@ -459,11 +518,15 @@ class PolymarketUSClient(ExchangeClient):
             return order
         body = self.order_body(order)
         try:
-            resp = self._post_once("/v1/orders", body)
+            resp = self._post_once("/v1/orders", body, order.client_id) if self.idempotent \
+                else self._post_once("/v1/orders", body)
         except Exception as exc:                       # noqa: BLE001 — never retried
             log.error("polymarket-us order failed: %s", exc)
             order.status = OrderStatus.REJECTED
-            order.raw = {**(order.raw or {}), "error": str(exc)[:300]}
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            # a 4xx is a refusal; a timeout, a lost connection, a 5xx or an unreadable answer may be a live order
+            order.raw = {**(order.raw or {}), "error": str(exc)[:300], "http_status": code,
+                         "unknown": code is None or code in (408, 409) or not 400 <= code < 500}
             return order
         order.order_id = str(resp.get("id") or "")
         if order.order_id:
@@ -561,6 +624,28 @@ class PolymarketUSClient(ExchangeClient):
                 self._slug_by_order[order.order_id] = order.market_id
             out.append(order)
         return out
+
+    def net_positions(self, market: Optional[str] = None) -> dict[str, float]:
+        """{slug: net shares, long positive}. Raises when it cannot be read:
+        for a caller to whom "could not read" must never look like "flat"."""
+        if not self.has_credentials:
+            raise RuntimeError("no Polymarket US key")
+        out: dict[str, float] = {}
+        params: dict[str, Any] = {"market": market} if market else {"limit": 100}
+        for _ in range(50):
+            data = self._get("/v1/portfolio/positions", params, auth=True)
+            if not isinstance(data, dict):
+                raise RuntimeError("positions: no answer")
+            for slug, p in (data.get("positions") or {}).items():
+                net = _px(p.get("netPositionDecimal"))
+                net = (_px(p.get("netPosition")) or 0.0) if net is None else net
+                if abs(net) >= 1e-9:
+                    out[str(slug)] = net
+            cur = data.get("nextCursor")
+            if market or not cur or data.get("eof") or cur == params.get("cursor"):
+                return out
+            params = {**params, "cursor": cur}
+        raise RuntimeError("positions: too many pages")
 
     def get_positions(self) -> list[Position]:
         if not self.has_credentials:

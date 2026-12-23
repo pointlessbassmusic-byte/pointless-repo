@@ -25,6 +25,7 @@ KXTABLETENNISMATCH / KXWTABLETENNISMATCH.
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import math
 import os
@@ -786,6 +787,8 @@ class KalshiClient(ExchangeClient):
         }
         if order.expires_at is not None and tif == "good_till_canceled":
             body["expiration_time"] = int(order.expires_at.timestamp())
+        if order.reduce_only:
+            body["reduce_only"] = True                     # the venue caps it at what is held; IOC only
         if order.post_only:
             # A maker intent was priced to rest: Create Order V2 rejects it
             # instead of crossing, so it can never become a taker fill at a
@@ -809,8 +812,24 @@ class KalshiClient(ExchangeClient):
         except Exception as exc:
             log.error("kalshi order failed: %s", exc)
             order.status = OrderStatus.REJECTED
-            order.raw = {"error": str(exc)}
+            order.raw = {"error": str(exc), "unknown": self._create_unknown(exc),
+                         "http_status": getattr(getattr(exc, "response", None), "status_code", None)}
         return order
+
+    @staticmethod
+    def _create_unknown(exc: Exception) -> bool:
+        """Could the order exist at the venue despite this failure? Kalshi's
+        order-errors page: a 4xx is a definite refusal, except 408 and the two
+        409 codes that say the client id is already in use; a timeout, a lost
+        connection or a 5xx leaves the outcome unknown."""
+        resp = getattr(exc, "response", None)
+        code = getattr(resp, "status_code", None)
+        if code is None:
+            # an answer that cannot be read came after the order went out; a signing failure came before
+            return isinstance(exc, (httpx.TransportError, json.JSONDecodeError))
+        if code == 409:
+            return any(k in resp.text for k in ("order_already_exists", "order_in_progress"))
+        return code == 408 or code >= 500
 
     def close_position(self, market_id: str, side: Side, quote: MarketQuote,
                        min_price: float = 0.02) -> Optional[dict]:

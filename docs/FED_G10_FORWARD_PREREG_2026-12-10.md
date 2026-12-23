@@ -40,6 +40,24 @@ or `r <= 0` at the read.
 **INCONCLUSIVE:** anything else, including fewer than 60 settled meetings on
 2027-12-31. An inconclusive read funds nothing.
 
+## Recorder schedule (note of 2026-12-22)
+
+The hour a row is recorded at was never chosen. The recorder was scheduled
+once a day at 12:51 UTC, but GitHub starts a scheduled run when it has
+capacity: the six scheduled runs of 2026-12-16 .. 12-21 started between
+17:21 and 21:26 UTC, 4.5 to 8.5 hours late. A late run cannot record a
+price from after a decision (a fire needs a positive lead to the venue's
+close), but a bucket that first crosses 0.90 on its last day is missed.
+
+From 2026-12-22 the workflow asks for two runs a day, 00:51 and 12:51 UTC.
+This changes how often the recorder looks, not the rule: `min_price`,
+`max_lead_days`, the venue-agreement gate, the statistic and the bar are
+as registered above. It is still one writer on one record, and a row's
+first price is never rewritten. Each row's `detected_at` is the clock of
+the run that recorded it, and both reports print the hours and the
+shortest lead recorded. Rows from 2026-12-22 on may sit at shorter leads
+than earlier ones for this reason alone; no row is dropped or re-timed.
+
 ## What is not allowed
 
 - Changing `min_price`, `max_lead_days` or the venue-agreement gate.

@@ -44,6 +44,7 @@ from typing import Iterable, Optional
 
 import yaml
 
+from sportsbot.bot.fresh import counted
 from sportsbot.bot.ladder import LadderConfig, arm_stake
 from sportsbot.data.store import event_of
 from sportsbot.signals.sharp import cluster_bootstrap_mean
@@ -105,6 +106,7 @@ class ArmSetting:
     budget_usd: Optional[float] = None   # a fixed dollar budget (manual, like weight)
     learn: bool = False
     enabled: bool = True
+    loss_limit_usd: Optional[float] = None   # realised loss at which this arm stops for good
 
 
 @dataclass
@@ -150,7 +152,11 @@ def load_allocation(path: str = DEFAULT_PATH) -> AllocationConfig:
                 raise ValueError(f"arm {name}: budget_usd must be >= 0, got {b}")
             if w is not None:
                 raise ValueError(f"arm {name}: set weight OR budget_usd, not both")
+        lim = spec.get("loss_limit_usd")
+        if lim is not None and not float(lim) > 0:
+            raise ValueError(f"arm {name}: loss_limit_usd must be > 0, got {lim}")
         cfg.arms[str(name)] = ArmSetting(weight=w, budget_usd=b,
+                                         loss_limit_usd=None if lim is None else float(lim),
                                          learn=bool(spec.get("learn", False)),
                                          enabled=bool(spec.get("enabled", True)))
     return cfg
@@ -232,6 +238,17 @@ def learning_loss_7d(rows: Iterable[dict], learning_arms: set[str],
     return round(total, 2)
 
 
+def worst_loss(rows: Iterable[dict]) -> float:
+    """The most this arm has been down at any point, in dollars (>= 0),
+    walking its bets in the order they were opened. The low point, not
+    today's figure: a limit once hit stays hit when a later bet wins."""
+    cum = low = 0.0
+    for r in sorted(rows, key=lambda r: str(r.get("ts") or "")):
+        cum += float(r.get("pnl") or 0.0)
+        low = min(low, cum)
+    return round(-low, 2)
+
+
 # ---------------------------------------------------------------------------
 # Allocation
 # ---------------------------------------------------------------------------
@@ -241,7 +258,8 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
                   now: Optional[datetime] = None, mode: str = "live",
                   priceable_sports: Optional[Iterable[str]] = None,
                   base_stakes: Optional[dict[str, float]] = None,
-                  ladder: Optional[LadderConfig] = None) -> dict:
+                  ladder: Optional[LadderConfig] = None,
+                  count_from: Optional[datetime] = None) -> dict:
     """Dollar budget per arm, and what the runner needs from it: the
     budget per sport and the execution style each sport may use.
 
@@ -264,6 +282,9 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
     `base_stakes` maps a resting arm to its configured order size; with a
     `ladder` each such arm's per-order stake follows its own evidence
     (bot/ladder.py) and is returned under `stake_by_arm`.
+
+    An arm with a `loss_limit_usd` gets nothing once its own bets have been
+    down that much since `count_from` (bot/fresh.py; None = ever).
     """
     bank_cfg = cfg.get("bankroll", {})
     total_cap = max(0.0, bankroll) * float(bank_cfg.get("max_total_exposure", 0.50))
@@ -288,7 +309,11 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
                  "manual_weight": setting.weight, "learn": setting.learn,
                  "enabled": setting.enabled, "running": name in running}
         arms[name] = entry
-        if not setting.enabled:
+        lost = worst_loss(counted(by_arm.get(name, []), count_from))
+        entry["loss_limit"], entry["worst_loss"] = setting.loss_limit_usd, lost
+        if setting.loss_limit_usd is not None and lost >= setting.loss_limit_usd - 1e-9:
+            entry["source"] = f"STOPPED: down ${lost:.2f}, its limit is ${setting.loss_limit_usd:.2f}"
+        elif not setting.enabled:
             entry["source"] = "disabled in allocation.yaml"
         elif name not in running:
             entry["source"] = "not running: this signal/style is not what the config trades"
@@ -324,7 +349,7 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
     for name, w in evidence_pool.items():
         arms[name]["budget"] = remaining * (w / pool_total) if pool_total > 0 else 0.0
 
-    loss_7d = learning_loss_7d(settled_rows, set(learners), now) if learners else 0.0
+    loss_7d = learning_loss_7d(counted(settled_rows, count_from), set(learners), now) if learners else 0.0
     if mode == "paper":
         learners = []                      # paper has no tuition to budget
     paused = bool(learners and alloc.learning_weekly_loss_stop_usd > 0
@@ -338,6 +363,12 @@ def allocate_arms(bankroll: float, cfg: dict, alloc: AllocationConfig,
                 arms[name]["source"] = (f"learning PAUSED: 7-day realised loss "
                                         f"{loss_7d:+.2f} past the "
                                         f"{alloc.learning_weekly_loss_stop_usd:.2f} stop")
+
+    # An arm with its own loss limit may only put at risk what is left of it,
+    # so open bets cannot carry it past the limit.
+    for e in arms.values():
+        if e["loss_limit"] is not None:
+            e["budget"] = min(e["budget"], max(0.0, e["loss_limit"] - e["worst_loss"]))
 
     # Per-sport totals, scaled down (never up) to the sport cap; then the
     # total cap, which manual weights could otherwise overshoot together.

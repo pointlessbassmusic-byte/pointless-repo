@@ -81,6 +81,8 @@ allocation:
   path: config/allocation.yaml   # manual weights, learning budget, bankroll mode
 
 risk:
+  count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): this paper book had been halted since
+                                 # 2026-11-01 by its own $25 drawdown limit; it quotes again from here
   daily_loss_limit: 10.0         # stop for the day past this realized loss
   daily_loss_fraction: 0.10      # or 10% of the current bankroll, whichever is tighter
   max_daily_new_risk: 0.25       # new stakes per day <= this fraction of bankroll

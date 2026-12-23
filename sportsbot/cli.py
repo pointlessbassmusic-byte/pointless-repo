@@ -287,6 +287,11 @@ def _category_report(cfg: dict, store, mode: str | None = None) -> dict:
     )
 
 
+def _count_from(cfg: dict):
+    from sportsbot.bot.fresh import count_from
+    return count_from(cfg.get("risk", {}).get("count_from"))
+
+
 def _effective_mode(cfg: dict) -> str:
     """The book a config actually writes: live only with BOTH switches."""
     # The book to READ (status, allocation, board). Reporting places no orders,
@@ -332,7 +337,7 @@ def allocation(config: str = CONFIG_OPT,
                          store.settled_bets(limit=1_000_000, mode=mode),
                          running,
                          fees_verified=isinstance(fees, dict) and bool(fees.get("verified")),
-                         mode=mode)
+                         mode=mode, count_from=_count_from(cfg))
     console.print(f"[{acct}] {path}: bankroll ${bankroll:.2f} ({alloc_cfg.bankroll_mode}); "
                   f"allocated ${port['allocated']:.2f} of a ${port['total_cap']:.2f} cap")
     table = Table(title="arms (funded first)")
@@ -405,7 +410,16 @@ def status(config: str = CONFIG_OPT):
             t3.add_row(sport, *["—" if not cells.get(h) or cells[h]["mean_cents"] is None
                                 else f"{cells[h]['mean_cents']:+.2f} (n {cells[h]['n']})" for h in hs])
         console.print(t3)
+    from sportsbot.bot.fresh import before, counted
+
+    since = _count_from(cfg)
+    if since is not None:
+        rows = counted(store.settled_bets(limit=1_000_000, mode=mode), since)
+        console.print(f"since the fresh start ({since:%Y-%m-%d %H:%M} UTC), what the loss limits count: "
+                      f"{len(rows)} bets, ${sum(float(r.get('pnl') or 0) for r in rows):+.2f}")
     ks = store.get_kv("kill_switch_tripped", False)
+    if isinstance(ks, dict) and before(ks.get("at"), since):
+        ks = False
     console.print(f"kill switch: {ks or 'clear'}")
 
 
@@ -1580,6 +1594,93 @@ def doctor(config: str = CONFIG_OPT,
     worst = worst_level(checks)
     console.print(f"overall: [{style[worst]}]{worst}[/{style[worst]}]")
     if worst == FAIL:
+        raise typer.Exit(1)
+
+
+def _sleeve_setup() -> None:
+    load_dotenv()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+                        handlers=[logging.StreamHandler(sys.stdout)])
+
+
+SLEEVE_CONFIG_OPT = typer.Option(None, "--config", "-c", help="default: config/sleeve_<name>.yaml (paper)")
+
+
+@app.command("sleeve-run")
+def sleeve_run(name: str, config: str = SLEEVE_CONFIG_OPT,
+               once: bool = typer.Option(False, help="one step, then exit (crypto15: one second; tennis: one tick)")):
+    """Run a small guarded live test (docs/SLEEVES_2026-12-22.md): `crypto15`
+    (Kalshi 15-minute crypto streak maker) or `tennis` (Polymarket US in-play
+    micro book). Paper unless the config says live AND deploy/golive_sleeve.sh
+    armed this process; its own sqlite file; honours data/KILL_SWITCH."""
+    _sleeve_setup()
+    from sportsbot.sleeves.run import build
+
+    sleeve = build(name, config)
+    if once:
+        (sleeve.step if hasattr(sleeve, "step") else sleeve.tick)()
+        console.print(f"{name}: one step done in mode {sleeve.mode} ({sleeve.guard.armed_reason})")
+        return
+    sleeve.run()
+
+
+@app.command("sleeve-status")
+def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
+                  mode: str = typer.Option(None, help="paper | live (default: live once armed or with orders)"),
+                  detail: int = typer.Option(0, help="also print the newest N orders with the venue's answer, "
+                                                     "open positions and guard log rows")):
+    """A sleeve's book: orders, fills, its registered measure, realised PnL
+    and whether its permanent stop has latched. Offline."""
+    load_dotenv()
+    from sportsbot.sleeves.run import detail as rows
+    from sportsbot.sleeves.run import report
+
+    for k, v in report(name, config, mode).items():
+        console.print(f"  {k}: {v}")
+    if detail > 0:
+        for line in rows(name, config, mode, detail):
+            print(line)
+
+
+@app.command("sleeve-sell")
+def sleeve_sell(name: str = typer.Argument("tennis"),
+                match: str = typer.Argument(None, help="any part of the match's name; leave out to list the open bets"),
+                config: str = SLEEVE_CONFIG_OPT):
+    """Sell ONE open tennis bet now, against the hold-to-the-end rule. The
+    running bot sells it at the live price within about 15 seconds, and never
+    bets on that match again. Without a match: the open bets."""
+    from sportsbot.sleeves.run import ask_to_sell
+
+    try:
+        held, asked = ask_to_sell(name, match, config)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    for p in held if asked is None else []:
+        console.print(f"  {p['market']}  {p['side']}  {p['size']:g} share(s) at {100 * p['price']:.0f}c")
+    console.print(f"Asked the bot to sell {asked}." if asked else f"{len(held)} open bet(s). To sell one: "
+                  "sleeve-sell tennis <part of its name>")
+
+
+@app.command("sleeve-doctor")
+def sleeve_doctor(name: str, config: str = SLEEVE_CONFIG_OPT,
+                  offline: bool = typer.Option(False, help="skip venue reads")):
+    """Preflight for a sleeve: config, own database, live gate, keys, venue
+    reads, balance, kill switch, permanent stop. Exits non-zero on any FAIL."""
+    load_dotenv()
+    from sportsbot.sleeves.run import FAIL, preflight, worst
+
+    rows = preflight(name, config, offline=offline)
+    table = Table(title=f"sportsbot sleeve-doctor {name}")
+    for col in ("check", "status", "detail"):
+        table.add_column(col)
+    style = {"PASS": "green", "WARN": "yellow", "FAIL": "red"}
+    for level, check, detail in rows:
+        table.add_row(check, f"[{style[level]}]{level}[/{style[level]}]", detail)
+    console.print(table)
+    w = worst(rows)
+    console.print(f"overall: [{style[w]}]{w}[/{style[w]}]")
+    if w == FAIL:
         raise typer.Exit(1)
 
 

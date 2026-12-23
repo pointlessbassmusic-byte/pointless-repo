@@ -221,6 +221,26 @@ def test_report_grades_fills_against_the_close_and_buckets_by_wait(tmp_path):
     assert "nothing posted yet" in format_maker_report(maker_report(store, signal="sharp"))
 
 
+def test_a_no_fill_is_graded_in_its_own_frame(tmp_path):
+    # 2026-12-22: the bot stores a bet's close in the bet's side frame. The
+    # report read it as a YES price and flipped it again, so a NO bought at
+    # 0.27 that closed at 0.275 graded +0.455 instead of +0.005.
+    store = Store(str(tmp_path / "t.sqlite"))
+    for i, (mk, side, px, close) in enumerate((("m1", "no", 0.27, 0.275), ("m1", "yes", 0.72, 0.725),
+                                               ("m2", "no", 0.84, 0.82))):
+        store.record_order(client_id=f"c{i}", order_id=f"o{i}", market_id=mk, side=side, price=px,
+                           size=2.0, filled=2.0, status="filled",
+                           raw={"arm": "hockey/touch/maker", "placed_at": T0.isoformat(),
+                                "rested_seconds": 60.0, "tape_through": 2.0})
+        bid = store.record_bet(market_id=mk, sport="hockey", side=side, model_prob=0.5,
+                               entry_price=px, stake=px * 2, size=2.0, edge=0.01,
+                               exchange="paper", mode="paper", arm="hockey/touch/maker")
+        store.settle_bet(bid, outcome=1, pnl=0.0, closing_price=close)
+    rep = maker_report(store)
+    assert rep["graded_venue"] == 3
+    assert rep["clv_venue"]["mean"] == pytest.approx((0.005 + 0.005 - 0.02) / 3)
+
+
 def test_cli_maker_report_runs_offline(tmp_path):
     from typer.testing import CliRunner
 

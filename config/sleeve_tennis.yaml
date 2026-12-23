@@ -1,0 +1,24 @@
+# Polymarket US in-play tennis book. Registration 4 (operator, 2026-12-23): the price-and-serve model SDT-027,
+# every bet held to the end. Before: SDT-007 (registration 3), SDT-017.
+# docs/SLEEVES_2026-12-22.md. The live copy is config/sleeve_tennis.local.yaml,
+# written by deploy/golive_sleeve.sh; this tracked file stays paper.
+mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
+venue: polymarket_us
+db: data/sleeve_tennis.sqlite        # its own book; never the sim or maker-test file
+rule: sdt027               # one look after each completed game from the fourth on: buy the side the model still
+                           # finds 3c cheap after the fee, tested again on the live book 3 s later
+                           # (sleeves/serve_model.py). sdt007 / sdt017 = the earlier Markov rules
+hold: true                 # operator, 2026-12-23: "hold then and don't sell early unless I manually override that
+                           # trade": deploy/sell_bet.sh, or a sale in the app. ONE bet a match, ever
+stake_usd: 1.00            # base dollars a bet; the ladder below moves it ("we want the ladder", operator, 2026-12-22)
+count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): losses before this no longer count against the limit
+stop_usd: 50.0             # the sleeve's whole budget: realised loss + open positions can never pass it
+ladder:                    # bot/ladder.py, the maker test's rules on THIS rule's own finished bets
+  enabled: true            # (result a share, held, net of price and fee): base until 200, then $2/3/5/6/7/8 at
+  max_stake: 8.0           # 200/300/400/500/650/800 while the lower bound > 0 and realised PnL >= 0
+half_stop: false           # replaced by hold (was: sell at half the price paid, SDT-023 S1)
+explore: true              # operator, 2026-12-22: no match is skipped. One the rule has not bet on three games into
+                           # the second set gets a one-share order on the side the model leans to, as its one bet
+minimum_only: [utr]        # leagues that get only that one-share order: the rule lost there on past matches
+tick_s: 15                 # the registered sampling interval
+log_all_ticks: false       # true stores every match tick (large); default keeps ticks around signals and positions

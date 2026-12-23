@@ -1,0 +1,10 @@
+# Polymarket US in-play table tennis (sportsdaytrader SDT-018), contrarian versions on paper beside it.
+# docs/SLEEVES_2026-12-22.md. The live copy is config/sleeve_tabletennis.local.yaml,
+# written by deploy/golive_sleeve.sh; this tracked file stays paper.
+mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
+venue: polymarket_us
+db: data/sleeve_tabletennis.sqlite   # its own book; never the sim or maker-test file
+stake_usd: 0.50            # dollars a bet, flat: floor(0.50 / price) shares, at least one; never raised
+stop_usd: 10.0             # the whole budget, on top of tennis's (operator, 2026-12-22); halts it for good
+tick_s: 15                 # the registered sampling interval
+log_all_ticks: false       # true stores every match tick (large)

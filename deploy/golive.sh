@@ -5,6 +5,7 @@
 # touch /opt/sportsbot/data/KILL_SWITCH (blocks every cycle and cancels resting orders;
 # rm it to resume)
 # or: bash /opt/sportsbot/deploy/golive.sh stop
+# Fresh start (new settings from the tracked files, then the same go-live): golive.sh fresh
 set -e
 B=/opt/sportsbot; D=/etc/systemd/system/sportsbot.service.d
 if [ "$1" = "stop" ]; then
@@ -12,6 +13,21 @@ if [ "$1" = "stop" ]; then
   echo "Live test stopped; sportsbot.service back to its default (paper) command."; exit 0
 fi
 cd $B
+if [ "$1" = "fresh" ]; then
+  # A fresh start: rebuild both operator copies from the tracked files (new sports, per-sport budgets and
+  # loss limits, the date losses count from), keeping the venue and the deposit. Old copies are kept beside them.
+  . $B/deploy/maker_local.sh
+  A=$B/config/allocation.local.yaml
+  [ -f "$MAKER_LOCAL" ] || { echo "No maker test set up yet -- run keys.sh first"; exit 1; }
+  X=$(maker_default_venue); DEP=$(sed -n "/^  real:/{n;s/.*starting_balance: *\([0-9.]*\).*/\1/p}" "$MAKER_LOCAL")
+  read -rp "Dollars put into $X in all, bonus included [$DEP]: " D; D=${D:-$DEP}
+  echo "$D" | grep -qE '^[0-9]+(\.[0-9]+)?$' || { echo "Not a number; nothing changed."; exit 1; }
+  STAMP=$(date +%Y%m%d-%H%M%S)
+  mv "$MAKER_LOCAL" "$MAKER_LOCAL.$STAMP"; [ ! -f "$A" ] || mv "$A" "$A.$STAMP"
+  maker_local_config "$D" "$X"
+  echo "Fresh settings written (old ones: *.$STAMP). Budgets and loss limits per sport:"
+  sed -n 's/^  \([a-z_]*\)\/\([a-z]*\)\/maker: *{budget_usd: \([0-9.]*\), loss_limit_usd: \([0-9.]*\)}.*/  \1 (\2): up to $\3 at once, stops for good at $\4 lost/p' "$A"
+fi
 grep -qs '^mode: live' config/maker_test.local.yaml || { echo "config/maker_test.local.yaml is not mode: live -- run keys.sh first"; exit 1; }
 # Pin the code: the live unit runs from the self-updating checkout, so a crash or
 # reboot would otherwise restart it on whatever the daily pull brought in. With the

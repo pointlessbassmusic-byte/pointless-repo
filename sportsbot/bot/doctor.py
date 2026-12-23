@@ -171,6 +171,7 @@ def _check_fee_floor(cfg: dict) -> list[Check]:
 # ---------------------------------------------------------------- storage
 
 def check_storage(cfg: dict) -> list[Check]:
+    from sportsbot.bot.fresh import before, count_from
     from sportsbot.data.store import Store
 
     out = []
@@ -197,6 +198,8 @@ def check_storage(cfg: dict) -> list[Check]:
         out.append(_ck("storage.kv", ok, "KV read/write OK",
                        "KV round-trip failed"))
         ks = store.get_kv("kill_switch_tripped", False)
+        if isinstance(ks, dict) and before(ks.get("at"), count_from(cfg.get("risk", {}).get("count_from"))):
+            ks = False
         out.append(Check("storage.kill_switch", WARN if ks else PASS,
                          f"TRIPPED: {ks} — reset-kill-switch after review"
                          if ks else "clear"))

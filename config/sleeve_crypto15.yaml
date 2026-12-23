@@ -1,0 +1,49 @@
+# Kalshi 15-minute streak maker (Mandel T-967, amendments 1-2), on the coin markets.
+# docs/SLEEVES_2026-12-22.md. The live copy is config/sleeve_crypto15.local.yaml,
+# written by deploy/golive_sleeve.sh; this tracked file stays paper.
+mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
+venue: kalshi
+db: data/sleeve_crypto15.sqlite      # its own book; never the sim or maker-test file
+# The coins only: real money goes nowhere else (operator, 2026-12-23: "make crypto live but all other 15 min
+# markets paper for now"; the code refuses anything else, crypto15.COINS). Commodities, indices, currencies and
+# yields run the same rule on paper in config/sleeve_other15.yaml. A coin with no market now (ADA, BCH, TON) is
+# asked once a window and costs nothing.
+series:
+  - KXBTC15M
+  - KXETH15M
+  - KXXRP15M
+  - KXSOL15M
+  - KXDOGE15M
+  - KXNEAR15M
+  - KXZEC15M
+  - KXBNB15M
+  - KXHYPE15M
+  - KXADA15M
+  - KXBCH15M
+  - KXTON15M
+stake_usd: 1.0             # BTC, ETH and SOL after a run of three: one fixed cost, $1-$3; never raised after a loss
+wide_stake_usd: 0.99       # the other nine coins after a run of three: sized by their own record, up to this
+count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): losses before this no longer count against
+                           # the two limits below. Every bet, and all the evidence, stays (bot/fresh.py)
+stop_usd: 50.0             # realised loss that halts the sleeve for good
+wide_stop_usd: 17.0        # everything outside the registered BTC/ETH/SOL streak test (arms wide15 and explore) stops for good
+                           # at this loss, inside the $50. It is what was left of the operator's $35 at the fresh start: the
+                           # $18 lost was these arms' own bets, and nothing yet says they are a profitable strategy
+learn_exits: true          # operator, 2026-12-22: "constantly self improving ... exiting when necessary and rebalancing
+                           # to opposite". Arms wide15 and explore only (sleeves/learner.py): learns from every finished
+                           # window, sells or switches only while its own graded calls pay; also sizes the run-of-three
+                           # orders of the other coins by their own record, $0.50 up to wide_stake_usd
+learn_seed: config/crypto15_exit_seed.json      # 29,349 windows, 2026-12-01 to 22; the bot adds to its own copy hourly
+breakaway_gap: 0.20        # windows with no run of three (docs/COIN_BREAKAWAY_2026-12-23.md): when a coin's price stands 20c or
+                           # more away from the average of BTC, ETH and SOL two to four minutes in, rest a bid on the side it
+                           # broke away to. $0.50, up to $0.99 only on its own proven results (operator, 2026-12-23: "small
+                           # bets only $0.5-$0.99 max"). Arm `breakaway`, inside wide_stop_usd
+explore_stake_usd: 0.0     # the older no-streak bet (against the last window) is off with real money: on 4,856 windows it had no
+explore_max_usd: 0.0       # edge even at the best possible fills. It goes on, on paper, in sleeve_other15.yaml
+min_streak: 3              # same-direction settled windows before a reversal bid (registered: 3 or more)
+cancel_after_s: 120        # cancel what is unfilled two minutes into the window
+latest_entry_s: 110        # no new order later than this into the window (it could not rest)
+first_read_s: 4.0          # a window's settlement is first asked for this long after its close
+book_log_s: 300            # log the book each second for this long after a fill
+order_poll_s: 1.0          # how often a resting order's fill count is read
+min_contracts: 0.01        # venue minimum (fractional contracts)

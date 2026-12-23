@@ -609,6 +609,7 @@ def collect(cfg: dict, store) -> dict:
            "mode": f'{cfg.get("mode", "paper")}/{cfg.get("exchange", "polymarket")}',
            "categories": cat, "rated": counts, "provisional": provisional,
            "forward": forward, "accounts": {}}
+    from sportsbot.bot.fresh import count_from
     from sportsbot.bot.markout import markout_report
 
     for acct, mode in ACCOUNTS.items():
@@ -629,7 +630,8 @@ def collect(cfg: dict, store) -> dict:
                 else float(bank.get("amount", 100.0)),
                 cfg, alloc_cfg,
                 store.settled_bets(limit=1_000_000, mode=ACCOUNTS[acct]),
-                running, fees_verified=fees_ok, mode=ACCOUNTS[acct]),
+                running, fees_verified=fees_ok, mode=ACCOUNTS[acct],
+                count_from=count_from(cfg.get("risk", {}).get("count_from"))),
         }
     out["ledger"] = load_ledger()
     return out
