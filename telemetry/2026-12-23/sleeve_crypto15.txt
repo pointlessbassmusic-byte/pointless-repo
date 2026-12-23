@@ -99,7 +99,7 @@ fills)', 'n': 30, 'windows': 17, 'mean': 0.0008333333333333285, 'lo':
   stop_usd: 50.0
   stopped: None
   sleeve: crypto15
-  last_start: live at 2026-12-23T06:44:41Z: armed at approved commit cbedbaa9eb
+  last_start: live at 2026-12-23T06:47:26Z: armed at approved commit cbedbaa9eb
   counted_from: 2026-12-23T04:15:00Z
   counted_pnl: 2.8882
   blocked: None
@@ -157,11 +157,11 @@ fills)', 'n': 30, 'windows': 17, 'mean': 0.0008333333333333285, 'lo':
     {"series": "KXHYPE15M", "window_open": 1798007400, "queue_ahead": 308.0, "s_into_window": 120.56, "arm": "breakaway", "placed_ms": 67, "response": {"response": {}}}
 -- open live positions
 -- newest log rows
-2026-12-22T12:02:35Z start  {"mode": "live", "reason": "armed at approved commit 1ea79fc653", "stake": 1.15, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-23T04:05:21Z start  {"mode": "live", "reason": "armed at approved commit 1ea79fc653", "stake": 1.25, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-23T05:56:01Z start  {"mode": "live", "reason": "armed at approved commit 405e5496a3", "stake": 1.19, "series": ["KXBCH15M", "KXTON15M"]}
 2026-12-23T06:15:04Z start  {"mode": "live", "reason": "armed at approved commit 405e5496a3", "stake": 1.19, "series": ["KXBCH15M", "KXTON15M"]}
 2026-12-23T06:44:41Z start  {"mode": "live", "reason": "armed at approved commit cbedbaa9eb", "stake": 1.19, "series": ["KXBCH15M", "KXTON15M"]}
+2026-12-23T06:47:26Z start  {"mode": "live", "reason": "armed at approved commit cbedbaa9eb", "stake": 3.0, "series": ["KXBCH15M", "KXTON15M"]}
 2026-12-22T09:14:08Z mismatch  {"detail": "KXBTC15M-26DEC220415-15: venue -5.28 book -2.12; KXSOL15M-26DEC220415-15: venue -6.12 book -1.85"}
 2026-12-22T11:05:22Z mismatch  {"detail": "KXAUDUSD15M-26DEC220615-30: venue +1.83 book +0.13; KXBNB15M-26DEC220615-15: venue -4.83 book -2.55; KXBTC15M-26DEC220615-15: venue -4.84 book -2.50; KXDOGE15M-26DEC220615-15: venue -4.60 book -2.90; KXSILVER15M-26DEC220615-15: venue +2.89 book +0.16"}
 2026-12-22T11:41:31Z mismatch  {"detail": "KXXRP15M-26DEC220645-45: venue +9.65 book +1.89"}
