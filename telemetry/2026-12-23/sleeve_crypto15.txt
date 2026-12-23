@@ -15,7 +15,7 @@
 'KXETH15M': {'filled': 44, 'pnl': 0.35, 'after_60s_cents': -0.8, 
 'lower_bound_cents': -3.11}, 'KXUSDJPY15M': {'filled': 44, 'pnl': 0.18, 
 'after_60s_cents': -0.26, 'lower_bound_cents': -2.91}, 'KXNEAR15M': {'filled': 
-24, 'pnl': -0.44, 'after_60s_cents': -0.85, 'lower_bound_cents': -3.89}, 
+24, 'pnl': -0.44, 'after_60s_cents': -1.42, 'lower_bound_cents': -4.48}, 
 'KX2YRRATE15M': {'filled': 18, 'pnl': -0.64, 'after_60s_cents': -5.56, 
 'lower_bound_cents': -8.65}, 'KX5YRRATE15M': {'filled': 20, 'pnl': -1.27, 
 'after_60s_cents': -4.38, 'lower_bound_cents': -8.21}, 'KXINX15M': {'filled': 8,
@@ -84,10 +84,10 @@ fills)', 'n': 27, 'windows': 16, 'mean': -0.014814814814814822, 'lo':
   wins: 344
   realised_pnl: -18.2423
   open_cost: 2.8704
-  markout60_per_contract: {'n': 787, 'weight': 513.59, 'clusters': 84, 'mean': 
--0.021442191242041324, 'se': 0.009650504245633754, 't': -2.2218726292714255}
-  markout60_per_fill: {'n': 787, 'weight': 787.0, 'clusters': 84, 'mean': 
--0.007628335451080055, 'se': 0.005492359590526699, 't': -1.388899493077168}
+  markout60_per_contract: {'n': 788, 'weight': 514.45, 'clusters': 84, 'mean': 
+-0.02164874137428322, 'se': 0.009623462729632926, 't': -2.249579177734186}
+  markout60_per_fill: {'n': 788, 'weight': 788.0, 'clusters': 84, 'mean': 
+-0.007802664974619294, 'se': 0.005483683879741671, 't': -1.4228874504317466}
   registered_read: 50/150 filled orders of arm t967 (BTC/ETH/SOL)
   learned_exits: {'learned_up_to': '2026-12-23T06:15:00Z', 'days_of_windows': 
 23, 'calls_graded_on_every_window': {'loose': {'calls': 5164, 'windows': 1349, 
@@ -95,7 +95,7 @@ fills)', 'n': 27, 'windows': 16, 'mean': -0.014814814814814822, 'lo':
 'windows': 134, 'gain_cents': -1.98, 'se_cents': 1.48, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 9291
+  minute_rows_for_exit_study: 9294
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
