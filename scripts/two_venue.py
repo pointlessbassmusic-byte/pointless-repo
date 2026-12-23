@@ -28,6 +28,7 @@ CUT_TS = datetime(2026, 12, 23, tzinfo=timezone.utc).timestamp()
 PAIR_TOL_S = 60.0
 MID_MAX = 0.10
 CONSEC_S = 90.0
+COPY_S = 30.0                 # Polymarket US public books are cached copies up to this old
 MIN_QTY = 10.0
 WINDOW_S = 3 * 3600.0
 US_FEE, K_FEE = 0.0695, 0.07
@@ -91,7 +92,9 @@ def locks(u, k) -> dict[str, float]:
 def episodes(prs: list) -> list[dict]:
     """Runs of consecutive locked pairs. `n` pairs long, `edge` at the SECOND pair
     when there is one (the first an observer could act on), `moved` = venues whose
-    quote changed as the run opened (None when nothing came before it)."""
+    quote changed as the run opened (None when nothing came before it), `fresh` =
+    still locked on a later pair whose US quote had changed or, COPY_S on, must
+    have been read again."""
     out, live, prev = [], {}, None
     for u, k in prs:
         now = locks(u, k)
@@ -105,11 +108,24 @@ def episodes(prs: list) -> list[dict]:
                 live[name]["n"] += 1
                 if live[name]["n"] == 2:
                     live[name]["edge"] = edge
+                live[name]["fresh"] |= u[0] - live[name]["ts"] >= COPY_S or u[1:] != live[name]["us"]
                 continue
             moved = None if prev is None else (prev[0][1:3] != u[1:3]) + (prev[1][1:3] != k[1:3])
-            live[name] = {"ts": u[0], "n": 1, "edge": edge, "long": name, "moved": moved}
+            live[name] = {"ts": u[0], "n": 1, "edge": edge, "long": name, "moved": moved,
+                          "fresh": False, "us": u[1:]}
             out.append(live[name])
         prev = (u, k)
+    return out
+
+
+def lasting_savings(prs: list) -> list[float]:
+    """Each pair's savings, counting only what the next pair with a re-read US
+    quote still shows: the smaller of the two. Pairs with no such next are left out."""
+    out = []
+    for (u, k), (u2, k2) in zip(prs, prs[1:]):
+        gap = u2[0] - u[0]
+        if gap <= CONSEC_S and (gap >= COPY_S or u2[1:] != u[1:]):
+            out += [min(a, b) for a, b in zip(savings(u, k), savings(u2, k2))]
     return out
 
 
@@ -118,7 +134,7 @@ def bucket(h: float) -> str:
 
 
 def score(conn, cut_ts: float = CUT_TS) -> dict:
-    r = {"save": {}, "save_q": {}, "save_r": {}, "sport": {}, "bucket": defaultdict(dict), "aside": 0, "aside_games": 0,
+    r = {"save": {}, "save_q": {}, "save_r": {}, "save_l": {}, "sport": {}, "bucket": defaultdict(dict), "aside": 0, "aside_games": 0,
          "eps": [], "eps_all": [], "days": set(), "games": 0, "pairs": 0, "cheaper": [0, 0]}
     for gid, sport, start in ul.load_games(conn, float("inf")):
         k = ul.samples(conn, gid, "kalshi", min(cut_ts, start))
@@ -148,6 +164,9 @@ def score(conn, cut_ts: float = CUT_TS) -> dict:
         r["save"][gid] = [statistics.fmean(v)]
         r["cheaper"][0] += sum(x > 1e-12 for x in v)
         r["cheaper"][1] += len(v)
+        v = lasting_savings(prs)
+        if v:
+            r["save_l"][gid] = [statistics.fmean(v)]
         for key, kw in (("save_q", {"min_qty": MIN_QTY}), ("save_r", {"cost": k_cost_rounded})):
             v = [x for p in prs for x in savings(*p, **kw)]
             if v:
@@ -171,7 +190,8 @@ def _eps(eps: list) -> str:
     txt = f"episodes {len(two)} in {len({e['game'] for e in two})} games, one-pair gaps {len(eps) - len(two)}"
     if two:
         txt += (f", median edge {statistics.median(e['edge'] for e in two) * 100:.2f}c/share, "
-                f"only one venue moved {sum(e['moved'] == 1 for e in two)}")
+                f"only one venue moved {sum(e['moved'] == 1 for e in two)}, "
+                f"still there after a US re-read {sum(e['fresh'] for e in two)}")
     return txt
 
 
@@ -188,8 +208,9 @@ def main(argv=None) -> None:
     v, _ = verdict_b(r["eps"], len(r["days"]))
     print(f"(b) {_eps(r['eps'])}")
     print("VERDICT (b):", v)
-    print("for information:")
-    for key, name in (("save_q", "(a) 10+ shares shown"), ("save_r", "(a) Kalshi fee rounded up")):
+    print("for information (Polymarket US quotes are cached copies up to 30 s old; no quote age is stored):")
+    for key, name in (("save_l", "(a) still there on re-read"), ("save_q", "(a) 10+ shares shown"),
+                       ("save_r", "(a) Kalshi fee rounded up")):
         print(f"  {name:<26} games {len(r[key]):4d}  {ul._c(ul.boot(r[key]))}")
     for sport in sorted(set(r["sport"].values())):
         sub = {g: x for g, x in r["save"].items() if r["sport"][g] == sport}

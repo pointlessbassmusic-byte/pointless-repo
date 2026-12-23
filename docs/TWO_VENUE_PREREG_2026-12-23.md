@@ -29,3 +29,14 @@ with Kalshi's fee rounded up to the cent on a ten-share order.
 
 Prior: (b) failed on 114 games on 2026-10-14 (ledger; best pre-game pair -1.4c), so it should fail again.
 Data after 2026-12-23 00:00Z is not read. Nothing here places or prepares an order.
+
+## Amendment 1 (2026-12-23, before any run)
+
+Polymarket US's public book and bbo are cached copies: `cache-control: public, max-age=30`. On 8 live
+markets read 5 times each on 2026-12-23, the copy's age had median 14 s / max 29 s (book) and 10.5 s / 24 s
+(bbo). The database stores no quote age. So a gap seen on one row can be nothing but an old copy.
+
+A second reading is printed beside the registered one, for information. **Both bars are unchanged.** It keeps
+a gap only if a later consecutive pair still shows it with a US quote that was read again: changed (price or
+size), or at least 30 s later. For (a) each pair counts the smaller of its saving and the next re-read pair's.
+A PASS that this second reading does not support is reported as resting on old copies.

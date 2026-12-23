@@ -54,6 +54,23 @@ def test_episodes_split_on_gaps_and_flag_a_single_mover():
     assert tv.verdict_b(eps[:1] * 14, 14)[0] == "PASS"
 
 
+def test_a_gap_is_fresh_only_when_the_us_quote_was_read_again():
+    """The public US book is a copy up to 30 s old: the same quote 20 s later may
+    be the same read; 30 s later, or changed, it cannot be."""
+    k = lambda ts: q(ts, .55, .56)                          # noqa: E731
+    def fresh(*us):
+        (e,) = tv.episodes([(u, k(u[0])) for u in us])
+        return e["fresh"]
+    assert not fresh(q(0, .48, .50))
+    assert not fresh(q(0, .48, .50), q(20, .48, .50))
+    assert fresh(q(0, .48, .50), q(30, .48, .50))
+    assert fresh(q(0, .48, .50), q(20, .48, .50, 90))
+    # a saving gone at the re-read counts as nothing; one with no later read is left out
+    prs = [(q(0, .49, .51), q(0, .48, .50)), (q(30, .48, .50), q(30, .48, .50)), (q(400, .49, .51), q(400, .48, .50))]
+    assert tv.lasting_savings(prs) == [0.0, 0.0]
+    assert tv.lasting_savings([prs[0], (q(20, .49, .51), q(20, .48, .50))]) == []
+
+
 def test_bar_a_needs_the_games_the_mean_and_the_bound():
     assert tv.verdict_a({i: [.004] for i in range(200)})[0] == "PASS"
     assert tv.verdict_a({i: [.002] for i in range(200)})[0] == "FAIL"
