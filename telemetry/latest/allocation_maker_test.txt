@@ -1,4 +1,4 @@
- config/allocation.local.yaml: bankroll $210.99 (equity); allocated $40.00 of a 
+ config/allocation.local.yaml: bankroll $211.00 (equity); allocated $40.00 of a 
 $105.50 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
@@ -10,7 +10,7 @@ $105.50 cap
 │ football/tou… │ $10.00 │ learning       │ yes     │ yes   │ 0     │ —        │
 │               │        │ budget (gate   │         │       │       │          │
 │               │        │ not met)       │         │       │       │          │
-│ hockey/touch… │ $10.00 │ learning       │ yes     │ yes   │ 10    │ -0.0020  │
+│ hockey/touch… │ $10.00 │ learning       │ yes     │ yes   │ 15    │ -0.0017  │
 │               │        │ budget (gate   │         │       │       │          │
 │               │        │ not met)       │         │       │       │          │
 │ football/und… │ $5.00  │ fixed budget   │ yes     │ no    │ 0     │ —        │
