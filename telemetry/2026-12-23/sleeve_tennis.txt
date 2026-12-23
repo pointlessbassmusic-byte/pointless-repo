@@ -138,6 +138,7 @@
 2026-12-22T10:09:53Z quotes aec-utr-reyell-faueli-2026-12-20 {"agree": true, "trusted": true, "public": [0.67, 0.86], "live": [0.67, 0.86]}
 2026-12-22T10:24:39Z quotes aec-utr-zmaden-peralb-2026-12-22 {"agree": true, "trusted": true, "public": [0.75, 0.76], "live": [0.75, 0.76]}
 2026-12-23T04:04:15Z quotes aec-itfme-calmue-mfit-2026-12-23 {"agree": true, "trusted": true, "public": [0.39, 0.4], "live": [0.39, 0.4]}
+2026-12-23T05:56:19Z quotes aec-itfme-flobax-samzie-2026-12-23 {"agree": true, "trusted": true, "public": [0.82, 0.83], "live": [0.82, 0.83]}
 2026-12-22T15:57:54Z miss aec-utr-weipho-jefhen-2026-12-22 {"price2": 0.11, "depth": 3.0, "why": "depth", "side": "long", "price": 0.11, "shares": 9, "bid": 0.09, "ask": 0.11, "f": 0.1553, "score": "6-6:4-6", "mode": "live", "src": "live", "rule": "sdt007"}
 2026-12-23T05:21:18Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.65, "depth": 0.1, "why": "depth", "side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.37, "f": 0.2938, "score": "1-0:0-15", "mode": "paper", "src": "live", "rule": "sdt007"}
 2026-12-23T05:21:33Z miss aec-utr-takhik-miyryu-2026-12-22 {"price2": 0.64, "depth": 0.1, "why": "depth", "side": "short", "price": 0.65, "shares": 1, "bid": 0.35, "ask": 0.38, "f": 0.2938, "score": "1-0:0-15", "mode": "paper", "src": "live", "rule": "sdt007"}

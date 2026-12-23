@@ -1,0 +1,55 @@
+  mode: paper
+  by_market: {}
+  markets: 38 of 38 listed series have a market now
+  on_kalshi_not_traded: ['KXADA15M (Cardano 15 Minute)', 'KXBCH15M (Bitcoin Cash
+15 Minute)', 'KXBNB15M (BNB 15 min)', 'KXBTC15M (BTC 15 min)', 'KXCRYPTOCOMP15M 
+(Crypto Comparison 15 minute)', 'KXCRYPTOLEAD15M (Coin Race 15 minutes)', 
+'KXDOGE15M (DOGE 15 min)', 'KXETH15M (ETH 15 min)', 'KXGBPUSD15MTEST (GBPUSD 15M
+TEST)', 'KXHYPE15M (HYPE 15 min)', 'KXNEAR15M (NEAR 15m)', 'KXSOL15M (SOL 15 
+min)', 'KXTON15M (TON 15m)', 'KXXRP15M (XRP 15 min)', 'KXZEC15M (Zcash 15min)']
+  last_hour: {'windows_judged': 0, 'orders': 0, 'missed': 0}
+  reads_refused_last_hour: 0
+  by_arm: {}
+  cash_by_exchange_index: not read yet
+  small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'no record yet (0/100 graded 
+fills)', 'n': 0, 'windows': 0, 'mean': None, 'lo': None, 'pnl': 0.0}, 
+'run_of_2': {'usd': 0.5, 'why': 'no record yet (0/100 graded fills)', 'n': 0, 
+'windows': 0, 'mean': None, 'lo': None, 'pnl': 0.0}, 'run_of_3': {'usd': 0.5, 
+'why': 'no record yet (0/100 graded fills)', 'n': 0, 'windows': 0, 'mean': None,
+'lo': None, 'pnl': 0.0}}
+  breakaway: None
+  wider_arms_stopped: None
+  windows_decided: {}
+  orders: 0
+  rejected: 0
+  resting: 0
+  fills: 0
+  contracts: 0
+  settled: 0
+  wins: 0
+  realised_pnl: 0
+  open_cost: 0.0
+  markout60_per_contract: None
+  markout60_per_fill: None
+  registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
+  learned_exits: {'learned_up_to': '2026-12-22T23:00:00Z', 'days_of_windows': 
+22, 'calls_graded_on_every_window': {'loose': {'calls': 5125, 'windows': 1337, 
+'gain_cents': -1.04, 'se_cents': 0.63, 'may': 'hold'}, 'strict': {'calls': 330, 
+'windows': 132, 'gain_cents': -1.76, 'se_cents': 1.49, 'may': 'hold'}}, 
+'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
+'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
+  minute_rows_for_exit_study: 0
+  unconfirmed_orders: 0
+  stop_usd: 50.0
+  stopped: None
+  sleeve: other15
+  last_start: paper at 2026-12-23T05:56:10Z: paper mode
+  counted_from: the first bet
+  counted_pnl: 0.0
+  blocked: None
+  db: data/sleeve_other15.sqlite
+-- last 25 paper orders (newest last)
+-- open paper positions
+-- newest log rows
+2026-12-23T05:56:10Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
+2026-12-23T05:56:10Z coverage  {"on_venue": 53, "not_traded": [{"ticker": "KXXRP15M", "title": "XRP 15 min", "category": "Crypto"}, {"ticker": "KXZEC15M", "title": "Zcash 15min", "category": "Crypto"}]}
