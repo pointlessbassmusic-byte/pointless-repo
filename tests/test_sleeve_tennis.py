@@ -1016,3 +1016,30 @@ def test_a_bet_placed_by_hand_pauses_nothing_and_is_never_bet_on_top_of(tmp_path
     s._reconcile(T0 + 300)
     s._reconcile(T0 + 361)
     assert SLUG in s.guard.mismatch and mine not in s.guard.mismatch
+
+
+def test_every_early_sale_gets_its_matchs_result_beside_it(tmp_path):
+    s, store, v = make(tmp_path, live=True)
+
+    def sold(slug, side, how, pnl, t=T0):
+        pid = store.open_position("live", slug, side, 2.0, 0.40, 0.82, t - 900, raw={"tags": {"dog": True}})
+        store.update_position(pid, closed=t, proceeds=0.82 + pnl, pnl=pnl, how=how)
+    sold("aec-itfwo-a-b", "long", "exit_half", -0.42)             # sold at half, and it went on to lose
+    sold("aec-itfwo-c-d", "short", "exit_half", -0.42)            # sold at half, and it came back to win
+    sold("aec-itfwo-e-f", "long", "exit", 0.30)                   # not finished yet
+    sold("aec-itfwo-g-h", "long", "settle", -0.82)
+    v.settled = {"aec-itfwo-a-b": 0.0, "aec-itfwo-c-d": 0.0}
+    asked = []
+    real = v.settlement
+    v.settlement = lambda slug: asked.append(slug) or real(slug)
+    s._finals(T0 + 60)
+    s._finals(T0 + 120)
+    assert sorted(asked) == ["aec-itfwo-a-b", "aec-itfwo-c-d", "aec-itfwo-e-f"]      # once, then every ten minutes
+    r = report(store, "live", 50.0)["sold_early_or_held"]
+    assert r["exit_half"] == {"sold": 2, "result_known": 2, "would_have_won": 1, "pnl_as_sold": -0.84,
+                              "pnl_if_held": pytest.approx(-0.82 + 1.18)}
+    assert r["exit"]["result_known"] == 0 and "settle" not in r
+    v.settled["aec-itfwo-e-f"] = 1.0
+    s._finals(T0 + 700)
+    p = [p for p in store.positions("live") if p["market"] == "aec-itfwo-e-f"][0]
+    assert p["raw"]["final"] == 1.0 and p["raw"]["tags"] == {"dog": True} and p["pnl"] == 0.30 and v.bought == []

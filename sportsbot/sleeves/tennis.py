@@ -82,6 +82,19 @@ book from the venue's websocket (`exchanges/polymarket_us_quotes.py`), used
 only once it has matched the public copy; each order records which source
 priced it (`src`).
 
+Registration 4 (the operator, 2026-12-23: "hold then and don't sell early
+unless I manually override that trade", and the serve and break-point record
+"in combo with price signals ... build into live"): `rule: sdt027` with
+`hold: true`. The fair value is `serve_model` (sportsdaytrader SDT-027, its
+frozen numbers), which starts from the live price instead of the Markov model;
+one look after each completed game from the fourth on, tested again on the
+live book three seconds later. Nothing is sold by the bot: only by the
+operator, through `sportsbot sleeve-sell` / `deploy/sell_bet.sh` or in the
+venue's own app (`_sold_by_hand` follows that). The ladder keeps its steps and
+reads this rule's own finished bets, because the claim is about who wins.
+Leagues in `minimum_only` (UTR, where the rule lost on past matches) get the
+one-share order and nothing more. docs/TENNIS_HOLD_SERVE_2026-12-23.md.
+
 Known gaps carried over from the spec, unchanged: prices are sampled every
 15 s, sets one and two are priced as if a full third set follows, doubles
 use the singles serve model, and positions have no stop or time limit.
@@ -99,6 +112,7 @@ from typing import Any, Optional
 from sportsbot.bot.ladder import STATE_OFF, LadderConfig, arm_stake
 from sportsbot.core import markov
 from sportsbot.core.types import Order, OrderStatus, OrderType, Side
+from sportsbot.sleeves import serve_model
 from sportsbot.sleeves.base import Guard, SleeveStore, iso
 
 log = logging.getLogger(__name__)
@@ -124,6 +138,9 @@ DUST = 0.5                  # a fill under half the shares ordered is not the ru
 DUST_TRIES = 3              # after this many fills under half a share in a match, no more entries there
 BOOK_AGE_S = 60             # a live book this long without an update is not a live price
 RESOLVE_S = 20              # an order with no clear answer is settled from the venue's position after this long
+JUMP = 0.05                 # sdt027: a price that moved more than this during the 3 s re-test is not bought
+HAND_CHECKS = 2             # reads in a row, a minute apart, before a smaller venue position is the operator's own sale
+SELL_SPREAD = 0.10          # a sale the operator asked for waits while the book is wider than this
 GRADE_LATE_S = 60           # a five-minute mark read later than this, or from a book wider than 3c, is not graded
 PTS = {"0": 0, "15": 1, "30": 2, "40": 3, "A": 4, "AD": 4}
 MONEYLINE = "SPORTS_MARKET_TYPE_MONEYLINE"
@@ -338,14 +355,21 @@ class TennisSleeve:
         self.store = store
         self.venue = venue
         self.rule = str(cfg.get("rule", "sdt017"))
-        if self.rule not in ("sdt017", "sdt007"):
-            raise ValueError(f"rule {self.rule!r}: one of sdt017, sdt007")
+        if self.rule not in ("sdt017", "sdt007", "sdt027"):
+            raise ValueError(f"rule {self.rule!r}: one of sdt017, sdt007, sdt027")
         self.stake = float(cfg.get("stake_usd", self.STAKE_MAX))
         if not (0.25 <= self.stake <= self.STAKE_MAX):
             raise ValueError(f"stake_usd {self.stake} outside the agreed $0.25-${self.STAKE_MAX:.2f} base bet")
         self.sleep = time.sleep
         self.explore = bool(cfg.get("explore", False))
         self.half_stop = bool(cfg.get("half_stop", False))         # SDT-023 S1: sell at half, one entry a match
+        self.hold = bool(cfg.get("hold", False))                   # no sale but the operator's own; one entry a match
+        if self.hold and self.half_stop:
+            raise ValueError("hold and half_stop contradict each other: pick one")
+        if self.rule == "sdt027" and not self.hold:
+            raise ValueError("sdt027 is registered as held to the end: set hold: true")
+        self.once = self.half_stop or self.hold
+        self.minimum_only = tuple(cfg.get("minimum_only") or ())   # leagues that get the one-share order and no more
         self.ladder = LadderConfig.from_cfg(cfg)
         if self.ladder.enabled and (self.ladder.max_stake is None or self.ladder.max_stake > LADDER_MAX):
             raise ValueError(f"ladder.max_stake must be set and at most ${LADDER_MAX:.0f}, the maker test's ceiling")
@@ -364,6 +388,7 @@ class TennisSleeve:
         for M in self.S.get("m", {}).values():
             M.pop("want", None)
         self._mismatch_seen: Optional[str] = None
+        self._final_try: dict[int, float] = {}           # closed position -> when its match's result was last asked
         self._by_hand: set[str] = set()                  # matches the operator holds and this book never traded
         self._in_play: Optional[set] = None              # matches the last listing had in play
         self._last_reconcile = 0.0
@@ -411,6 +436,7 @@ class TennisSleeve:
                 self._settle_row(pos, now)
         self._mid5(now)
         self._reconcile(now)
+        self._finals(now)
         self._quotes(now)
         self._prune(now)
         self._save()
@@ -445,7 +471,16 @@ class TennisSleeve:
         bid, ask = q.get("bid"), q.get("ask")
         ok_book = bid is not None and ask is not None and 0 < ask - bid <= MAX_SPREAD + 1e-9
         f = games_since = None
-        if st and srv_a is not None:
+        if st and self.rule == "sdt027":
+            V = self.S["m"].setdefault(slug, {}).setdefault("serve", {})
+            if st["done"] >= V.get("last", 0):             # a feed that went backwards teaches nothing
+                known = self.mode != "live" or q.get("src") == "live"
+                serve_model.see(V, str(m.get("score") or ""), st, srv_a, bid if known else None,
+                                ask if known else None, t)
+                f = serve_model.value(V, bid, ask)
+                f = None if f is None else round(f, 4)
+                games_since = st["done"] - V["first"]["done"]
+        elif st and srv_a is not None:
             a = self.S["anchor"].get(slug)
             if a is None and ok_book and 0.10 <= (bid + ask) / 2 <= 0.90:
                 mid = (bid + ask) / 2
@@ -464,6 +499,12 @@ class TennisSleeve:
             value = None if act else self._at_half(row)
             if value is not None:
                 act, row["why"] = ("exit", value), "exit_half"
+        if self.hold:
+            if act and (act[0] == "exit" or self._entered(slug)):
+                act = None                                 # held to the end, and a match is entered once, ever
+            value = self._asked(row)
+            if value is not None:
+                act, row["why"] = ("exit", value), "manual"
         if self._pending(slug):                            # an order there has no clear answer yet: send nothing more
             return
         if self.log_all_ticks or act or self._pos(slug) or self.S["m"].get(slug, {}).get("want"):
@@ -475,16 +516,40 @@ class TennisSleeve:
         M = self.S["m"].get(slug, {})
         if self.explore and not M.get("explored") and st and f is not None and ok_book and (games_since or 0) >= 1 \
                 and 0.08 <= (bid + ask) / 2 <= 0.92 and not (act and act[0] == "enter") and not self._pending(slug) and not self._pos(slug) \
-                and (not self.half_stop or (st["sets_a"] + st["sets_b"] >= 1 and not self._entered(slug))):
+                and (not self.once or (self._rule_had_its_turn(m, st) and not self._entered(slug))):
             side = "long" if f >= (bid + ask) / 2 else "short"
             M["explored"] = t                              # one try a match, filled or not
             self._enter(row, st, side, ask if side == "long" else 1 - bid, now=now, explore=True)
+
+    def _rule_had_its_turn(self, m: dict, st: dict) -> bool:
+        """May the one-share order take this match's one bet now? From the
+        second set; under sdt027, which still looks after every game, from
+        three games into it (a league the rule never bets on does not wait)."""
+        sets = st["sets_a"] + st["sets_b"]
+        if self.rule != "sdt027" or m["lg"].startswith(self.minimum_only or ("-",)):
+            return sets >= 1
+        return sets >= 2 or (sets == 1 and st["games_a"] + st["games_b"] >= 3)
 
     def _bet(self, slug: str) -> Optional[dict]:
         """The position to sell in this match: the rule's, else (with the
         half-price stop on) the one-share order's. Never a crumb."""
         return self._pos(slug) or (next((p for p in self._held(slug) if float(p["size"]) >= DUST), None)
-                                   if self.half_stop else None)
+                                   if self.once else None)
+
+    def _asked(self, r: dict) -> Optional[float]:
+        """The price our side sells at now, when the operator asked for this
+        match to be sold (`sportsbot sleeve-sell`). Stays asked until it is
+        sold or the match is over; waits for a live two-sided book."""
+        key = f"sell:{self.mode}:{r['slug']}"
+        if not self.store.get_kv(key):
+            return None
+        pos, bid, ask = self._bet(r["slug"]), r["bid"], r["ask"]
+        if pos is None:
+            self.store.set_kv(key, None)
+            return None
+        if bid is None or ask is None or not 0 < ask - bid <= SELL_SPREAD + 1e-9 or (self.mode == "live" and r.get("src") != "live"):
+            return None
+        return bid if pos["side"] == "long" else 1 - ask
 
     def _entered(self, slug: str) -> bool:
         """Has this match had its one bet (the rule's or the one-share order)?"""
@@ -518,6 +583,8 @@ class TennisSleeve:
         elif prev and st["done"] > prev["done"] + 1:
             M["hist"] = ""                                        # missed a game: no momentum tag
         M["hi"], M["st"] = st["done"], st
+        if self.rule == "sdt027":
+            return self._decide_serve(r, M)
         f, bid, ask = r.get("f"), r.get("bid"), r.get("ask")
         want = M.pop("want", None)                                # a signal lasts one tick unless renewed
         if want and t - want.get("t", t) > WANT_MAX_AGE:          # a stalled loop: that was not the previous tick
@@ -550,6 +617,23 @@ class TennisSleeve:
             return None
         return ("enter", side, price)                             # unrounded, as paper sized from it
 
+    def _decide_serve(self, r: dict, M: dict) -> Optional[tuple]:
+        """SDT-027: one look after each completed game from the fourth on, at
+        the first usable quote within 90 s; buy the side still 3c cheap after
+        the fee; held to the end."""
+        V, bid, ask = M.get("serve") or {}, r.get("bid"), r.get("ask")
+        if not V.get("look") or r.get("f") is None or not serve_model.complete(V) or self._held(r["slug"]):
+            return None
+        if ask - bid > serve_model.WIDE + 1e-9 or ask <= bid or not 0.05 <= (bid + ask) / 2 <= 0.95:
+            return None                                           # not a usable quote: the look stays due
+        if self.mode == "live" and r.get("src") != "live":
+            return None
+        V.pop("look")
+        got = serve_model.trade(V, bid, ask)
+        if got is None or r["lg"].startswith(self.minimum_only or ("-",)):
+            return None
+        return ("enter", got[0], got[1])
+
     # ----------------------------------------------------------------- sizing
     def bet_size(self, now: float) -> tuple[float, str, str]:
         """(dollars a bet, ladder state, reason): `bot/ladder.arm_stake` on
@@ -559,8 +643,9 @@ class TennisSleeve:
                len(self.store.positions(self.mode, open_only=True)))
         if key == self._stake_at[0] and now - self._stake_at[1] < 600:
             return self._stake_at[2]
-        ev = evidence(self.store, self.mode)
-        recent = evidence(self.store, self.mode, last=self.ladder.recent_window)
+        rule = self.rule if self.hold else None
+        ev = evidence(self.store, self.mode, rule=rule)
+        recent = evidence(self.store, self.mode, last=self.ladder.recent_window, rule=rule)
         out = arm_stake(self.stake, ev, recent, self.ladder)
         if out[:2] != self._stake_at[2][:2]:
             self.store.log("ladder", ts=now, stake=out[0], state=out[1], why=out[2], n=ev["n_clv"],
@@ -611,6 +696,30 @@ class TennisSleeve:
                 return self.store.log("miss", market=slug, ts=now, price2=price2, depth=depth,
                                       why="price moved" if price2 is None or price2 > price + 1e-9 else "depth", **base)
             base.update(price2=round(price2, 4), depth=depth)
+        if self.rule == "sdt027" and not explore:
+            why = self.guard.blocked() or (None if self.guard.room(cost) else "no room under the cap")
+            if why:
+                return self.store.log("skip", market=slug, ts=now, why=why, **base)
+            self.sleep(RECHECK_S)
+            q2 = self.venue.bbo(slug)                      # the whole test again, on the book as it is now
+            again = serve_model.trade(M["serve"], q2.get("bid"), q2.get("ask")) \
+                if self.mode != "live" or q2.get("src") == "live" else None
+            depth = None
+            if again and again[0] == side and abs(again[1] - price) > JUMP + 1e-9:
+                again = None                               # something happened that the score does not show yet
+            if again and again[0] == side:
+                price = again[1]
+                shares = max(1, int(stake // price))
+                cost = shares * (price + fee(price))
+                try:
+                    depth = self.venue.touch_size(slug, side)
+                except Exception:                          # noqa: BLE001
+                    log.exception("book read failed for %s", slug)
+            if depth is None or depth < shares:
+                return self.store.log("miss", market=slug, ts=now, price2=again and round(again[1], 4), depth=depth,
+                                      why="depth" if again and again[0] == side else "no longer cheap", **base)
+            base.update(price2=round(price, 4), depth=depth, shares=shares, bid=q2["bid"], ask=q2["ask"],
+                        fair=round(again[2], 4), serve=dict(M["serve"]["c"]), mid0=M["serve"]["mid0"])
         price = round(price, 4)                                   # what the venue is sent and the book records
         if slug in self._by_hand:                                 # never bet on top of the operator's own position
             return self.store.log("skip", market=slug, ts=now, why="held by hand", **base)
@@ -787,6 +896,28 @@ class TennisSleeve:
                  pos["side"], shares, pos["price"], value, pnl)
         self.guard.check_stop()
 
+    def _finals(self, now: float) -> None:
+        """For every position sold before its match ended: how the match did
+        end, beside the sale. A public read, no order; positions closed
+        before this existed are filled in the same way (`final_from`)."""
+        budget = 4
+        for p in self.store.positions(self.mode):
+            if p["closed"] is None or p["how"] == "settle" or "final" in p["raw"] or now - float(p["closed"]) > 4 * 86400 \
+                    or now - self._final_try.get(p["id"], 0.0) < 600:
+                continue
+            if budget <= 0:
+                return
+            budget -= 1
+            self._final_try[p["id"]] = now
+            try:
+                px = self.venue.settlement(p["market"])
+            except Exception as exc:                       # noqa: BLE001 — asked again in ten minutes
+                log.info("result unread for %s: %r", p["market"], exc)
+                continue
+            if px is not None:
+                self.store.update_position(p["id"], raw={**p["raw"], "final": px if p["side"] == "long" else 1 - px,
+                                                         "final_from": "settlement lookup", "final_at": now})
+
     def _pending(self, slug: str) -> bool:
         return self.mode == "live" and any(o["market"] == slug for o in self.store.orders("live", status="unknown"))
 
@@ -910,6 +1041,8 @@ class TennisSleeve:
         ours_ever = self.store.traded("live")
         self._by_hand = {s for s in venue if s not in ours_ever}   # the operator's own bets: not ours to judge
         venue = {s: v for s, v in venue.items() if s in ours_ever}
+        if self.hold:
+            self._sold_by_hand(venue, now)
         ours: dict[str, float] = {}
         for p in self.store.positions("live", open_only=True):
             ours[p["market"]] = ours.get(p["market"], 0.0) + (p["size"] if p["side"] == "long" else -p["size"])
@@ -927,6 +1060,42 @@ class TennisSleeve:
         elif not found:
             self.guard.set_mismatch(None)
         self._mismatch_seen = found
+
+    def _sold_by_hand(self, venue: dict[str, float], now: float) -> None:
+        """The operator sold one of our bets in the venue's own app: the venue
+        holds less of it than the book, on two reads a minute apart, while the
+        match is still being played and priced. The book follows, at the live
+        price (marked `estimated`: the app's own fill is not ours to read)."""
+        for slug in {p["market"] for p in self.store.positions("live", open_only=True)}:
+            held, M = self._held(slug), self.S["m"].setdefault(slug, {})
+            pos = held[0]
+            sign = 1.0 if pos["side"] == "long" else -1.0
+            left = sign * venue.get(slug, 0.0)
+            gone = float(pos["size"]) - left
+            if len(held) != 1 or left < -1e-6 or gone < 1e-6 or self._pending(slug) or slug not in (self._in_play or ()):
+                M.pop("hand", None)
+                continue
+            st = M.get("st") or {}
+            try:
+                q = self.venue.bbo(slug)
+            except Exception:                              # noqa: BLE001 -- asked again in a minute
+                continue
+            bid, ask = q.get("bid"), q.get("ask")
+            if q.get("src") != "live" or bid is None or ask is None or not 0 < ask - bid <= SELL_SPREAD + 1e-9 \
+                    or not 0.03 <= (bid + ask) / 2 <= 0.97 or max(st.get("sets_a", 0), st.get("sets_b", 0)) >= 2:
+                M.pop("hand", None)                        # over, or about to be: that is a settlement
+                continue
+            if M.get("hand") is None or abs(M["hand"]["gone"] - gone) > 1e-6:
+                M["hand"] = {"gone": gone, "n": 1}
+                continue
+            M["hand"]["n"] += 1
+            if M["hand"]["n"] < HAND_CHECKS:
+                continue
+            M.pop("hand")
+            value = bid if pos["side"] == "long" else 1 - ask
+            pos["raw"]["estimated"] = "sold in the app; booked at the live price"
+            self._close(pos, gone, value, fee(value, serve_model.FEE) * gone, "manual_app", now)
+            log.warning("[live] %s: %.2f share(s) sold by the operator in the app, booked at %.2f", slug, gone, value)
 
     def _prune(self, now: float) -> None:
         held = {p["market"] for p in self.store.positions(self.mode, open_only=True)}
@@ -976,19 +1145,46 @@ def _final(o: Order, raw: dict) -> bool:
     return bool(kinds & {"EXECUTION_TYPE_EXPIRED", "EXECUTION_TYPE_CANCELED", "EXECUTION_TYPE_REJECTED"})
 
 
-def evidence(store: SleeveStore, mode: str, last: Optional[int] = None) -> dict:
+def held_results(store: SleeveStore, mode: str, rule: str) -> list[tuple[str, float]]:
+    """(match, result a share net of price and fee) of each finished bet of a
+    held rule, oldest first. A bet the operator sold counts at its match's
+    result once that is known: the rule is judged on what it chose."""
+    mine = {o["client_id"] for o in store.orders(mode, "filled") if o["purpose"] == "entry"
+            and (o["raw"].get("signal") or {}).get("rule") == rule and float(o["filled"] or 0) >= DUST}
+    rows: dict[str, list] = {}
+    for p in store.positions(mode):
+        if p["closed"] is None or p["raw"].get("client_id") not in mine:
+            continue
+        size, cost = float(p["size"]), float(p["cost"])
+        end = float(p["pnl"] or 0) if p["how"] == "settle" else \
+            size * p["raw"]["final"] - cost if "final" in p["raw"] else None
+        if end is not None:
+            x = rows.setdefault(p["raw"]["client_id"], [p["market"], 0.0, 0.0])
+            x[1], x[2] = x[1] + end, x[2] + size
+    return [(m, a / n) for m, a, n in rows.values()]
+
+
+def evidence(store: SleeveStore, mode: str, last: Optional[int] = None, rule: Optional[str] = None) -> dict:
     """What this book's own filled entries say, in the shape `bot/ladder`
     reads (`portfolio.arm_evidence`). One graded fill = one filled entry
     whose five-minute mid was read: the side's mid five minutes later, minus
     the price paid, minus the fee paid per share. Net of the fee, so a size
     step is never earned on an edge the fee eats. Clustered by match.
-    `last` keeps the newest N graded fills."""
+    `last` keeps the newest N graded fills.
+
+    With `rule` (a rule held to the end) the grade is the finished bet's own
+    result a share instead, and only that rule's bets count: its claim is
+    about who wins, which a five-minute price cannot settle."""
     from sportsbot.signals.sharp import cluster_bootstrap_mean
 
     entries = {o["client_id"]: o for o in store.orders(mode, "filled") if o["purpose"] == "entry"}
     vals: list[float] = []
     clusters: list[str] = []
-    for r in store.logs("mid5"):
+    if rule:
+        for match, x in held_results(store, mode, rule):
+            clusters.append(match)
+            vals.append(x)
+    for r in [] if rule else store.logs("mid5"):
         d = r["data"]
         o = entries.get(d.get("cid"))
         if o is None or d.get("what") != "entry" or d.get("side_mid") is None:
@@ -1008,6 +1204,39 @@ def evidence(store: SleeveStore, mode: str, last: Optional[int] = None) -> dict:
             "clv_hi": (ci["hi"] if ci else None), "pnl": round(store.realised_pnl(mode), 2)}
 
 
+def sold_or_held(closed: list[dict]) -> dict:
+    """Early sales whose match has ended, by reason: what they made, and what
+    holding to the end would have made (the same cost, no second fee)."""
+    out: dict[str, dict] = {}
+    for p in closed:
+        if p["how"] == "settle":
+            continue
+        r = out.setdefault(str(p["how"]), {"sold": 0, "result_known": 0, "would_have_won": 0, "pnl_as_sold": 0.0,
+                                           "pnl_if_held": 0.0})
+        r["sold"] += 1
+        if "final" in p["raw"]:
+            r["result_known"] += 1
+            r["would_have_won"] += p["raw"]["final"] > 0.5
+            r["pnl_as_sold"] = round(r["pnl_as_sold"] + float(p["pnl"] or 0), 4)
+            r["pnl_if_held"] = round(r["pnl_if_held"] + float(p["size"]) * p["raw"]["final"] - float(p["cost"]), 4)
+    return out
+
+
+def by_rule(orders: list[dict], closed: list[dict]) -> dict:
+    """Filled bets, finished bets and realised PnL under each rule."""
+    of = {o["client_id"]: (o["raw"].get("signal") or {}).get("rule") or "?" for o in orders
+          if o["purpose"] != "exit" and o["status"] == "filled"}
+    out: dict[str, dict] = {}
+    for rl in of.values():
+        out.setdefault(rl, {"filled": 0, "finished": 0, "pnl": 0.0})["filled"] += 1
+    for p in closed:
+        rl = of.get(p["raw"].get("client_id"))
+        if rl:
+            out[rl]["finished"] += 1
+            out[rl]["pnl"] = round(out[rl]["pnl"] + float(p["pnl"] or 0), 4)
+    return out
+
+
 def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] = None) -> dict:
     pos = store.positions(mode)
     closed = [p for p in pos if p["closed"] is not None]
@@ -1016,17 +1245,19 @@ def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] =
     mids = [r["data"] for r in store.logs("mid5") if r["data"].get("what") == "entry"
             and r["data"].get("side_mid") is not None]
     drift = [m["side_mid"] - m["price"] for m in mids]
-    ev = evidence(store, mode)
+    rule = (cfg or {}).get("rule") if (cfg or {}).get("hold") else None
+    ev = evidence(store, mode, rule=rule)
     lad = LadderConfig.from_cfg(cfg or {})
     base = float((cfg or {}).get("stake_usd", STAKE))
-    size = arm_stake(base, ev, evidence(store, mode, last=lad.recent_window), lad)
+    size = arm_stake(base, ev, evidence(store, mode, last=lad.recent_window, rule=rule), lad)
     return {
         "mode": mode,
         "bet_size_usd": size[0],
         "bet_size_why": f"{size[1]}: {size[2]}",
         "graded_fills": ev["n_clv"],
-        "net_5min_markout_per_share": (None if ev["mean_clv"] is None else round(ev["mean_clv"], 4)),
-        "net_5min_markout_lower_bound": (None if ev["clv_lo"] is None else round(ev["clv_lo"], 4)),
+        ("result_per_share_held" if rule else "net_5min_markout_per_share"): (None if ev["mean_clv"] is None else round(ev["mean_clv"], 4)),
+        ("result_lower_bound" if rule else "net_5min_markout_lower_bound"): (None if ev["clv_lo"] is None else round(ev["clv_lo"], 4)),
+        "by_rule": by_rule(orders, closed),
         "by_league": {g: {"orders": len(os), "filled": len([o for o in os if o["status"] == "filled"]),
                           "realised_pnl": round(sum(float(p["pnl"] or 0) for p in closed if p["grp"] == g), 4)}
                       for g in sorted({str(o["grp"]) for o in orders})
@@ -1051,6 +1282,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float, cfg: Optional[dict] =
         "stopped": store.get_kv("stopped"),
         "exits": {h: {"n": len(ps), "pnl": round(sum(float(p["pnl"] or 0) for p in ps), 4)}
                   for h in sorted({str(p["how"]) for p in closed}) if (ps := [p for p in closed if p["how"] == h])},
+        "sold_early_or_held": sold_or_held(closed),
         "last": [{"when": iso(p["closed"]), "market": p["market"], "side": p["side"], "how": p["how"],
                   "pnl": p["pnl"]} for p in closed[-8:]],
     }

@@ -1579,6 +1579,26 @@ def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
             print(line)
 
 
+@app.command("sleeve-sell")
+def sleeve_sell(name: str = typer.Argument("tennis"),
+                match: str = typer.Argument(None, help="any part of the match's name; leave out to list the open bets"),
+                config: str = SLEEVE_CONFIG_OPT):
+    """Sell ONE open tennis bet now, against the hold-to-the-end rule. The
+    running bot sells it at the live price within about 15 seconds, and never
+    bets on that match again. Without a match: the open bets."""
+    from sportsbot.sleeves.run import ask_to_sell
+
+    try:
+        held, asked = ask_to_sell(name, match, config)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+    for p in held if asked is None else []:
+        console.print(f"  {p['market']}  {p['side']}  {p['size']:g} share(s) at {100 * p['price']:.0f}c")
+    console.print(f"Asked the bot to sell {asked}." if asked else f"{len(held)} open bet(s). To sell one: "
+                  "sleeve-sell tennis <part of its name>")
+
+
 @app.command("sleeve-doctor")
 def sleeve_doctor(name: str, config: str = SLEEVE_CONFIG_OPT,
                   offline: bool = typer.Option(False, help="skip venue reads")):

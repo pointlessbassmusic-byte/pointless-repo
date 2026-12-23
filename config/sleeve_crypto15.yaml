@@ -60,14 +60,22 @@ series:
   - KX2YRRATE15M
   - KX10YRRATE15M
   - KX30YRRATE15M
-stake_usd: 1.0             # ONE fixed order cost, $1-$3 (operator, 2026-12-22); never raised after a loss
+stake_usd: 1.0             # BTC, ETH and SOL after a run of three: one fixed cost, $1-$3; never raised after a loss
+wide_stake_usd: 0.75       # every OTHER market after a run of three (operator, 2026-12-22: "all others should be
+                           # $0.75 max, until we are confident they can move into the > $1 bucket"); the ceiling
 stop_usd: 50.0             # realised loss that halts the sleeve for good
-wide_stop_usd: 20.0        # operator, 2026-12-22: everything outside the registered BTC/ETH/SOL streak test
-                           # (arms wide15 and explore) stops for good at this loss, inside the $50
+wide_stop_usd: 35.0        # operator, 2026-12-22: everything outside the registered BTC/ETH/SOL streak test
+                           # (arms wide15 and explore) stops for good at this loss, inside the $50. $20 first, then
+                           # "I still want the $15"; losses to date still count
+learn_exits: true          # operator, 2026-12-22: "constantly self improving ... exiting when necessary and rebalancing
+                           # to opposite". Arms wide15 and explore only (sleeves/learner.py): learns from every finished
+                           # window, sells or switches only while its own graded calls pay; also sizes the run-of-three
+                           # orders of the other markets by their own record, $0.10 up to wide_stake_usd
+learn_seed: config/crypto15_exit_seed.json      # 29,349 windows, 2026-12-01 to 22; the bot adds to its own copy hourly
 explore_stake_usd: 0.10    # operator, 2026-12-22: no window is skipped. One with no run of three gets an order too,
-explore_max_usd: 1.00      # "$.1 - $1 based on confidence": $0.10 after a run of one, $0.25 after two; then $0.50 at
-                           # 100 and $1 at 300 graded fills while that group's own fills are proven to gain, and
-                           # back to $0.10 once they lose. Arm `explore`, inside wide_stop_usd
+explore_max_usd: 0.75      # by confidence: $0.10 after a run of one, $0.25 after two; then $0.50 at 100 and $0.75
+                           # at 300 graded fills while that group's own fills are proven to gain, and back to
+                           # $0.10 once they lose. Arm `explore`, inside wide_stop_usd
 min_streak: 3              # same-direction settled windows before a reversal bid (registered: 3 or more)
 cancel_after_s: 120        # cancel what is unfilled two minutes into the window
 latest_entry_s: 110        # no new order later than this into the window (it could not rest)

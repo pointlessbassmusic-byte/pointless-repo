@@ -415,7 +415,7 @@ def test_a_window_is_found_by_its_event_whatever_the_ticker_ends_in(tmp_path):
     s, store = make(tmp_path, v, series=["KXEURUSD15M"])
     s.step(W + 20)
     assert len(v.placed) == 1 and v.placed[0]["ticker"] == f"{event_for('KXEURUSD15M', W + WINDOW_S)}-30"
-    assert v.placed[0]["side"] == "yes" and v.placed[0]["price"] == 0.40 and v.placed[0]["size"] == 2.5
+    assert v.placed[0]["side"] == "yes" and v.placed[0]["price"] == 0.40 and v.placed[0]["size"] == 1.87     # $0.75: not a registered coin
     assert store.orders("live")[0]["raw"]["s_into_window"] == 20.0
 
 
@@ -682,7 +682,7 @@ def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tm
     store.set_kv(f"decided:{SER}", 0)
     s2.step(W + 20)
     assert len(v2.placed) == 1 and store.orders("live")[-1]["raw"]["arm"] == "t967"
-    assert yaml_cfg()["wide_stop_usd"] == 20.0
+    assert yaml_cfg()["wide_stop_usd"] == 35.0
 
 
 def yaml_cfg():
@@ -839,10 +839,10 @@ def test_small_bets_follow_the_run_length_then_their_own_record():
 
 def test_the_order_uses_the_confidence_size_and_reads_the_groups_own_fills(tmp_path):
     v = FakeKalshi("ynn")                                         # a run of two
-    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=1.0)
+    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=0.75)
     s.step(W + 20)
     assert v.placed[0]["size"] == pytest.approx(0.52) and store.orders("live")[0]["raw"]["arm"] == "explore"   # 0.25/0.48
-    s2, store2 = make(tmp_path / "b", FakeKalshi("nny"), explore_stake_usd=0.10, explore_max_usd=1.0)
+    s2, store2 = make(tmp_path / "b", FakeKalshi("nny"), explore_stake_usd=0.10, explore_max_usd=0.75)
     for i in range(120):                                          # 120 fills in 60 windows, each 3c or 5c better at 60 s
         close, t = W - 900 * (i // 2), W - 900 * (i // 2) - 800
         mk = f"M{i}"
@@ -857,15 +857,16 @@ def test_the_order_uses_the_confidence_size_and_reads_the_groups_own_fills(tmp_p
     assert report(store2, "live", 50.0)["small_bet_size"]["run_of_1"]["usd"] == 0.50
 
 
-def test_small_bets_are_capped_at_a_dollar_and_the_registered_order_is_untouched(tmp_path):
-    for i, bad in enumerate(({"explore_stake_usd": 0.1, "explore_max_usd": 2.0}, {"explore_stake_usd": 0.5})):
+def test_small_bets_are_capped_at_75_cents_and_the_registered_order_is_untouched(tmp_path):
+    for i, bad in enumerate(({"explore_stake_usd": 0.1, "explore_max_usd": 0.8}, {"explore_stake_usd": 0.5},
+                             {"wide_stake_usd": 0.8}, {"wide_stake_usd": 0.0})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
     v = FakeKalshi("nnn")
-    s, _ = make(tmp_path / "ok", v, explore_stake_usd=0.10, explore_max_usd=1.0)
+    s, _ = make(tmp_path / "ok", v, explore_stake_usd=0.10, explore_max_usd=0.75)
     s.step(W + 20)
     assert v.placed[0]["size"] == 2.08
-    assert yaml_cfg()["explore_max_usd"] == 1.0
+    assert yaml_cfg()["explore_max_usd"] == 0.75 and yaml_cfg()["wide_stake_usd"] == 0.75
 
 
 def test_a_kalshi_bet_placed_by_hand_pauses_nothing_and_is_never_bet_on_top_of(tmp_path):
@@ -958,7 +959,7 @@ def test_fills_are_summed_by_order_from_the_outcome_side():
 def test_the_running_loop_reads_the_small_bets_record_again(tmp_path):
     """Live, the record stood at 35 fills for an hour while more than 100 were made."""
     v = FakeKalshi("nny")
-    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=1.0)
+    s, store = make(tmp_path, v, explore_stake_usd=0.10, explore_max_usd=0.75)
     s.step(W + 20)                                                # an order asks: no record yet
     assert s._conf[1][2]["n"] == 0
     for i in range(120):
@@ -971,3 +972,39 @@ def test_the_running_loop_reads_the_small_bets_record_again(tmp_path):
     assert s._conf[1][2]["n"] == 0                                # not in the open's rush
     s.step(W + 620)
     assert s._conf[1][0] == 0.50 and store.get_kv("explore_size")["run_of_1"]["n"] == 120
+
+
+# ------------------------------------------------ over $1 only on BTC, ETH and SOL (operator, 2026-12-22)
+def test_only_the_registered_coins_get_the_full_size(tmp_path):
+    v = FakeKalshi("nnn")
+    for i in range(3):
+        v.add("KXGOLD15M", W - i * WINDOW_S, "finalized", "no")
+    v.add("KXGOLD15M", W + WINDOW_S, "active", None)
+    v.books[ticker_for("KXGOLD15M", W + WINDOW_S)] = {"yes_bid": 0.48, "yes_bid_size": 9.0, "no_bid": 0.50,
+                                                      "no_bid_size": 9.0}
+    s, store = make(tmp_path, v, series=[SER, "KXGOLD15M"], stake_usd=1.15, wide_stake_usd=0.75)
+    s.step(W + 20)
+    cost = {o["grp"]: o["size"] * o["price"] for o in store.orders("live")}
+    assert cost == {SER: pytest.approx(1.15, abs=0.01), "KXGOLD15M": pytest.approx(0.75, abs=0.01)}
+    assert [o["raw"]["arm"] for o in store.orders("live")] == ["t967", "wide15"]
+    s2, _ = make(tmp_path / "b", FakeKalshi("nnn"), stake_usd=3.0)          # capped even without the key
+    assert s2._full_stake("KXGOLD15M") == 0.75 and s2._full_stake("KXETH15M") == 3.0
+
+
+def test_the_top_small_bet_is_75_cents():
+    from sportsbot.sleeves.crypto15 import confidence_size
+    assert confidence_size(2, _ev(300, 0.02, 0.001), 0.10, 0.75)[0] == 0.75
+
+
+def test_status_shows_each_markets_own_record(tmp_path):
+    s, store = make(tmp_path, FakeKalshi("nnn"))
+    for i, (g, pnl, up) in enumerate((("KXBTC15M", 0.5, 0.04), ("KXBTC15M", 0.2, 0.02), ("KXGOLD15M", -0.3, -0.05))):
+        store.put_order(client_id=f"c{i}", ts=W, mode="live", market=f"M{i}", grp=g, side="yes", purpose="entry",
+                        price=0.5, size=1, filled=1, status="filled")
+        pid = store.open_position("live", f"M{i}", "yes", 1.0, 0.50, 0.50, W, grp=g, raw={"window_close": W + 900 * i})
+        store.log("book", market=f"M{i}", ts=W + 61, yes_bid=0.50 + up, no_bid=0.50 - up)
+        store.update_position(pid, closed=W + 900, proceeds=0.5 + pnl, pnl=pnl, how="x")
+    r = report(store, "live", 50.0)["by_market"]
+    assert list(r) == ["KXBTC15M", "KXGOLD15M"]
+    assert r["KXBTC15M"]["filled"] == 2 and r["KXBTC15M"]["pnl"] == 0.7 and r["KXBTC15M"]["after_60s_cents"] == 3.0
+    assert r["KXGOLD15M"]["pnl"] == -0.3 and r["KXGOLD15M"]["lower_bound_cents"] is None

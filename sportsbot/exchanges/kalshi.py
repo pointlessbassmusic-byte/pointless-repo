@@ -787,6 +787,8 @@ class KalshiClient(ExchangeClient):
         }
         if order.expires_at is not None and tif == "good_till_canceled":
             body["expiration_time"] = int(order.expires_at.timestamp())
+        if order.reduce_only:
+            body["reduce_only"] = True                     # the venue caps it at what is held; IOC only
         if order.post_only:
             # A maker intent was priced to rest: Create Order V2 rejects it
             # instead of crossing, so it can never become a taker fill at a

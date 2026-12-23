@@ -83,9 +83,10 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `sdt017` kept for the parity test) and reads live prices from the venue's markets websocket once
   they have matched the public `/bbo`, which is a 30 s cached copy (`exchanges/polymarket_us_quotes.py`);
   crypto15 lists every 15-minute Up/Down series (50), orders tagged `arm` `t967` (BTC/ETH/SOL, read
-  alone), `wide15` or `explore` (untested, never pooled; their own $20 stop). UTR is in. Every match gets
-  one one-share order and every window an order ($0.10-$1 without a streak, by run length then the group's own 60 s markout), tagged `explore`. Tennis: the $1-$8
-  ladder, ONE bet a match (the rule's, else the one-share order from set two), sold at half the price paid. An order row is written BEFORE the order is sent; an unclear
+  alone), `wide15` or `explore` (untested, never pooled; their own $35 stop). UTR is in. Every match gets
+  one one-share order and every window an order ($0.10-$0.75 without a streak, by run length then the group's own 60 s markout; with one, over $1 only on BTC/ETH/SOL, $0.75 elsewhere), tagged `explore`. Everything outside the registered BTC/ETH/SOL test stops at $35 and
+  may exit or switch only while `sleeves/learner.py`'s own graded calls pay (they do not yet: holding beats selling, `docs/KALSHI_EXITS_2026-12-22.md`). Tennis: the $1-$8
+  ladder, ONE bet a match (the rule's, else the one-share order in set two). Registration 4 (operator, 2026-12-23): `rule: sdt027`, the price-and-serve model (`sleeves/serve_model.py`), HELD to the end; only the operator sells (`deploy/sell_bet.sh` or the app); UTR one share only (`docs/TENNIS_HOLD_SERVE_2026-12-23.md`). An order row is written BEFORE the order is sent; an unclear
   answer is resolved from the venue, never booked as a miss. Kalshi serves a series' market LIST from a 15 s edge cache
   (one market's page 5 s, the book uncached): read a just-closed window by
   ticker, never from the list.

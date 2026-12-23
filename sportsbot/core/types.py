@@ -175,6 +175,8 @@ class Order(BaseModel):
     # Set by the executor for `.../maker` arms; sent as Polymarket US
     # `participateDontInitiate`, Kalshi `post_only`, Polymarket SDK `post_only`.
     post_only: bool = False
+    # Close only: the venue must cap the order at what is held (Kalshi `reduce_only`, take-it-now orders only).
+    reduce_only: bool = False
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
     raw: dict[str, Any] = Field(default_factory=dict)
