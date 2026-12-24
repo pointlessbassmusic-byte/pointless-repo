@@ -130,11 +130,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-24T10:30:16Z skip aec-setkameua-klykos-yakste-2026-12-24 {"why": "no room under the cap", "side": "short", "price": 0.46, "shares": 1, "bid": 0.54, "ask": 0.55, "f": 0.4823, "score": "11-8, 6-11, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-24T10:30:16Z skip aec-setkameua-melvad-kruvol-2026-12-24 {"why": "no room under the cap", "side": "short", "price": 0.8, "shares": 1, "bid": 0.2, "ask": 0.23, "f": 0.1481, "score": "10-12, 5-2", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-24T10:30:31Z skip aec-setkamecz-ullmil-kocmar-2026-12-24 {"why": "no room under the cap", "side": "long", "price": 0.49, "shares": 1, "bid": 0.48, "ask": 0.49, "f": 0.5556, "score": "11-7, 10-10", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-24T10:30:47Z skip aec-setkameua-emeiho-karole-2026-12-24 {"why": "no room under the cap", "side": "short", "price": 0.69, "shares": 1, "bid": 0.31, "ask": 0.32, "f": 0.1935, "score": "11-3, 5-11, 9-11, 9-9", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-24T10:30:47Z skip aec-setkameua-klykos-yakste-2026-12-24 {"why": "no room under the cap", "side": "short", "price": 0.46, "shares": 1, "bid": 0.54, "ask": 0.55, "f": 0.4823, "score": "11-8, 6-11, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-24T10:31:33Z skip aec-setkameua-melvad-kruvol-2026-12-24 {"why": "no room under the cap", "side": "short", "price": 0.73, "shares": 1, "bid": 0.27, "ask": 0.28, "f": 0.2125, "score": "10-12, 10-4", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-24T10:31:33Z skip aec-setkamecz-ullmil-kocmar-2026-12-24 {"why": "no room under the cap", "side": "short", "price": 0.31, "shares": 1, "bid": 0.69, "ask": 0.71, "f": 0.5556, "score": "11-7, 12-12", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-23T05:56:11Z quotes aec-ttelite-sr78102056 {"agree": true, "trusted": true, "public": [0.06, 0.99], "live": [0.06, 0.99]}
 2026-12-23T06:09:59Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
