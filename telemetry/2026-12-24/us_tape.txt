@@ -1,0 +1,24 @@
+{
+    'prints': 293711,
+    'slugs_with_prints': 66,
+    'slugs_subscribed': 66,
+    'sessions': 254,
+    'last_seen': 1798071400.3051195,
+    'alive': True
+}
+{
+    'ok': True,
+    'trade_samples': 50,
+    'parsed': 50,
+    'no_side': 8,
+    'frame': {
+        'agree': 15,
+        'flipped': 0,
+        'other_trade': 4,
+        'not_covered': 21,
+        'near_half': 0
+    },
+    'slugs_checked': 40,
+    'problems': []
+}
+us-tape verify: OK

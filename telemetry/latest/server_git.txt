@@ -1,3 +1,3 @@
-server HEAD:  86b6b7e38df3b2c7dbb040e30c8b64a789b9b664 2026-12-23T09:34:40+00:00 Maker go-live: write the approval where the bot reads it (#187)
-origin/main:  86b6b7e38df3b2c7dbb040e30c8b64a789b9b664
+server HEAD:  2dc856f4ee889ce6a6820bc3886a15992204af75 2026-12-24T00:14:14+00:00 Kalshi coins: bet size by each coin's own win rate (1.25x over 54%, 2.5x at 75%) (#188)
+origin/main:  2dc856f4ee889ce6a6820bc3886a15992204af75
 local changes (block the ff-only pull if a merged commit touches them):
