@@ -1,6 +1,7 @@
-maker fill-share test, arm signal 'touch': 3329 orders
-  status: {'canceled': 3278, 'filled': 49, 'open': 2}
-  contracts posted 7611.13, filled 127.25 (50 orders)
+maker fill-share test, arm signal 'touch': 3490 orders
+  status: {'canceled': 3441, 'filled': 49}  (orphaned by a restart, no shadow, 
+excluded from the share: 4)
+  contracts posted 8014.32, filled 127.25 (50 orders)
   tape shadow on 3134 orders: the tape rule would have filled 1405 orders / 
 3225.06 contracts
   fill share: orders 3.3%, contracts 3.7%  (paper self-check mismatches: 0)
@@ -13,13 +14,13 @@ real/ref 0.04
 real/ref 4.44
     level swept (lower)      reference 50.89 contracts on 3134 orders -> 
 real/ref 2.36
-  CLV per fill vs venue close: -0.0065 [-0.0221, +0.0032] n=39 markets=14
+  CLV per fill vs venue close: -0.0086 [-0.0215, +0.0007] n=46 markets=17
   CLV per fill vs sharp close: —
     wait < 30 s    —
-    wait 30–120 s  -0.0063 [-0.0239, +0.0051] n=32 markets=13
+    wait 30–120 s  -0.0088 [-0.0241, +0.0022] n=39 markets=16
     wait > 120 s   -0.0079 [-0.0275, +0.0008] n=6 markets=4
   locked pairs: 7 of 21 markets with fills have both sides filled; 17.39 
 contracts locked at +0.83 pt per contract ($+0.1438 before fees, 
 outcome-independent); naked yes 50.1 / no 42.37 carry direction
-  gate: 39/200 graded fills; interval lower bound not above zero; realised PnL 
-+3.40 on 50 bets
+  gate: 46/200 graded fills; interval lower bound not above zero; realised PnL 
++5.27 on 50 bets

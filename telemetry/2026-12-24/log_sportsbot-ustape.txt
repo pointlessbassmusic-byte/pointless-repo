@@ -1,40 +1,40 @@
-Dec 23 10:55:38 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 10:57:13 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:01:22 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:03:52 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:08:02 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:11:58 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:24:34 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:26:09 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:29:51 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:32:00 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:33:35 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 11:58:20 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:03:31 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:16:48 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:19:33 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:23:40 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:27:53 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:29:36 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:50:50 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 12:58:10 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 13:29:18 localhost sportsbot[95352]: us-tape: no message in 90 s; reconnecting
-Dec 23 14:20:38 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
-Dec 23 14:20:38 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
-Dec 23 14:20:38 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 23 14:20:38 localhost systemd[1]: sportsbot-ustape.service: Consumed 14.436s CPU time, 80.4M memory peak, 25.0M memory swap peak.
-Dec 23 14:20:38 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
-Dec 23 14:36:36 localhost sportsbot[107937]: us-tape: no message in 90 s; reconnecting
-Dec 23 15:45:43 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 16:45:39 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 17:34:25 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 18:26:01 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 19:17:07 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 20:10:39 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 20:56:34 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 22:11:30 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 23 22:52:41 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) server shutting down; then sent 1001 (going away) server shutting down
-Dec 24 00:03:37 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
-Dec 24 00:51:13 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 24 01:43:13 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 24 02:51:49 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 24 03:55:15 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 24 04:47:39 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 24 05:39:54 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 24 06:25:29 localhost sportsbot[107937]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 24 06:39:53 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
+Dec 24 06:39:53 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
+Dec 24 06:39:53 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 24 06:39:53 localhost systemd[1]: sportsbot-ustape.service: Consumed 1min 19.607s CPU time, 89.2M memory peak, 15.5M memory swap peak.
+Dec 24 06:39:53 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 24 06:44:24 localhost sportsbot[122529]: us-tape: connection failed: received 1001 (going away) server shutting down; then sent 1001 (going away) server shutting down
+Dec 24 07:00:50 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 07:32:29 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 07:48:46 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 07:55:31 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:19:56 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:28:00 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:33:43 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:35:35 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:41:16 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:44:14 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:45:55 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:49:12 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:54:58 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 08:59:34 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:01:27 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:04:15 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:10:14 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:16:30 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:22:53 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:29:53 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:31:28 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:34:08 localhost sportsbot[122529]: us-tape: connection failed: received 1001 (going away) server shutting down; then sent 1001 (going away) server shutting down
+Dec 24 09:38:02 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 09:49:14 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 10:12:52 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 10:19:23 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 10:24:02 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting
+Dec 24 10:26:28 localhost sportsbot[122529]: us-tape: no message in 90 s; reconnecting

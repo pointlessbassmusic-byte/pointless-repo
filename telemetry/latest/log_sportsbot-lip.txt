@@ -1,40 +1,40 @@
-Dec 23 09:36:38 localhost python[104224]: 2026-12-23 09:36:38,611 INFO lip: 6745 active liquidity programs
-Dec 23 10:07:27 localhost python[104224]: 2026-12-23 10:07:27,512 INFO lip: 6745 active liquidity programs
-Dec 23 10:38:01 localhost python[104224]: 2026-12-23 10:38:01,126 INFO lip: 6750 active liquidity programs
-Dec 23 11:14:20 localhost python[104224]: 2026-12-23 11:14:20,912 INFO lip: 6750 active liquidity programs
-Dec 23 11:44:45 localhost python[104224]: 2026-12-23 11:44:45,550 INFO lip: 6750 active liquidity programs
-Dec 23 12:15:28 localhost python[104224]: 2026-12-23 12:15:28,250 INFO lip: 6750 active liquidity programs
-Dec 23 12:50:16 localhost python[104224]: 2026-12-23 12:50:16,965 INFO lip: 6750 active liquidity programs
-Dec 23 13:21:48 localhost python[104224]: 2026-12-23 13:21:48,179 INFO lip: 6750 active liquidity programs
-Dec 23 13:53:25 localhost python[104224]: 2026-12-23 13:53:25,860 INFO lip: 6750 active liquidity programs
-Dec 23 14:23:34 localhost python[104224]: 2026-12-23 14:23:34,594 INFO lip: 6750 active liquidity programs
-Dec 23 14:57:47 localhost python[104224]: 2026-12-23 14:57:47,570 INFO lip: 6750 active liquidity programs
-Dec 23 15:29:25 localhost python[104224]: 2026-12-23 15:29:25,457 INFO lip: 6738 active liquidity programs
-Dec 23 16:02:42 localhost python[104224]: 2026-12-23 16:02:42,610 INFO lip: 6728 active liquidity programs
-Dec 23 16:35:45 localhost python[104224]: 2026-12-23 16:35:45,265 INFO lip: 6728 active liquidity programs
-Dec 23 17:05:47 localhost python[104224]: 2026-12-23 17:05:47,937 INFO lip: 6731 active liquidity programs
-Dec 23 17:43:09 localhost python[104224]: 2026-12-23 17:43:09,601 INFO lip: 6740 active liquidity programs
-Dec 23 18:16:42 localhost python[104224]: 2026-12-23 18:16:42,215 INFO lip: 6831 active liquidity programs
-Dec 23 18:47:58 localhost python[104224]: 2026-12-23 18:47:58,808 INFO lip: 6832 active liquidity programs
-Dec 23 19:19:09 localhost python[104224]: 2026-12-23 19:19:09,407 INFO lip: 6893 active liquidity programs
-Dec 23 19:53:32 localhost python[104224]: 2026-12-23 19:53:32,945 INFO lip: 6893 active liquidity programs
-Dec 23 20:24:39 localhost python[104224]: 2026-12-23 20:24:39,413 INFO lip: 7170 active liquidity programs
-Dec 23 20:59:15 localhost python[104224]: 2026-12-23 20:59:15,358 INFO lip: 7170 active liquidity programs
-Dec 23 21:29:42 localhost python[104224]: 2026-12-23 21:29:42,486 INFO lip: 7170 active liquidity programs
-Dec 23 22:02:42 localhost python[104224]: 2026-12-23 22:02:42,774 INFO lip: 7170 active liquidity programs
-Dec 23 22:38:05 localhost python[104224]: 2026-12-23 22:38:05,480 INFO lip: 7181 active liquidity programs
-Dec 23 23:10:06 localhost python[104224]: 2026-12-23 23:10:06,246 INFO lip: 7184 active liquidity programs
-Dec 23 23:43:38 localhost python[104224]: 2026-12-23 23:43:38,968 INFO lip: 7226 active liquidity programs
-Dec 24 00:14:02 localhost python[104224]: 2026-12-24 00:14:02,128 INFO lip: 7268 active liquidity programs
-Dec 24 00:16:02 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
-Dec 24 00:16:02 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
-Dec 24 00:16:02 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 24 00:16:02 localhost systemd[1]: sportsbot-lip.service: Consumed 2min 37.709s CPU time, 169.2M memory peak, 48.6M memory swap peak.
-Dec 24 00:16:02 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 24 00:16:06 localhost python[115803]: 2026-12-24 00:16:06,987 INFO lip: 7268 active liquidity programs
-Dec 24 00:46:12 localhost python[115803]: 2026-12-24 00:46:12,037 INFO lip: 7281 active liquidity programs
-Dec 24 01:23:06 localhost python[115803]: 2026-12-24 01:23:06,101 INFO lip: 7303 active liquidity programs
-Dec 24 01:55:43 localhost python[115803]: 2026-12-24 01:55:43,814 INFO lip: 7303 active liquidity programs
-Dec 24 02:27:33 localhost python[115803]: 2026-12-24 02:27:33,117 INFO lip: 7382 active liquidity programs
-Dec 24 02:57:40 localhost python[115803]: 2026-12-24 02:57:40,937 INFO lip: 7382 active liquidity programs
-Dec 24 03:35:27 localhost python[115803]: 2026-12-24 03:35:27,021 INFO lip: 7382 active liquidity programs
+Dec 24 06:40:22 localhost systemd[1]: sportsbot-lip.service: Consumed 1.463s CPU time, 179.7M memory peak, 0B memory swap peak.
+Dec 24 06:40:22 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 24 06:40:28 localhost python[122690]: 2026-12-24 06:40:28,505 INFO lip: 7356 active liquidity programs
+Dec 24 07:14:20 localhost python[122690]: 2026-12-24 07:14:20,500 INFO lip: 7356 active liquidity programs
+Dec 24 07:47:45 localhost python[122690]: 2026-12-24 07:47:45,673 INFO lip: 7356 active liquidity programs
+Dec 24 08:19:47 localhost python[122690]: 2026-12-24 08:19:47,251 INFO lip: 7356 active liquidity programs
+Dec 24 08:54:42 localhost python[122690]: 2026-12-24 08:54:42,817 INFO lip: 7356 active liquidity programs
+Dec 24 09:25:32 localhost python[122690]: 2026-12-24 09:25:32,573 INFO lip: 7356 active liquidity programs
+Dec 24 09:27:19 localhost python[122690]: 2026-12-24 09:27:19,442 WARNING lip: snapshot failed KXDIESELMINY-26DEC31-T3.50
+Dec 24 09:27:19 localhost python[122690]: Traceback (most recent call last):
+Dec 24 09:27:19 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 259, in run
+Dec 24 09:27:19 localhost python[122690]:     self.snapshot(t)
+Dec 24 09:27:19 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 206, in snapshot
+Dec 24 09:27:19 localhost python[122690]:     d = self._get(f"/markets/{ticker}/orderbook", {"depth": 30}).get("orderbook_fp") or {}
+Dec 24 09:27:19 localhost python[122690]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 24 09:27:19 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 158, in _get
+Dec 24 09:27:19 localhost python[122690]:     raise RuntimeError(f"GET {path} failed")
+Dec 24 09:27:19 localhost python[122690]: RuntimeError: GET /markets/KXDIESELMINY-26DEC31-T3.50/orderbook failed
+Dec 24 09:27:34 localhost python[122690]: 2026-12-24 09:27:34,549 WARNING lip: snapshot failed KXNYNJPORTTEU-27FEB28-T8.7
+Dec 24 09:27:34 localhost python[122690]: Traceback (most recent call last):
+Dec 24 09:27:34 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 259, in run
+Dec 24 09:27:34 localhost python[122690]:     self.snapshot(t)
+Dec 24 09:27:34 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 206, in snapshot
+Dec 24 09:27:34 localhost python[122690]:     d = self._get(f"/markets/{ticker}/orderbook", {"depth": 30}).get("orderbook_fp") or {}
+Dec 24 09:27:34 localhost python[122690]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 24 09:27:34 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 158, in _get
+Dec 24 09:27:34 localhost python[122690]:     raise RuntimeError(f"GET {path} failed")
+Dec 24 09:27:34 localhost python[122690]: RuntimeError: GET /markets/KXNYNJPORTTEU-27FEB28-T8.7/orderbook failed
+Dec 24 09:27:49 localhost python[122690]: 2026-12-24 09:27:49,653 WARNING lip: snapshot failed KXRAINNYE-31DEC26-ICT
+Dec 24 09:27:49 localhost python[122690]: Traceback (most recent call last):
+Dec 24 09:27:49 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 259, in run
+Dec 24 09:27:49 localhost python[122690]:     self.snapshot(t)
+Dec 24 09:27:49 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 206, in snapshot
+Dec 24 09:27:49 localhost python[122690]:     d = self._get(f"/markets/{ticker}/orderbook", {"depth": 30}).get("orderbook_fp") or {}
+Dec 24 09:27:49 localhost python[122690]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 24 09:27:49 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 158, in _get
+Dec 24 09:27:49 localhost python[122690]:     raise RuntimeError(f"GET {path} failed")
+Dec 24 09:27:49 localhost python[122690]: RuntimeError: GET /markets/KXRAINNYE-31DEC26-ICT/orderbook failed
+Dec 24 09:59:50 localhost python[122690]: 2026-12-24 09:59:50,805 INFO lip: 7356 active liquidity programs
+Dec 24 10:31:06 localhost python[122690]: 2026-12-24 10:31:06,382 INFO lip: 7356 active liquidity programs
