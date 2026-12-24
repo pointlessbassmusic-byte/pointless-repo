@@ -1179,3 +1179,75 @@ def test_a_paper_order_whose_tape_cannot_be_read_is_not_called_unfilled(tmp_path
     assert store.orders("paper")[0]["status"] == "resting"                         # asked again after ten seconds
     s.step(W + 132)
     assert store.orders("paper")[0]["status"] == "filled"
+
+
+# ------------------------------------------------ sizes by win rate (operator, 2026-12-23)
+def _bets(store, grp, arm, won, lost, **raw):
+    for i in range(won + lost):
+        t, w = W - 900 * (i + 5), i < won
+        pid = store.open_position("live", f"{grp}-{arm}-{i}", "yes", 1.0, 0.50, 0.50, t, grp=grp,
+                                  raw={"arm": arm, "window_close": t, "final": "yes" if w else "no", **raw})
+        store.update_position(pid, closed=t, proceeds=float(w), pnl=float(w) - 0.5, how="settled")
+
+
+WIN_X = {"win_x_54": 1.25, "win_x_75": 2.5}
+
+
+@pytest.mark.parametrize("won,lost,times", [(0, 0, 1.0), (27, 23, 1.0), (55, 45, 1.25), (74, 26, 1.25), (3, 1, 2.5),
+                                            (1, 0, 2.5), (0, 1, 1.0)])
+def test_a_coins_win_rate_multiplies_its_streak_order(tmp_path, won, lost, times):
+    s, store = make(tmp_path, FakeKalshi("nnn"), stake_usd=3.0, **WIN_X)
+    _bets(store, SER, "t967", won, lost)
+    s.step(W + 20)
+    (o,) = store.orders("live")
+    assert o["size"] * o["price"] == pytest.approx(3.0 * times, abs=0.01)
+
+
+def test_each_coin_and_each_kind_of_bet_is_judged_alone_and_only_on_our_own_finished_live_bets(tmp_path):
+    s, store = make(tmp_path, coins(), series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0, **WIN_X)
+    _bets(store, "KXXRP15M", "breakaway", 3, 1)
+    _bets(store, "KXXRP15M", "wide15", 1, 9)
+    _bets(store, SER, "t967", 9, 0, switch_of=1)                        # a switch is not one of its bets
+    store.open_position("live", "OPEN", "yes", 1.0, 0.5, 0.5, W, grp=SER, raw={"arm": "t967"})
+    assert s.win_x("KXXRP15M", "breakaway") == (2.5, 3, 4) and s.win_x("KXXRP15M", "wide15")[0] == 1.0
+    assert s.win_x(SER, "t967") == (1.0, 0, 0) and s.win_x("KXETH15M", "breakaway")[0] == 1.0
+    s.step(W + 121)
+    (o,) = store.orders("live")
+    assert o["raw"]["arm"] == "breakaway" and o["size"] * o["price"] == pytest.approx(1.25, abs=0.01)
+    assert s._full_stake("KXXRP15M") == pytest.approx(1.25)              # what the cash check must hold ready
+
+
+def test_a_loss_can_only_shrink_the_next_bet(tmp_path):
+    s, store = make(tmp_path, FakeKalshi("nnn"), **WIN_X)
+    _bets(store, SER, "t967", 3, 1)
+    assert s.win_x(SER, "t967")[0] == 2.5
+    pid = store.open_position("live", "L", "yes", 1.0, 0.5, 0.5, W, grp=SER, raw={"arm": "t967", "final": "no"})
+    store.update_position(pid, closed=W, proceeds=0.0, pnl=-0.5, how="settled")
+    assert s.win_x(SER, "t967")[0] == 1.25
+
+
+def test_the_loss_limits_still_bound_a_bigger_bet(tmp_path):
+    s, store = make(tmp_path, FakeKalshi("nnn"), stake_usd=3.0, stop_usd=7.0, **WIN_X)
+    _bets(store, SER, "t967", 4, 0)
+    s.step(W + 20)                                                      # $7.50 does not fit under a $7 limit
+    assert store.orders("live") == [] and "no_room" in decisions(store)
+
+
+def test_win_rate_sizes_are_off_unless_asked_for_and_never_above_what_the_operator_said(tmp_path):
+    s, store = make(tmp_path / "off", FakeKalshi("nnn"))
+    _bets(store, SER, "t967", 9, 0)
+    assert s.win_x(SER, "t967")[0] == 1.0
+    for i, bad in enumerate(({"win_x_54": 1.5, "win_x_75": 2.5}, {"win_x_75": 4.0}, {"win_x_54": 0.5},
+                             {"win_x_54": 1.25, "win_x_75": 1.0})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
+    assert (yaml_cfg()["win_x_54"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (1.25, 2.5, 50.0, 17.0)
+
+
+def test_status_shows_each_coins_win_rate_and_size(tmp_path):
+    s, store = make(tmp_path, FakeKalshi("nnn"), **WIN_X)
+    _bets(store, SER, "t967", 6, 4)
+    s.step(W + 400)
+    s.step(W + 400 + 700)
+    assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 1.25}}
+    assert len(store.logs("ladder")) == 1

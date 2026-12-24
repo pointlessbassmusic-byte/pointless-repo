@@ -40,6 +40,7 @@ if [ "$N" = "crypto15" ]; then
   NS=$(grep -cE '^  - KX' $C)
   echo "$NS coin markets are listed; each can take ONE order a window, so several dollars can be at risk at once."
   echo "The size below is for BTC, ETH and SOL after a run of three. Every other coin order is 50 to 99 cents."
+  echo "A coin that has won over 54% of one kind of bet gets 1.25 times that size, 75% or more gets 2.5 times (\$3 becomes \$3.75 or \$7.50)."
   echo "Markets that are not coins run on paper only."
   read -rp "Dollars per order on BTC, ETH and SOL, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
   echo "$ST" | grep -qE '^[123](\.[0-9]+)?$' || { echo "Not between 1 and 3; nothing changed."; exit 1; }
@@ -56,7 +57,7 @@ set -e
 [ $RC -eq 0 ] || { echo "Preflight FAILS -- not going live. (Kalshi key: bash $B/deploy/keys_kalshi.sh)"; exit 1; }
 VEN=$(sed -n 's/^venue: *\([a-z_]*\).*/\1/p' $C); STK=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C); STP=$(sed -n 's/^stop_usd: *\([0-9.]*\).*/\1/p' $C)
 echo "Code to run live: $(sudo -u sportsbot git log -1 --format='%h %s' 2>/dev/null || echo ${SHA:0:10})"
-read -rp "Type LIVE to place real \$$STK orders on $VEN$WHERE (sleeve $N, stops for good at \$$STP lost): " OK
+read -rp "Type LIVE to place real orders (normal size \$$STK) on $VEN$WHERE (sleeve $N, stops for good at \$$STP lost): " OK
 [ "$OK" = "LIVE" ] || { echo "Not confirmed; nothing changed."; exit 1; }
 . $B/deploy/maker_local.sh
 OVR=$(env_live_override $B/.env)
