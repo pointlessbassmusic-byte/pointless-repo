@@ -1,26 +1,26 @@
-maker fill-share test, arm signal 'touch': 3511 orders
-  status: {'canceled': 3459, 'filled': 52}  (orphaned by a restart, no shadow, 
+maker fill-share test, arm signal 'touch': 3525 orders
+  status: {'canceled': 3472, 'filled': 53}  (orphaned by a restart, no shadow, 
 excluded from the share: 4)
-  contracts posted 8069.21, filled 133.29 (53 orders)
-  tape shadow on 3138 orders: the tape rule would have filled 1408 orders / 
-3231.1 contracts
-  fill share: orders 3.5%, contracts 3.9%  (paper self-check mismatches: 0)
+  contracts posted 8106.83, filled 135.29 (54 orders)
+  tape shadow on 3139 orders: the tape rule would have filled 1409 orders / 
+3233.1 contracts
+  fill share: orders 3.5%, contracts 4.0%  (paper self-check mismatches: 0)
   by queue at entry (tape printed through): queue cleared 12/12 (100%), not 
-cleared 36/1396 (3%)
+cleared 37/1397 (3%)
   real fills vs the three references (1.0 = real fills match that rule):
-    front of queue (upper)   reference 3231.1 contracts on 3138 orders -> 
+    front of queue (upper)   reference 3233.1 contracts on 3139 orders -> 
 real/ref 0.04
-    behind the queue         reference 29.07 contracts on 3138 orders -> 
-real/ref 4.34
-    level swept (lower)      reference 52.89 contracts on 3138 orders -> 
-real/ref 2.39
+    behind the queue         reference 29.07 contracts on 3139 orders -> 
+real/ref 4.41
+    level swept (lower)      reference 52.89 contracts on 3139 orders -> 
+real/ref 2.42
   CLV per fill vs venue close: -0.0086 [-0.0215, +0.0007] n=46 markets=17
   CLV per fill vs sharp close: —
     wait < 30 s    —
     wait 30–120 s  -0.0088 [-0.0241, +0.0022] n=39 markets=16
     wait > 120 s   -0.0079 [-0.0275, +0.0008] n=6 markets=4
   locked pairs: 8 of 22 markets with fills have both sides filled; 19.39 
-contracts locked at +0.79 pt per contract ($+0.1538 before fees, 
-outcome-independent); naked yes 52.14 / no 42.37 carry direction
+contracts locked at +0.78 pt per contract ($+0.1505 before fees, 
+outcome-independent); naked yes 54.14 / no 42.37 carry direction
   gate: 46/200 graded fills; interval lower bound not above zero; realised PnL 
 +5.27 on 50 bets
