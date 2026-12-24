@@ -1,6 +1,6 @@
-maker fill-share test, arm signal 'touch': 3328 orders
-  status: {'canceled': 3277, 'filled': 49, 'open': 2}
-  contracts posted 7609.05, filled 127.25 (50 orders)
+maker fill-share test, arm signal 'touch': 3329 orders
+  status: {'canceled': 3278, 'filled': 49, 'open': 2}
+  contracts posted 7611.13, filled 127.25 (50 orders)
   tape shadow on 3134 orders: the tape rule would have filled 1405 orders / 
 3225.06 contracts
   fill share: orders 3.3%, contracts 3.7%  (paper self-check mismatches: 0)

@@ -1,40 +1,40 @@
-Dec 24 03:45:10 localhost sportsbot[117929]: 2026-12-24 03:45:10,962 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
-Dec 24 03:45:10 localhost sportsbot[117929]: 2026-12-24 03:45:10,995 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 404 Not Found"
-Dec 24 03:45:10 localhost sportsbot[117929]: 2026-12-24 03:45:10,997 ERROR sportsbot.sleeves.crypto15: order c15-l-KXSOL15M-26DEC232300-00 step failed
-Dec 24 03:45:10 localhost sportsbot[117929]: Traceback (most recent call last):
-Dec 24 03:45:10 localhost sportsbot[117929]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 1138, in _orders
-Dec 24 03:45:10 localhost sportsbot[117929]:     self._one_order(rec, now)
-Dec 24 03:45:10 localhost sportsbot[117929]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 1176, in _one_order
-Dec 24 03:45:10 localhost sportsbot[117929]:     o = self.venue.order(rec["order_id"])
-Dec 24 03:45:10 localhost sportsbot[117929]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 24 03:45:10 localhost sportsbot[117929]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 416, in order
-Dec 24 03:45:10 localhost sportsbot[117929]:     o = self._signed("GET", f"/portfolio/orders/{order_id}").get("order")
-Dec 24 03:45:10 localhost sportsbot[117929]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 24 03:45:10 localhost sportsbot[117929]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 413, in _signed
-Dec 24 03:45:10 localhost sportsbot[117929]:     return self.trader._request_once(method, f"{self.root}{path}", params=params, auth=True) or {}
-Dec 24 03:45:10 localhost sportsbot[117929]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 24 03:45:10 localhost sportsbot[117929]:   File "/opt/sportsbot/sportsbot/exchanges/kalshi.py", line 404, in _request_once
-Dec 24 03:45:10 localhost sportsbot[117929]:     raise KalshiClientError(
-Dec 24 03:45:10 localhost sportsbot[117929]: sportsbot.exchanges.kalshi.KalshiClientError: kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30: {"error":{"code":"not_found","message":"not found"}}
-Dec 24 03:45:11 localhost sportsbot[117929]: 2026-12-24 03:45:11,029 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
-Dec 24 03:45:11 localhost sportsbot[117929]: 2026-12-24 03:45:11,814 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
-Dec 24 03:45:11 localhost sportsbot[117929]: 2026-12-24 03:45:11,840 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
-Dec 24 03:45:11 localhost sportsbot[117929]: 2026-12-24 03:45:11,868 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
-Dec 24 03:45:12 localhost sportsbot[117929]: 2026-12-24 03:45:12,821 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
-Dec 24 03:45:12 localhost sportsbot[117929]: 2026-12-24 03:45:12,851 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
-Dec 24 03:45:12 localhost sportsbot[117929]: 2026-12-24 03:45:12,880 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
-Dec 24 03:45:12 localhost sportsbot[117929]: 2026-12-24 03:45:12,910 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
-Dec 24 03:45:13 localhost sportsbot[117929]: 2026-12-24 03:45:13,802 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXNEAR15M-26DEC232245-45 "HTTP/1.1 200 OK"
-Dec 24 03:45:13 localhost sportsbot[117929]: 2026-12-24 03:45:13,812 INFO sportsbot.sleeves.crypto15: [live] SETTLE KXNEAR15M-26DEC232245-45 yes -> no pnl -1.25
-Dec 24 03:45:14 localhost sportsbot[117929]: 2026-12-24 03:45:14,816 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
-Dec 24 03:45:14 localhost sportsbot[117929]: 2026-12-24 03:45:14,845 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
-Dec 24 03:45:14 localhost sportsbot[117929]: 2026-12-24 03:45:14,876 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
-Dec 24 03:45:14 localhost sportsbot[117929]: 2026-12-24 03:45:14,903 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
-Dec 24 03:45:15 localhost sportsbot[117929]: 2026-12-24 03:45:15,817 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
-Dec 24 03:45:15 localhost sportsbot[117929]: 2026-12-24 03:45:15,851 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
-Dec 24 03:45:15 localhost sportsbot[117929]: 2026-12-24 03:45:15,881 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
-Dec 24 03:45:15 localhost sportsbot[117929]: 2026-12-24 03:45:15,908 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
-Dec 24 03:45:17 localhost sportsbot[117929]: 2026-12-24 03:45:17,817 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
-Dec 24 03:45:17 localhost sportsbot[117929]: 2026-12-24 03:45:17,847 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
-Dec 24 03:45:17 localhost sportsbot[117929]: 2026-12-24 03:45:17,877 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
-Dec 24 03:45:17 localhost sportsbot[117929]: 2026-12-24 03:45:17,905 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:46:55 localhost sportsbot[117929]: 2026-12-24 03:46:55,862 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
+Dec 24 03:46:55 localhost sportsbot[117929]: 2026-12-24 03:46:55,890 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
+Dec 24 03:46:56 localhost sportsbot[117929]: 2026-12-24 03:46:56,835 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
+Dec 24 03:46:56 localhost sportsbot[117929]: 2026-12-24 03:46:56,866 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
+Dec 24 03:46:56 localhost sportsbot[117929]: 2026-12-24 03:46:56,892 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
+Dec 24 03:46:56 localhost sportsbot[117929]: 2026-12-24 03:46:56,918 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:46:57 localhost sportsbot[117929]: 2026-12-24 03:46:57,833 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
+Dec 24 03:46:57 localhost sportsbot[117929]: 2026-12-24 03:46:57,862 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
+Dec 24 03:46:57 localhost sportsbot[117929]: 2026-12-24 03:46:57,889 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
+Dec 24 03:46:58 localhost sportsbot[117929]: 2026-12-24 03:46:58,833 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:46:59 localhost sportsbot[117929]: 2026-12-24 03:46:59,836 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
+Dec 24 03:46:59 localhost sportsbot[117929]: 2026-12-24 03:46:59,866 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
+Dec 24 03:46:59 localhost sportsbot[117929]: 2026-12-24 03:46:59,895 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
+Dec 24 03:46:59 localhost sportsbot[117929]: 2026-12-24 03:46:59,921 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:00 localhost sportsbot[117929]: 2026-12-24 03:47:00,835 INFO httpx: HTTP Request: DELETE https://api.elections.kalshi.com/trade-api/v2/portfolio/events/orders/01a2a627-05e8-72f4-ae55-370366896c24?market_ticker=KXBNB15M-26DEC232300-00 "HTTP/1.1 404 Not Found"
+Dec 24 03:47:00 localhost sportsbot[117929]: 2026-12-24 03:47:00,838 INFO sportsbot.sleeves.crypto15: cancel 01a2a627-05e8-72f4-ae55-370366896c24: kalshi 404 on DELETE /trade-api/v2/portfolio/events/orders/01a2a627-05e8-72f4-ae55-370366896c24: {"error":{"code":"not_found","message":"not found"}}
+Dec 24 03:47:00 localhost sportsbot[117929]: 2026-12-24 03:47:00,872 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-05e8-72f4-ae55-370366896c24 "HTTP/1.1 200 OK"
+Dec 24 03:47:00 localhost sportsbot[117929]: 2026-12-24 03:47:00,908 INFO httpx: HTTP Request: DELETE https://api.elections.kalshi.com/trade-api/v2/portfolio/events/orders/01a2a627-1970-77ee-856b-6d7918c39a82?market_ticker=KXETH15M-26DEC232300-00 "HTTP/1.1 404 Not Found"
+Dec 24 03:47:00 localhost sportsbot[117929]: 2026-12-24 03:47:00,908 INFO sportsbot.sleeves.crypto15: cancel 01a2a627-1970-77ee-856b-6d7918c39a82: kalshi 404 on DELETE /trade-api/v2/portfolio/events/orders/01a2a627-1970-77ee-856b-6d7918c39a82: {"error":{"code":"not_found","message":"not found"}}
+Dec 24 03:47:00 localhost sportsbot[117929]: 2026-12-24 03:47:00,941 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-77ee-856b-6d7918c39a82 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,004 INFO httpx: HTTP Request: DELETE https://api.elections.kalshi.com/trade-api/v2/portfolio/events/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30?market_ticker=KXSOL15M-26DEC232300-00 "HTTP/1.1 404 Not Found"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,004 INFO sportsbot.sleeves.crypto15: cancel 01a2a627-1970-7cb1-bd45-299ee1a90b30: kalshi 404 on DELETE /trade-api/v2/portfolio/events/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30: {"error":{"code":"not_found","message":"not found"}}
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,040 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/orders/01a2a627-1970-7cb1-bd45-299ee1a90b30 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,080 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,108 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXETH15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,131 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXSOL15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,165 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXXRP15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,194 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXDOGE15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,224 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXNEAR15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,249 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXZEC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,276 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBNB15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,304 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXHYPE15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,329 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,361 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,389 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,418 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXETH15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,442 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXSOL15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,475 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXXRP15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:01 localhost sportsbot[117929]: 2026-12-24 03:47:01,502 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXDOGE15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
+Dec 24 03:47:02 localhost sportsbot[117929]: 2026-12-24 03:47:02,834 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/markets/KXBTC15M-26DEC232300-00/orderbook?depth=1 "HTTP/1.1 200 OK"
