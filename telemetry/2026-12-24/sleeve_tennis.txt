@@ -24,8 +24,8 @@
   fees_paid: 2.8813
   realised_pnl: -5.5859
   open_cost: 0.0
-  mid_5min_after_entry_minus_price: 0.0002
-  n_mid5: 76
+  mid_5min_after_entry_minus_price: 0.0033
+  n_mid5: 78
   stop_usd: 50.0
   stopped: None
   exits: {'exit': {'n': 21, 'pnl': 4.8124}, 'exit_half': {'n': 39, 'pnl': 
