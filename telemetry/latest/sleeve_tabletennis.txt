@@ -55,7 +55,7 @@
 'away15_next': {'trades': 33, 'settled': 33, 'won': 22, 'pnl': 1.2383, 
 'per_share': 0.028, 't': 0.36}, 'toward15': {'trades': 1, 'settled': 1, 'won': 
 1, 'pnl': 0.0901, 'per_share': 0.0901, 't': None}, 'inverse': {'trades': 401, 
-'settled': 399, 'won': 236, 'pnl': -19.6137, 'per_share': -0.0482, 't': -2.07}}
+'settled': 400, 'won': 237, 'pnl': -19.3938, 'per_share': -0.0475, 't': -2.04}}
   sleeve: tabletennis
   last_start: paper at 2026-12-23T06:46:35Z: paper mode
   counted_from: the first bet
