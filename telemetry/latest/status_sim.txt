@@ -1,5 +1,5 @@
- open exposure: $12.63 across 4 positions {'esports': 3.0, 'college_football': 
-4.0, 'football': 3.63, 'tennis': 2.0}
+ open exposure: $14.35 across 5 positions {'esports': 3.0, 'college_football': 
+4.0, 'football': 3.63, 'tennis': 3.7199999999999998}
 {
     'n_bets': 615,
     'n_settled': 582,
@@ -31,7 +31,7 @@ max drawdown: $26.46
 │ tennis   │ 131  │ $-7.23 │ +0.0078  │ 43.3% │ normal   │ 0.030    │ $8       │
 └──────────┴──────┴────────┴──────────┴───────┴──────────┴──────────┴──────────┘
 effective Kelly multiplier: 0.0625 (drawdown $23.79 below peak)
-             fill markouts (cents/share after our fills; 405 fills)             
+             fill markouts (cents/share after our fills; 407 fills)             
 ┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport            ┃ +5s          ┃ +1m          ┃ +5m          ┃ +30m         ┃
 ┡━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
@@ -44,7 +44,7 @@ effective Kelly multiplier: 0.0625 (drawdown $23.79 below peak)
 │ hockey           │ +0.47 (n 57) │ +0.47 (n 57) │ +0.47 (n 57) │ +0.54 (n 57) │
 │ mma              │ +0.36 (n 7)  │ +0.36 (n 7)  │ +0.36 (n 7)  │ +0.36 (n 7)  │
 │ soccer           │ +0.36 (n 52) │ +0.40 (n 52) │ +0.38 (n 52) │ +1.56 (n 52) │
-│ tennis           │ +0.75 (n 68) │ +0.67 (n 68) │ +0.65 (n 68) │ +0.98 (n 68) │
+│ tennis           │ +0.74 (n 70) │ +0.66 (n 70) │ +0.65 (n 70) │ +0.97 (n 70) │
 └──────────────────┴──────────────┴──────────────┴──────────────┴──────────────┘
 since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 36 
 bets, $+0.39

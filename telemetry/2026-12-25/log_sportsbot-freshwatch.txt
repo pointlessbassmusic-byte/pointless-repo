@@ -1,0 +1,40 @@
+Dec 21 19:51:35 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 21 19:51:35 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 21 19:51:35 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 21 19:51:35 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 8.436s CPU time, 61.3M memory peak, 10.9M memory swap peak.
+Dec 21 19:51:35 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 22 04:31:29 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 22 04:31:29 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 22 04:31:29 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 22 04:31:29 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 12.989s CPU time, 53.8M memory peak, 172.0K memory swap peak.
+Dec 22 04:31:29 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 22 06:40:02 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 22 06:40:02 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 22 06:40:02 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 22 06:40:02 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 3.869s CPU time, 49.9M memory peak, 0B memory swap peak.
+Dec 22 06:40:02 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 22 14:18:42 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 22 14:18:42 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 22 14:18:42 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 22 14:18:42 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 12.330s CPU time, 52.2M memory peak, 7.8M memory swap peak.
+Dec 22 14:18:42 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 23 06:09:32 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 23 06:09:33 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 23 06:09:33 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 23 06:09:33 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 23.878s CPU time, 50.6M memory peak, 15.4M memory swap peak.
+Dec 23 06:09:33 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 23 14:20:38 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 23 14:20:38 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 23 14:20:38 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 23 14:20:38 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 13.108s CPU time, 47.4M memory peak, 5.2M memory swap peak.
+Dec 23 14:20:38 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 24 06:39:53 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 24 06:39:53 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 24 06:39:53 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 24 06:39:53 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 24.627s CPU time, 52.0M memory peak, 9.4M memory swap peak.
+Dec 24 06:39:53 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 24 14:17:23 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
+Dec 24 14:17:23 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
+Dec 24 14:17:23 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 24 14:17:23 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 11.657s CPU time.
+Dec 24 14:17:23 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).

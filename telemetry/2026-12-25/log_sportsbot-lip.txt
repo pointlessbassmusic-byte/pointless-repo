@@ -1,0 +1,40 @@
+Dec 24 09:27:34 localhost python[122690]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 24 09:27:34 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 158, in _get
+Dec 24 09:27:34 localhost python[122690]:     raise RuntimeError(f"GET {path} failed")
+Dec 24 09:27:34 localhost python[122690]: RuntimeError: GET /markets/KXNYNJPORTTEU-27FEB28-T8.7/orderbook failed
+Dec 24 09:27:49 localhost python[122690]: 2026-12-24 09:27:49,653 WARNING lip: snapshot failed KXRAINNYE-31DEC26-ICT
+Dec 24 09:27:49 localhost python[122690]: Traceback (most recent call last):
+Dec 24 09:27:49 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 259, in run
+Dec 24 09:27:49 localhost python[122690]:     self.snapshot(t)
+Dec 24 09:27:49 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 206, in snapshot
+Dec 24 09:27:49 localhost python[122690]:     d = self._get(f"/markets/{ticker}/orderbook", {"depth": 30}).get("orderbook_fp") or {}
+Dec 24 09:27:49 localhost python[122690]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 24 09:27:49 localhost python[122690]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 158, in _get
+Dec 24 09:27:49 localhost python[122690]:     raise RuntimeError(f"GET {path} failed")
+Dec 24 09:27:49 localhost python[122690]: RuntimeError: GET /markets/KXRAINNYE-31DEC26-ICT/orderbook failed
+Dec 24 09:59:50 localhost python[122690]: 2026-12-24 09:59:50,805 INFO lip: 7356 active liquidity programs
+Dec 24 10:31:06 localhost python[122690]: 2026-12-24 10:31:06,382 INFO lip: 7356 active liquidity programs
+Dec 24 11:04:37 localhost python[122690]: 2026-12-24 11:04:37,836 INFO lip: 7356 active liquidity programs
+Dec 24 11:35:49 localhost python[122690]: 2026-12-24 11:35:49,957 INFO lip: 7356 active liquidity programs
+Dec 24 12:11:39 localhost python[122690]: 2026-12-24 12:11:39,299 INFO lip: 7356 active liquidity programs
+Dec 24 12:44:26 localhost python[122690]: 2026-12-24 12:44:26,079 INFO lip: 7356 active liquidity programs
+Dec 24 13:18:21 localhost python[122690]: 2026-12-24 13:18:21,240 INFO lip: 7356 active liquidity programs
+Dec 24 13:50:50 localhost python[122690]: 2026-12-24 13:50:50,558 INFO lip: 7356 active liquidity programs
+Dec 24 14:21:51 localhost python[122690]: 2026-12-24 14:21:51,006 INFO lip: 7356 active liquidity programs
+Dec 24 14:53:49 localhost python[122690]: 2026-12-24 14:53:49,812 INFO lip: 7356 active liquidity programs
+Dec 24 15:27:13 localhost python[122690]: 2026-12-24 15:27:13,678 INFO lip: 7356 active liquidity programs
+Dec 24 15:57:51 localhost python[122690]: 2026-12-24 15:57:51,448 INFO lip: 7356 active liquidity programs
+Dec 24 16:28:10 localhost python[122690]: 2026-12-24 16:28:10,630 INFO lip: 7471 active liquidity programs
+Dec 24 17:00:18 localhost python[122690]: 2026-12-24 17:00:18,448 INFO lip: 7455 active liquidity programs
+Dec 24 17:37:55 localhost python[122690]: 2026-12-24 17:37:55,503 INFO lip: 7493 active liquidity programs
+Dec 24 18:08:39 localhost python[122690]: 2026-12-24 18:08:39,298 INFO lip: 7525 active liquidity programs
+Dec 24 18:43:24 localhost python[122690]: 2026-12-24 18:43:24,782 INFO lip: 7551 active liquidity programs
+Dec 24 19:17:29 localhost python[122690]: 2026-12-24 19:17:29,283 INFO lip: 7572 active liquidity programs
+Dec 24 19:55:51 localhost python[122690]: 2026-12-24 19:55:51,170 INFO lip: 7577 active liquidity programs
+Dec 24 20:33:44 localhost python[122690]: 2026-12-24 20:33:44,353 INFO lip: 7598 active liquidity programs
+Dec 24 21:04:06 localhost python[122690]: 2026-12-24 21:04:06,806 INFO lip: 7635 active liquidity programs
+Dec 24 21:38:18 localhost python[122690]: 2026-12-24 21:38:18,998 INFO lip: 7661 active liquidity programs
+Dec 24 22:12:56 localhost python[122690]: 2026-12-24 22:12:56,163 INFO lip: 7682 active liquidity programs
+Dec 24 22:44:09 localhost python[122690]: 2026-12-24 22:44:09,213 INFO lip: 7682 active liquidity programs
+Dec 24 23:19:37 localhost python[122690]: 2026-12-24 23:19:37,843 INFO lip: 7808 active liquidity programs
+Dec 24 23:54:09 localhost python[122690]: 2026-12-24 23:54:09,533 INFO lip: 7820 active liquidity programs
