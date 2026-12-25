@@ -9,7 +9,7 @@ from sportsbot.sleeves.crypto15 import WINDOW_S, KalshiCryptoVenue, _seed_table,
 from sportsbot.sleeves.learner import ExitTable, feed, own_record, taker_fee
 from test_sleeve_crypto15 import SER, FakeKalshi, W, decisions, make
 
-GOLD = "KXXRP15M"                                          # a coin outside the registered three (only coins trade live)
+GOLD = "KXNEAR15M"                                          # a coin outside the registered three (only coins trade live)
 T = ticker_for(GOLD, W + WINDOW_S)
 
 
@@ -62,7 +62,7 @@ def test_the_table_is_the_window_clustered_mean_of_selling_minus_holding():
     t, rows = ExitTable(), []
     for i in range(40):
         won, bid = float(i % 3 == 0), 0.50
-        t.add_window(W + i * WINDOW_S, [("KXXRP15M", 5, bid, 0.52, won), ("KXDOGE15M", 5, bid, 0.52, won)])
+        t.add_window(W + i * WINDOW_S, [("KXNEAR15M", 5, bid, 0.52, won), ("KXBNB15M", 5, bid, 0.52, won)])
         rows += [(i, bid - won), (i, bid - won)]
     want = clustered_mean(rows)
     got = t.look("KXBNB15M", 5, 0.50, 0.52)
@@ -76,34 +76,34 @@ def test_a_pattern_alone_never_sells_only_a_graded_record_does():
     t = ExitTable()
     k = 0                                                        # our side wins one in ten, priced at 50c
     while k < 400:
-        seen = t.look("KXXRP15M", 5, 0.50, 0.52)
+        seen = t.look("KXNEAR15M", 5, 0.50, 0.52)
         if seen["act"] != "hold":
             break
         if t.record("strict")["calls"] < learner.MIN_CALLS:
             assert seen["act"] == "hold"
-        t.add_window(W + k * WINDOW_S, [("KXXRP15M", 5, 0.50, 0.52, 0.0 if k % 10 else 1.0)])
+        t.add_window(W + k * WINDOW_S, [("KXNEAR15M", 5, 0.50, 0.52, 0.0 if k % 10 else 1.0)])
         k += 1
-    assert k > learner.MIN_WINDOWS + 40 and t.look("KXXRP15M", 5, 0.50, 0.52)["calls"]
+    assert k > learner.MIN_WINDOWS + 40 and t.look("KXNEAR15M", 5, 0.50, 0.52)["calls"]
     assert t.record("strict")["may"] in ("exit", "switch")
     for j in range(k, k + 200):                                  # it stops paying: the right to sell goes away
-        t.add_window(W + j * WINDOW_S, [("KXXRP15M", 5, 0.50, 0.52, 1.0)])
-    assert t.look("KXXRP15M", 5, 0.50, 0.52)["act"] == "hold"
+        t.add_window(W + j * WINDOW_S, [("KXNEAR15M", 5, 0.50, 0.52, 1.0)])
+    assert t.look("KXNEAR15M", 5, 0.50, 0.52)["act"] == "hold"
 
 
 def test_a_window_is_graded_before_it_is_learned(monkeypatch):
     monkeypatch.setattr(learner, "MIN_WINDOWS", 2)
     t = ExitTable()
     for i in range(3):
-        t.add_window(W + i * WINDOW_S, [("KXXRP15M", 5, 0.50, 0.52, 0.0 if i else 0.01)])
+        t.add_window(W + i * WINDOW_S, [("KXNEAR15M", 5, 0.50, 0.52, 0.0 if i else 0.01)])
     assert t.record("strict")["calls"] == 1                      # only the third had anything to go on
 
 
 def test_it_forgets_old_days_and_survives_a_restart():
     t = ExitTable()
-    t.add_window(W, [("KXXRP15M", 5, 0.50, 0.52, 1.0)])
+    t.add_window(W, [("KXNEAR15M", 5, 0.50, 0.52, 1.0)])
     again = ExitTable.load(t.dump())
-    assert again.look("KXXRP15M", 5, 0.50, 0.52) == t.look("KXXRP15M", 5, 0.50, 0.52) and again.upto == W
-    again.add_window(W + 40 * 86400, [("KXXRP15M", 5, 0.50, 0.52, 1.0)])
+    assert again.look("KXNEAR15M", 5, 0.50, 0.52) == t.look("KXNEAR15M", 5, 0.50, 0.52) and again.upto == W
+    again.add_window(W + 40 * 86400, [("KXNEAR15M", 5, 0.50, 0.52, 1.0)])
     assert len(again.days) == 1
 
 
@@ -131,12 +131,12 @@ def test_the_feed_reads_one_thing_a_step_asks_again_when_refused_and_uses_the_re
                                   "yes_ask": {"close_dollars": "0.32"}}]}
     v, t = V(), ExitTable(upto=W)
     steps = []
-    for x in feed(t, v, ["KXXRP15M"], W + WINDOW_S + 200):
+    for x in feed(t, v, ["KXNEAR15M"], W + WINDOW_S + 200):
         steps.append(x)
         assert v.reads == len(steps)
     assert steps[:2] == ["refused", "refused"] and t.upto == W + WINDOW_S
     seen = t.days[str((W + WINDOW_S) // 86400)]
-    assert seen == {learner.cell_of("KXXRP15M", 5, 0.31): [1, pytest.approx(0.30 - 1.0), 1, pytest.approx(0.49), pytest.approx(-0.70), 1]}
+    assert seen == {learner.cell_of("KXNEAR15M", 5, 0.31): [1, pytest.approx(0.30 - 1.0), 1, pytest.approx(0.49), pytest.approx(-0.70), 1]}
 
 
 # ---------------------------------------------------------------- what it does with real orders

@@ -5,7 +5,7 @@
 #   bash /opt/sportsbot/deploy/golive_sleeve.sh crypto15 stop     stop it (resting orders are cancelled)
 # Sleeves: crypto15 (Kalshi 15-minute crypto streak maker), tennis (Polymarket US in-play micro book),
 # tabletennis (Polymarket US, $0.50 a bet on its own $10).
-# other15 (Kalshi 15-minute markets that are not coins) is paper only; going live with crypto15 starts it too.
+# other15 (Kalshi 15-minute markets that are not coins, and XRP and Dogecoin) is paper only; going live with crypto15 starts it too.
 # Halt everything at once: touch /opt/sportsbot/data/KILL_SWITCH   (rm it to resume)
 set -e
 B=${SLEEVE_DIR:-/opt/sportsbot}; N=$1; ACT=${2:-live}
@@ -42,7 +42,7 @@ if [ "$N" = "crypto15" ]; then
   echo "The size below is for BTC, ETH and SOL after a run of three."
   echo "With no streak: \$0.75. The other coins after a run of three: \$0.25. Both before the win-rate sizes below."
   echo "A coin that has won over 54% of one kind of bet gets 1.25 times that size, 75% or more gets 2.5 times (\$3 becomes \$3.75 or \$7.50)."
-  echo "Markets that are not coins run on paper only."
+  echo "XRP, Dogecoin and every market that is not a coin run on paper only."
   read -rp "Dollars per order on BTC, ETH and SOL, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
   echo "$ST" | grep -qE '^[123](\.[0-9]+)?$' || { echo "Not between 1 and 3; nothing changed."; exit 1; }
   sed -i "s/^stake_usd: *[0-9.]*/stake_usd: $ST/" $C

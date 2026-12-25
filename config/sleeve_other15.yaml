@@ -1,5 +1,5 @@
-# Kalshi's 15-minute markets that are NOT coins (commodities, stock indices, currencies, Treasury yields), on
-# paper only (operator, 2026-12-23: "make crypto live but all other 15 min markets paper for now"). The rule and
+# Kalshi's 15-minute markets that are NOT coins (commodities, stock indices, currencies, Treasury yields), and
+# XRP and Dogecoin, on paper only (operator, 2026-12-23: "make crypto live but all other 15 min markets paper for now"). The rule and
 # the code are crypto15's; `record_only` makes a live start impossible, and no loss limit ends the record.
 # A paper order fills only when the public tape prints strictly through its price. Runs as
 # sportsbot-sleeve-other15.service, started by deploy/golive_sleeve.sh crypto15.
@@ -8,6 +8,9 @@ record_only: true
 venue: kalshi
 db: data/sleeve_other15.sqlite
 series:
+  # XRP and Dogecoin: moved here from the live run on 2026-12-24 (operator)
+  - KXXRP15M
+  - KXDOGE15M
   - KXGOLD15M
   - KXWTI15M
   - KXSILVER15M
@@ -47,7 +50,7 @@ series:
   - KX10YRRATE15M
   - KX30YRRATE15M
 stake_usd: 1.0             # BTC, ETH and SOL after a run of three: one fixed cost, $1-$3; never raised after a loss
-wide_stake_usd: 0.99       # the other nine coins after a run of three: sized by their own record, up to this
+wide_stake_usd: 0.99       # every market here after a run of three: sized by their own record, up to this
 stop_usd: 50.0             # unused on paper (record_only)
 learn_exits: true          # operator, 2026-12-22: "constantly self improving ... exiting when necessary and rebalancing
                            # to opposite". Arms wide15 and explore only (sleeves/learner.py): learns from every finished
@@ -64,3 +67,5 @@ first_read_s: 4.0          # a window's settlement is first asked for this long 
 book_log_s: 300            # log the book each second for this long after a fill
 order_poll_s: 1.0          # how often a resting order's fill count is read
 min_contracts: 0.01        # venue minimum (fractional contracts)
+breakaway_gap: 0.20        # the live run's rule for a window with no run of three (docs/COIN_BREAKAWAY_2026-12-23.md), on these
+breakaway_series: [KXXRP15M, KXDOGE15M]   # two only, so their paper record goes on with both rules they had with real money

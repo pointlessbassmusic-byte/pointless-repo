@@ -82,8 +82,11 @@ DEFAULT_SERIES = (
     "KXUSDTHB15M", "KXUSDTRY15M", "KXUSDTWD15M", "KXUSDZAR15M",                               # currency pairs
     "KX5YRRATE15M", "KX2YRRATE15M", "KX10YRRATE15M", "KX30YRRATE15M",                         # Treasury yields
 )
-COINS = DEFAULT_SERIES[:12]         # the only series that may take a real order (operator, 2026-12-23: "make crypto
-#                                     live but all other 15 min markets paper for now"); the rest run as `other15`
+# Operator, 2026-12-24: "Move XRP and Dogecoin to paper on the Kalshi coin bot. Keep Bitcoin, Ethereum and Solana live."
+PAPER_COINS = ("KXXRP15M", "KXDOGE15M")
+# The only series that may take a real order (operator, 2026-12-23: "make crypto live but all other 15 min markets
+# paper for now", less the two above); the rest run as `other15`.
+COINS = tuple(s for s in DEFAULT_SERIES[:12] if s not in PAPER_COINS)
 CATEGORIES = ("Crypto", "Commodities", "Financials")    # where Kalshi files its 15-minute series
 SETTLED = ("settled", "finalized", "determined")
 MINUTES = (2, 13)                   # `_log_minutes`: the minutes of a window recorded for each open fill
@@ -557,10 +560,16 @@ class Crypto15Sleeve:
                                     float(cfg.get("stop_usd", 50.0)))
         # `other15`: every market that is not a coin, on paper only and for the record, so no loss limit ends it.
         self.brk_gap = float(cfg.get("breakaway_gap", 0.0))                # 0 = off
-        if self.brk_gap and (not 0.20 <= self.brk_gap <= 1.0 or not set(REGISTERED) <= set(self.series)):
-            raise ValueError("breakaway_gap is 0.20 or more (docs/COIN_BREAKAWAY_2026-12-23.md) and needs BTC, ETH and SOL")
-        self._brk_at: tuple = (0, 0)
         self.record_only = bool(cfg.get("record_only", False))
+        # The paper run compares its own coins with BTC, ETH and SOL without betting on those three; it names the
+        # coins that follow this rule, and their windows with no run of three are left to it, as in the live run.
+        self.brk_series = tuple(cfg.get("breakaway_series") or (self.series if self.brk_gap else ()))
+        if self.brk_gap and (not 0.20 <= self.brk_gap <= 1.0 or not set(self.brk_series) <= set(self.series) or not
+                             (self.record_only or set(REGISTERED) <= set(self.series))):
+            raise ValueError("breakaway_gap is 0.20 or more (docs/COIN_BREAKAWAY_2026-12-23.md) and needs BTC, ETH and SOL")
+        if cfg.get("breakaway_series") and not self.brk_gap:
+            raise ValueError("breakaway_series needs breakaway_gap")
+        self._brk_at: tuple = (0, 0)
         if self.record_only:
             self.name = "other15"
         if self.guard.mode == "live" and (self.record_only or set(self.series) - set(COINS)):
@@ -781,7 +790,7 @@ class Crypto15Sleeve:
             stake = min(self.wide_stake, self.explore_size(3, now, series)[0])
         stake *= self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0)
         if n < self.min_streak:
-            if not self.explore:
+            if not self.explore or (self.record_only and series in self.brk_series):
                 return self._decide(series, w, "no_streak", streak=n, direction=direction)
             stake, arm = self.explore_size(n, now, series)[0], "explore"
         blocked = self.guard.blocked()
@@ -886,7 +895,7 @@ class Crypto15Sleeve:
         if not self.brk_gap or minute not in BREAK_MINUTES or now - w - 60 * minute > BREAK_LATE_S \
                 or self._brk_at == (w, minute) or not self._due("breakaway", now, 1.0):
             return
-        todo = [c for c in self.series if c not in self._idle and c not in self._skip
+        todo = [c for c in self.brk_series if c not in self._idle and c not in self._skip
                 and int(self.store.get_kv(f"brk:{c}", 0)) < w]
         if not todo:
             return
@@ -932,9 +941,9 @@ class Crypto15Sleeve:
             action = "failed_its_read_out"
         elif size < self.min_size:
             action = "too_small"
-        elif not self._wide_room(cost):
+        elif not self.record_only and not self._wide_room(cost):
             action = "wide_stopped"
-        elif not self.guard.room(cost):
+        elif not self.record_only and not self.guard.room(cost):
             action = "no_room"
         else:
             at = time.time() if self._real_clock else now
@@ -963,7 +972,7 @@ class Crypto15Sleeve:
         everywhere else, times what its win rate earns and its kind of bet gets."""
         arm = arm_of(series)
         most = (self.stake if arm == "t967" else self.wide_stake) * self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0)
-        if self.brk_gap:
+        if series in self.brk_series:
             most = max(most, self.break_size()[0] * self.win_x(series, "breakaway")[0] * self.arm_x["breakaway"])
         return most
 
