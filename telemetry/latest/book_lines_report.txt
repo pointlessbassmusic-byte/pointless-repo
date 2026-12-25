@@ -1,6 +1,6 @@
-book-lines forward record: 705 games, 2114 snapshots, 704 settled
+book-lines forward record: 705 games, 2114 snapshots, 705 settled
 PRIMARY (Polymarket US, T-15, 2c margin, at the ask, net of the US taker fee): -19.28 ± 9.37c (t -2.06) on 18 -> collecting (18/100 trades)
-  us T-60 margin 1c      -6.88 ± 4.53c (t -1.52) on 85
+  us T-60 margin 1c      -7.14 ± 4.48c (t -1.59) on 86
   us T-60 margin 2c      -12.00 ± 10.15c (t -1.18) on 16
   us T-60 margin 3c      -36.62 ± 11.36c (t -3.23) on 2
   us T-30 margin 1c      -0.61 ± 4.45c (t -0.14) on 90
