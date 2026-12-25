@@ -1161,6 +1161,34 @@ def us_tape(sports: str = typer.Option("baseball,hockey,football,basketball,coll
     console.print(asyncio.run(coll.run(hours=hours)))
 
 
+@app.command("updown-paper")
+def updown_paper(db: str = typer.Option("data/updown_paper.sqlite", help="its own database"),
+                 status: bool = typer.Option(False, "--status", help="print counts and the verdict state, then exit"),
+                 seconds: float = typer.Option(0.0, help="how long to run; 0 = until stopped")):
+    """Mandel's Polymarket US 5- and 15-minute crypto Up/Down test (T-1068,
+    T-1069), ON PAPER ONLY: there is no order route in it
+    (docs/UPDOWN_PAPER_2026-12-25.md). Needs the Polymarket US key for the
+    live stream; without it, it exits cleanly."""
+    import logging
+    import os
+
+    from sportsbot.signals import updown_paper as up
+
+    load_dotenv()
+    if status:
+        if not os.path.exists(db):
+            console.print(f"updown-paper: nothing recorded yet at {db}")
+            return
+        console.print(up.status(up.Store(db)), markup=False)
+        return
+    key, secret = os.environ.get("POLYMARKET_US_KEY_ID", ""), os.environ.get("POLYMARKET_US_SECRET_KEY", "")
+    if not (key and secret):
+        console.print("updown-paper: POLYMARKET_US_KEY_ID / POLYMARKET_US_SECRET_KEY not set; nothing to run")
+        return
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    up.Host(up.Store(db), up.Stream(key, secret), up.Gateway()).run(seconds)
+
+
 @app.command("queue-log")
 def queue_log(config: str = CONFIG_OPT,
               minutes: float = typer.Option(120.0, help="how long to sample"),

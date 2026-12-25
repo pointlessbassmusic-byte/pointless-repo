@@ -127,6 +127,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `prematch.py` (keyless top-of-book recorder for both venues' match-winner
   markets + the pre-registered T−30 forward test; the forward dataset for
   any later test, so verdicts stop depending on venue price-history feeds).
+  `updown_paper.py` + `updown_core.py`: Mandel's Polymarket US 5/15-minute coin test (T-1068, T-1069), PAPER ONLY, no order
+  route; the core is an exact copy pinned by hash, never edit it; `sportsbot updown-paper [--status]`,
+  `sportsbot-updown.service`, `docs/UPDOWN_PAPER_2026-12-25.md`. Its result is read once, at 600 / 300 fills.
 - `maker/` — standalone paper-only maker research scripts (L2 capture bot
   + replay optimizer), kept as verbatim consolidations with self-tests
   (`python3 maker/<file>.py --self-test`).

@@ -1,0 +1,24 @@
+[Unit]
+Description=sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sportsbot
+Group=sportsbot
+WorkingDirectory=/opt/sportsbot
+EnvironmentFile=-/opt/sportsbot/.env
+# Without POLYMARKET_US_KEY_ID / POLYMARKET_US_SECRET_KEY it exits 0 and stays stopped.
+ExecStart=/opt/sportsbot/.venv/bin/sportsbot updown-paper --db /opt/sportsbot/data/updown_paper.sqlite
+Restart=on-failure
+RestartSec=60
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/sportsbot/data /opt/sportsbot/logs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
