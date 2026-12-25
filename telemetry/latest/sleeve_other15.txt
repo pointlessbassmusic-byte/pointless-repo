@@ -44,16 +44,17 @@ min)', 'KXTON15M (TON 15m)', 'KXXRP15M (XRP 15 min)', 'KXZEC15M (Zcash 15min)']
 -10.242}, 'wide15': {'orders': 576, 'filled_orders': 455, 'realised_pnl': 
 2.3165}}
   cash_by_exchange_index: not read yet
-  small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'its fills lose: -0.79c after
-60 s over 893', 'n': 893, 'windows': 157, 'mean': -0.007861702127659577, 'lo': 
--0.021120858486801522, 'pnl': -11.0563}, 'run_of_2': {'usd': 0.5, 'why': 'its 
-fills lose: -2.63c after 60 s over 433', 'n': 433, 'windows': 134, 'mean': 
--0.026300230946882212, 'lo': -0.04312697908810228, 'pnl': 0.7311}, 'run_of_3': 
-{'usd': 0.5, 'why': 'its fills lose: -1.84c after 60 s over 454', 'n': 454, 
-'windows': 132, 'mean': -0.018381057268722467, 'lo': -0.036732314293341964, 
-'pnl': 2.8165}}
+  small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'its fills lose: -0.77c after
+60 s over 894', 'n': 894, 'windows': 158, 'mean': -0.007718680089485461, 'lo': 
+-0.020966684113086748, 'pnl': -10.9731}, 'run_of_2': {'usd': 0.5, 'why': 'its 
+fills lose: -2.63c after 60 s over 434', 'n': 434, 'windows': 135, 'mean': 
+-0.02629723502304147, 'lo': -0.04308478537900331, 'pnl': 0.7311}, 'run_of_3': 
+{'usd': 0.5, 'why': 'its fills lose: -1.83c after 60 s over 455', 'n': 455, 
+'windows': 133, 'mean': -0.018252747252747253, 'lo': -0.03656426643230702, 
+'pnl': 2.3165}}
   breakaway: None
   win_rate_sizes: None
+  times_by_kind_of_bet: None
   wider_arms_stopped: None
   windows_decided: {'order': 2422, 'no_market': 33, 'no_result_in_time': 18}
   orders: 2422
@@ -71,13 +72,13 @@ fills lose: -2.63c after 60 s over 433', 'n': 433, 'windows': 134, 'mean':
   markout60_per_fill: {'n': 1783, 'weight': 1783.0, 'clusters': 160, 'mean': 
 -0.01492905215928211, 'se': 0.0060305643567904466, 't': -2.475564686159417}
   registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2026-12-25T00:45:00Z', 'days_of_windows': 
+  learned_exits: {'learned_up_to': '2026-12-25T01:30:00Z', 'days_of_windows': 
 25, 'calls_graded_on_every_window': {'loose': {'calls': 5194, 'windows': 1380, 
 'gain_cents': -1.03, 'se_cents': 0.62, 'may': 'hold'}, 'strict': {'calls': 362, 
 'windows': 149, 'gain_cents': -2.15, 'se_cents': 1.57, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 21388
+  minute_rows_for_exit_study: 21418
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None

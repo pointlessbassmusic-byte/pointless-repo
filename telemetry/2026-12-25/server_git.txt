@@ -1,3 +1,3 @@
-server HEAD:  2dc856f4ee889ce6a6820bc3886a15992204af75 2026-12-24T00:14:14+00:00 Kalshi coins: bet size by each coin's own win rate (1.25x over 54%, 2.5x at 75%) (#188)
-origin/main:  2dc856f4ee889ce6a6820bc3886a15992204af75
+server HEAD:  09e5f74c267029e975debc6c141c4b16af33deec 2026-12-25T01:40:03+00:00 Kalshi coins: no-streak bets 1.5x, smaller-coin streaks 0.5x (#189)
+origin/main:  09e5f74c267029e975debc6c141c4b16af33deec
 local changes (block the ff-only pull if a merged commit touches them):
