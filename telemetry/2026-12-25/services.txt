@@ -7,7 +7,7 @@
   sportsbot-queuelog.service           loaded active running sportsbot venue queue recorder (data only; public reads, no keys, no orders)
   sportsbot-sim.service                loaded active running sportsbot $100 sim book (paper mode; scans live markets, simulated fills)
   sportsbot-sleeve-crypto15.service    loaded active running sportsbot sleeve crypto15: Kalshi 15-minute crypto streak maker (paper unless deploy/golive_sleeve.sh armed it)
-  sportsbot-sleeve-other15.service     loaded active running sportsbot sleeve other15: Kalshi 15-minute markets that are not coins, on paper only
+  sportsbot-sleeve-other15.service     loaded active running sportsbot sleeve other15: Kalshi 15-minute markets that are not coins, and XRP and Dogecoin, on paper only
   sportsbot-sleeve-tabletennis.service loaded active running sportsbot sleeve tabletennis: Polymarket US in-play table tennis (paper unless deploy/golive_sleeve.sh armed it)
   sportsbot-sleeve-tennis.service      loaded active running sportsbot sleeve tennis: Polymarket US in-play tennis micro book (paper unless deploy/golive_sleeve.sh armed it)
   sportsbot-ustape.service             loaded active running sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)
