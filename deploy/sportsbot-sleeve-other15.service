@@ -1,5 +1,5 @@
 [Unit]
-Description=sportsbot sleeve other15: Kalshi 15-minute markets that are not coins, on paper only
+Description=sportsbot sleeve other15: Kalshi 15-minute markets that are not coins, and XRP and Dogecoin, on paper only
 After=network-online.target
 Wants=network-online.target
 

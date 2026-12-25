@@ -16,6 +16,17 @@ not fit under them is not placed. The code refuses more than 1.5 and more than 1
 00:24Z, over 143 graded bets: +4.3c a bet, 95% one-sided lower bound -2.4c, so not proven). Its read-out stays at
 1,500 bets. The smaller-coin streaks had 286 filled bets and -$17.47.
 
+## XRP and Dogecoin on paper (operator, 2026-12-24)
+
+"Move XRP and Dogecoin to paper on the Kalshi coin bot. Keep Bitcoin, Ethereum and Solana live."
+
+- Live from the next go-live: BTC, ETH, SOL, NEAR, ZEC, BNB and HYPE (the operator named no change for the last four).
+  `crypto15.PAPER_COINS` refuses a real order on XRP or Dogecoin, at the start and again at the order.
+- Both go on in the paper run `other15` with the two rules they had with real money: the bid after a run of three, and
+  the no-streak rule against BTC, ETH and SOL (`breakaway_series`), at the plain size without the multipliers.
+- Their real bets so far (XRP 91 filled, -$2.36; Dogecoin 68, -$1.73, at 2026-12-25 02:25Z) stay in the record and
+  still count against the $17 and $50 limits. A bet open at the change is settled as before.
+
 ## A first look at a better smaller-coin streak rule
 
 51 days of one-minute quotes (4,856 windows, November and December, read apart), bid at the end of minute one, two
