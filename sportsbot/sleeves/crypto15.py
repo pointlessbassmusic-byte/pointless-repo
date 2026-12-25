@@ -109,6 +109,9 @@ WIDE_STOP_MAX = 35.0                # the operator's $20, then "I still want the
 # finished bets won, each kind of bet apart, multiplies that kind's normal size. These are the most the config may ask.
 WIN_54, WIN_75 = 0.54, 0.75
 WIN_X54_MAX, WIN_X75_MAX = 1.25, 2.5
+# Operator, 2026-12-24: "For the no streak rule, let's 1.5X the bet size since we are winning so far, for smaller
+# coin streaks let's 0.5X the bet size until we optimize that strategy". The most each may be; 1 is the size before.
+BREAK_X_MAX, WIDE_X_MAX = 1.5, 1.0
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
@@ -517,6 +520,9 @@ class Crypto15Sleeve:
         # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
         # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early. $20, then
         # "$15 more" the same evening: $35.
+        self.arm_x = {"breakaway": float(cfg.get("breakaway_x", 1.0)), "wide15": float(cfg.get("wide_x", 1.0))}
+        if not (0.0 < self.arm_x["breakaway"] <= BREAK_X_MAX and 0.0 < self.arm_x["wide15"] <= WIDE_X_MAX):
+            raise ValueError(f"breakaway_x is at most {BREAK_X_MAX} and wide_x at most {WIDE_X_MAX}, both above 0")
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
         if not 0 < self.wide_stop <= WIDE_STOP_MAX:
             raise ValueError(f"wide_stop_usd above the agreed ${WIDE_STOP_MAX:.0f}")
@@ -653,6 +659,7 @@ class Crypto15Sleeve:
         if self.brk_gap and clock() % WINDOW_S >= 300 and self._due("break_size", clock(), 600.0):
             b = self.break_size()
             self.store.set_kv("break_size", {"usd": b[0], "why": b[1], **b[2]})
+            self.store.set_kv("arm_x", self.arm_x)
         if self.x75 > 1.0 and clock() % WINDOW_S >= 300 and self._due("win_size", clock(), 600.0):
             self._save_win_sizes(clock())
         self._settle(clock())
@@ -772,7 +779,7 @@ class Crypto15Sleeve:
         stake = self.stake if arm == "t967" else self.wide_stake
         if arm != "t967" and self.learn:                  # sized by what these fills have done, $0.10 to the cap
             stake = min(self.wide_stake, self.explore_size(3, now, series)[0])
-        stake *= self.win_x(series, arm)[0]
+        stake *= self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0)
         if n < self.min_streak:
             if not self.explore:
                 return self._decide(series, w, "no_streak", streak=n, direction=direction)
@@ -911,7 +918,7 @@ class Crypto15Sleeve:
             return                                         # outside the tested prices: look again next minute
         self.store.set_kv(f"brk:{series}", w)
         dollars, _, ev = self.break_size()
-        dollars *= self.win_x(series, "breakaway")[0]
+        dollars *= self.win_x(series, "breakaway")[0] * self.arm_x["breakaway"]
         size = math.floor(dollars / bid * 100 + 1e-9) / 100
         cost = round(size * bid, 4)
         if any(o["market"] == ticker for o in self.store.orders(self.mode)) or \
@@ -953,10 +960,11 @@ class Crypto15Sleeve:
     def _full_stake(self, series: str) -> float:
         """The most one window can cost on this coin (it takes one order a
         window): `stake_usd` on the registered coins, `wide_stake_usd`
-        everywhere else, times what its win rate earns."""
-        most = (self.stake if arm_of(series) == "t967" else self.wide_stake) * self.win_x(series, arm_of(series))[0]
+        everywhere else, times what its win rate earns and its kind of bet gets."""
+        arm = arm_of(series)
+        most = (self.stake if arm == "t967" else self.wide_stake) * self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0)
         if self.brk_gap:
-            most = max(most, self.break_size()[0] * self.win_x(series, "breakaway")[0])
+            most = max(most, self.break_size()[0] * self.win_x(series, "breakaway")[0] * self.arm_x["breakaway"])
         return most
 
     def win_x(self, series: str, arm: str) -> tuple[float, int, int]:
@@ -1776,6 +1784,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "small_bet_size": store.get_kv("explore_size"),
         "breakaway": store.get_kv("break_size"),
         "win_rate_sizes": store.get_kv("win_sizes"),
+        "times_by_kind_of_bet": store.get_kv("arm_x"),
         "wider_arms_stopped": store.get_kv(f"wide_stopped:{mode}"),
         "windows_decided": actions,
         "orders": len([o for o in orders if o["status"] != "rejected" and o["purpose"] == "entry"]),

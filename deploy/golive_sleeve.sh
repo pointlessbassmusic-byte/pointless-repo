@@ -39,7 +39,8 @@ if [ "$N" = "crypto15" ]; then
   CUR=${CUR:-$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C)}
   NS=$(grep -cE '^  - KX' $C)
   echo "$NS coin markets are listed; each can take ONE order a window, so several dollars can be at risk at once."
-  echo "The size below is for BTC, ETH and SOL after a run of three. Every other coin order is 50 to 99 cents."
+  echo "The size below is for BTC, ETH and SOL after a run of three."
+  echo "With no streak: \$0.75. The other coins after a run of three: \$0.25. Both before the win-rate sizes below."
   echo "A coin that has won over 54% of one kind of bet gets 1.25 times that size, 75% or more gets 2.5 times (\$3 becomes \$3.75 or \$7.50)."
   echo "Markets that are not coins run on paper only."
   read -rp "Dollars per order on BTC, ETH and SOL, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}

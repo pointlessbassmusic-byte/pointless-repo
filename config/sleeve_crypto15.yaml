@@ -27,6 +27,10 @@ win_x_54: 1.25             # operator, 2026-12-23: "1.25x for 54% and 2.5X for 7
 win_x_75: 2.5              # of its finished bets of one kind (streak, breakaway) gets 1.25 times that kind's size; 75% or more,
                            # 2.5 times. Read at every order from this book's own bets, so it falls back by itself. Not an edge:
                            # docs/COIN_WIN_RATE_SIZING_2026-12-23.md. The two loss limits below are unchanged
+breakaway_x: 1.5           # operator, 2026-12-24: "For the no streak rule, let's 1.5X the bet size since we are winning so far,
+wide_x: 0.5                # for smaller coin streaks let's 0.5X the bet size until we optimize that strategy". On top of the
+                           # win-rate sizes above: no streak $0.75 (to $1.88), smaller-coin streaks $0.25 (to $0.62) at the
+                           # $0.50 step. BTC, ETH and SOL streaks do not change. docs/COIN_BET_SIZES_2026-12-24.md
 count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): losses before this no longer count against
                            # the two limits below. Every bet, and all the evidence, stays (bot/fresh.py)
 stop_usd: 50.0             # realised loss that halts the sleeve for good
