@@ -1670,6 +1670,32 @@ def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
             print(line)
 
 
+@app.command("t967-read")
+def t967_read(db: str = typer.Option("data/sleeve_crypto15.sqlite", help="the live coin test's database (opened read-only)"),
+              out: str = typer.Option("data/t967_read.json", help="where the one verdict is kept")):
+    """The one registered read of the Bitcoin/Ethereum/Solana streak test
+    (T-967) at 150 filled orders, by Mandel's own scorer. Reads only; prints
+    totals, never order ids. `docs/T967_READ_2026-12-25.md`."""
+    import json
+    import os
+
+    from sportsbot.sleeves import t967_read as t9
+
+    load_dotenv()
+    if not os.path.exists(db):
+        console.print(f"t967-read: no database at {db}")
+        return
+    signed = None
+    if os.environ.get("KALSHI_API_KEY_ID") and os.environ.get("KALSHI_PRIVATE_KEY_PATH") and \
+            (os.environ.get("KALSHI_ENV") or "").lower() == "prod":
+        from sportsbot.sleeves.crypto15 import KalshiCryptoVenue
+        signed = KalshiCryptoVenue()._signed
+    try:
+        print(json.dumps(t9.take(db, signed, out), indent=1))
+    except Exception as exc:                                # noqa: BLE001 — no verdict is better than a wrong one
+        print(f"t967-read: no verdict, {type(exc).__name__}: {str(exc)[:200]}")
+
+
 @app.command("sleeve-sell")
 def sleeve_sell(name: str = typer.Argument("tennis"),
                 match: str = typer.Argument(None, help="any part of the match's name; leave out to list the open bets"),

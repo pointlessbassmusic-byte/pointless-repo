@@ -74,6 +74,8 @@ select = ["E4", "E7", "E9", "F"]
 # Exact copies of Mandel's registered files (hash pinned by a test): never edited here.
 "sportsbot/signals/updown_core.py" = ["E7"]
 "tests/test_updown_core.py" = ["E7"]
+"sportsbot/sleeves/fill_read.py" = ["E7"]
+"tests/test_fill_read.py" = ["E7"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
