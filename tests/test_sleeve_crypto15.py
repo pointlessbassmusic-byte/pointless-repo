@@ -1251,3 +1251,40 @@ def test_status_shows_each_coins_win_rate_and_size(tmp_path):
     s.step(W + 400 + 700)
     assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 1.25}}
     assert len(store.logs("ladder")) == 1
+
+
+ARM_X = {"breakaway_x": 1.5, "wide_x": 0.5}                    # operator, 2026-12-24
+
+
+def test_no_streak_bets_are_half_as_big_again_and_smaller_coin_streaks_half_the_size(tmp_path):
+    s, store = make(tmp_path, coins("nnn"), series=FOUR, stake_usd=3.0, learn_exits=True, wide_stake_usd=0.99, breakaway_gap=0.20,
+                    wide_stop_usd=17.0, explore_stake_usd=0.0, explore_max_usd=0.0, **ARM_X)
+    s.step(W + 20)
+    cost = {o["grp"]: round(o["size"] * o["price"], 2) for o in store.orders("live")}
+    assert cost["KXXRP15M"] == pytest.approx(0.25, abs=0.012) and cost[SER] == pytest.approx(3.0, abs=0.01)
+    s2, st2 = make(tmp_path / "b", coins(), series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0, **ARM_X, **WIN_X)
+    s2.step(W + 121)
+    (o,) = st2.orders("live")
+    assert o["raw"]["arm"] == "breakaway" and o["size"] * o["price"] == pytest.approx(0.75, abs=0.01)
+    _bets(st2, "KXXRP15M", "breakaway", 3, 1)
+    assert s2._full_stake("KXXRP15M") == pytest.approx(0.5 * 2.5 * 1.5)      # the win-rate size and this one multiply
+    assert s2._full_stake(SER) == pytest.approx(1.0)
+    s2.step(W + 400)
+    assert report(st2, "live", 50.0)["times_by_kind_of_bet"] == {"breakaway": 1.5, "wide15": 0.5}
+
+
+def test_the_bigger_no_streak_bet_still_stops_at_its_loss_limit(tmp_path):
+    s, store = make(tmp_path, coins(), series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0, **ARM_X)
+    pid = store.open_position("live", "KXXRP15M-X", "no", 33, 0.5, 16.5, W - 2000, grp="KXXRP15M", raw={"arm": "breakaway"})
+    store.update_position(pid, closed=W - 1000, proceeds=0.0, pnl=-16.5, how="settle")
+    s.step(W + 121)
+    assert store.orders("live") == [] and "breakaway_wide_stopped" in decisions(store)      # 50 cents would have fitted
+
+
+def test_kind_of_bet_sizes_are_off_unless_asked_for_and_bounded(tmp_path):
+    s, _ = make(tmp_path / "off", coins(), series=FOUR)
+    assert s.arm_x == {"breakaway": 1.0, "wide15": 1.0}
+    for i, bad in enumerate(({"breakaway_x": 2.0}, {"wide_x": 1.5}, {"wide_x": 0.0}, {"breakaway_x": -1.0})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), coins(), series=FOUR, **bad)
+    assert (yaml_cfg()["breakaway_x"], yaml_cfg()["wide_x"]) == (1.5, 0.5)
