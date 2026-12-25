@@ -11,11 +11,11 @@
 'lower_bound_cents': -2.68}, 'KXINX15M': {'filled': 28, 'pnl': 2.27, 
 'after_60s_cents': 0.84, 'lower_bound_cents': -4.17}, 'KXDOGE15M': {'filled': 1,
 'pnl': 0.37, 'after_60s_cents': -3.0, 'lower_bound_cents': None}, 'KXBRENT15M': 
-{'filled': 136, 'pnl': -0.34, 'after_60s_cents': 0.11, 'lower_bound_cents': 
+{'filled': 137, 'pnl': -0.34, 'after_60s_cents': 0.11, 'lower_bound_cents': 
 -2.1}, 'KXXRP15M': {'filled': 4, 'pnl': -0.78, 'after_60s_cents': -9.12, 
 'lower_bound_cents': -19.96}, 'KXUSDMXN15M': {'filled': 31, 'pnl': -1.04, 
 'after_60s_cents': 3.82, 'lower_bound_cents': -1.91}, 'KXWTI15M': {'filled': 
-146, 'pnl': -1.61, 'after_60s_cents': -0.65, 'lower_bound_cents': -2.91}, 
+147, 'pnl': -1.61, 'after_60s_cents': -0.65, 'lower_bound_cents': -2.91}, 
 'KX5YRRATE15M': {'filled': 56, 'pnl': -3.13, 'after_60s_cents': -4.58, 
 'lower_bound_cents': -8.25}, 'KXCOPPER15M': {'filled': 107, 'pnl': -4.11, 
 'after_60s_cents': -3.47, 'lower_bound_cents': -6.01}, 'KXGOLD15M': {'filled': 
@@ -40,11 +40,11 @@ KXUSDPLN15M, KXUSDSGD15M, KXUSDTHB15M, KXUSDTRY15M, KXUSDTWD15M, KXUSDZAR15M
 'KXETH15M (ETH 15 min)', 'KXGBPUSD15MTEST (GBPUSD 15M TEST)', 'KXHYPE15M (HYPE 
 15 min)', 'KXNEAR15M (NEAR 15m)', 'KXSOL15M (SOL 15 min)', 'KXTON15M (TON 15m)',
 'KXZEC15M (Zcash 15min)']
-  last_hour: {'windows_judged': 20, 'orders': 13, 'missed': 0}
+  last_hour: {'windows_judged': 21, 'orders': 13, 'missed': 0}
   reads_refused_last_hour: 0
-  by_arm: {'explore': {'orders': 1874, 'filled_orders': 1349, 'realised_pnl': 
--12.6663}, 'wide15': {'orders': 592, 'filled_orders': 467, 'realised_pnl': 
-2.8042}}
+  by_arm: {'explore': {'orders': 1874, 'filled_orders': 1350, 'realised_pnl': 
+-12.6663}, 'wide15': {'orders': 592, 'filled_orders': 468, 'realised_pnl': 
+2.8042}, 'breakaway': {'orders': 1, 'filled_orders': 0, 'realised_pnl': 0.0}}
   cash_by_exchange_index: not read yet
   small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'its fills lose: -0.86c after
 60 s over 908', 'n': 908, 'windows': 167, 'mean': -0.008557819383259915, 'lo': 
@@ -60,16 +60,16 @@ fills lose: -2.64c after 60 s over 441', 'n': 441, 'windows': 140, 'mean':
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
   windows_decided: {'order': 2466, 'no_market': 33, 'no_result_in_time': 18, 
-'no_streak': 13, 'breakaway_already_in_market': 1}
-  orders: 2466
+'no_streak': 13, 'breakaway_already_in_market': 1, 'breakaway_order': 1}
+  orders: 2467
   rejected: 0
-  resting: 3
-  fills: 1816
-  contracts: 1955.58
+  resting: 1
+  fills: 1818
+  contracts: 1957.58
   settled: 1816
   wins: 871
   realised_pnl: -9.8621
-  open_cost: 0.0
+  open_cost: 0.9996
   markout60_per_contract: {'n': 1816, 'weight': 1955.58, 'clusters': 172, 
 'mean': -0.014966616042299472, 'se': 0.006009549614883773, 't': 
 -2.4904721653735664}
@@ -82,7 +82,7 @@ fills lose: -2.64c after 60 s over 441', 'n': 441, 'windows': 140, 'mean':
 'windows': 149, 'gain_cents': -2.15, 'se_cents': 1.57, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 21817
+  minute_rows_for_exit_study: 21819
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
@@ -93,8 +93,6 @@ fills lose: -2.64c after 60 s over 441', 'n': 441, 'windows': 140, 'mean':
   blocked: None
   db: data/sleeve_other15.sqlite
 -- last 25 paper orders (newest last)
-2026-12-25T03:00:22Z filled    entry  KXBRENT15M-26DEC242215-15 yes px 0.28 size 1.78 filled 1.78 fill_px 0.28 fee 0.0
-    {"series": "KXBRENT15M", "window_open": 1798167600, "streak": 2, "direction": "no", "queue_ahead": 4.0, "s_into_window": 22.5, "arm": "explore"}
 2026-12-25T03:15:08Z filled    entry  KXXRP15M-26DEC242230-30 yes px 0.51 size 0.98 filled 0.98 fill_px 0.51 fee 0.0
     {"series": "KXXRP15M", "window_open": 1798168500, "streak": 5, "direction": "no", "queue_ahead": 256.0, "s_into_window": 8.35, "arm": "wide15"}
 2026-12-25T03:15:18Z filled    entry  KXWTI15M-26DEC242230-30 yes px 0.51 size 0.98 filled 0.98 fill_px 0.51 fee 0.0
@@ -137,13 +135,17 @@ fills lose: -2.64c after 60 s over 441', 'n': 441, 'windows': 140, 'mean':
     {"series": "KXNATGAS15M", "window_open": 1798173000, "streak": 1, "direction": "yes", "queue_ahead": 0.02, "s_into_window": 17.7, "arm": "explore"}
 2026-12-25T04:30:28Z filled    entry  KXBRENT15M-26DEC242345-45 no px 0.43 size 1.16 filled 1.16 fill_px 0.43 fee 0.0
     {"series": "KXBRENT15M", "window_open": 1798173000, "streak": 4, "direction": "yes", "queue_ahead": 53.3, "s_into_window": 28.58, "arm": "wide15"}
-2026-12-25T04:45:20Z resting   entry  KXNATGAS15M-26DEC250000-00 yes px 0.51 size 0.98 filled 0.0 fill_px None fee 0.0
+2026-12-25T04:45:20Z done      entry  KXNATGAS15M-26DEC250000-00 yes px 0.51 size 0.98 filled 0.0 fill_px None fee 0.0
     {"series": "KXNATGAS15M", "window_open": 1798173900, "streak": 1, "direction": "no", "queue_ahead": 322.32, "s_into_window": 20.26, "arm": "explore"}
-2026-12-25T04:45:20Z resting   entry  KXBRENT15M-26DEC250000-00 no px 0.49 size 1.02 filled 0.0 fill_px None fee 0.0
+2026-12-25T04:45:20Z filled    entry  KXBRENT15M-26DEC250000-00 no px 0.49 size 1.02 filled 1.02 fill_px 0.49 fee 0.0
     {"series": "KXBRENT15M", "window_open": 1798173900, "streak": 5, "direction": "yes", "queue_ahead": 52.51, "s_into_window": 20.45, "arm": "wide15"}
-2026-12-25T04:45:28Z resting   entry  KXWTI15M-26DEC250000-00 no px 0.51 size 0.98 filled 0.0 fill_px None fee 0.0
+2026-12-25T04:45:28Z filled    entry  KXWTI15M-26DEC250000-00 no px 0.51 size 0.98 filled 0.98 fill_px 0.51 fee 0.0
     {"series": "KXWTI15M", "window_open": 1798173900, "streak": 1, "direction": "yes", "queue_ahead": 421.95, "s_into_window": 28.26, "arm": "explore"}
+2026-12-25T04:47:00Z resting   entry  KXXRP15M-26DEC250000-00 yes px 0.61 size 0.81 filled 0.0 fill_px None fee 0.0
+    {"series": "KXXRP15M", "window_open": 1798173900, "queue_ahead": 243.32, "s_into_window": 120.68, "arm": "breakaway"}
 -- open paper positions
+2026-12-25T04:47:00Z KXBRENT15M-26DEC250000-00 no size 1.02 px 0.49 cost 0.4998
+2026-12-25T04:47:00Z KXWTI15M-26DEC250000-00 no size 0.98 px 0.51 cost 0.4998
 -- newest log rows
 2026-12-23T06:47:36Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-23T09:43:23Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}

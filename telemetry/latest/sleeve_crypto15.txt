@@ -3,13 +3,13 @@
 'lower_bound_cents': -2.14}, 'KXSOL15M': {'filled': 88, 'pnl': 9.37, 
 'after_60s_cents': 0.29, 'lower_bound_cents': -1.67}, 'KXUSDCAD15M': {'filled': 
 37, 'pnl': 5.93, 'after_60s_cents': 0.26, 'lower_bound_cents': -3.04}, 
-'KXBNB15M': {'filled': 68, 'pnl': 5.74, 'after_60s_cents': -2.54, 
-'lower_bound_cents': -4.9}, 'KXNEAR15M': {'filled': 81, 'pnl': 3.73, 
+'KXBNB15M': {'filled': 68, 'pnl': 5.74, 'after_60s_cents': -2.62, 
+'lower_bound_cents': -4.96}, 'KXNEAR15M': {'filled': 81, 'pnl': 3.73, 
 'after_60s_cents': 0.14, 'lower_bound_cents': -1.6}, 'KXNATGAS15M': {'filled': 
 26, 'pnl': 3.31, 'after_60s_cents': 3.9, 'lower_bound_cents': 0.56}, 
 'KXAUDUSD15M': {'filled': 38, 'pnl': 1.84, 'after_60s_cents': -0.11, 
 'lower_bound_cents': -3.58}, 'KXZEC15M': {'filled': 84, 'pnl': 1.8, 
-'after_60s_cents': 0.01, 'lower_bound_cents': -2.04}, 'KXEURUSD15M': {'filled': 
+'after_60s_cents': -0.32, 'lower_bound_cents': -2.41}, 'KXEURUSD15M': {'filled':
 48, 'pnl': 1.03, 'after_60s_cents': -2.33, 'lower_bound_cents': -5.07}, 
 'KXUSDMXN15M': {'filled': 12, 'pnl': 0.4, 'after_60s_cents': 4.21, 
 'lower_bound_cents': -1.79}, 'KXUSDJPY15M': {'filled': 44, 'pnl': 0.18, 
@@ -102,11 +102,11 @@ wide15': {'won': 17, 'of': 45, 'pct': 38, 'times': 1.0}, 'KXHYPE15M breakaway':
   wins: 597
   realised_pnl: 14.7708
   open_cost: 0.6228
-  markout60_per_contract: {'n': 1236, 'weight': 1561.12, 'clusters': 233, 
-'mean': -0.021578251511735168, 'se': 0.007869792344085956, 't': 
--2.741908625829363}
-  markout60_per_fill: {'n': 1236, 'weight': 1236.0, 'clusters': 233, 'mean': 
--0.010570388349514567, 'se': 0.004437830520699312, 't': -2.381881935376137}
+  markout60_per_contract: {'n': 1238, 'weight': 1562.51, 'clusters': 234, 
+'mean': -0.021724654562210805, 'se': 0.00786349373006116, 't': 
+-2.7627229458020865}
+  markout60_per_fill: {'n': 1238, 'weight': 1238.0, 'clusters': 234, 'mean': 
+-0.010844103392568662, 'se': 0.004439340526736137, 't': -2.4427284474483404}
   registered_read: 143/150 filled orders of arm t967 (BTC/ETH/SOL)
   learned_exits: {'learned_up_to': '2026-12-25T04:15:00Z', 'days_of_windows': 
 25, 'calls_graded_on_every_window': {'loose': {'calls': 5399, 'windows': 1432, 
@@ -114,7 +114,7 @@ wide15': {'won': 17, 'of': 45, 'pct': 38, 'times': 1.0}, 'KXHYPE15M breakaway':
 'windows': 148, 'gain_cents': -1.67, 'se_cents': 1.31, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 14540
+  minute_rows_for_exit_study: 14542
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
