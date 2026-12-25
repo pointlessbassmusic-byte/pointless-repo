@@ -1,20 +1,20 @@
   mode: paper
   by_market: {'KXEURUSD15M': {'filled': 112, 'pnl': 11.58, 'after_60s_cents': 
 -0.13, 'lower_bound_cents': -2.91}, 'KXNATGAS15M': {'filled': 123, 'pnl': 8.31, 
-'after_60s_cents': 0.15, 'lower_bound_cents': -2.19}, 'KXAUDUSD15M': {'filled': 
+'after_60s_cents': 0.17, 'lower_bound_cents': -2.15}, 'KXAUDUSD15M': {'filled': 
 114, 'pnl': 4.47, 'after_60s_cents': 1.66, 'lower_bound_cents': -1.14}, 
 'KXUSDJPY15M': {'filled': 116, 'pnl': 2.9, 'after_60s_cents': -2.06, 
 'lower_bound_cents': -4.31}, 'KX30YRRATE15M': {'filled': 51, 'pnl': 2.87, 
 'after_60s_cents': -3.91, 'lower_bound_cents': -7.87}, 'KXUSDCAD15M': {'filled':
 117, 'pnl': 2.74, 'after_60s_cents': -0.54, 'lower_bound_cents': -3.37}, 
-'KXBRENT15M': {'filled': 121, 'pnl': 2.61, 'after_60s_cents': 0.98, 
-'lower_bound_cents': -1.44}, 'KX10YRRATE15M': {'filled': 65, 'pnl': 2.57, 
+'KXBRENT15M': {'filled': 121, 'pnl': 2.61, 'after_60s_cents': 0.91, 
+'lower_bound_cents': -1.49}, 'KX10YRRATE15M': {'filled': 65, 'pnl': 2.57, 
 'after_60s_cents': 0.57, 'lower_bound_cents': -2.68}, 'KXINX15M': {'filled': 28,
 'pnl': 2.27, 'after_60s_cents': 0.84, 'lower_bound_cents': -4.17}, 
 'KXUSDMXN15M': {'filled': 31, 'pnl': -1.04, 'after_60s_cents': 3.82, 
 'lower_bound_cents': -1.91}, 'KX5YRRATE15M': {'filled': 56, 'pnl': -3.13, 
 'after_60s_cents': -4.58, 'lower_bound_cents': -8.25}, 'KXWTI15M': {'filled': 
-130, 'pnl': -3.84, 'after_60s_cents': -0.38, 'lower_bound_cents': -2.84}, 
+130, 'pnl': -3.84, 'after_60s_cents': -0.37, 'lower_bound_cents': -2.8}, 
 'KXCOPPER15M': {'filled': 107, 'pnl': -4.11, 'after_60s_cents': -3.47, 
 'lower_bound_cents': -6.01}, 'KXGOLD15M': {'filled': 119, 'pnl': -4.27, 
 'after_60s_cents': -2.28, 'lower_bound_cents': -4.86}, 'KXSILVER15M': {'filled':
@@ -45,10 +45,10 @@ min)', 'KXTON15M (TON 15m)', 'KXXRP15M (XRP 15 min)', 'KXZEC15M (Zcash 15min)']
 3.3157}}
   cash_by_exchange_index: not read yet
   small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'its fills lose: -0.82c after
-60 s over 884', 'n': 884, 'windows': 153, 'mean': -0.008230203619909504, 'lo': 
--0.02161171918940372, 'pnl': -13.6363}, 'run_of_2': {'usd': 0.5, 'why': 'its 
+60 s over 887', 'n': 887, 'windows': 154, 'mean': -0.008224915445321309, 'lo': 
+-0.02156095630856552, 'pnl': -11.3039}, 'run_of_2': {'usd': 0.5, 'why': 'its 
 fills lose: -2.66c after 60 s over 430', 'n': 430, 'windows': 132, 'mean': 
--0.02663488372093023, 'lo': -0.04357014888521663, 'pnl': 0.53}, 'run_of_3': 
+-0.02663488372093023, 'lo': -0.04357014888521663, 'pnl': 1.4132}, 'run_of_3': 
 {'usd': 0.5, 'why': 'its fills lose: -1.78c after 60 s over 452', 'n': 452, 
 'windows': 130, 'mean': -0.0178429203539823, 'lo': -0.03626538795696918, 'pnl': 
 3.3157}}
@@ -65,11 +65,10 @@ fills lose: -2.66c after 60 s over 430', 'n': 430, 'windows': 132, 'mean':
   wins: 849
   realised_pnl: -6.575
   open_cost: 1.4974
-  markout60_per_contract: {'n': 1766, 'weight': 1902.98, 'clusters': 154, 
-'mean': -0.014446455033684013, 'se': 0.006154591352576208, 't': 
--2.3472647014390273}
-  markout60_per_fill: {'n': 1766, 'weight': 1766.0, 'clusters': 154, 'mean': 
--0.015171857304643262, 'se': 0.0060870489222962995, 't': -2.4924815782357435}
+  markout60_per_contract: {'n': 1769, 'weight': 1906.0, 'clusters': 155, 'mean':
+-0.014436576600209866, 'se': 0.006144761272634825, 't': -2.349412118661459}
+  markout60_per_fill: {'n': 1769, 'weight': 1769.0, 'clusters': 155, 'mean': 
+-0.015157433578292821, 'se': 0.006076668210360244, 't': -2.4943658356154086}
   registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
   learned_exits: {'learned_up_to': '2026-12-24T23:45:00Z', 'days_of_windows': 
 24, 'calls_graded_on_every_window': {'loose': {'calls': 5194, 'windows': 1380, 
@@ -77,7 +76,7 @@ fills lose: -2.66c after 60 s over 430', 'n': 430, 'windows': 132, 'mean':
 'windows': 149, 'gain_cents': -2.15, 'se_cents': 1.57, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 21217
+  minute_rows_for_exit_study: 21238
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
