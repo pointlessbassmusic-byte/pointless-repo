@@ -62,3 +62,21 @@ and from the sports feeds that already read the same socket. The first messages 
 - **Second flaw, fixed the same day:** a market sends no book until its window opens, so the host asks for it again, and the
   venue answers "slug already subscribed". That was read as a refusal, which turned good orders into `no_tape`. It now counts as
   what it is: the first request stands. A market that was never accepted is still a refusal.
+
+## Trades with no taker side (amendment of 2026-12-26, recorded by Mandel before any mark or result was seen)
+
+Since the fix of 05:45:57Z, 5 of 22 orders at 15 minutes and 5 of 52 at 5 minutes were dropped because a trade that
+decided the fill named no taker side. Dropping them would have voided the test. From this change on:
+
+- Such an order keeps **both answers**: `a`, blank trades can fill us, and `b`, they cannot. Each has its own fill time, 60 s
+  mark and settled result.
+- The one read is made when an arm has its 600 or 300 fills under the reading with fewer. A pass needs every registered
+  condition under both readings.
+- Orders lost for any other reason still void the arm over 10%. Blank-side orders void it over 35%.
+- Counting starts at 2026-12-26T05:45:57Z. The blank-side orders between then and this change kept their trades but not their
+  books, so they are left out and counted.
+- The status shows counts only, also when the fills are there. The read itself is a separate step.
+- `updown_core.py` did not change.
+
+The venue also sends a plain `side` beside the taker's intent. The host now counts how often the two agree
+(`side_ORDER_SIDE_SELL_down` and so on). It decides nothing yet: if they always agree, the blank sides can be known.

@@ -145,8 +145,11 @@ def test_a_run_is_bid_against_filled_behind_the_queue_marked_and_graded(tmp_path
     o = host.store.order(btc)
     assert o["state"] == "graded" and o["checked"] == "ok"
     assert o["graded"]["mark_c"] == pytest.approx(2.5) and o["graded"]["settled_c"] == pytest.approx(-49)   # it went Down
-    st = up.status(host.store, host.clock())
-    assert st["5_minutes"]["verdict"] == {"state": "collecting", "fills": 1, "needed": 600}
+    st = up.status(host.store, host.clock(), since=T0 - 60)
+    v = st["5_minutes"]["verdict"]
+    assert (v["state"], v["fills"], v["needed"], v["lost_orders"], v["blank_side_orders"]) == ("collecting", 1, 600, 0, 0)
+    late = up.status(host.store, host.clock(), since=T0 + 9e6)["5_minutes"]["verdict"]
+    assert late["fills"] == late["orders"] == 0                  # orders from before the count started judge nothing
     assert st["index_vs_published"]["checked"] == st["index_vs_published"]["equal"] > 3
     text = str(st)
     for word in ("mark_c", "settled_c", "mean", "pnl"):          # the test is read once, never on the way
@@ -252,6 +255,61 @@ def test_a_trade_without_a_taker_side_counts_only_when_it_cannot_matter():
         "no_tape", None, "taker side missing on a trade that decides it")
     assert up.resolve(o, None, [(T0 + 3, 0.48, 1, "down"), (T0 + 9, 0.49, 9, None)]) == ("filled", T0 + 3, None)
     assert up.resolve(o, None, [(T0 + 3, 0.49, 9, None), (T0 + 9, 0.48, 1, "down")])[0] == "no_tape"   # when is unknown
+
+
+@pytest.mark.parametrize("later, fills", [(True, (1, 1)), (False, (1, 0))])
+def test_a_blank_side_trade_that_decides_keeps_both_answers_each_with_its_own_mark(tmp_path, later, fills):
+    host, _ = make(tmp_path, down)
+    btc = core.slug("btc", 5, T0)
+
+    def feed(t):
+        out = quotes(t, *((0.49, 0.50) if t < T0 + 75 else (0.53, 0.54)))
+        for slug in {core.slug(c, m, int(t) // (60 * m) * 60 * m) for c in core.COINS for m in core.RULES}:
+            out.append(trade_msg(slug, t, 0.60, 1, "ORDER_INTENT_BUY_LONG"))
+        if t == T0 + 10:
+            out.append(trade_msg(btc, t - 0.2, 0.48, 1, "ORDER_INTENT_UNDEFINED"))          # through our bid, by whom?
+        if t == T0 + 30 and later:
+            out.append(trade_msg(btc, t - 0.2, 0.48, 1))         # and this one is a seller for certain
+        return out
+
+    drive(host, T0 + 60, feed)
+    assert host.store.order(btc)["state"] == "two_ways"
+    drive(host, T0 + 900, feed)
+    o = host.store.order(btc)
+    assert o["state"] == "two_ways_graded" and o["checked"] == "ok"
+    a, b = o["graded_ways"]["a"], o["graded_ways"]["b"]
+    assert a["at"] == pytest.approx(T0 + 9.8) and a["mark_c"] == pytest.approx(0.5)
+    assert (b is None) if not later else (b["at"] == pytest.approx(T0 + 29.8) and b["mark_c"] == pytest.approx(4.5))
+    st = up.status(host.store, host.clock(), since=T0 - 60)
+    v = st["5_minutes"]["verdict"]
+    assert (v["fills_if_blank_trades_can_fill_us"], v["fills_if_they_cannot"]) == fills and v["fills"] == min(fills)
+    assert v["blank_side_orders"] == 1 and v["lost_orders"] == 0
+    assert "mark_c" not in str(st) and "settled_c" not in str(st)
+
+
+def test_the_counts_say_when_the_read_is_due_or_void_and_never_what_it_says():
+    base = {"placed": 100.0, "over_cap": False}
+    full = [{**base, "state": "graded", "graded": {"mark_c": 1}} for _ in range(300)]
+    v = up.progress(full, 15, 0)
+    assert v["state"] == "ready for the one read" and "mark" not in str(v)
+    a_only = {**base, "state": "two_ways_graded", "ways": {}, "graded_ways": {"a": {"mark_c": 1}, "b": None}}
+    v = up.progress(full[:299] + [a_only], 15, 0)
+    assert v["state"] == "collecting" and v["fills"] == 299 and v["fills_if_blank_trades_can_fill_us"] == 300
+    lost = [{**base, "state": "no_tape", "why": "connection down"} for _ in range(40)]
+    assert up.progress(full + lost, 15, 0)["state"] == "void"
+    old = [{**base, "state": "no_tape", "why": up.BLANK} for _ in range(40)]
+    v = up.progress(full + old, 15, 0)
+    assert v["state"] == "ready for the one read" and v["blank_side_left_out_books_not_kept"] == 40 and v["lost_orders"] == 0
+    assert up.progress(full + [a_only] * 170, 15, 0)["state"] == "void"
+    assert up.progress(full + [{**lost[0], "placed": -1.0}] * 90, 15, 0)["lost_orders"] == 0
+
+
+def test_a_restart_leaves_a_two_way_order_without_a_mark_never_a_guess(tmp_path):
+    host, _ = make(tmp_path, down)
+    o = {"slug": "s", "coin": "btc", "minutes": 5, "start": T0, "ways": {"a": {"at": T0 + 5.0}, "b": {"at": None, "mid": None}}}
+    host.store.put_order(o, "two_ways")
+    up.Host(host.store, host.stream, host.gw, host.clock, host.kalshi, Now())
+    assert host.store.order("s")["ways"]["a"] == {"at": T0 + 5.0, "mid": None}
 
 
 def test_the_touch_is_the_first_level_whatever_its_size_and_a_closed_market_has_none():
