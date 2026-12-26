@@ -41,7 +41,7 @@ if [ "$N" = "crypto15" ]; then
   echo "$NS coin markets are listed; each can take ONE order a window, so several dollars can be at risk at once."
   echo "The size below is for BTC, ETH and SOL after a run of three."
   echo "With no streak: \$0.75. The other coins after a run of three: \$0.25. Both before the win-rate sizes below."
-  echo "A coin that has won over 55% of one kind of bet gets 2 times that size, 75% or more gets 2.5 times (\$3 becomes \$6 or \$7.50)."
+  echo "A coin that has won over 55% of one kind of bet gets 2.5 times that size, 75% or more gets 5 times (\$3 becomes \$7.50 or \$15)."
   echo "XRP, Dogecoin and every market that is not a coin run on paper only."
   read -rp "Dollars per order on BTC, ETH and SOL, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
   echo "$ST" | grep -qE '^[123](\.[0-9]+)?$' || { echo "Not between 1 and 3; nothing changed."; exit 1; }
