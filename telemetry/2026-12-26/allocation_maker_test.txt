@@ -1,10 +1,10 @@
- config/allocation.local.yaml: bankroll $200.05 (equity); allocated $95.00 of a 
-$100.03 cap
+ config/allocation.local.yaml: bankroll $200.45 (equity); allocated $95.00 of a 
+$100.22 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
 ┃ arm            ┃ budget ┃ source        ┃ running ┃ learn ┃ CLV n ┃ mean CLV ┃
 ┡━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━┩
-│ basketball/to… │ $15.00 │ fixed budget  │ yes     │ no    │ 32    │ -0.0031  │
+│ basketball/to… │ $15.00 │ fixed budget  │ yes     │ no    │ 36    │ -0.0054  │
 │                │        │ $15.00        │         │       │       │          │
 │ football/touc… │ $15.00 │ fixed budget  │ yes     │ no    │ 12    │ +0.0023  │
 │                │        │ $15.00        │         │       │       │          │
@@ -14,7 +14,7 @@ $100.03 cap
 │                │        │ $15.00        │         │       │       │          │
 │ college_footb… │ $10.00 │ fixed budget  │ yes     │ no    │ 12    │ -0.0271  │
 │                │        │ $10.00        │         │       │       │          │
-│ cricket/touch… │ $10.00 │ fixed budget  │ yes     │ no    │ 3     │ -0.0117  │
+│ cricket/touch… │ $10.00 │ fixed budget  │ yes     │ no    │ 7     │ +0.0021  │
 │                │        │ $10.00        │         │       │       │          │
 │ baseball/touc… │ $5.00  │ fixed budget  │ yes     │ no    │ 0     │ —        │
 │                │        │ $5.00         │         │       │       │          │
