@@ -54,8 +54,8 @@ KXUSDTWD15M, KXUSDZAR15M, KXWTI15M
 -0.021071065759615426, 'pnl': -10.5446}, 'run_of_2': {'usd': 0.5, 'why': 'its 
 fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean': 
 -0.02434253578732106, 'lo': -0.03986859765717528, 'pnl': -4.1381}, 'run_of_3': 
-{'usd': 0.5, 'why': 'its fills lose: -1.61c after 60 s over 565', 'n': 565, 
-'windows': 205, 'mean': -0.016136283185840705, 'lo': -0.03169802193566452, 
+{'usd': 0.5, 'why': 'its fills lose: -1.64c after 60 s over 567', 'n': 567, 
+'windows': 206, 'mean': -0.016361552028218693, 'lo': -0.031872425104150476, 
 'pnl': 1.5769}}
   breakaway: {'usd': 0.5, 'why': 'no record yet (18/100 graded fills)', 'n': 18,
 'windows': 15, 'mean': -0.17777777777777778, 'pnl': -2.7682, 'lo': 
@@ -86,7 +86,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
 'windows': 156, 'gain_cents': -2.04, 'se_cents': 1.52, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 24994
+  minute_rows_for_exit_study: 25000
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
