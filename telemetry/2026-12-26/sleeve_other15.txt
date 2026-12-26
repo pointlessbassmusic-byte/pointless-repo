@@ -42,10 +42,10 @@ KXUSDTWD15M, KXUSDZAR15M, KXWTI15M
 'KXETH15M (ETH 15 min)', 'KXGBPUSD15MTEST (GBPUSD 15M TEST)', 'KXHYPE15M (HYPE 
 15 min)', 'KXNEAR15M (NEAR 15m)', 'KXSOL15M (SOL 15 min)', 'KXTON15M (TON 15m)',
 'KXZEC15M (Zcash 15min)']
-  last_hour: {'windows_judged': 11, 'orders': 0, 'missed': 0}
+  last_hour: {'windows_judged': 8, 'orders': 2, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'explore': {'orders': 2064, 'filled_orders': 1502, 'realised_pnl': 
--14.6827}, 'wide15': {'orders': 716, 'filled_orders': 565, 'realised_pnl': 
+-14.6827}, 'wide15': {'orders': 718, 'filled_orders': 565, 'realised_pnl': 
 1.5769}, 'breakaway': {'orders': 18, 'filled_orders': 18, 'realised_pnl': 
 -2.7682}}
   cash_by_exchange_index: not read yet
@@ -63,11 +63,11 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   win_rate_sizes: None
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
-  windows_decided: {'order': 2780, 'no_market': 39, 'no_result_in_time': 19, 
+  windows_decided: {'order': 2782, 'no_market': 39, 'no_result_in_time': 19, 
 'no_streak': 168, 'breakaway_already_in_market': 6, 'breakaway_order': 18}
-  orders: 2798
+  orders: 2800
   rejected: 0
-  resting: 0
+  resting: 2
   fills: 2085
   contracts: 2241.98
   settled: 2085
@@ -97,10 +97,6 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   blocked: None
   db: data/sleeve_other15.sqlite
 -- last 25 paper orders (newest last)
-2026-12-26T03:15:10Z filled    entry  KXXRP15M-26DEC252230-30 yes px 0.5 size 1.0 filled 1.0 fill_px 0.5 fee 0.0
-    {"series": "KXXRP15M", "window_open": 1798254900, "streak": 3, "direction": "no", "queue_ahead": 309.77, "s_into_window": 10.36, "arm": "wide15"}
-2026-12-26T03:15:10Z filled    entry  KXDOGE15M-26DEC252230-30 yes px 0.44 size 1.13 filled 1.13 fill_px 0.44 fee 0.0
-    {"series": "KXDOGE15M", "window_open": 1798254900, "streak": 3, "direction": "no", "queue_ahead": 189.01, "s_into_window": 10.51, "arm": "wide15"}
 2026-12-26T03:15:18Z done      entry  KXNATGAS15M-26DEC252230-30 yes px 0.51 size 0.98 filled 0.0 fill_px None fee 0.0
     {"series": "KXNATGAS15M", "window_open": 1798254900, "streak": 2, "direction": "no", "queue_ahead": 20.0, "s_into_window": 18.38, "arm": "explore"}
 2026-12-26T03:15:22Z done      entry  KXWTI15M-26DEC252230-30 yes px 0.57 size 0.87 filled 0.0 fill_px None fee 0.0
@@ -147,6 +143,10 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
     {"series": "KXWTI15M", "window_open": 1798260300, "streak": 6, "direction": "yes", "queue_ahead": 140.03, "s_into_window": 22.59, "arm": "wide15"}
 2026-12-26T04:45:24Z filled    entry  KXNATGAS15M-26DEC260000-00 no px 0.49 size 1.02 filled 1.02 fill_px 0.49 fee 0.0
     {"series": "KXNATGAS15M", "window_open": 1798260300, "streak": 1, "direction": "yes", "queue_ahead": 10.0, "s_into_window": 24.59, "arm": "explore"}
+2026-12-26T06:00:09Z resting   entry  KXDOGE15M-26DEC260115-15 no px 0.51 size 0.98 filled 0.0 fill_px None fee 0.0
+    {"series": "KXDOGE15M", "window_open": 1798264800, "streak": 3, "direction": "yes", "queue_ahead": 66.0, "s_into_window": 9.67, "arm": "wide15"}
+2026-12-26T06:00:11Z resting   entry  KXXRP15M-26DEC260115-15 no px 0.33 size 1.51 filled 0.0 fill_px None fee 0.0
+    {"series": "KXXRP15M", "window_open": 1798264800, "streak": 3, "direction": "yes", "queue_ahead": 263.71, "s_into_window": 11.66, "arm": "wide15"}
 -- open paper positions
 -- newest log rows
 2026-12-25T02:40:05Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
