@@ -42,7 +42,7 @@ KXUSDTWD15M, KXUSDZAR15M, KXWTI15M
 'KXETH15M (ETH 15 min)', 'KXGBPUSD15MTEST (GBPUSD 15M TEST)', 'KXHYPE15M (HYPE 
 15 min)', 'KXNEAR15M (NEAR 15m)', 'KXSOL15M (SOL 15 min)', 'KXTON15M (TON 15m)',
 'KXZEC15M (Zcash 15min)']
-  last_hour: {'windows_judged': 20, 'orders': 11, 'missed': 0}
+  last_hour: {'windows_judged': 14, 'orders': 3, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'explore': {'orders': 2064, 'filled_orders': 1502, 'realised_pnl': 
 -14.6827}, 'wide15': {'orders': 716, 'filled_orders': 565, 'realised_pnl': 
@@ -51,12 +51,12 @@ KXUSDTWD15M, KXUSDZAR15M, KXWTI15M
   cash_by_exchange_index: not read yet
   small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'its fills lose: -0.92c after
 60 s over 1013', 'n': 1013, 'windows': 235, 'mean': -0.009162882527147089, 'lo':
--0.021071065759615426, 'pnl': -11.0648}, 'run_of_2': {'usd': 0.5, 'why': 'its 
+-0.021071065759615426, 'pnl': -10.5446}, 'run_of_2': {'usd': 0.5, 'why': 'its 
 fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean': 
--0.02434253578732106, 'lo': -0.03986859765717528, 'pnl': -3.6381}, 'run_of_3': 
+-0.02434253578732106, 'lo': -0.03986859765717528, 'pnl': -4.1381}, 'run_of_3': 
 {'usd': 0.5, 'why': 'its fills lose: -1.61c after 60 s over 565', 'n': 565, 
 'windows': 205, 'mean': -0.016136283185840705, 'lo': -0.03169802193566452, 
-'pnl': 2.0769}}
+'pnl': 1.5769}}
   breakaway: {'usd': 0.5, 'why': 'no record yet (18/100 graded fills)', 'n': 18,
 'windows': 15, 'mean': -0.17777777777777778, 'pnl': -2.7682, 'lo': 
 -0.35160571661127343}
@@ -64,7 +64,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
   windows_decided: {'order': 2780, 'no_market': 39, 'no_result_in_time': 19, 
-'no_streak': 162, 'breakaway_already_in_market': 6, 'breakaway_order': 18}
+'no_streak': 166, 'breakaway_already_in_market': 6, 'breakaway_order': 18}
   orders: 2798
   rejected: 0
   resting: 0

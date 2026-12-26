@@ -1,4 +1,3 @@
-Dec 25 05:45:43 localhost sportsbot[128701]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 25 05:57:27 localhost sportsbot[128701]: us-tape: connection failed: received 1001 (going away) server shutting down; then sent 1001 (going away) server shutting down
 Dec 25 06:44:29 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
 Dec 25 07:52:14 localhost sportsbot[148218]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
@@ -38,3 +37,4 @@ Dec 26 01:54:22 localhost sportsbot[155284]: us-tape: connection failed: receive
 Dec 26 02:50:27 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 26 03:36:56 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
 Dec 26 04:49:32 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 05:35:57 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
