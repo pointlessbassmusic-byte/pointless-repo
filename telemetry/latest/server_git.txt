@@ -1,3 +1,3 @@
-server HEAD:  c7d86662eb621d0a16fb2934073f5a5a408c5aeb 2026-12-26T03:53:33+00:00 Kalshi coins: 1.5x the bet on coins winning over 55%; fix the paper coin test's connection; record the streak verdict (#192)
+server HEAD:  21d4e37df2ad009f678b605e6cc95570e43984f4 2026-12-26T05:43:40+00:00 Paper coin test: "already subscribed" is not a refusal (#193)
 origin/main:  21d4e37df2ad009f678b605e6cc95570e43984f4
 local changes (block the ff-only pull if a merged commit touches them):

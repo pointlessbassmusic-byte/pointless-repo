@@ -1,9 +1,9 @@
 {
-    'prints': 778969,
+    'prints': 780155,
     'slugs_with_prints': 101,
     'slugs_subscribed': 101,
     'sessions': 358,
-    'last_seen': 1798263898.5272346,
+    'last_seen': 1798264136.6264615,
     'alive': True
 }
 {

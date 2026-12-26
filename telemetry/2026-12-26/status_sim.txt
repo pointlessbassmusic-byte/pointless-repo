@@ -1,15 +1,15 @@
- open exposure: $13.38 across 7 positions {'esports': 4.0, 'tennis': 4.54, 
+ open exposure: $9.84 across 6 positions {'esports': 4.0, 'tennis': 1.0, 
 'cricket': 0.47, 'basketball': 3.0, 'soccer': 1.37}
 {
-    'n_bets': 645,
-    'n_settled': 612,
+    'n_bets': 649,
+    'n_settled': 616,
     'n_closed_early': 33,
-    'total_staked': 623.31,
-    'pnl': 13.82,
-    'roi': 0.0222,
-    'hit_rate': 0.4984,
-    'brier': 0.2174,
-    'log_loss': 0.6252,
+    'total_staked': 626.85,
+    'pnl': 10.28,
+    'roi': 0.0164,
+    'hit_rate': 0.4951,
+    'brier': 0.2169,
+    'log_loss': 0.624,
     'mean_clv': 0.0049,
     'clv_positive_rate': 0.676
 }
@@ -28,9 +28,9 @@ max drawdown: $26.46
 │ hockey   │ 66   │ $3.84  │ +0.0067  │ 54.5% │ normal   │ 0.030    │ $8       │
 │ mma      │ 12   │ $-3.49 │ +0.0013  │ 33.3% │ normal   │ 0.030    │ $8       │
 │ soccer   │ 93   │ $9.95  │ +0.0038  │ 49.5% │ normal   │ 0.030    │ $8       │
-│ tennis   │ 138  │ $-5.24 │ +0.0063  │ 44.8% │ normal   │ 0.030    │ $8       │
+│ tennis   │ 142  │ $-8.78 │ +0.0062  │ 43.5% │ normal   │ 0.030    │ $8       │
 └──────────┴──────┴────────┴──────────┴───────┴──────────┴──────────┴──────────┘
-effective Kelly multiplier: 0.0788 (drawdown $17.12 below peak)
+effective Kelly multiplier: 0.0625 (drawdown $20.66 below peak)
              fill markouts (cents/share after our fills; 437 fills)             
 ┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport            ┃ +5s          ┃ +1m          ┃ +5m          ┃ +30m         ┃
@@ -46,6 +46,6 @@ effective Kelly multiplier: 0.0788 (drawdown $17.12 below peak)
 │ soccer           │ +0.37 (n 54) │ +0.41 (n 54) │ +0.38 (n 54) │ +1.52 (n 54) │
 │ tennis           │ +0.63 (n 78) │ +0.54 (n 78) │ +0.48 (n 78) │ +0.54 (n 78) │
 └──────────────────┴──────────────┴──────────────┴──────────────┴──────────────┘
-since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 66 
-bets, $+7.06
+since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 70 
+bets, $+3.52
 kill switch: clear
