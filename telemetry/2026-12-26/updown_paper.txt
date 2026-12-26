@@ -28,9 +28,12 @@
         'verdict': {'state': 'collecting', 'fills': 0, 'needed': 300},
         'windows': 54,
         'orders': 6,
-        'by_state': {'no_tape': 4, 'resting': 2},
+        'by_state': {'no_tape': 6},
         'over_cap': 0,
-        'no_tape_why': {'subscription refused': 4},
+        'no_tape_why': {
+            'subscription refused': 4,
+            'taker side missing on a trade that decides it': 2
+        },
         'no_mark_after_60_s': 0,
         'run_check': {'ok': 4, 'waiting': 2},
         'skips': {
@@ -49,23 +52,23 @@
     'index_vs_published': {'checked': 81, 'equal': 81},
     'stream': {
         'connected': True,
-        'session_age_s': 232,
-        'watched': 6,
-        'subscriptions_used': 4,
-        'with_book': 6,
-        'connects': 3,
+        'session_age_s': 3,
+        'watched': 0,
+        'subscriptions_used': 0,
+        'with_book': 0,
+        'connects': 4,
         'subscribes': 14,
         'markets_asked_again': 24,
-        'messages': 37722,
-        'books': 23943,
-        'prints': 13773,
-        'prints_no_side': 1391,
+        'messages': 56332,
+        'books': 32194,
+        'prints': 24132,
+        'prints_no_side': 1873,
         'errors': 6,
         'already_subscribed': 6,
         'last_error': 'slug already subscribed: 
 cpc-btc-updown-15m-2026-12-26-0600z',
         'first_book_s': {'n': 18, 'median': 29.59, 'p95': 29.66, 'max': 29.66},
-        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.14, 'max': 0.18}
+        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.05, 'max': 0.09}
     },
     'gateway': {'reads': 14},
     'newest_errors': [],

@@ -2,11 +2,11 @@
   by_market: {'KXBTC15M': {'filled': 107, 'pnl': 57.61, 'after_60s_cents': 0.01,
 'lower_bound_cents': -1.79}, 'KXSOL15M': {'filled': 110, 'pnl': 23.71, 
 'after_60s_cents': -0.05, 'lower_bound_cents': -1.75}, 'KXETH15M': {'filled': 
-97, 'pnl': 20.71, 'after_60s_cents': -1.57, 'lower_bound_cents': -3.55}, 
+97, 'pnl': 20.71, 'after_60s_cents': -1.56, 'lower_bound_cents': -3.52}, 
 'KXBNB15M': {'filled': 83, 'pnl': 7.12, 'after_60s_cents': -2.91, 
 'lower_bound_cents': -4.96}, 'KXUSDCAD15M': {'filled': 37, 'pnl': 5.93, 
 'after_60s_cents': 0.26, 'lower_bound_cents': -3.04}, 'KXNEAR15M': {'filled': 
-107, 'pnl': 5.63, 'after_60s_cents': 1.47, 'lower_bound_cents': -0.11}, 
+107, 'pnl': 5.63, 'after_60s_cents': 1.38, 'lower_bound_cents': -0.18}, 
 'KXZEC15M': {'filled': 116, 'pnl': 4.81, 'after_60s_cents': 0.29, 
 'lower_bound_cents': -1.41}, 'KXNATGAS15M': {'filled': 26, 'pnl': 3.31, 
 'after_60s_cents': 3.9, 'lower_bound_cents': 0.56}, 'KXAUDUSD15M': {'filled': 
@@ -92,7 +92,7 @@ wide15': {'won': 33, 'of': 73, 'pct': 45, 'times': 1.0}, 'KXHYPE15M breakaway':
   windows_decided: {'no_streak': 1791, 'order': 1471, 'rejected': 454, 
 'blocked': 48, 'wide_stopped': 620, 'no_result_in_time': 11, 'no_market': 14, 
 'breakaway_order': 243, 'breakaway_rejected': 49, 'breakaway_already_in_market':
-84}
+85}
   orders: 1714
   rejected: 503
   resting: 0
@@ -102,10 +102,11 @@ wide15': {'won': 33, 'of': 73, 'pct': 45, 'times': 1.0}, 'KXHYPE15M breakaway':
   wins: 727
   realised_pnl: 93.1626
   open_cost: 6.0857
-  markout60_per_contract: {'n': 1420, 'weight': 2054.0, 'clusters': 311, 'mean':
--0.016653498052580335, 'se': 0.0068392974048140705, 't': -2.4349720544186613}
-  markout60_per_fill: {'n': 1420, 'weight': 1420.0, 'clusters': 311, 'mean': 
--0.00837535211267606, 'se': 0.00407026252811129, 't': -2.057693344061138}
+  markout60_per_contract: {'n': 1422, 'weight': 2065.97, 'clusters': 312, 
+'mean': -0.016618167253154695, 'se': 0.006799929216070402, 't': 
+-2.4438735647248597}
+  markout60_per_fill: {'n': 1422, 'weight': 1422.0, 'clusters': 312, 'mean': 
+-0.008419831223628696, 'se': 0.0040646605653329405, 't': -2.0714721655826676}
   registered_read: 192/150 filled orders of arm t967 (BTC/ETH/SOL)
   learned_exits: {'learned_up_to': '2026-12-26T05:45:00Z', 'days_of_windows': 
 26, 'calls_graded_on_every_window': {'loose': {'calls': 5530, 'windows': 1485, 
@@ -113,7 +114,7 @@ wide15': {'won': 33, 'of': 73, 'pct': 45, 'times': 1.0}, 'KXHYPE15M breakaway':
 'windows': 166, 'gain_cents': -1.58, 'se_cents': 1.2, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 16687
+  minute_rows_for_exit_study: 16691
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
