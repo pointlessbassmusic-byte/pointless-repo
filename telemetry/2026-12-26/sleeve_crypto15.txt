@@ -60,7 +60,7 @@ USDJPY)', 'KXUSDKRW15M (15-minute USDKRW)', 'KXUSDMXN15M (15-minute USDMXN)',
 USDTHB)', 'KXUSDTRY15M (15-minute USDTRY)', 'KXUSDTWD15M (15-minute USDTWD)', 
 'KXUSDZAR15M (15-minute USDZAR)', 'KXWTI15M (WTI 15-minute)', 'KXXRP15M (XRP 15 
 min)']
-  last_hour: {'windows_judged': 30, 'orders': 7, 'missed': 0}
+  last_hour: {'windows_judged': 30, 'orders': 1, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'t967': {'orders': 214, 'filled_orders': 187, 'realised_pnl': 
 79.7335}, 'wide15': {'orders': 415, 'filled_orders': 351, 'realised_pnl': 
@@ -89,7 +89,7 @@ wide15': {'won': 30, 'of': 68, 'pct': 44, 'times': 1.0}, 'KXHYPE15M breakaway':
 {'won': 29, 'of': 44, 'pct': 66, 'times': 1.25}}
   times_by_kind_of_bet: {'breakaway': 1.5, 'wide15': 0.5}
   wider_arms_stopped: None
-  windows_decided: {'no_streak': 1681, 'order': 1450, 'rejected': 452, 
+  windows_decided: {'no_streak': 1688, 'order': 1450, 'rejected': 452, 
 'blocked': 48, 'wide_stopped': 620, 'no_result_in_time': 11, 'no_market': 14, 
 'breakaway_order': 237, 'breakaway_rejected': 46, 'breakaway_already_in_market':
 83}

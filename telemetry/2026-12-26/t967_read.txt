@@ -215,5 +215,6 @@
   "row_hashes": 150,
   "hash": "e1dd2a6ab44017e8dc35ab9ba78f71a1208a81f2a3aee55afcb968449af3a5af"
  },
- "note": "taken on the first 150 filled orders by (fill time, window close, market, order id). This is the read only if no list has been recorded for this theory before: record `frozen` on the ledger and pass it with --frozen on every later run, which scores those ids only."
+ "note": "taken on the first 150 filled orders by (fill time, window close, market, order id). This is the read only if no list has been recorded for this theory before: record `frozen` on the ledger and pass it with --frozen on every later run, which scores those ids only.",
+ "recorded": "read once; this is the recorded answer"
 }

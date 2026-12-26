@@ -1,9 +1,3 @@
-Dec 25 07:53:14 localhost systemd[1]: sportsbot-lip.service: Consumed 1.161s CPU time, 179.5M memory peak, 0B memory swap peak.
-Dec 25 07:53:14 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 25 07:53:24 localhost python[150676]: 2026-12-25 07:53:24,892 INFO lip: 7826 active liquidity programs
-Dec 25 08:25:47 localhost python[150676]: 2026-12-25 08:25:47,435 INFO lip: 7826 active liquidity programs
-Dec 25 09:03:13 localhost python[150676]: 2026-12-25 09:03:13,728 INFO lip: 7826 active liquidity programs
-Dec 25 09:36:42 localhost python[150676]: 2026-12-25 09:36:42,530 INFO lip: 7826 active liquidity programs
 Dec 25 10:09:43 localhost python[150676]: 2026-12-25 10:09:43,742 INFO lip: 7826 active liquidity programs
 Dec 25 10:41:40 localhost python[150676]: 2026-12-25 10:41:40,533 INFO lip: 7826 active liquidity programs
 Dec 25 11:16:36 localhost python[150676]: 2026-12-25 11:16:36,090 INFO lip: 7829 active liquidity programs
@@ -38,3 +32,9 @@ Dec 26 01:28:09 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot 
 Dec 26 01:28:09 localhost systemd[1]: sportsbot-lip.service: Consumed 3min 8.546s CPU time, 166.3M memory peak, 4.5M memory swap peak.
 Dec 26 01:28:09 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
 Dec 26 01:28:14 localhost python[163872]: 2026-12-26 01:28:14,463 INFO lip: 8090 active liquidity programs
+Dec 26 01:30:03 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
+Dec 26 01:30:03 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
+Dec 26 01:30:03 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 26 01:30:03 localhost systemd[1]: sportsbot-lip.service: Consumed 1.809s CPU time, 160.1M memory peak, 0B memory swap peak.
+Dec 26 01:30:03 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 26 01:30:08 localhost python[164753]: 2026-12-26 01:30:08,871 INFO lip: 8090 active liquidity programs

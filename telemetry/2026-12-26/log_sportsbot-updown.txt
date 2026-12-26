@@ -1,1 +1,2 @@
--- No entries --
+Dec 26 01:30:04 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 26 01:30:05 localhost sportsbot[164845]: 2026-12-26 01:30:05,641 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
