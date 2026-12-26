@@ -1,17 +1,3 @@
-Dec 25 06:44:29 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 25 06:44:29 localhost systemd[1]: sportsbot-lip.service: Consumed 46.372s CPU time, 161.2M memory peak, 0B memory swap peak.
-Dec 25 06:44:29 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 25 06:44:45 localhost python[148169]: 2026-12-25 06:44:45,503 INFO lip: 7825 active liquidity programs
-Dec 25 07:17:02 localhost python[148169]: 2026-12-25 07:17:02,225 INFO lip: 7826 active liquidity programs
-Dec 25 07:53:03 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
-Dec 25 07:53:03 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
-Dec 25 07:53:03 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 25 07:53:03 localhost systemd[1]: sportsbot-lip.service: Consumed 13.907s CPU time, 160.2M memory peak, 96.2M memory swap peak.
-Dec 25 07:53:03 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 25 07:53:09 localhost python[150469]: 2026-12-25 07:53:09,320 INFO lip: 7826 active liquidity programs
-Dec 25 07:53:14 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
-Dec 25 07:53:14 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
-Dec 25 07:53:14 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
 Dec 25 07:53:14 localhost systemd[1]: sportsbot-lip.service: Consumed 1.161s CPU time, 179.5M memory peak, 0B memory swap peak.
 Dec 25 07:53:14 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
 Dec 25 07:53:24 localhost python[150676]: 2026-12-25 07:53:24,892 INFO lip: 7826 active liquidity programs
@@ -38,3 +24,17 @@ Dec 25 18:53:38 localhost python[150676]: 2026-12-25 18:53:38,076 INFO lip: 7966
 Dec 25 19:24:05 localhost python[150676]: 2026-12-25 19:24:05,335 INFO lip: 8004 active liquidity programs
 Dec 25 19:58:57 localhost python[150676]: 2026-12-25 19:58:57,702 INFO lip: 8004 active liquidity programs
 Dec 25 20:30:38 localhost python[150676]: 2026-12-25 20:30:38,523 INFO lip: 8028 active liquidity programs
+Dec 25 21:06:26 localhost python[150676]: 2026-12-25 21:06:26,096 INFO lip: 8028 active liquidity programs
+Dec 25 21:40:34 localhost python[150676]: 2026-12-25 21:40:34,913 INFO lip: 8017 active liquidity programs
+Dec 25 22:13:33 localhost python[150676]: 2026-12-25 22:13:33,900 INFO lip: 8019 active liquidity programs
+Dec 25 22:47:41 localhost python[150676]: 2026-12-25 22:47:41,743 INFO lip: 8021 active liquidity programs
+Dec 25 23:23:22 localhost python[150676]: 2026-12-25 23:23:22,430 INFO lip: 8090 active liquidity programs
+Dec 25 23:57:46 localhost python[150676]: 2026-12-25 23:57:46,290 INFO lip: 8090 active liquidity programs
+Dec 26 00:29:55 localhost python[150676]: 2026-12-26 00:29:55,002 INFO lip: 8090 active liquidity programs
+Dec 26 01:00:36 localhost python[150676]: 2026-12-26 01:00:36,005 INFO lip: 8090 active liquidity programs
+Dec 26 01:28:09 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
+Dec 26 01:28:09 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
+Dec 26 01:28:09 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 26 01:28:09 localhost systemd[1]: sportsbot-lip.service: Consumed 3min 8.546s CPU time, 166.3M memory peak, 4.5M memory swap peak.
+Dec 26 01:28:09 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 26 01:28:14 localhost python[163872]: 2026-12-26 01:28:14,463 INFO lip: 8090 active liquidity programs
