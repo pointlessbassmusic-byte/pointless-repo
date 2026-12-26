@@ -109,10 +109,11 @@ REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429
 SMALL_MAX = 0.99
 WIDE_STOP_MAX = 35.0                # the operator's $20, then "I still want the $15" (2026-12-22)
 # Operator, 2026-12-23: "1.25x for 54% and 2.5X for 75% or more"; 2026-12-26: "Let's double the kalshi bet size for
-# all markets that are winning more than 55% of the time": both steps doubled, to 2.5 and 5. A coin's own share of
+# all markets that are winning more than 55% of the time", then "let's 1.5X instead of 2x": both
+# steps times 1.5, to 1.875 and 3.75. A coin's own share of
 # finished bets won, each kind of bet apart, multiplies that kind's normal size. These are the most the config may ask.
 WIN_55, WIN_75 = 0.55, 0.75
-WIN_X55_MAX, WIN_X75_MAX = 2.5, 5.0
+WIN_X55_MAX, WIN_X75_MAX = 1.875, 3.75
 # Operator, 2026-12-24: "For the no streak rule, let's 1.5X the bet size since we are winning so far, for smaller
 # coin streaks let's 0.5X the bet size until we optimize that strategy". The most each may be; 1 is the size before.
 BREAK_X_MAX, WIDE_X_MAX = 1.5, 1.0

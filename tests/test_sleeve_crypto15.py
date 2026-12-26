@@ -1191,11 +1191,11 @@ def _bets(store, grp, arm, won, lost, **raw):
         store.update_position(pid, closed=t, proceeds=float(w), pnl=float(w) - 0.5, how="settled")
 
 
-WIN_X = {"win_x_55": 2.5, "win_x_75": 5.0}
+WIN_X = {"win_x_55": 1.875, "win_x_75": 3.75}
 
 
-@pytest.mark.parametrize("won,lost,times", [(0, 0, 1.0), (27, 23, 1.0), (55, 45, 1.0), (56, 44, 2.5), (74, 26, 2.5), (3, 1, 5.0),
-                                            (1, 0, 5.0), (0, 1, 1.0)])
+@pytest.mark.parametrize("won,lost,times", [(0, 0, 1.0), (27, 23, 1.0), (55, 45, 1.0), (56, 44, 1.875), (74, 26, 1.875), (3, 1, 3.75),
+                                            (1, 0, 3.75), (0, 1, 1.0)])
 def test_a_coins_win_rate_multiplies_its_streak_order(tmp_path, won, lost, times):
     s, store = make(tmp_path, FakeKalshi("nnn"), stake_usd=3.0, **WIN_X)
     _bets(store, SER, "t967", won, lost)
@@ -1210,27 +1210,27 @@ def test_each_coin_and_each_kind_of_bet_is_judged_alone_and_only_on_our_own_fini
     _bets(store, "KXNEAR15M", "wide15", 1, 9)
     _bets(store, SER, "t967", 9, 0, switch_of=1)                        # a switch is not one of its bets
     store.open_position("live", "OPEN", "yes", 1.0, 0.5, 0.5, W, grp=SER, raw={"arm": "t967"})
-    assert s.win_x("KXNEAR15M", "breakaway") == (5.0, 3, 4) and s.win_x("KXNEAR15M", "wide15")[0] == 1.0
+    assert s.win_x("KXNEAR15M", "breakaway") == (3.75, 3, 4) and s.win_x("KXNEAR15M", "wide15")[0] == 1.0
     assert s.win_x(SER, "t967") == (1.0, 0, 0) and s.win_x("KXETH15M", "breakaway")[0] == 1.0
     s.step(W + 121)
     (o,) = store.orders("live")
-    assert o["raw"]["arm"] == "breakaway" and o["size"] * o["price"] == pytest.approx(2.5, abs=0.02)
-    assert s._full_stake("KXNEAR15M") == pytest.approx(2.5)              # what the cash check must hold ready
+    assert o["raw"]["arm"] == "breakaway" and o["size"] * o["price"] == pytest.approx(1.875, abs=0.02)
+    assert s._full_stake("KXNEAR15M") == pytest.approx(1.875)              # what the cash check must hold ready
 
 
 def test_a_loss_can_only_shrink_the_next_bet(tmp_path):
     s, store = make(tmp_path, FakeKalshi("nnn"), **WIN_X)
     _bets(store, SER, "t967", 3, 1)
-    assert s.win_x(SER, "t967")[0] == 5.0
+    assert s.win_x(SER, "t967")[0] == 3.75
     pid = store.open_position("live", "L", "yes", 1.0, 0.5, 0.5, W, grp=SER, raw={"arm": "t967", "final": "no"})
     store.update_position(pid, closed=W, proceeds=0.0, pnl=-0.5, how="settled")
-    assert s.win_x(SER, "t967")[0] == 2.5
+    assert s.win_x(SER, "t967")[0] == 1.875
 
 
 def test_the_loss_limits_still_bound_a_bigger_bet(tmp_path):
-    s, store = make(tmp_path, FakeKalshi("nnn"), stake_usd=3.0, stop_usd=14.0, **WIN_X)
+    s, store = make(tmp_path, FakeKalshi("nnn"), stake_usd=3.0, stop_usd=11.0, **WIN_X)
     _bets(store, SER, "t967", 4, 0)
-    s.step(W + 20)                                                      # $15 does not fit under a $14 limit
+    s.step(W + 20)                                                      # $11.25 does not fit under an $11 limit
     assert store.orders("live") == [] and "no_room" in decisions(store)
 
 
@@ -1238,11 +1238,11 @@ def test_win_rate_sizes_are_off_unless_asked_for_and_never_above_what_the_operat
     s, store = make(tmp_path / "off", FakeKalshi("nnn"))
     _bets(store, SER, "t967", 9, 0)
     assert s.win_x(SER, "t967")[0] == 1.0
-    for i, bad in enumerate(({"win_x_55": 2.6, "win_x_75": 5.0}, {"win_x_75": 5.1}, {"win_x_55": 0.5},
-                             {"win_x_55": 2.5, "win_x_75": 1.0})):
+    for i, bad in enumerate(({"win_x_55": 1.9, "win_x_75": 3.75}, {"win_x_75": 3.8}, {"win_x_55": 0.5},
+                             {"win_x_55": 1.875, "win_x_75": 1.0})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
-    assert (yaml_cfg()["win_x_55"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (2.5, 5.0, 50.0, 17.0)
+    assert (yaml_cfg()["win_x_55"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (1.875, 3.75, 50.0, 17.0)
 
 
 def test_status_shows_each_coins_win_rate_and_size(tmp_path):
@@ -1250,7 +1250,7 @@ def test_status_shows_each_coins_win_rate_and_size(tmp_path):
     _bets(store, SER, "t967", 6, 4)
     s.step(W + 400)
     s.step(W + 400 + 700)
-    assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 2.5}}
+    assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 1.875}}
     assert len(store.logs("ladder")) == 1
 
 
@@ -1268,7 +1268,7 @@ def test_no_streak_bets_are_half_as_big_again_and_smaller_coin_streaks_half_the_
     (o,) = st2.orders("live")
     assert o["raw"]["arm"] == "breakaway" and o["size"] * o["price"] == pytest.approx(0.75, abs=0.01)
     _bets(st2, "KXNEAR15M", "breakaway", 3, 1)
-    assert s2._full_stake("KXNEAR15M") == pytest.approx(0.5 * 5.0 * 1.5)      # the win-rate size and this one multiply
+    assert s2._full_stake("KXNEAR15M") == pytest.approx(0.5 * 3.75 * 1.5)      # the win-rate size and this one multiply
     assert s2._full_stake(SER) == pytest.approx(1.0)
     s2.step(W + 400)
     assert report(st2, "live", 50.0)["times_by_kind_of_bet"] == {"breakaway": 1.5, "wide15": 0.5}
