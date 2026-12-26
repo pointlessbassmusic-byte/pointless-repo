@@ -1614,6 +1614,9 @@ class Crypto15Sleeve:
                 continue
             try:
                 result = self.venue.result(pos["market"])
+            except NotReady:
+                self._next.pop(f"settle:{pos['market']}", None)      # nothing was asked: the next pass asks
+                continue
             except Exception:                              # noqa: BLE001
                 log.exception("settlement read failed for %s", pos["market"])
                 continue

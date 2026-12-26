@@ -50,9 +50,6 @@ if [ "$N" = "crypto15" ]; then
   WHERE=", $NS coin markets"
 fi
 if [ "$N" = "pmus15" ]; then
-  # half of what the Kalshi bot bets: its own dollars per order are the base
-  K=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' config/sleeve_crypto15.local.yaml 2>/dev/null || true)
-  if echo "$K" | grep -qE '^[123](\.[0-9]+)?$'; then sed -i "s/^stake_usd: *[0-9.]*/stake_usd: $K/" $C; fi
   echo "Each bet is HALF of what the Kalshi bot bets on the same coin at that moment (the check below lists them in dollars)."
   echo "Both bots bet on the same windows, so the two bets win and lose together."
   echo "Stops for good at \$25 lost, and at \$8.50 lost outside the Bitcoin, Ethereum and Solana streak bets."

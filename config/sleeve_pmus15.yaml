@@ -14,8 +14,8 @@ series:                    # the coins, by the Kalshi bot's names; Polymarket US
   - KXHYPE15M
 size_x: 0.5                # every bet is this much of the Kalshi bot's bet on the same coin and kind at that moment
 size_from: data/sleeve_crypto15.sqlite   # whose finished bets the sizes are worked out from (opened read-only)
-stake_usd: 3.0             # the settings below are the Kalshi bot's own (config/sleeve_crypto15.yaml), before size_x;
-wide_stake_usd: 0.99       # golive_sleeve.sh copies its dollars per order here
+stake_usd: 1.0             # used only when that book cannot be read: normally the Kalshi bot's own dollars per order
+wide_stake_usd: 0.99       # from here on the settings are the Kalshi bot's (config/sleeve_crypto15.yaml), before size_x
 win_x_55: 1.875
 win_x_75: 3.75
 breakaway_x: 1.5

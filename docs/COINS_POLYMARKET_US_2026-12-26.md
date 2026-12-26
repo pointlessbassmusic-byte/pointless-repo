@@ -38,7 +38,10 @@ no-fee bid behind a coin 20c or more away from the BTC/ETH/SOL average, two to f
   when the venue confirms every order of ours at exactly the fills on record.
 - The index against the published result, 2026-12-26 05:50Z: 40 of 40 values equal and 20 of 20 windows right for SOL, BNB,
   ZEC and HYPE; the paper test had 66 of 66 for BTC, ETH and SOL. Each bet is compared again; `results_wrong` counts them.
-- If the Kalshi bot's book cannot be read, the base sizes are used, never bigger ones, and it is logged once.
+- If the Kalshi bot's book cannot be read, the smallest base sizes are used, and it is logged once.
+- An independent review before the first order found no duplicate, wrong-side or over-limit order. It did find, all fixed with
+  a test: one missing price value could hold up every settlement read; a dead connection's book could still be used for a
+  no-streak bid; the size could drift from half of Kalshi's; a lost order could be written off after a long outage.
 
 Not tested before the first live window: its own stream on the box (the same class has run in the paper test since
 2026-12-26 01:30Z) and the first real order in a coin market there (sports orders of the same form are live since

@@ -226,6 +226,11 @@ class Stream:
         s = self.s
         return 0.0 if s is None else self.clock() - s.started
 
+    def silent_s(self) -> float:
+        """Seconds since the connection last carried anything."""
+        s = self.s
+        return float("inf") if s is None else self.clock() - s.alive_at
+
     def quote(self, slug: str) -> Optional[dict]:
         """The book as last sent, in the core's shape: sizes at the touch
         itself. None when the connection is down or the market is not open."""

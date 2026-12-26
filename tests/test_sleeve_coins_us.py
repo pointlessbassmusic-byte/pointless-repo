@@ -29,7 +29,10 @@ class FakeStream:
 
     def __init__(self, clock):
         self.clock, self.books, self.watched, self.restarts, self.started, self.n = clock, {}, set(), 0, 0, 0
-        self.hole, self.prints = None, []
+        self.hole, self.prints, self.silent = None, [], 0.2
+
+    def silent_s(self):
+        return self.silent
 
     def watch(self, slugs):
         self.watched = set(slugs)
@@ -124,14 +127,20 @@ class FakeClient(PolymarketUSClient):
 class Sizes:
     """The Kalshi bot's book: what each (series, arm) has done, as (won, of)."""
 
-    def __init__(self, record=None, run3=0.5):
-        self.rows, self.run3 = [], run3
+    def __init__(self, record=None, run3=0.5, stake=3.0):
+        self.rows, self.run3, self.usd, self.marks = [], run3, stake, {}
         for (series, arm), (won, of) in (record or {}).items():
             self.rows += [{"closed": 1.0, "grp": series, "side": "yes", "price": 0.5, "pnl": 0.0,
-                           "raw": {"arm": arm, "final": "yes" if i < won else "no", "window_close": i}} for i in range(of)]
+                           "id": len(self.rows) + i, "opened": 1.0, "market": f"m{i}", "raw": {"arm": arm, "final": "yes" if i < won else "no", "window_close": i}} for i in range(of)]
 
     def positions(self, mode="live", open_only=False):
         return self.rows
+
+    def logs(self, kind, market=None):
+        return []
+
+    def stake(self):
+        return self.usd
 
     def get_kv(self, key):
         return {"run_of_3": {"usd": self.run3}} if key == "explore_size" else None
@@ -230,7 +239,7 @@ def test_nothing_is_sent_without_the_value_the_history_or_a_live_book(tmp_path):
     assert not client.sent and decisions(store) == ["no_history_in_time"] and not store.logs("error")
     sl, store, clock, client, stream, _ = make(tmp_path / "c")
     for b in stream.books.values():
-        b["age"] = 30.0                                            # a book that stopped moving is not a live one
+        b["age"] = 31.0                                            # a book that stopped moving is not a live one
     go(sl, clock, W + 1, 125)
     assert not client.sent and decisions(store) == ["market_not_open_in_time"]
     sl, store, clock, client, stream, _ = make(tmp_path / "d")
@@ -283,6 +292,35 @@ def test_the_kalshi_book_is_read_and_never_written(tmp_path):
         s._open().conn.execute("DELETE FROM positions")
     sl, *_ = make(tmp_path, sizes=s)
     assert sl.win_x(BTC, "t967") == (3.75 / 2, 4, 4) and sl.store.path.endswith("sleeve_pmus15.sqlite")
+
+
+def test_the_size_follows_the_kalshi_bot_when_it_is_changed(tmp_path):
+    k = SleeveStore(str(tmp_path / "sleeve_crypto15.sqlite"))
+    k.log("start", mode="live", stake=3.0)
+    sl, *_ = make(tmp_path, sizes=KalshiSizes(k.path))
+    assert sl.stake == 3.0
+    k.log("start", mode="live", stake=1.0)
+    k.log("start", mode="paper", stake=2.0)
+    sl.refresh_stake()
+    assert sl.stake == 1.0
+    sl.kalshi.path = str(tmp_path / "gone.sqlite")
+    sl.refresh_stake()
+    assert sl.stake == 1.0
+
+
+def test_a_smaller_coins_own_record_decides_as_it_does_on_kalshi(tmp_path):
+    k = SleeveStore(str(tmp_path / "sleeve_crypto15.sqlite"))
+    k.log("start", mode="live", stake=3.0)
+    k.set_kv("explore_size", {"run_of_3": {"usd": 0.9}})
+    for i in range(100):
+        t = W - (i + 5) * WINDOW_S
+        pid = k.open_position("live", f"m{i}", "yes", 1, 0.5, 0.5, float(t), grp=HYPE,
+                              raw={"arm": "wide15", "streak": 3, "window_close": t + 900})
+        k.update_position(pid, closed=t + 900.0, pnl=-0.1)
+        k.log("book", market=f"m{i}", ts=t + 61.0, yes_bid=0.44, no_bid=0.54)
+    sl, *_ = make(tmp_path, sizes=KalshiSizes(k.path), series=SERIES)
+    assert sl._wide_size(W, HYPE) == 0.5 and sl._wide_size(W, "KXBNB15M") == 0.9
+    assert not sl._marks and len(sl.kalshi.marks) == 100
 
 
 @pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 26.0}, {"wide_stop_usd": 9.0}, {"series": ["KXNEAR15M"]},
@@ -368,6 +406,79 @@ def test_a_venue_that_cannot_be_read_never_means_nothing_filled(tmp_path):
     client.orders["o1"]["state"] = "ORDER_STATE_CANCELED"
     go(sl, clock, W + 140, 6)
     assert store.positions("live")[0]["size"] == 1.0 and not store.orders("live", status="resting")
+
+
+class SlowGateway(FakeGateway):
+    """One read a second, as the real one."""
+
+    def __init__(self, clock):
+        super().__init__(clock)
+        self.last = 0.0
+
+    def ready(self):
+        return self.clock() - self.last >= 0.95
+
+    def _get(self, path, params):
+        self.last = self.clock()
+        return super()._get(path, params)
+
+    def settlement(self, slug):
+        self.last = self.clock()
+        self.asked = [*getattr(self, "asked", []), slug]
+        return super().settlement(slug)
+
+
+@pytest.mark.parametrize("hole", [None, W, W - 3 * WINDOW_S])
+def test_a_missing_value_or_a_market_with_no_result_never_holds_up_the_other_bets(tmp_path, hole):
+    sl, store, clock, client, _, gw = make(tmp_path)
+    slow = SlowGateway(clock)
+    slow.index = gw.index
+    sl.venue.gw = slow
+    go(sl, clock, W + 1, 12)
+    assert len(client.sent) == 3
+    for i, (b, _) in enumerate(client.sent, 1):
+        client.fill(f"o{i}", b["quantity"])
+    go(sl, clock, W + 14, 4)
+    markets = [p["market"] for p in store.positions("live", open_only=True)]
+    assert len(markets) == 3
+    if hole:                                                       # one value never comes
+        sl.venue.values["btc"].pop(hole, None)
+        slow.index.pop(("btc", hole))
+    for c in ("eth", "sol"):
+        slow.index[(c, W + WINDOW_S)] = 1.0
+    slow.settled = {markets[1]: True, markets[2]: True}            # and one market never settles
+    go(sl, clock, W + WINDOW_S + 1, 200)
+    assert [p["market"] for p in store.positions("live", open_only=True)] == markets[:1]
+
+
+def test_a_lost_order_that_could_not_be_looked_for_in_time_is_not_written_off(tmp_path):
+    sl, store, clock, client, _, _ = make(tmp_path)
+    client.lose = True
+    t = until_sent(sl, clock, client)
+    client.down = True
+    go(sl, clock, t + 1, 30)
+    client.down = False
+    client.orders.clear()                                          # back after the window: no order, no position
+    held = store.resting_cost("live")
+    go(sl, clock, W + WINDOW_S + 60, 5)
+    assert held > 4 and store.resting_cost("live") == held and len(store.logs("unresolved")) == 3
+    assert all(o["status"] == "resting" for o in store.orders("live"))
+
+
+def test_a_silent_connection_is_dead_for_both_kinds_of_bet(tmp_path):
+    sl, store, clock, client, stream, _ = make(tmp_path / "a", "udu", series=(BTC, "KXETH15M", "KXSOL15M", HYPE))
+    stream.books[slug_for(HYPE, W + WINDOW_S)] = {"bid": 0.75, "ask": 0.77}
+    stream.silent = 6.0
+    go(sl, clock, W + 1, 10)
+    go(sl, clock, W + 120, 10)
+    assert not client.sent
+    stream.silent = 0.1
+    go(sl, clock, W + 180, 3)
+    assert len(client.sent) == 1
+    sl, _, clock, client, stream, _ = make(tmp_path / "b")
+    stream.silent = 6.0
+    go(sl, clock, W + 1, 10)
+    assert not client.sent
 
 
 # ------------------------------------------------------------------ no streak
@@ -473,4 +584,5 @@ def test_the_go_live_script_knows_it():
     for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s"):
         assert us[k] == kal[k], k                                  # the same rule: only size_x is different
     assert us["stop_usd"] == kal["stop_usd"] / 2 and us["wide_stop_usd"] == kal["wide_stop_usd"] / 2 and us["mode"] == "paper"
+    assert us["stake_usd"] == 1.0                                  # the smallest, for when the Kalshi bot's book is unread
     assert re.search(r"\$25 lost, and at \\\$8.50", sh)

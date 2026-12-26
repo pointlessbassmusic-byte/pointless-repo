@@ -27,14 +27,17 @@ from typing import Any, Optional
 from sportsbot.core.types import Order, OrderStatus, OrderType, Side
 from sportsbot.exchanges.polymarket_us import PolymarketUSClient, _px, sign_headers
 from sportsbot.signals import updown_core as core
-from sportsbot.sleeves.base import Guard, SleeveStore
-from sportsbot.sleeves.crypto15 import CONF_BASE, SMALL_MAX, WINDOW_S, Crypto15Sleeve, NotReady
+from sportsbot.sleeves.base import Guard, SleeveStore, _alert
+from sportsbot.sleeves.crypto15 import (CONF_BASE, CONF_STEPS, SMALL_MAX, STAKE_RANGE, WINDOW_S, Crypto15Sleeve, NotReady,
+                                        confidence_size)
 
 log = logging.getLogger(__name__)
 
 SERIES = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXZEC15M", "KXBNB15M", "KXHYPE15M")
 SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 25.0, 8.5
-FRESH_S = 5.0                # an entry needs a book message this recent
+FRESH_S = 5.0                # a book counts only while the connection carried something this recently ...
+BOOK_S = 30.0                # ... and the book itself is no older than this (a quiet book does not move)
+VALUE_S, RETRY_S = 115, 10.0 # the newest price value is asked for every second this far in; a missing one behind it, this often
 LEAD_S = 60                  # subscribe this long before a window opens
 QUIET_S = (780, 835)         # no order rests and no book is logged then: the connection may be renewed
 BOUNDARIES = 5               # price values kept filled behind the window: a run of three needs four
@@ -81,7 +84,7 @@ class PMUSCoinVenue:
         self.checked = self.wrong = 0
         self.sent = lambda client_id: None                 # the sleeve's own row of an order
         self._started = False
-        self._asked = 0                                    # the boundary read last
+        self._asked: dict[int, float] = {}                 # boundary -> when it was last read
 
     # ------------------------------------------------------------ each pass
     def tick(self, series, now: float, busy: bool = False) -> None:
@@ -98,10 +101,13 @@ class PMUSCoinVenue:
         coins = {coin_of(s) for s in series}
         if into >= 0.5 and self.gw.ready():
             gaps = [t for t in (w - k * WINDOW_S for k in range(BOUNDARIES))
-                    if any(t not in self.values.get(c, {}) for c in coins)]
-            if gaps:                                       # the newest first, but one that is late never holds up the rest
-                self._asked = gaps[1] if len(gaps) > 1 and self._asked == gaps[0] else gaps[0]
-                self._read(self._asked, sorted(coins), now)
+                    if any(t not in self.values.get(c, {}) for c in coins)
+                    and now - self._asked.get(t, 0.0) >= (1.0 if t == w and into < VALUE_S else RETRY_S)]
+            if gaps:                                       # one never read goes first; a missing one never takes every read,
+                t = min(gaps, key=lambda t: (self._asked.get(t, 0.0) > 0, -t))        # so results keep being read too
+                self._asked[t] = now
+                self._read(t, sorted(coins), now)
+        self._asked = {t: at for t, at in self._asked.items() if t > w - 40 * WINDOW_S}
         for c in self.values:
             self.values[c] = {t: v for t, v in self.values[c].items() if t > w - 40 * WINDOW_S}
 
@@ -131,9 +137,14 @@ class PMUSCoinVenue:
         if close_ts <= now:
             r = self._went(coin_of(series), close_ts)
             return self._row(series, close_ts, "settled" if r else "closed", r)
-        q = self.stream.quote(slug_for(series, close_ts))
-        live = q is not None and q["bid"] is not None and q["ask"] is not None and now - q["at"] <= FRESH_S
+        q = self._quote(slug_for(series, close_ts))
+        live = q is not None and q["bid"] is not None and q["ask"] is not None
         return self._row(series, close_ts, "active" if live else "unopened", None)
+
+    def _quote(self, slug: str) -> Optional[dict]:
+        """The live book, or None: a connection that has gone quiet is a dead one long before it says so."""
+        q = self.stream.quote(slug)
+        return q if q is not None and self.stream.silent_s() <= FRESH_S and self.clock() - q["at"] <= BOOK_S else None
 
     def settled(self, series: str, limit: int = 12) -> list[dict]:
         """The windows before the last one. Until the run of three can be judged there is no answer."""
@@ -144,7 +155,7 @@ class PMUSCoinVenue:
         return [self._row(series, t, "settled", r) for t, r in rows if r]
 
     def book(self, ticker: str) -> dict:
-        q = self.stream.quote(ticker)
+        q = self._quote(ticker)
         if q is None:
             raise NotReady("no_live_book_in_time")
         return {"yes_bid": q["bid"], "yes_bid_size": q["bid_qty"] if q["bid"] is not None else None,
@@ -154,8 +165,8 @@ class PMUSCoinVenue:
     def result(self, ticker: str) -> Optional[str]:
         """The published result only; compared with the index the next runs are read from."""
         now, w = self.clock(), int(self.clock() // WINDOW_S) * WINDOW_S
-        if not self.gw.ready() or (now - w < 110 and any(w not in v for v in self.values.values())):
-            return None                                    # the value the next bets wait for is read first
+        if not self.gw.ready() or (now - w < VALUE_S and any(w not in v for v in self.values.values())):
+            raise NotReady("the one read a second is taken")         # the value the next bets wait for comes first
         got = self.gw.settlement(ticker)
         if got is None:
             return None
@@ -255,6 +266,7 @@ class KalshiSizes:
     def __init__(self, path: str) -> None:
         self.path = path
         self._at, self._rows = 0.0, []
+        self.marks: dict[int, Optional[float]] = {}        # its position ids -> their 60 s markout, once final
 
     def _open(self) -> SleeveStore:
         s = SleeveStore.__new__(SleeveStore)               # no schema write, no file made: it is another bot's book
@@ -279,6 +291,17 @@ class KalshiSizes:
         finally:
             s.conn.close()
 
+    def logs(self, kind: str, market: Optional[str] = None) -> list[dict]:
+        s = self._open()
+        try:
+            return s.logs(kind, market)
+        finally:
+            s.conn.close()
+
+    def stake(self) -> float:
+        """The dollars per order the Kalshi bot last started live with."""
+        return float([r["data"]["stake"] for r in self.logs("start") if r["data"].get("mode") == "live"][-1])
+
 
 class CoinsUSSleeve(Crypto15Sleeve):
     name = "pmus15"
@@ -298,7 +321,10 @@ class CoinsUSSleeve(Crypto15Sleeve):
         cfg = {"stop_usd": STOP_MAX, "wide_stop_usd": WIDE_STOP_MAX, **cfg, "series": list(cfg.get("series") or SERIES)}
         self.kalshi = sizes or KalshiSizes(str(cfg.get("size_from", "data/sleeve_crypto15.sqlite")))
         self._size_said = False
+        self._own: dict[str, tuple[float, Optional[dict]]] = {}      # coin -> (read at, the Kalshi bot's record on it)
         super().__init__(cfg, store, venue, guard)
+        self._base_stake = self.stake
+        self.refresh_stake()
         if hasattr(venue, "sent"):
             venue.sent = lambda cid: next((o for o in self.store.orders(self.mode) if o["client_id"] == cid), None)
 
@@ -319,11 +345,27 @@ class CoinsUSSleeve(Crypto15Sleeve):
 
     def step(self, now: Optional[float] = None) -> None:
         t = time.time() if now is None else now
-        self.venue.tick(self.series, t, busy=bool(self.store.orders(self.mode, status="resting")))
+        self.venue.tick(self.series, t, busy=any(t < float(o["raw"]["deadline"]) + 5
+                                                 for o in self.store.orders(self.mode, status="resting")))
+        if self._due("stake", t, 60.0):
+            self.refresh_stake()
         super().step(now)
         if t % WINDOW_S >= 300 and self._due("feed_status", t, 60.0):
             self.store.set_kv("feed", {"stream": self.venue.stream.status(), "results_checked": self.venue.checked,
                                        "results_wrong": self.venue.wrong})
+
+    def _one_order(self, rec: dict, now: float) -> None:
+        """An order whose answer was lost and that could not be looked for until its window was over: the position it
+        may have left is gone by then, so it is not written off as never placed. Its cost stays held against the limits."""
+        if self.mode == "live" and not rec["order_id"] and now >= float(rec["raw"]["window_close"]):
+            if not rec["raw"].get("unresolved"):
+                rec["raw"]["unresolved"] = True
+                self.store.put_order(**rec)
+                self.store.log("unresolved", market=rec["market"], ts=now)
+                _alert("halt", f"sleeve {self.name}: the order in {rec['market']} was never confirmed or found; "
+                               "check it in the Polymarket US app")
+            return
+        super()._one_order(rec, now)
 
     def _bet_by_hand(self, ticker: str, extra: float, now: float) -> bool:
         """The whole difference is the operator's own order when the venue confirms every order of ours in this market
@@ -352,6 +394,11 @@ class CoinsUSSleeve(Crypto15Sleeve):
                 self.store.log("error", where="size", err=f"the Kalshi bot's book is unread, base sizes used: {exc!r}"[:300])
             return fallback
 
+    def refresh_stake(self) -> None:
+        """The BTC/ETH/SOL streak bet before the win rates: the Kalshi bot's, as it last started live."""
+        got = self._from_kalshi(self.kalshi.stake, self._base_stake)
+        self.stake = min(max(got, STAKE_RANGE[0]), STAKE_RANGE[1])
+
     def win_x(self, series: str, arm: str) -> tuple[float, int, int]:
         x, won, n = self._from_kalshi(lambda: self._as_kalshi(super(CoinsUSSleeve, self).win_x, series, arm), (1.0, 0, 0))
         return x * self.size_x, won, n
@@ -371,7 +418,22 @@ class CoinsUSSleeve(Crypto15Sleeve):
     def _wide_size(self, now: float, series: str) -> float:
         got = self._from_kalshi(lambda: float(((self.kalshi.get_kv("explore_size") or {}).get("run_of_3") or {})["usd"]),
                                 CONF_BASE[3])
+        own = self._from_kalshi(lambda: self._own_record(series, now), None)
+        if own and own["n"] >= CONF_STEPS[-1][0] and (own["mean"] < 0 or ((own["lo"] or 0) > 0 and own["pnl"] >= 0)):
+            got = confidence_size(3, own, min(CONF_BASE[3], self.wide_stake), self.wide_stake)[0]     # the coin's own record decides
         return min(got, self.wide_stake, SMALL_MAX)
+
+    def _own_record(self, series: str, now: float) -> dict:
+        """What the Kalshi bot's bets on this coin have done after 60 s, read again every quarter hour."""
+        at, own = self._own.get(series, (0.0, None))
+        if own is None or now - at >= WINDOW_S:
+            mine, self._marks = self._marks, self.kalshi.marks       # the two books number their bets separately
+            try:
+                own = self._as_kalshi(self._explore_evidence, None, now, series)
+            finally:
+                self._marks = mine
+            self._own[series] = (now, own)
+        return own
 
 
 def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
