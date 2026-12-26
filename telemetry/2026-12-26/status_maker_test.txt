@@ -1,39 +1,41 @@
- open exposure: $12.98 across 3 positions {'football': 5.0, 'basketball': 7.98}
+ open exposure: $9.98 across 3 positions {'football': 5.0, 'basketball': 3.98, 
+'cricket': 1.0}
 {
-    'n_bets': 72,
-    'n_settled': 72,
+    'n_bets': 76,
+    'n_settled': 76,
     'n_closed_early': 0,
-    'total_staked': 70.5,
-    'pnl': 0.27,
-    'roi': 0.0038,
-    'hit_rate': 0.4306,
-    'brier': 0.2323,
-    'log_loss': 0.658,
-    'mean_clv': -0.0071,
-    'clv_positive_rate': 0.3478
+    'total_staked': 74.5,
+    'pnl': -1.06,
+    'roi': -0.0142,
+    'hit_rate': 0.4211,
+    'brier': 0.2405,
+    'log_loss': 0.6747,
+    'mean_clv': -0.0068,
+    'clv_positive_rate': 0.3562
 }
-max drawdown: $16.77
+max drawdown: $17.06
                       per category (adaptive layer state)                       
-┏━━━━━━━━━━━┳━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
-┃ sport     ┃ bets ┃ PnL    ┃ mean CLV ┃ hit   ┃ state  ┃ min edge ┃ stake cap ┃
-┡━━━━━━━━━━━╇━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
-│ basketba… │ 28   │ $-2.90 │ -0.0032  │ 46.4% │ normal │ 0.030    │ $4        │
-│ college_… │ 13   │ $-9.57 │ -0.0271  │ 15.4% │ normal │ 0.030    │ $4        │
-│ cricket   │ 3    │ $-0.61 │ -0.0117  │ 33.3% │ normal │ 0.030    │ $4        │
-│ football  │ 9    │ $3.76  │ -0.0000  │ 55.6% │ normal │ 0.030    │ $4        │
-│ hockey    │ 19   │ $9.59  │ -0.0022  │ 52.6% │ normal │ 0.030    │ $4        │
-└───────────┴──────┴────────┴──────────┴───────┴────────┴──────────┴───────────┘
-effective Kelly multiplier: 0.2107 (drawdown $15.73 below peak)
-             fill markouts (cents/share after our fills; 75 fills)              
+┏━━━━━━━━━━┳━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┓
+┃          ┃      ┃        ┃          ┃       ┃          ┃          ┃ stake    ┃
+┃ sport    ┃ bets ┃ PnL    ┃ mean CLV ┃ hit   ┃ state    ┃ min edge ┃ cap      ┃
+┡━━━━━━━━━━╇━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━┩
+│ basketb… │ 32   │ $-4.23 │ -0.0031  │ 43.8% │ tighten… │ 0.050    │ $2       │
+│ college… │ 13   │ $-9.57 │ -0.0271  │ 15.4% │ normal   │ 0.030    │ $4       │
+│ cricket  │ 3    │ $-0.61 │ -0.0117  │ 33.3% │ normal   │ 0.030    │ $4       │
+│ football │ 9    │ $3.76  │ -0.0000  │ 55.6% │ normal   │ 0.030    │ $4       │
+│ hockey   │ 19   │ $9.59  │ -0.0022  │ 52.6% │ normal   │ 0.030    │ $4       │
+└──────────┴──────┴────────┴──────────┴───────┴──────────┴──────────┴──────────┘
+effective Kelly multiplier: 0.2074 (drawdown $17.06 below peak)
+             fill markouts (cents/share after our fills; 76 fills)              
 ┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport            ┃ +5s          ┃ +1m          ┃ +5m          ┃ +30m         ┃
 ┡━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
 │ basketball       │ -0.18 (n 36) │ -0.21 (n 36) │ -0.27 (n 36) │ -0.47 (n 36) │
 │ college_football │ -0.19 (n 13) │ -0.33 (n 13) │ -0.75 (n 13) │ -1.17 (n 13) │
-│ cricket          │ +0.67 (n 3)  │ +0.17 (n 3)  │ +0.17 (n 3)  │ +0.17 (n 3)  │
+│ cricket          │ +0.88 (n 4)  │ +0.50 (n 4)  │ +0.17 (n 3)  │ +0.17 (n 3)  │
 │ football         │ -0.01 (n 15) │ -0.00 (n 15) │ -0.01 (n 15) │ +1.53 (n 15) │
 │ hockey           │ +0.00 (n 8)  │ -0.19 (n 8)  │ -0.12 (n 8)  │ -0.31 (n 8)  │
 └──────────────────┴──────────────┴──────────────┴──────────────┴──────────────┘
-since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 52 
-bets, $-14.67
+since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 56 
+bets, $-16.00
 kill switch: clear
