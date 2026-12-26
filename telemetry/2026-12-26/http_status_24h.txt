@@ -7,12 +7,12 @@
      51 api.elections.kalshi.com 429
 == sportsbot-lip
 == sportsbot-prematch
-   2014 api.elections.kalshi.com 200
-    875 gateway.polymarket.us 200
-    635 api.elections.kalshi.com 429
+   2021 api.elections.kalshi.com 200
+    878 gateway.polymarket.us 200
+    636 api.elections.kalshi.com 429
 == sportsbot-booklines
 == sportsbot-ustape
 == sportsbot
-  14323 gateway.polymarket.us 200
-   4742 gateway.polymarket.us 404
-   3069 api.polymarket.us 200
+  14342 gateway.polymarket.us 200
+   4748 gateway.polymarket.us 404
+   3075 api.polymarket.us 200
