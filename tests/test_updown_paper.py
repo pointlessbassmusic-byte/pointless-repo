@@ -233,7 +233,7 @@ def test_an_incomplete_trade_record_is_no_tape_never_a_guess(tmp_path, breakage,
     if breakage == "drop":
         host.stream.s = up.Session(2, T0 + 6)
     elif breakage == "refused":
-        s.rids["r9"] = (slug, up.TRADE)
+        s.rids["r9"] = ([slug], up.TRADE)
         host.stream.on_message(json.dumps({"requestId": "r9", "error": "no such market"}))
         host.stream.on_message(book_msg(slug, [(0.49, 5)], [(0.5, 5)]))          # its book answering changes nothing
     elif breakage == "late":
@@ -275,7 +275,7 @@ def test_the_touch_is_the_first_level_whatever_its_size_and_a_closed_market_has_
 
 
 class Socket:
-    """The venue's websocket: refuses one market's trades once, then serves it."""
+    """The venue's websocket: refuses the first request for trades, then serves it."""
     def __init__(self, clock):
         self.clock, self.sent, self.out, self.refused = clock, [], [], False
 
@@ -290,14 +290,13 @@ class Socket:
         assert set(m) == {"subscribe"}                           # the only thing this process ever sends
         q = m["subscribe"]
         self.sent.append(q)
-        slug = q["marketSlugs"][0]
         if q["subscriptionType"].endswith("MARKET_DATA"):
-            self.out.append(book_msg(slug, [(0.49, 5)], [(0.5, 5)], rid=q["requestId"]))
-        elif slug == "b" and not self.refused:
+            self.out += [book_msg(x, [(0.49, 5)], [(0.5, 5)], rid=q["requestId"]) for x in q["marketSlugs"]]
+        elif not self.refused:
             self.refused = True
             self.out.append(json.dumps({"requestId": q["requestId"], "error": "try later"}))
         else:
-            self.out.append(trade_msg(slug, self.clock(), 0.49, 1, rid=q["requestId"]))
+            self.out += [trade_msg(x, self.clock(), 0.49, 1, rid=q["requestId"]) for x in q["marketSlugs"]]
 
     async def recv(self):
         self.clock.t += 1.0
@@ -326,11 +325,60 @@ def test_the_connection_subscribes_books_and_trades_and_asks_again_for_what_was_
         asyncio.run(go())
     finally:
         pm.sign_headers = real
-    kinds = [(q["marketSlugs"][0], q["subscriptionType"].split("TYPE_")[1]) for q in sock.sent]
-    assert kinds == [("a", "MARKET_DATA"), ("a", "TRADE"), ("b", "MARKET_DATA"), ("b", "TRADE"), ("b", "TRADE")]
-    assert len({q["requestId"] for q in sock.sent}) == 5
-    assert st.s.subs["b"] > st.s.subs["a"] and not st.s.failed            # coverage counts from the one that worked
-    assert st.stats["resubscribes"] == 1 and st.quote("a")["bid"] == 0.49
+    kinds = [(q["marketSlugs"], q["subscriptionType"].split("TYPE_")[1]) for q in sock.sent]
+    assert kinds == [(["a", "b"], "MARKET_DATA"), (["a", "b"], "TRADE"), (["a", "b"], "TRADE")]
+    assert len({q["requestId"] for q in sock.sent}) == 3
+    assert st.s.subs["b"] >= T0 + up.RESUB_S and not st.s.failed            # coverage counts from the one that worked
+    assert st.stats["markets_asked_again"] == 2 and st.quote("a")["bid"] == 0.49
+
+
+class Limited:
+    """The venue as seen on 2026-12-26: a connection's eleventh subscription is refused. `dead`: no market answers."""
+    def __init__(self, stream, dead=False):
+        self.stream, self.n, self.refused, self.dead = stream, 0, 0, dead
+
+    async def send(self, raw):
+        q = json.loads(raw)["subscribe"]
+        self.n += 1
+        if self.n > 10:
+            self.refused += 1
+            return self.stream.on_message(json.dumps({"requestId": q["requestId"], "error": "max subscriptions per connection reached"}))
+        if q["subscriptionType"].endswith("MARKET_DATA") and not self.dead:
+            for x in q["marketSlugs"]:
+                self.stream.on_message(book_msg(x, [(0.49, 5)], [(0.5, 5)], rid=q["requestId"]))
+
+
+@pytest.mark.parametrize("dead", [False, True])
+def test_six_hours_never_ask_for_more_than_a_connection_may_have(tmp_path, dead):
+    """Every market is covered well before its window opens, and even when none answers the limit is never passed."""
+    host, _ = make(tmp_path, down)
+    st, ws, n, back = host.stream, Limited(host.stream, dead), 1, 0
+    restarts, seen = [], 0
+    for t in range(T0, T0 + 6 * 3600):
+        host.clock.t = t
+        st._restart = False
+        host.watch(t)
+        if st._restart and st.s:
+            restarts.append(t)
+            st.s, back = None, t + 3                             # a new connection takes a few seconds
+        if st.s is None and t >= back:
+            n += 1
+            st.s, ws = up.Session(n, t), Limited(st, dead)
+        if st.s is None:
+            assert not st._want
+            continue
+        asyncio.run(st._subscribe(ws, st.s))
+        assert ws.refused == 0 and st.used() <= up.MAX_SUBS
+        if t % 300 == 0 and t > T0 and not dead:
+            for m in core.RULES:
+                if t % (60 * m) == 0:
+                    for c in core.COINS:
+                        x = core.slug(c, m, t)
+                        assert st.s.books[x] and st.s.subs[x] <= t - 50 and not st.s.failed
+                        seen += 1
+    assert len(restarts) > 30 and st.stats["errors"] == 0
+    assert dead or seen == 71 * 3 + 23 * 3
+    assert not dead or st.stats["not_asked_at_the_limit"] == 0
 
 
 def test_a_dropped_connection_forgets_everything_and_comes_back():

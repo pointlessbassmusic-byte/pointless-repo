@@ -50,3 +50,12 @@ The daily export writes the same counts to `updown_paper.txt`.
 The real websocket needs the key, which exists only on the box. The message formats come from the venue's documentation
 and from the sports feeds that already read the same socket. The first messages of each kind are kept and shown by
 `--status`, and so are the errors, the time to the first book and the delay of trades.
+
+## What the first minutes on the box showed (2026-12-26)
+
+- **Works:** the connection, live books (first one 0.01 s after asking) and trades (0.05 s behind the venue's own time).
+- **Broken, then fixed:** a connection may hold 10 subscriptions ("max subscriptions per connection reached"), and the host
+  asked for two per market. Now all books go in one request and all trades in another (up to 100 markets each), tries are
+  10, 20 and 40 s apart, and a fresh connection is made between windows after every second boundary.
+- The rule did not change. A market with no book was skipped, never guessed, so the first runs give few windows, not wrong ones.
+- 197 of 2,918 trades (7%) had no taker side.
