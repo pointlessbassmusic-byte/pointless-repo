@@ -1191,10 +1191,10 @@ def _bets(store, grp, arm, won, lost, **raw):
         store.update_position(pid, closed=t, proceeds=float(w), pnl=float(w) - 0.5, how="settled")
 
 
-WIN_X = {"win_x_54": 1.25, "win_x_75": 2.5}
+WIN_X = {"win_x_55": 2.0, "win_x_75": 2.5}
 
 
-@pytest.mark.parametrize("won,lost,times", [(0, 0, 1.0), (27, 23, 1.0), (55, 45, 1.25), (74, 26, 1.25), (3, 1, 2.5),
+@pytest.mark.parametrize("won,lost,times", [(0, 0, 1.0), (27, 23, 1.0), (55, 45, 1.0), (56, 44, 2.0), (74, 26, 2.0), (3, 1, 2.5),
                                             (1, 0, 2.5), (0, 1, 1.0)])
 def test_a_coins_win_rate_multiplies_its_streak_order(tmp_path, won, lost, times):
     s, store = make(tmp_path, FakeKalshi("nnn"), stake_usd=3.0, **WIN_X)
@@ -1224,7 +1224,7 @@ def test_a_loss_can_only_shrink_the_next_bet(tmp_path):
     assert s.win_x(SER, "t967")[0] == 2.5
     pid = store.open_position("live", "L", "yes", 1.0, 0.5, 0.5, W, grp=SER, raw={"arm": "t967", "final": "no"})
     store.update_position(pid, closed=W, proceeds=0.0, pnl=-0.5, how="settled")
-    assert s.win_x(SER, "t967")[0] == 1.25
+    assert s.win_x(SER, "t967")[0] == 2.0
 
 
 def test_the_loss_limits_still_bound_a_bigger_bet(tmp_path):
@@ -1238,11 +1238,11 @@ def test_win_rate_sizes_are_off_unless_asked_for_and_never_above_what_the_operat
     s, store = make(tmp_path / "off", FakeKalshi("nnn"))
     _bets(store, SER, "t967", 9, 0)
     assert s.win_x(SER, "t967")[0] == 1.0
-    for i, bad in enumerate(({"win_x_54": 1.5, "win_x_75": 2.5}, {"win_x_75": 4.0}, {"win_x_54": 0.5},
-                             {"win_x_54": 1.25, "win_x_75": 1.0})):
+    for i, bad in enumerate(({"win_x_55": 2.1, "win_x_75": 2.5}, {"win_x_75": 4.0}, {"win_x_55": 0.5},
+                             {"win_x_55": 2.0, "win_x_75": 1.0})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
-    assert (yaml_cfg()["win_x_54"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (1.25, 2.5, 50.0, 17.0)
+    assert (yaml_cfg()["win_x_55"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (2.0, 2.5, 50.0, 17.0)
 
 
 def test_status_shows_each_coins_win_rate_and_size(tmp_path):
@@ -1250,7 +1250,7 @@ def test_status_shows_each_coins_win_rate_and_size(tmp_path):
     _bets(store, SER, "t967", 6, 4)
     s.step(W + 400)
     s.step(W + 400 + 700)
-    assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 1.25}}
+    assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 2.0}}
     assert len(store.logs("ladder")) == 1
 
 

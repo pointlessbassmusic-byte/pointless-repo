@@ -45,3 +45,29 @@ A win rate also says nothing without the price paid: the streak fills seen cost 
 The live record behind the choice, from the 40% of fills telemetry kept: BTC streak 8 of 12, SOL streak 9 of 14,
 DOGE streak 6 of 11, BNB streak 6 of 10; breakaway BTC 1 of 1, SOL 2 of 2, DOGE 2 of 2, BNB 1 of 1, NEAR 3 of 4,
 ZEC 4 of 6. The bot counts all of its own, so its groups may differ.
+
+## Changed 2026-12-26: 2 times the size over 55%
+
+The operator: **"Let's double the kalshi bet size for all markets that are winning more than 55% of the time"**. Two times the
+normal size over 55% replaces 1.25 times over 54%. The 2.5 times at 75% or more, the normal sizes, the $50 and $17 limits and one order
+a coin a window stay. `win_x_55` in `config/sleeve_crypto15.yaml`; the code refuses more than 2. An instruction, not a finding:
+
+- The evidence above has not changed: a coin's win rate did not predict its next bet.
+- The BTC/ETH/SOL streak rule failed its one registered read on the same day (`docs/T967_READ_2026-12-25.md`), and in that read
+  the larger fills did worse at 60 s (-4.20c) than normal ones (-1.11c).
+
+At the 2026-12-26 01:31Z record (won / finished):
+
+| Bet | Win rate | Before | Now |
+|---|---|---|---|
+| BTC streak | 62% of 68 | $3.75 | $6.00 |
+| ETH streak | 59% of 63 | $3.75 | $6.00 |
+| SOL streak | 52% of 56 | $3.00 | $3.00 |
+| NEAR, ZEC, BNB streak | 62% to 67% | $0.31 | $0.50 |
+| HYPE streak | 44% of 68 | $0.25 | $0.25 |
+| No streak: BTC, NEAR, ZEC, HYPE | 62% to 69% | $0.94 | $1.50 |
+| No streak: SOL, BNB | 80% | $1.88 | $1.88 |
+| No streak: ETH | 50% of 6 | $0.75 | $0.75 |
+
+Both limits count from the 2026-12-23 fresh start, gains included: the book stood at +$98.83, so the $50 stop came only after a loss
+of about $149 from there.

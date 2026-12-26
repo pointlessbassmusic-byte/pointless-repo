@@ -108,10 +108,11 @@ REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429
 # every other order: "small bets only, $0.5-$0.99 max". Raising a market is a new instruction.
 SMALL_MAX = 0.99
 WIDE_STOP_MAX = 35.0                # the operator's $20, then "I still want the $15" (2026-12-22)
-# Operator, 2026-12-23: "1.25x for 54% and 2.5X for 75% or more". A coin's own share of
+# Operator, 2026-12-23: "1.25x for 54% and 2.5X for 75% or more"; 2026-12-26: "Let's double the kalshi bet size for
+# all markets that are winning more than 55% of the time" (2 replaces 1.25). A coin's own share of
 # finished bets won, each kind of bet apart, multiplies that kind's normal size. These are the most the config may ask.
-WIN_54, WIN_75 = 0.54, 0.75
-WIN_X54_MAX, WIN_X75_MAX = 1.25, 2.5
+WIN_55, WIN_75 = 0.55, 0.75
+WIN_X55_MAX, WIN_X75_MAX = 2.0, 2.5
 # Operator, 2026-12-24: "For the no streak rule, let's 1.5X the bet size since we are winning so far, for smaller
 # coin streaks let's 0.5X the bet size until we optimize that strategy". The most each may be; 1 is the size before.
 BREAK_X_MAX, WIDE_X_MAX = 1.5, 1.0
@@ -512,9 +513,9 @@ class Crypto15Sleeve:
         self.wide_stake = float(cfg.get("wide_stake_usd", min(self.stake, SMALL_MAX)))
         if not 0.0 < self.wide_stake <= SMALL_MAX:
             raise ValueError(f"wide_stake_usd is at most ${SMALL_MAX:.2f}")
-        self.x54, self.x75 = float(cfg.get("win_x_54", 1.0)), float(cfg.get("win_x_75", 1.0))
-        if not (1.0 <= self.x54 <= WIN_X54_MAX and self.x54 <= self.x75 <= WIN_X75_MAX):
-            raise ValueError(f"win_x_54 is at most {WIN_X54_MAX} and win_x_75 at most {WIN_X75_MAX}, never under 1 "
+        self.x55, self.x75 = float(cfg.get("win_x_55", 1.0)), float(cfg.get("win_x_75", 1.0))
+        if not (1.0 <= self.x55 <= WIN_X55_MAX and self.x55 <= self.x75 <= WIN_X75_MAX):
+            raise ValueError(f"win_x_55 is at most {WIN_X55_MAX} and win_x_75 at most {WIN_X75_MAX}, never under 1 "
                              "(docs/COIN_WIN_RATE_SIZING_2026-12-23.md)")
         self._conf: dict[int, tuple] = {}                # run length -> (dollars, why, evidence)
         self._conf_at = 0.0
@@ -978,8 +979,8 @@ class Crypto15Sleeve:
 
     def win_x(self, series: str, arm: str) -> tuple[float, int, int]:
         """(times the normal size, bets won, bets finished) for one coin and
-        one kind of bet, from this book's own finished bets: over 54% won
-        gives `win_x_54`, 75% or more gives `win_x_75`. The operator set no
+        one kind of bet, from this book's own finished bets: over 55% won
+        gives `win_x_55`, 75% or more gives `win_x_75`. The operator set no
         least number of bets. The rate is read at every order, so a coin that
         drops under a line is back at the smaller size on its next bet; a
         loss can only lower it. It says nothing about the next bet
@@ -995,7 +996,7 @@ class Crypto15Sleeve:
             n += 1
         if n and won / n >= WIN_75 - 1e-9:
             return self.x75, won, n
-        return (self.x54 if n and won / n > WIN_54 + 1e-9 else 1.0), won, n
+        return (self.x55 if n and won / n > WIN_55 + 1e-9 else 1.0), won, n
 
     def _save_win_sizes(self, now: float) -> None:
         out: dict[str, dict] = {}
