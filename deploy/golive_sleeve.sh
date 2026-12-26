@@ -5,11 +5,12 @@
 #   bash /opt/sportsbot/deploy/golive_sleeve.sh crypto15 stop     stop it (resting orders are cancelled)
 # Sleeves: crypto15 (Kalshi 15-minute crypto streak maker), tennis (Polymarket US in-play micro book),
 # tabletennis (Polymarket US, $0.50 a bet on its own $10).
+# pmus15 (Polymarket US 15-minute coin markets, half the Kalshi bot's bets; run crypto15 first, its size is read from there)
 # other15 (Kalshi 15-minute markets that are not coins, and XRP and Dogecoin) is paper only; going live with crypto15 starts it too.
 # Halt everything at once: touch /opt/sportsbot/data/KILL_SWITCH   (rm it to resume)
 set -e
 B=${SLEEVE_DIR:-/opt/sportsbot}; N=$1; ACT=${2:-live}
-case "$N" in crypto15|other15|tennis|tabletennis) ;; *) echo "usage: golive_sleeve.sh crypto15|other15|tennis|tabletennis [paper|stop]"; exit 1;; esac
+case "$N" in crypto15|other15|pmus15|tennis|tabletennis) ;; *) echo "usage: golive_sleeve.sh crypto15|other15|pmus15|tennis|tabletennis [paper|stop]"; exit 1;; esac
 U=sportsbot-sleeve-$N; D=/etc/systemd/system/$U.service.d; C=config/sleeve_$N.local.yaml
 if [ ! -f /etc/systemd/system/$U.service ]; then cp $B/deploy/$U.service /etc/systemd/system/; systemctl daemon-reload; fi
 if [ "$ACT" = "stop" ]; then
@@ -48,6 +49,15 @@ if [ "$N" = "crypto15" ]; then
   sed -i "s/^stake_usd: *[0-9.]*/stake_usd: $ST/" $C
   WHERE=", $NS coin markets"
 fi
+if [ "$N" = "pmus15" ]; then
+  # half of what the Kalshi bot bets: its own dollars per order are the base
+  K=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' config/sleeve_crypto15.local.yaml 2>/dev/null || true)
+  if echo "$K" | grep -qE '^[123](\.[0-9]+)?$'; then sed -i "s/^stake_usd: *[0-9.]*/stake_usd: $K/" $C; fi
+  echo "Each bet is HALF of what the Kalshi bot bets on the same coin at that moment (the check below lists them in dollars)."
+  echo "Both bots bet on the same windows, so the two bets win and lose together."
+  echo "Stops for good at \$25 lost, and at \$8.50 lost outside the Bitcoin, Ethereum and Solana streak bets."
+  WHERE=" (6 coin markets, half of the Kalshi bot's bets)"
+fi
 chown sportsbot:sportsbot $C
 SHA=$(sudo -u sportsbot .venv/bin/python -c "from sportsbot.bot.livegate import checkout_head; print(checkout_head() or '')")
 [ -n "$SHA" ] || { echo "Cannot read the checkout's commit -- not going live."; exit 1; }
@@ -55,10 +65,11 @@ set +e
 sudo -u sportsbot SPORTSBOT_LIVE=1 SPORTSBOT_LIVE_COMMIT=$SHA .venv/bin/sportsbot sleeve-doctor $N -c $C
 RC=$?
 set -e
-[ $RC -eq 0 ] || { echo "Preflight FAILS -- not going live. (Kalshi key: bash $B/deploy/keys_kalshi.sh)"; exit 1; }
+[ $RC -eq 0 ] || { echo "Preflight FAILS -- not going live. (Kalshi key: bash $B/deploy/keys_kalshi.sh; Polymarket US key: bash $B/deploy/keys.sh)"; exit 1; }
 VEN=$(sed -n 's/^venue: *\([a-z_]*\).*/\1/p' $C); STK=$(sed -n 's/^stake_usd: *\([0-9.]*\).*/\1/p' $C); STP=$(sed -n 's/^stop_usd: *\([0-9.]*\).*/\1/p' $C)
 echo "Code to run live: $(sudo -u sportsbot git log -1 --format='%h %s' 2>/dev/null || echo ${SHA:0:10})"
-read -rp "Type LIVE to place real orders (normal size \$$STK) on $VEN$WHERE (sleeve $N, stops for good at \$$STP lost): " OK
+SIZ=" (normal size \$$STK)"; [ "$N" != "pmus15" ] || SIZ=""
+read -rp "Type LIVE to place real orders$SIZ on $VEN$WHERE (sleeve $N, stops for good at \$$STP lost): " OK
 [ "$OK" = "LIVE" ] || { echo "Not confirmed; nothing changed."; exit 1; }
 . $B/deploy/maker_local.sh
 OVR=$(env_live_override $B/.env)

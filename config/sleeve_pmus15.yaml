@@ -1,0 +1,32 @@
+# The Kalshi coin bot's two rules on Polymarket US 15-minute Up/Down markets, at half its bets.
+# Operator, 2026-12-26: "Go live with it on Polymarket with 1/2 bet sizes of current kalshi to start".
+# docs/COINS_POLYMARKET_US_2026-12-26.md. The live copy is config/sleeve_pmus15.local.yaml, written by
+# deploy/golive_sleeve.sh; this tracked file stays paper.
+mode: paper                # live needs this AND SPORTSBOT_LIVE=1 AND the commit pin (golive_sleeve.sh)
+venue: polymarket_us
+db: data/sleeve_pmus15.sqlite        # its own book
+series:                    # the coins, by the Kalshi bot's names; Polymarket US has no 15-minute NEAR market
+  - KXBTC15M
+  - KXETH15M
+  - KXSOL15M
+  - KXZEC15M
+  - KXBNB15M
+  - KXHYPE15M
+size_x: 0.5                # every bet is this much of the Kalshi bot's bet on the same coin and kind at that moment
+size_from: data/sleeve_crypto15.sqlite   # whose finished bets the sizes are worked out from (opened read-only)
+stake_usd: 3.0             # the settings below are the Kalshi bot's own (config/sleeve_crypto15.yaml), before size_x;
+wide_stake_usd: 0.99       # golive_sleeve.sh copies its dollars per order here
+win_x_55: 1.875
+win_x_75: 3.75
+breakaway_x: 1.5
+wide_x: 0.5
+breakaway_gap: 0.20
+stop_usd: 25.0             # realised loss that halts it for good: half of the Kalshi bot's $50
+wide_stop_usd: 8.5         # everything but the BTC/ETH/SOL streaks stops for good here: half of its $17
+min_streak: 3
+cancel_after_s: 120
+latest_entry_s: 110
+first_read_s: 1.0          # the price value a run is read from is there about a second after the close
+book_log_s: 300
+order_poll_s: 1.0
+min_contracts: 0.01        # the venue's minimum
