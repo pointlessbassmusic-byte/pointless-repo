@@ -127,6 +127,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `prematch.py` (keyless top-of-book recorder for both venues' match-winner
   markets + the pre-registered T−30 forward test; the forward dataset for
   any later test, so verdicts stop depending on venue price-history feeds).
+  `updown_paper.py` + `updown_core.py`: Mandel's Polymarket US 5/15-minute coin test (T-1068, T-1069), PAPER ONLY, no order
+  route; the core is an exact copy pinned by hash, never edit it; `sportsbot updown-paper [--status]`,
+  `sportsbot-updown.service`, `docs/UPDOWN_PAPER_2026-12-25.md`. Its result is read once, at 600 / 300 fills.
 - `maker/` — standalone paper-only maker research scripts (L2 capture bot
   + replay optimizer), kept as verbatim consolidations with self-tests
   (`python3 maker/<file>.py --self-test`).
@@ -198,6 +201,8 @@ mode; Kalshi client implements the same interface for the US-legal path.
 - Sleeves (`docs/SLEEVES_2026-12-22.md`): `sportsbot sleeve-run|sleeve-status|sleeve-doctor
   crypto15|other15|tennis|tabletennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
   Kalshi key alone via `deploy/keys_kalshi.sh`.
+- The one registered read of T-967 (live BTC/ETH/SOL streaks, 150 fills): `sportsbot t967-read` (`docs/T967_READ_2026-12-25.md`);
+  `sleeves/fill_read.py` is Mandel's scorer copied unchanged (hash pinned). Read once, kept in `data/t967_read.json`.
 - Maker fill-share test: `sportsbot maker-report` (offline; fill share vs
   the tape rule, CLV per fill, adverse selection by wait; `docs/MAKER_TEST.md`).
 - Polymarket US tape: `sportsbot us-tape` (needs the US keys; data only),

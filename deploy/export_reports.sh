@@ -49,6 +49,8 @@ for SL in crypto15 other15 tennis tabletennis; do
     run "$BIN/sportsbot" sleeve-status "$SL" -c "$SC" --detail 25 > "$OUT/sleeve_$SL.txt" 2>&1 || true
   fi
 done
+# The one registered read of the BTC/ETH/SOL streak test, at 150 filled orders: totals only, taken once and kept.
+[ -f "$APP/data/sleeve_crypto15.sqlite" ] && run "$BIN/sportsbot" t967-read > "$OUT/t967_read.txt" 2>&1 || true
 run "$BIN/sportsbot" status -c "$APP/config/sim.yaml" > "$OUT/status_sim.txt" 2>&1 || true
 run "$BIN/sportsbot" allocation -c "$APP/config/sim.yaml" > "$OUT/allocation_sim.txt" 2>&1 || true
 
@@ -60,6 +62,9 @@ run "$BIN/sportsbot" allocation -c "$APP/config/sim.yaml" > "$OUT/allocation_sim
 [ -f "$APP/data/book_lines.sqlite" ] && run "$BIN/sportsbot" book-lines --report --db "$APP/data/book_lines.sqlite" > "$OUT/book_lines_report.txt" 2>&1 || true
 [ -f "$APP/data/fresh_watch.sqlite" ] && run "$BIN/sportsbot" fresh-watch --report --db "$APP/data/fresh_watch.sqlite" > "$OUT/fresh_watch_report.txt" 2>&1 || true
 run "$BIN/sportsbot" us-tape --status --verify --db "$APP/data/us_tape.sqlite" > "$OUT/us_tape.txt" 2>&1 || true
+
+# Mandel's Polymarket US 5/15-minute coin test, paper only: counts and the verdict state, never an interim result.
+[ -f "$APP/data/updown_paper.sqlite" ] && run "$BIN/sportsbot" updown-paper --status --db "$APP/data/updown_paper.sqlite" > "$OUT/updown_paper.txt" 2>&1 || true
 
 # The queue recorder behind docs/QUEUE_FILL_MODEL_PREREG_2026-10-20.md: health
 # only. Its verdict is read once at day 30, never nightly. Every query is
@@ -118,7 +123,7 @@ PY
 # Service health and the last lines of each recorder's log.
 systemctl --no-pager --type=service --state=running | grep -E "sportsbot|weather|arb-scanner|kalshi-engine|polymarket-edge" > "$OUT/services.txt" 2>&1 || true
 [ -f "$APP/data/update_status.json" ] && cp "$APP/data/update_status.json" "$OUT/update_status.json" || true
-for u in sportsbot-update sportsbot sportsbot-sleeve-crypto15 sportsbot-sleeve-other15 sportsbot-sleeve-tennis sportsbot-sleeve-tabletennis sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-queuelog sportsbot-reddit arb-scanner kalshi-engine polymarket-edge kalshi-weather-calibrate; do
+for u in sportsbot-update sportsbot sportsbot-sleeve-crypto15 sportsbot-sleeve-other15 sportsbot-sleeve-tennis sportsbot-sleeve-tabletennis sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-updown sportsbot-queuelog sportsbot-reddit arb-scanner kalshi-engine polymarket-edge kalshi-weather-calibrate; do
   journalctl -u "$u" -n 40 --no-pager > "$OUT/log_$u.txt" 2>/dev/null || true
 done
 

@@ -1161,6 +1161,34 @@ def us_tape(sports: str = typer.Option("baseball,hockey,football,basketball,coll
     console.print(asyncio.run(coll.run(hours=hours)))
 
 
+@app.command("updown-paper")
+def updown_paper(db: str = typer.Option("data/updown_paper.sqlite", help="its own database"),
+                 status: bool = typer.Option(False, "--status", help="print counts and the verdict state, then exit"),
+                 seconds: float = typer.Option(0.0, help="how long to run; 0 = until stopped")):
+    """Mandel's Polymarket US 5- and 15-minute crypto Up/Down test (T-1068,
+    T-1069), ON PAPER ONLY: there is no order route in it
+    (docs/UPDOWN_PAPER_2026-12-25.md). Needs the Polymarket US key for the
+    live stream; without it, it exits cleanly."""
+    import logging
+    import os
+
+    from sportsbot.signals import updown_paper as up
+
+    load_dotenv()
+    if status:
+        if not os.path.exists(db):
+            console.print(f"updown-paper: nothing recorded yet at {db}")
+            return
+        console.print(up.status(up.Store(db)), markup=False)
+        return
+    key, secret = os.environ.get("POLYMARKET_US_KEY_ID", ""), os.environ.get("POLYMARKET_US_SECRET_KEY", "")
+    if not (key and secret):
+        console.print("updown-paper: POLYMARKET_US_KEY_ID / POLYMARKET_US_SECRET_KEY not set; nothing to run")
+        return
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    up.Host(up.Store(db), up.Stream(key, secret), up.Gateway()).run(seconds)
+
+
 @app.command("queue-log")
 def queue_log(config: str = CONFIG_OPT,
               minutes: float = typer.Option(120.0, help="how long to sample"),
@@ -1640,6 +1668,32 @@ def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
     if detail > 0:
         for line in rows(name, config, mode, detail):
             print(line)
+
+
+@app.command("t967-read")
+def t967_read(db: str = typer.Option("data/sleeve_crypto15.sqlite", help="the live coin test's database (opened read-only)"),
+              out: str = typer.Option("data/t967_read.json", help="where the one verdict is kept")):
+    """The one registered read of the Bitcoin/Ethereum/Solana streak test
+    (T-967) at 150 filled orders, by Mandel's own scorer. Reads only; prints
+    totals, never order ids. `docs/T967_READ_2026-12-25.md`."""
+    import json
+    import os
+
+    from sportsbot.sleeves import t967_read as t9
+
+    load_dotenv()
+    if not os.path.exists(db):
+        console.print(f"t967-read: no database at {db}")
+        return
+    signed = None
+    if os.environ.get("KALSHI_API_KEY_ID") and os.environ.get("KALSHI_PRIVATE_KEY_PATH") and \
+            (os.environ.get("KALSHI_ENV") or "").lower() == "prod":
+        from sportsbot.sleeves.crypto15 import KalshiCryptoVenue
+        signed = KalshiCryptoVenue()._signed
+    try:
+        print(json.dumps(t9.take(db, signed, out), indent=1))
+    except Exception as exc:                                # noqa: BLE001 — no verdict is better than a wrong one
+        print(f"t967-read: no verdict, {type(exc).__name__}: {str(exc)[:200]}")
 
 
 @app.command("sleeve-sell")
