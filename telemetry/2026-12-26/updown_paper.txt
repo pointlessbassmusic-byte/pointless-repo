@@ -1,27 +1,27 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '28 s ago',
+    'last_tick': '2 s ago',
     'up_since': '2026-12-26T05:45:57Z',
     'errors': 0,
     '5_minutes': {
         'verdict': {'state': 'collecting', 'fills': 0, 'needed': 600},
-        'windows': 153,
-        'orders': 18,
-        'by_state': {'no_tape': 18},
+        'windows': 156,
+        'orders': 21,
+        'by_state': {'no_tape': 18, 'unfilled': 3},
         'over_cap': 7,
         'no_tape_why': {'subscription refused': 18},
         'no_mark_after_60_s': 0,
-        'run_check': {'ok': 18},
+        'run_check': {'ok': 18, 'waiting': 3},
         'skips': {
             'no run': 116,
             'no usable book in time: no two-sided live book': 19
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 18,
+            'n': 21,
             'median': 3.6,
             'p95': 8.6,
-            'max': 8.6
+            'max': 9.6
         }
     },
     '15_minutes': {
@@ -46,25 +46,28 @@
         },
         'would_go_to': {'pmus': 4}
     },
-    'index_vs_published': {'checked': 66, 'equal': 66},
+    'index_vs_published': {'checked': 75, 'equal': 75},
     'stream': {
         'connected': True,
-        'session_age_s': 151,
-        'watched': 0,
-        'subscriptions_used': 2,
-        'with_book': 0,
+        'session_age_s': 334,
+        'watched': 3,
+        'subscriptions_used': 6,
+        'with_book': 3,
         'connects': 1,
-        'subscribes': 2,
-        'markets_asked_again': 0,
-        'messages': 14843,
-        'books': 8360,
-        'prints': 6483,
-        'prints_no_side': 577,
-        'last_error': None,
-        'first_book_s': {'n': 6, 'median': 0.03, 'p95': 0.04, 'max': 0.04},
-        'print_lag_s': {'n': 500, 'median': 0.06, 'p95': 0.1, 'max': 0.13}
+        'subscribes': 6,
+        'markets_asked_again': 6,
+        'messages': 26343,
+        'books': 17139,
+        'prints': 9202,
+        'prints_no_side': 873,
+        'errors': 2,
+        'already_subscribed': 2,
+        'last_error': 'slug already subscribed: 
+cpc-btc-updown-5m-2026-12-26-0550z',
+        'first_book_s': {'n': 9, 'median': 0.03, 'p95': 29.66, 'max': 29.66},
+        'print_lag_s': {'n': 500, 'median': 0.05, 'p95': 0.07, 'max': 0.13}
     },
-    'gateway': {},
+    'gateway': {'reads': 9},
     'newest_errors': [],
     'first_messages': {
         'book': [
@@ -162,6 +165,14 @@
 "taker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
 "outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
 "id":"EJ6WFT2G972W", "state":"TRADE_STATE_NEW"}}'
+        ],
+        'error': [
+            '{"requestId":"u1-4", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-26-0550z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
+            '{"requestId":"u1-5", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-26-0550z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}'
         ]
     }
 }

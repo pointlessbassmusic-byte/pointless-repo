@@ -107,13 +107,13 @@ wide15': {'won': 33, 'of': 73, 'pct': 45, 'times': 1.0}, 'KXHYPE15M breakaway':
   markout60_per_fill: {'n': 1420, 'weight': 1420.0, 'clusters': 311, 'mean': 
 -0.00837535211267606, 'se': 0.00407026252811129, 't': -2.057693344061138}
   registered_read: 191/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2026-12-26T04:45:00Z', 'days_of_windows': 
-26, 'calls_graded_on_every_window': {'loose': {'calls': 5527, 'windows': 1483, 
+  learned_exits: {'learned_up_to': '2026-12-26T05:45:00Z', 'days_of_windows': 
+26, 'calls_graded_on_every_window': {'loose': {'calls': 5530, 'windows': 1485, 
 'gain_cents': -0.86, 'se_cents': 0.59, 'may': 'hold'}, 'strict': {'calls': 426, 
 'windows': 166, 'gain_cents': -1.58, 'se_cents': 1.2, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 16677
+  minute_rows_for_exit_study: 16680
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None

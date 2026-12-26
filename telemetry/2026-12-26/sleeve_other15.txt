@@ -80,7 +80,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   markout60_per_fill: {'n': 2085, 'weight': 2085.0, 'clusters': 263, 'mean': 
 -0.014683932853717026, 'se': 0.00533670515607628, 't': -2.7514978669934864}
   registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2026-12-26T04:45:00Z', 'days_of_windows': 
+  learned_exits: {'learned_up_to': '2026-12-26T05:45:00Z', 'days_of_windows': 
 26, 'calls_graded_on_every_window': {'loose': {'calls': 5238, 'windows': 1409, 
 'gain_cents': -1.02, 'se_cents': 0.62, 'may': 'hold'}, 'strict': {'calls': 374, 
 'windows': 156, 'gain_cents': -2.04, 'se_cents': 1.52, 'may': 'hold'}}, 
