@@ -51,12 +51,12 @@
   price_jumps_without_a_point: 425
   contrarian_paper_only: {'away15': {'trades': 58, 'settled': 58, 'won': 35, 
 'pnl': -2.4715, 'per_share': -0.0396, 't': -0.65}, 'away10': {'trades': 184, 
-'settled': 183, 'won': 103, 'pnl': -6.2652, 'per_share': -0.0363, 't': -1.1}, 
+'settled': 184, 'won': 104, 'pnl': -6.1842, 'per_share': -0.0357, 't': -1.08}, 
 'away15_next': {'trades': 55, 'settled': 55, 'won': 34, 'pnl': -1.2672, 
 'per_share': -0.0288, 't': -0.46}, 'toward15': {'trades': 2, 'settled': 2, 
 'won': 1, 'pnl': -0.4174, 'per_share': -0.2087, 't': -0.7}, 'inverse': 
-{'trades': 916, 'settled': 915, 'won': 575, 'pnl': -15.3944, 'per_share': 
--0.0171, 't': -1.14}}
+{'trades': 918, 'settled': 916, 'won': 576, 'pnl': -15.3043, 'per_share': 
+-0.0169, 't': -1.14}}
   sleeve: tabletennis
   last_start: paper at 2026-12-25T07:53:22Z: paper mode
   counted_from: the first bet
@@ -131,11 +131,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-26T03:32:37Z skip aec-setkameua-kovvla-khomak-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.63, "shares": 1, "bid": 0.62, "ask": 0.63, "f": 0.7163, "score": "11-4, 11-7, 7-11, 9-9", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-26T03:34:08Z skip aec-setkameua-kovvla-khomak-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.62, "shares": 1, "bid": 0.61, "ask": 0.62, "f": 0.7163, "score": "11-4, 11-7, 7-11, 12-12", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-26T03:37:10Z skip aec-setkameua-kovvla-khomak-2026-12-26 {"why": "no room under the cap", "side": "short", "price": 0.33, "shares": 1, "bid": 0.67, "ask": 0.68, "f": 0.553, "score": "11-4, 11-7, 7-11, 13-15, 2-1", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-26T03:37:40Z skip aec-setkameua-kovvla-khomak-2026-12-26 {"why": "no room under the cap", "side": "short", "price": 0.16, "shares": 3, "bid": 0.84, "ask": 0.85, "f": 0.7428, "score": "11-4, 11-7, 7-11, 13-15, 4-1", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-26T03:55:06Z skip aec-setkameua-shcdmy-fasiva-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.11, "shares": 4, "bid": 0.1, "ask": 0.11, "f": 0.1744, "score": "11-4, 9-11, 2-11, 0-3", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-26T04:05:28Z skip aec-setkameua-masyev-rezrom-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.24, "shares": 2, "bid": 0.23, "ask": 0.24, "f": 0.4133, "score": "7-11, 14-15", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-26T04:10:02Z skip aec-setkameua-masyev-rezrom-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.35, "shares": 1, "bid": 0.34, "ask": 0.35, "f": 0.4226, "score": "7-11, 14-16, 11-9, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-26T04:10:32Z skip aec-setkameua-masyev-rezrom-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.35, "shares": 1, "bid": 0.34, "ask": 0.35, "f": 0.4226, "score": "7-11, 14-16, 11-9, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-26T04:11:33Z skip aec-setkameua-masyev-rezrom-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.34, "shares": 1, "bid": 0.33, "ask": 0.34, "f": 0.4144, "score": "7-11, 14-16, 11-9, 2-2", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-26T04:14:04Z skip aec-setkameua-kroyan-derdmy-2026-12-26 {"why": "no room under the cap", "side": "long", "price": 0.43, "shares": 1, "bid": 0.42, "ask": 0.43, "f": 0.5259, "score": "11-6, 10-11", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:47:51Z quotes aec-czechligapro-id2503634978103564 {"agree": true, "trusted": true, "public": [0.37, 0.55], "live": [0.37, 0.55]}
 2026-12-24T06:41:15Z quotes aec-czechligapro-id2503634978135094 {"agree": true, "trusted": true, "public": [0.4, 0.88], "live": [0.4, 0.88]}

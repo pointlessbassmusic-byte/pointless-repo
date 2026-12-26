@@ -1,24 +1,24 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '17 s ago',
+    'last_tick': '12 s ago',
     'up_since': '2026-12-26T03:55:35Z',
     'errors': 0,
     '5_minutes': {
         'verdict': {'state': 'collecting', 'fills': 0, 'needed': 600},
-        'windows': 90,
-        'orders': 3,
-        'by_state': {'no_tape': 3},
-        'over_cap': 0,
-        'no_tape_why': {'subscription refused': 3},
+        'windows': 102,
+        'orders': 9,
+        'by_state': {'no_tape': 9},
+        'over_cap': 3,
+        'no_tape_why': {'subscription refused': 9},
         'no_mark_after_60_s': 0,
-        'run_check': {'waiting': 3},
+        'run_check': {'ok': 9},
         'skips': {
-            'no run': 68,
+            'no run': 74,
             'no usable book in time: no two-sided live book': 19
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 3,
+            'n': 9,
             'median': 3.6,
             'p95': 7.6,
             'max': 7.6
@@ -26,7 +26,7 @@
     },
     '15_minutes': {
         'verdict': {'state': 'collecting', 'fills': 0, 'needed': 300},
-        'windows': 30,
+        'windows': 33,
         'orders': 1,
         'by_state': {'no_tape': 1},
         'over_cap': 0,
@@ -34,7 +34,7 @@
         'no_mark_after_60_s': 0,
         'run_check': {'ok': 1},
         'skips': {
-            'no run': 26,
+            'no run': 29,
             'no usable book in time: no two-sided live book': 3
         },
         'skips_with_an_index_gap': 0,
@@ -46,27 +46,27 @@
         },
         'would_go_to': {'pmus': 1}
     },
-    'index_vs_published': {'checked': 20, 'equal': 20},
+    'index_vs_published': {'checked': 32, 'equal': 32},
     'stream': {
         'connected': True,
-        'session_age_s': 397,
+        'session_age_s': 138,
         'watched': 3,
-        'subscriptions_used': 10,
+        'subscriptions_used': 7,
         'with_book': 3,
-        'connects': 1,
-        'subscribes': 10,
-        'markets_asked_again': 24,
-        'messages': 21305,
-        'books': 12346,
-        'prints': 8953,
-        'prints_no_side': 683,
-        'errors': 6,
+        'connects': 5,
+        'subscribes': 41,
+        'markets_asked_again': 81,
+        'messages': 55816,
+        'books': 33807,
+        'prints': 21980,
+        'prints_no_side': 1668,
+        'errors': 29,
         'last_error': 'slug already subscribed: 
-cpc-btc-updown-15m-2026-12-26-0400z',
-        'first_book_s': {'n': 9, 'median': 29.38, 'p95': 29.92, 'max': 29.92},
-        'print_lag_s': {'n': 500, 'median': 0.05, 'p95': 0.06, 'max': 0.09}
+cpc-btc-updown-5m-2026-12-26-0420z',
+        'first_book_s': {'n': 24, 'median': 29.42, 'p95': 29.92, 'max': 29.92},
+        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.05, 'max': 0.1}
     },
-    'gateway': {'reads': 10},
+    'gateway': {'reads': 26},
     'newest_errors': [],
     'first_messages': {
         'book': [
@@ -183,6 +183,18 @@ cpc-btc-updown-15m-2026-12-26-0400z",
 "subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
             '{"requestId":"u1-9", "error":"slug already subscribed: 
 cpc-btc-updown-15m-2026-12-26-0400z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
+            '{"requestId":"u2-2", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-26-0405z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
+            '{"requestId":"u2-3", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-26-0405z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
+            '{"requestId":"u2-4", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-26-0405z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
+            '{"requestId":"u2-5", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-26-0405z", 
 "subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}'
         ]
     }
