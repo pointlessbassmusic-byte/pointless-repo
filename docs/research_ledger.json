@@ -280,6 +280,13 @@
       "verdict": "FAIL",
       "result": "2 episodes in 42 days (one football 2.78c, one tennis 0.97c a share) over 2,378 games, plus 15 gaps that lasted one book. Repeats the 2026-10-14 FAIL on 20 times the games.",
       "doc": "docs/TWO_VENUE_RESULT_2026-12-23.md"
+    },
+    {
+      "date": "2026-12-26",
+      "test": "T-967, live: after three or more 15-minute windows the same way, a no-fee resting bid on the reversal (Bitcoin, Ethereum, Solana, Kalshi, $3 normal size); bar: mean 60 s markout > 0 with clustered t >= 2.0 per contract and per fill, settled result >= -1c, read once at the first 150 filled orders (Mandel registration, amendments 1-4)",
+      "verdict": "FAIL",
+      "result": "First 150 filled live orders, 96 windows, every one marked: 60 s markout -2.76c per contract (t -2.0) and -2.00c per fill (t -1.57). Settled +2.7c per contract (t 0.5) and +$20.91, which is not distinguishable from zero. Normal-size fills alone -1.11c (t -0.8). Record hash e1dd2a6ab440.",
+      "doc": "docs/T967_READ_2026-12-25.md"
     }
   ]
 }

@@ -22,13 +22,15 @@ series:
   - KXTON15M
 stake_usd: 1.0             # BTC, ETH and SOL after a run of three: one fixed cost, $1-$3; never raised after a loss
 wide_stake_usd: 0.99       # the other coins after a run of three: sized by their own record, up to this
-win_x_54: 1.25             # operator, 2026-12-23: "1.25x for 54% and 2.5X for 75% or more". A coin that has won over 54%
-win_x_75: 2.5              # of its finished bets of one kind (streak, breakaway) gets 1.25 times that kind's size; 75% or more,
-                           # 2.5 times. Read at every order from this book's own bets, so it falls back by itself. Not an edge:
+win_x_55: 1.875            # operator, 2026-12-26: "double the kalshi bet size for all markets that are winning more than 55% of
+                           # the time", then "let's 1.5X instead of 2x": 1.5 times what they were (1.25 over 54%, and 2.5).
+                           # A coin that has won over 55%
+win_x_75: 3.75             # of its finished bets of one kind (streak, breakaway) gets 1.875 times that kind's size; 75% or more,
+                           # 3.75 times. Read at every order from this book's own bets, so it falls back by itself. Not an edge:
                            # docs/COIN_WIN_RATE_SIZING_2026-12-23.md. The two loss limits below are unchanged
 breakaway_x: 1.5           # operator, 2026-12-24: "For the no streak rule, let's 1.5X the bet size since we are winning so far,
 wide_x: 0.5                # for smaller coin streaks let's 0.5X the bet size until we optimize that strategy". On top of the
-                           # win-rate sizes above: no streak $0.75 (to $1.88), smaller-coin streaks $0.25 (to $0.62) at the
+                           # win-rate sizes above: no streak $0.75 ($1.41, to $2.81), smaller-coin streaks $0.25 ($0.47, to $0.94) at the
                            # $0.50 step. BTC, ETH and SOL streaks do not change. docs/COIN_BET_SIZES_2026-12-24.md
 count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): losses before this no longer count against
                            # the two limits below. Every bet, and all the evidence, stays (bot/fresh.py)

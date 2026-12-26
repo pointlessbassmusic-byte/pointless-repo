@@ -59,7 +59,8 @@ KALSHI_SERIES = {"btc": "KXBTC15M", "eth": "KXETH15M", "sol": "KXSOL15M"}
 GRID = 300                    # every boundary of both lengths is on the 5-minute grid
 LEAD_S = 60                   # subscribe this long before a window opens
 SUB_LAG_S = 5.0               # coverage starts this long after the subscribe (the tape's rule)
-RESUB_S = 10.0                # no book this long after a subscribe: ask again
+RESUB_S = 10.0                # no book this long after a subscribe: ask again (then after 20 s, 40 s, ...)
+MAX_SUBS = 10                 # the venue refuses the eleventh subscription of a connection (seen 2026-12-26)
 GRACE_S = 3.0                 # wait this long after the cancel for late trade messages
 MARK_WAIT_S = 20.0            # the connection must prove itself alive this soon after the mark's moment
 SETTLE_WAIT_S = 90            # first look for a published settlement this long after a window ends
@@ -169,7 +170,8 @@ class Session:
         self.n, self.started, self.alive_at = n, at, at
         self.subs: dict[str, float] = {}          # slug -> when the subscription that counts was sent
         self.asked: dict[str, float] = {}         # slug -> when it was last asked for
-        self.rids: dict[str, tuple[str, str]] = {}      # request id -> (slug, kind)
+        self.tries: dict[str, int] = {}           # slug -> how often it was asked for
+        self.rids: dict[str, tuple[list[str], str]] = {}      # request id -> (its slugs, kind)
         self.failed: dict[tuple[str, str], str] = {}    # (slug, kind) -> the venue's error for it
         self.owner: dict[str, Any] = {}           # slug -> the request id its trades arrive under
         self.books: dict[str, list[dict]] = {}
@@ -197,6 +199,11 @@ class Stream:
         self.print_lag_s: list[float] = []        # the venue's trade time -> arrival here
 
     # the caller's side -----------------------------------------------------
+    def used(self) -> int:
+        """Subscriptions this connection has asked for, of the MAX_SUBS it may have."""
+        s = self.s
+        return 0 if s is None else len(s.rids)
+
     def watch(self, slugs: Iterable[str]) -> None:
         with self._lock:
             self._want = set(slugs)
@@ -269,7 +276,7 @@ class Stream:
             s = self.s
             return {"connected": s is not None and self.clock() - s.alive_at <= ALIVE_S,
                     "session_age_s": None if s is None else round(self.clock() - s.started),
-                    "watched": len(self._want), "with_book": 0 if s is None else sum(1 for w in self._want if s.books.get(w)),
+                    "watched": len(self._want), "subscriptions_used": 0 if s is None else len(s.rids), "with_book": 0 if s is None else sum(1 for w in self._want if s.books.get(w)),
                     **dict(self.stats), "last_error": self.last_error,
                     "first_book_s": _spread(self.first_book_s), "print_lag_s": _spread(self.print_lag_s)}
 
@@ -315,10 +322,9 @@ class Stream:
             self.stats["errors"] += 1
             self.last_error = str(msg["error"])[:200]
             self._sample("error", raw, 10)
-            which = s.rids.get(str(rid))
-            if which:
-                with self._lock:
-                    s.failed[which] = self.last_error
+            slugs, kind = s.rids.get(str(rid), ([], ""))
+            with self._lock:
+                s.failed.update({(slug, kind): self.last_error for slug in slugs})
             return
         md = _get(msg, "marketData", "market_data")
         if isinstance(md, dict):
@@ -369,23 +375,32 @@ class Stream:
                 s.prints[slug] = [r for r in rows if r[0] >= now - KEEP_S]
 
     async def _subscribe(self, ws, s: Session) -> None:
+        """One request for the books and one for the trades of every market
+        that needs asking: a connection may hold only MAX_SUBS of them."""
         now = self.clock()
         with self._lock:
-            want = set(self._want)
-        for slug in sorted(want):
-            if s.books.get(slug) and (slug, TRADE) not in s.failed or now - s.asked.get(slug, -1e18) < RESUB_S:
+            want = sorted(self._want)
+        due = [x for x in want if (not s.books.get(x) or (x, TRADE) in s.failed)
+               and (x not in s.asked or now - s.asked[x] >= RESUB_S * 2 ** (s.tries[x] - 1))]
+        for kind, slugs in ((BOOK, [x for x in due if not s.books.get(x)]), (TRADE, due)):
+            if not slugs:
                 continue
-            kinds = (TRADE,) if s.books.get(slug) else (BOOK, TRADE)
-            self.stats["resubscribes" if slug in s.asked else "subscribes"] += 1
-            ids = {k: f"u{s.n}-{len(s.rids) + i}" for i, k in enumerate(kinds)}
+            if len(s.rids) >= MAX_SUBS:
+                self.stats["not_asked_at_the_limit"] += 1
+                continue
+            rid = f"u{s.n}-{len(s.rids)}"
             with self._lock:
-                for k, r in ids.items():
-                    s.rids[r] = (slug, k)
-                    s.failed.pop((slug, k), None)
-                s.asked[slug] = s.subs[slug] = now
-            for kind, r in ids.items():
-                await ws.send(json.dumps({"subscribe": {"requestId": r, "subscriptionType": f"SUBSCRIPTION_TYPE_{kind}",
-                                                        "marketSlugs": [slug]}}))
+                s.rids[rid] = (slugs, kind)
+                for x in slugs:
+                    s.failed.pop((x, kind), None)
+                    if kind == TRADE:                      # coverage counts from the trade request
+                        s.subs[x] = now
+            self.stats["subscribes"] += 1
+            await ws.send(json.dumps({"subscribe": {"requestId": rid, "subscriptionType": f"SUBSCRIPTION_TYPE_{kind}",
+                                                    "marketSlugs": slugs}}))
+        for x in due:
+            self.stats["markets_asked_again"] += x in s.asked
+            s.asked[x], s.tries[x] = now, s.tries.get(x, 0) + 1
 
     async def session(self, n: int) -> None:
         async with self._open() as ws:
@@ -570,7 +585,8 @@ class Host:
                 for s in {int(now) // (60 * m) * 60 * m, (int(now) // (60 * m) + 1) * 60 * m}
                 if s - LEAD_S <= now < s + r["cancel"] + core.MARK_S + 10}
         self.stream.watch(want)
-        if not want and self.stream.age() > SESSION_MAX_S:
+        # two subscriptions a boundary, and room for three more tries of both
+        if not want and (self.stream.age() > SESSION_MAX_S or self.stream.used() > 2):
             self.stream.restart()
 
     def open_windows(self, now: float) -> None:
