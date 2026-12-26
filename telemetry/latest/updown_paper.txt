@@ -1,72 +1,72 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '12 s ago',
+    'last_tick': '17 s ago',
     'up_since': '2026-12-26T03:55:35Z',
     'errors': 0,
     '5_minutes': {
         'verdict': {'state': 'collecting', 'fills': 0, 'needed': 600},
-        'windows': 102,
-        'orders': 9,
-        'by_state': {'no_tape': 9},
-        'over_cap': 3,
-        'no_tape_why': {'subscription refused': 9},
+        'windows': 126,
+        'orders': 12,
+        'by_state': {'no_tape': 12},
+        'over_cap': 4,
+        'no_tape_why': {'subscription refused': 12},
         'no_mark_after_60_s': 0,
-        'run_check': {'ok': 9},
+        'run_check': {'ok': 11, 'waiting': 1},
         'skips': {
-            'no run': 74,
+            'no run': 95,
             'no usable book in time: no two-sided live book': 19
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 9,
+            'n': 12,
             'median': 3.6,
-            'p95': 7.6,
-            'max': 7.6
+            'p95': 8.6,
+            'max': 8.6
         }
     },
     '15_minutes': {
         'verdict': {'state': 'collecting', 'fills': 0, 'needed': 300},
-        'windows': 33,
-        'orders': 1,
-        'by_state': {'no_tape': 1},
+        'windows': 42,
+        'orders': 4,
+        'by_state': {'no_tape': 4},
         'over_cap': 0,
-        'no_tape_why': {'subscription refused': 1},
+        'no_tape_why': {'subscription refused': 4},
         'no_mark_after_60_s': 0,
-        'run_check': {'ok': 1},
+        'run_check': {'ok': 4},
         'skips': {
-            'no run': 29,
+            'no run': 35,
             'no usable book in time: no two-sided live book': 3
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 1,
-            'median': 0.66,
-            'p95': 0.66,
-            'max': 0.66
+            'n': 4,
+            'median': 1.6,
+            'p95': 6.6,
+            'max': 6.6
         },
-        'would_go_to': {'pmus': 1}
+        'would_go_to': {'pmus': 4}
     },
-    'index_vs_published': {'checked': 32, 'equal': 32},
+    'index_vs_published': {'checked': 48, 'equal': 48},
     'stream': {
         'connected': True,
-        'session_age_s': 138,
+        'session_age_s': 329,
         'watched': 3,
-        'subscriptions_used': 7,
+        'subscriptions_used': 8,
         'with_book': 3,
-        'connects': 5,
-        'subscribes': 41,
-        'markets_asked_again': 81,
-        'messages': 55816,
-        'books': 33807,
-        'prints': 21980,
-        'prints_no_side': 1668,
-        'errors': 29,
+        'connects': 13,
+        'subscribes': 106,
+        'markets_asked_again': 216,
+        'messages': 143787,
+        'books': 80882,
+        'prints': 62827,
+        'prints_no_side': 4502,
+        'errors': 78,
         'last_error': 'slug already subscribed: 
-cpc-btc-updown-5m-2026-12-26-0420z',
-        'first_book_s': {'n': 24, 'median': 29.42, 'p95': 29.92, 'max': 29.92},
-        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.05, 'max': 0.1}
+cpc-btc-updown-15m-2026-12-26-0500z',
+        'first_book_s': {'n': 57, 'median': 29.45, 'p95': 29.92, 'max': 30.02},
+        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.08, 'max': 0.16}
     },
-    'gateway': {'reads': 26},
+    'gateway': {'reads': 57},
     'newest_errors': [],
     'first_messages': {
         'book': [

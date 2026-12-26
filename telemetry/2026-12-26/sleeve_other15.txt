@@ -1,7 +1,7 @@
   mode: paper
   by_market: {'KXEURUSD15M': {'filled': 112, 'pnl': 11.58, 'after_60s_cents': 
--0.13, 'lower_bound_cents': -2.91}, 'KXNATGAS15M': {'filled': 203, 'pnl': 6.56, 
-'after_60s_cents': -0.06, 'lower_bound_cents': -1.73}, 'KXAUDUSD15M': {'filled':
+-0.13, 'lower_bound_cents': -2.91}, 'KXNATGAS15M': {'filled': 204, 'pnl': 6.58, 
+'after_60s_cents': -0.08, 'lower_bound_cents': -1.74}, 'KXAUDUSD15M': {'filled':
 114, 'pnl': 4.47, 'after_60s_cents': 1.66, 'lower_bound_cents': -1.14}, 
 'KXUSDJPY15M': {'filled': 116, 'pnl': 2.9, 'after_60s_cents': -2.06, 
 'lower_bound_cents': -4.31}, 'KX30YRRATE15M': {'filled': 51, 'pnl': 2.87, 
@@ -13,105 +13,90 @@
 25, 'pnl': 1.95, 'after_60s_cents': -1.95, 'lower_bound_cents': -8.18}, 
 'KXXRP15M': {'filled': 31, 'pnl': -0.58, 'after_60s_cents': 2.67, 
 'lower_bound_cents': -2.49}, 'KXUSDMXN15M': {'filled': 31, 'pnl': -1.04, 
-'after_60s_cents': 3.82, 'lower_bound_cents': -1.91}, 'KXWTI15M': {'filled': 
-220, 'pnl': -3.07, 'after_60s_cents': -0.46, 'lower_bound_cents': -2.2}, 
-'KX5YRRATE15M': {'filled': 56, 'pnl': -3.13, 'after_60s_cents': -4.58, 
-'lower_bound_cents': -8.25}, 'KXCOPPER15M': {'filled': 107, 'pnl': -4.11, 
-'after_60s_cents': -3.47, 'lower_bound_cents': -6.01}, 'KXGOLD15M': {'filled': 
-119, 'pnl': -4.27, 'after_60s_cents': -2.28, 'lower_bound_cents': -4.86}, 
-'KXSILVER15M': {'filled': 111, 'pnl': -4.51, 'after_60s_cents': -2.78, 
-'lower_bound_cents': -5.12}, 'KXBRENT15M': {'filled': 206, 'pnl': -5.03, 
-'after_60s_cents': -0.77, 'lower_bound_cents': -2.48}, 'KXGBPUSD15M': {'filled':
-111, 'pnl': -5.24, 'after_60s_cents': -3.12, 'lower_bound_cents': -5.98}, 
+'after_60s_cents': 3.82, 'lower_bound_cents': -1.91}, 'KX5YRRATE15M': {'filled':
+56, 'pnl': -3.13, 'after_60s_cents': -4.58, 'lower_bound_cents': -8.25}, 
+'KXCOPPER15M': {'filled': 107, 'pnl': -4.11, 'after_60s_cents': -3.47, 
+'lower_bound_cents': -6.01}, 'KXGOLD15M': {'filled': 119, 'pnl': -4.27, 
+'after_60s_cents': -2.28, 'lower_bound_cents': -4.86}, 'KXSILVER15M': {'filled':
+111, 'pnl': -4.51, 'after_60s_cents': -2.78, 'lower_bound_cents': -5.12}, 
+'KXWTI15M': {'filled': 222, 'pnl': -4.56, 'after_60s_cents': -0.57, 
+'lower_bound_cents': -2.3}, 'KXGBPUSD15M': {'filled': 111, 'pnl': -5.24, 
+'after_60s_cents': -3.12, 'lower_bound_cents': -5.98}, 'KXBRENT15M': {'filled': 
+208, 'pnl': -5.6, 'after_60s_cents': -0.9, 'lower_bound_cents': -2.59}, 
 'KXPALLADIUM15M': {'filled': 102, 'pnl': -6.16, 'after_60s_cents': -4.87, 
 'lower_bound_cents': -7.46}, 'KX2YRRATE15M': {'filled': 56, 'pnl': -6.35, 
 'after_60s_cents': -3.34, 'lower_bound_cents': -6.68}, 'KXPLATINUM15M': 
 {'filled': 99, 'pnl': -8.24, 'after_60s_cents': -3.83, 'lower_bound_cents': 
 -6.39}}
-  markets: 5 of 40 listed series have a market now; none on Kalshi for: 
+  markets: 2 of 40 listed series have a market now; none on Kalshi for: 
 KX10YRRATE15M, KX2YRRATE15M, KX30YRRATE15M, KX5YRRATE15M, KXAUDUSD15M, 
-KXCOFFEE15M, KXCOPPER15M, KXDJIA15M, KXEURUSD15M, KXGBPUSD15M, KXGOLD15M, 
-KXINX15M, KXNDQ15M, KXPALLADIUM15M, KXPLATINUM15M, KXSILVER15M, KXUSDCAD15M, 
-KXUSDCNH15M, KXUSDCNY15M, KXUSDCZK15M, KXUSDHKD15M, KXUSDHUF15M, KXUSDIDR15M, 
-KXUSDINR15M, KXUSDJPY15M, KXUSDKRW15M, KXUSDMXN15M, KXUSDMYR15M, KXUSDPHP15M, 
-KXUSDPLN15M, KXUSDSGD15M, KXUSDTHB15M, KXUSDTRY15M, KXUSDTWD15M, KXUSDZAR15M
+KXBRENT15M, KXCOFFEE15M, KXCOPPER15M, KXDJIA15M, KXEURUSD15M, KXGBPUSD15M, 
+KXGOLD15M, KXINX15M, KXNATGAS15M, KXNDQ15M, KXPALLADIUM15M, KXPLATINUM15M, 
+KXSILVER15M, KXUSDCAD15M, KXUSDCNH15M, KXUSDCNY15M, KXUSDCZK15M, KXUSDHKD15M, 
+KXUSDHUF15M, KXUSDIDR15M, KXUSDINR15M, KXUSDJPY15M, KXUSDKRW15M, KXUSDMXN15M, 
+KXUSDMYR15M, KXUSDPHP15M, KXUSDPLN15M, KXUSDSGD15M, KXUSDTHB15M, KXUSDTRY15M, 
+KXUSDTWD15M, KXUSDZAR15M, KXWTI15M
   on_kalshi_not_traded: ['KXADA15M (Cardano 15 Minute)', 'KXBCH15M (Bitcoin Cash
 15 Minute)', 'KXBNB15M (BNB 15 min)', 'KXBTC15M (BTC 15 min)', 'KXCRYPTOCOMP15M 
 (Crypto Comparison 15 minute)', 'KXCRYPTOLEAD15M (Coin Race 15 minutes)', 
 'KXETH15M (ETH 15 min)', 'KXGBPUSD15MTEST (GBPUSD 15M TEST)', 'KXHYPE15M (HYPE 
 15 min)', 'KXNEAR15M (NEAR 15m)', 'KXSOL15M (SOL 15 min)', 'KXTON15M (TON 15m)',
 'KXZEC15M (Zcash 15min)']
-  last_hour: {'windows_judged': 20, 'orders': 12, 'missed': 0}
+  last_hour: {'windows_judged': 20, 'orders': 11, 'missed': 0}
   reads_refused_last_hour: 0
-  by_arm: {'explore': {'orders': 2061, 'filled_orders': 1499, 'realised_pnl': 
--14.1295}, 'wide15': {'orders': 711, 'filled_orders': 563, 'realised_pnl': 
-3.0712}, 'breakaway': {'orders': 18, 'filled_orders': 18, 'realised_pnl': 
+  by_arm: {'explore': {'orders': 2064, 'filled_orders': 1502, 'realised_pnl': 
+-14.6827}, 'wide15': {'orders': 716, 'filled_orders': 565, 'realised_pnl': 
+1.5769}, 'breakaway': {'orders': 18, 'filled_orders': 18, 'realised_pnl': 
 -2.7682}}
   cash_by_exchange_index: not read yet
-  small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'its fills lose: -0.89c after
-60 s over 1011', 'n': 1011, 'windows': 233, 'mean': -0.008923837784371912, 'lo':
--0.020852826264659896, 'pnl': -10.568}, 'run_of_2': {'usd': 0.5, 'why': 'its 
-fills lose: -2.43c after 60 s over 488', 'n': 488, 'windows': 177, 'mean': 
--0.02428995901639344, 'lo': -0.039848525337865676, 'pnl': -3.5615}, 'run_of_3': 
-{'usd': 0.5, 'why': 'its fills lose: -1.57c after 60 s over 563', 'n': 563, 
-'windows': 203, 'mean': -0.015731793960923623, 'lo': -0.031342218816994664, 
-'pnl': 3.0712}}
+  small_bet_size: {'run_of_1': {'usd': 0.5, 'why': 'its fills lose: -0.92c after
+60 s over 1013', 'n': 1013, 'windows': 235, 'mean': -0.009162882527147089, 'lo':
+-0.021071065759615426, 'pnl': -11.0648}, 'run_of_2': {'usd': 0.5, 'why': 'its 
+fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean': 
+-0.02434253578732106, 'lo': -0.03986859765717528, 'pnl': -3.6381}, 'run_of_3': 
+{'usd': 0.5, 'why': 'its fills lose: -1.61c after 60 s over 565', 'n': 565, 
+'windows': 205, 'mean': -0.016136283185840705, 'lo': -0.03169802193566452, 
+'pnl': 2.0769}}
   breakaway: {'usd': 0.5, 'why': 'no record yet (18/100 graded fills)', 'n': 18,
 'windows': 15, 'mean': -0.17777777777777778, 'pnl': -2.7682, 'lo': 
 -0.35160571661127343}
   win_rate_sizes: None
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
-  windows_decided: {'order': 2772, 'no_market': 36, 'no_result_in_time': 19, 
-'no_streak': 158, 'breakaway_already_in_market': 6, 'breakaway_order': 18}
-  orders: 2790
+  windows_decided: {'order': 2780, 'no_market': 39, 'no_result_in_time': 19, 
+'no_streak': 162, 'breakaway_already_in_market': 6, 'breakaway_order': 18}
+  orders: 2798
   rejected: 0
   resting: 0
-  fills: 2080
-  contracts: 2236.32
-  settled: 2077
-  wins: 996
-  realised_pnl: -13.8265
-  open_cost: 1.4927
-  markout60_per_contract: {'n': 2080, 'weight': 2236.32, 'clusters': 261, 
-'mean': -0.014152842616441296, 'se': 0.005425556582532987, 't': 
--2.6085512889138225}
-  markout60_per_fill: {'n': 2080, 'weight': 2080.0, 'clusters': 261, 'mean': 
--0.014445192307692308, 'se': 0.005347281763211385, 't': -2.7014084814219785}
+  fills: 2085
+  contracts: 2241.98
+  settled: 2085
+  wins: 998
+  realised_pnl: -15.874
+  open_cost: 0.0
+  markout60_per_contract: {'n': 2085, 'weight': 2241.98, 'clusters': 263, 
+'mean': -0.014401125344561505, 'se': 0.005414069531410067, 't': 
+-2.659944661037777}
+  markout60_per_fill: {'n': 2085, 'weight': 2085.0, 'clusters': 263, 'mean': 
+-0.014683932853717026, 'se': 0.00533670515607628, 't': -2.7514978669934864}
   registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2026-12-26T04:00:00Z', 'days_of_windows': 
-26, 'calls_graded_on_every_window': {'loose': {'calls': 5234, 'windows': 1407, 
-'gain_cents': -1.03, 'se_cents': 0.62, 'may': 'hold'}, 'strict': {'calls': 374, 
+  learned_exits: {'learned_up_to': '2026-12-26T04:45:00Z', 'days_of_windows': 
+26, 'calls_graded_on_every_window': {'loose': {'calls': 5238, 'windows': 1409, 
+'gain_cents': -1.02, 'se_cents': 0.62, 'may': 'hold'}, 'strict': {'calls': 374, 
 'windows': 156, 'gain_cents': -2.04, 'se_cents': 1.52, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 24906
+  minute_rows_for_exit_study: 24990
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
   sleeve: other15
   last_start: paper at 2026-12-26T03:59:26Z: paper mode
   counted_from: the first bet
-  counted_pnl: -13.8265
+  counted_pnl: -15.874
   blocked: None
   db: data/sleeve_other15.sqlite
 -- last 25 paper orders (newest last)
-2026-12-26T02:30:18Z filled    entry  KXBRENT15M-26DEC252145-45 no px 0.45 size 1.11 filled 1.11 fill_px 0.45 fee 0.0
-    {"series": "KXBRENT15M", "window_open": 1798252200, "streak": 2, "direction": "yes", "queue_ahead": 59.89, "s_into_window": 18.17, "arm": "explore"}
-2026-12-26T02:30:23Z filled    entry  KXWTI15M-26DEC252145-45 no px 0.38 size 1.31 filled 1.31 fill_px 0.38 fee 0.0
-    {"series": "KXWTI15M", "window_open": 1798252200, "streak": 2, "direction": "yes", "queue_ahead": 106.0, "s_into_window": 23.95, "arm": "explore"}
-2026-12-26T02:45:18Z done      entry  KXNATGAS15M-26DEC252200-00 no px 0.46 size 1.08 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNATGAS15M", "window_open": 1798253100, "streak": 5, "direction": "yes", "queue_ahead": 108.86, "s_into_window": 18.8, "arm": "wide15"}
-2026-12-26T02:45:18Z filled    entry  KXBRENT15M-26DEC252200-00 yes px 0.52 size 0.96 filled 0.96 fill_px 0.52 fee 0.0
-    {"series": "KXBRENT15M", "window_open": 1798253100, "streak": 1, "direction": "no", "queue_ahead": 70.0, "s_into_window": 18.99, "arm": "explore"}
-2026-12-26T02:45:24Z filled    entry  KXWTI15M-26DEC252200-00 yes px 0.58 size 0.86 filled 0.86 fill_px 0.58 fee 0.0
-    {"series": "KXWTI15M", "window_open": 1798253100, "streak": 1, "direction": "no", "queue_ahead": 193.41, "s_into_window": 24.77, "arm": "explore"}
-2026-12-26T03:00:17Z filled    entry  KXBRENT15M-26DEC252215-15 yes px 0.55 size 0.9 filled 0.9 fill_px 0.55 fee 0.0
-    {"series": "KXBRENT15M", "window_open": 1798254000, "streak": 2, "direction": "no", "queue_ahead": 25.09, "s_into_window": 17.7, "arm": "explore"}
-2026-12-26T03:00:18Z filled    entry  KXWTI15M-26DEC252215-15 yes px 0.57 size 0.87 filled 0.87 fill_px 0.57 fee 0.0
-    {"series": "KXWTI15M", "window_open": 1798254000, "streak": 2, "direction": "no", "queue_ahead": 139.0, "s_into_window": 18.7, "arm": "explore"}
-2026-12-26T03:00:23Z done      entry  KXNATGAS15M-26DEC252215-15 yes px 0.49 size 1.02 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNATGAS15M", "window_open": 1798254000, "streak": 1, "direction": "no", "queue_ahead": 20.0, "s_into_window": 23.7, "arm": "explore"}
 2026-12-26T03:15:10Z filled    entry  KXXRP15M-26DEC252230-30 yes px 0.5 size 1.0 filled 1.0 fill_px 0.5 fee 0.0
     {"series": "KXXRP15M", "window_open": 1798254900, "streak": 3, "direction": "no", "queue_ahead": 309.77, "s_into_window": 10.36, "arm": "wide15"}
 2026-12-26T03:15:10Z filled    entry  KXDOGE15M-26DEC252230-30 yes px 0.44 size 1.13 filled 1.13 fill_px 0.44 fee 0.0
@@ -146,20 +131,33 @@ fills lose: -2.43c after 60 s over 488', 'n': 488, 'windows': 177, 'mean':
     {"series": "KXWTI15M", "window_open": 1798258500, "streak": 4, "direction": "yes", "queue_ahead": 136.67, "s_into_window": 22.09, "arm": "wide15"}
 2026-12-26T04:15:24Z filled    entry  KXBRENT15M-26DEC252330-30 yes px 0.54 size 0.92 filled 0.92 fill_px 0.54 fee 0.0
     {"series": "KXBRENT15M", "window_open": 1798258500, "streak": 2, "direction": "no", "queue_ahead": 10.0, "s_into_window": 24.09, "arm": "explore"}
+2026-12-26T04:30:07Z done      entry  KXDOGE15M-26DEC252345-45 yes px 0.53 size 0.94 filled 0.0 fill_px None fee 0.0
+    {"series": "KXDOGE15M", "window_open": 1798259400, "streak": 3, "direction": "no", "queue_ahead": 133.3, "s_into_window": 7.89, "arm": "wide15"}
+2026-12-26T04:30:10Z done      entry  KXXRP15M-26DEC252345-45 yes px 0.58 size 0.86 filled 0.0 fill_px None fee 0.0
+    {"series": "KXXRP15M", "window_open": 1798259400, "streak": 3, "direction": "no", "queue_ahead": 809.48, "s_into_window": 10.88, "arm": "wide15"}
+2026-12-26T04:30:17Z filled    entry  KXBRENT15M-26DEC252345-45 no px 0.46 size 1.08 filled 1.08 fill_px 0.46 fee 0.0
+    {"series": "KXBRENT15M", "window_open": 1798259400, "streak": 1, "direction": "yes", "queue_ahead": 59.52, "s_into_window": 17.92, "arm": "explore"}
+2026-12-26T04:30:19Z filled    entry  KXWTI15M-26DEC252345-45 no px 0.47 size 1.06 filled 1.06 fill_px 0.47 fee 0.0
+    {"series": "KXWTI15M", "window_open": 1798259400, "streak": 5, "direction": "yes", "queue_ahead": 1.0, "s_into_window": 19.88, "arm": "wide15"}
+2026-12-26T04:30:23Z done      entry  KXNATGAS15M-26DEC252345-45 yes px 0.5 size 1.0 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNATGAS15M", "window_open": 1798259400, "streak": 3, "direction": "no", "queue_ahead": 85.0, "s_into_window": 23.88, "arm": "wide15"}
+2026-12-26T04:45:19Z filled    entry  KXBRENT15M-26DEC260000-00 no px 0.4 size 1.25 filled 1.25 fill_px 0.4 fee 0.0
+    {"series": "KXBRENT15M", "window_open": 1798260300, "streak": 2, "direction": "yes", "queue_ahead": 10.02, "s_into_window": 19.61, "arm": "explore"}
+2026-12-26T04:45:22Z filled    entry  KXWTI15M-26DEC260000-00 no px 0.4 size 1.25 filled 1.25 fill_px 0.4 fee 0.0
+    {"series": "KXWTI15M", "window_open": 1798260300, "streak": 6, "direction": "yes", "queue_ahead": 140.03, "s_into_window": 22.59, "arm": "wide15"}
+2026-12-26T04:45:24Z filled    entry  KXNATGAS15M-26DEC260000-00 no px 0.49 size 1.02 filled 1.02 fill_px 0.49 fee 0.0
+    {"series": "KXNATGAS15M", "window_open": 1798260300, "streak": 1, "direction": "yes", "queue_ahead": 10.0, "s_into_window": 24.59, "arm": "explore"}
 -- open paper positions
-2026-12-26T04:17:00Z KXNATGAS15M-26DEC252330-30 yes size 1.02 px 0.49 cost 0.4998
-2026-12-26T04:17:00Z KXWTI15M-26DEC252330-30 no size 1.21 px 0.41 cost 0.4961
-2026-12-26T04:17:00Z KXBRENT15M-26DEC252330-30 yes size 0.92 px 0.54 cost 0.4968
 -- newest log rows
 2026-12-25T02:40:05Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-25T06:44:41Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-25T07:53:22Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-26T01:51:19Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
 2026-12-26T03:59:26Z start  {"mode": "paper", "reason": "paper mode", "stake": 1.0, "series": ["KX10YRRATE15M", "KX30YRRATE15M"]}
-2026-12-25T22:00:17Z series  {"series": "KXBRENT15M", "state": "no market on the venue", "mode": "paper"}
-2026-12-25T22:00:18Z series  {"series": "KXWTI15M", "state": "no market on the venue", "mode": "paper"}
-2026-12-25T23:20:00Z series  {"series": "KXWTI15M", "state": "running", "mode": "paper"}
 2026-12-25T23:20:00Z series  {"series": "KXNATGAS15M", "state": "running", "mode": "paper"}
 2026-12-25T23:20:00Z series  {"series": "KXBRENT15M", "state": "running", "mode": "paper"}
+2026-12-26T05:00:18Z series  {"series": "KXNATGAS15M", "state": "no market on the venue", "mode": "paper"}
+2026-12-26T05:00:18Z series  {"series": "KXBRENT15M", "state": "no market on the venue", "mode": "paper"}
+2026-12-26T05:00:24Z series  {"series": "KXWTI15M", "state": "no market on the venue", "mode": "paper"}
 2026-12-23T05:56:10Z coverage  {"on_venue": 53, "not_traded": [{"ticker": "KXXRP15M", "title": "XRP 15 min", "category": "Crypto"}, {"ticker": "KXZEC15M", "title": "Zcash 15min", "category": "Crypto"}]}
 2026-12-25T02:40:09Z coverage  {"on_venue": 53, "not_traded": [{"ticker": "KXTON15M", "title": "TON 15m", "category": "Crypto"}, {"ticker": "KXZEC15M", "title": "Zcash 15min", "category": "Crypto"}]}
