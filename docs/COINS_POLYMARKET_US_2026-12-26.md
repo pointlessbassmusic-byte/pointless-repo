@@ -21,7 +21,15 @@ no-fee bid behind a coin 20c or more away from the BTC/ETH/SOL average, two to f
 ## What is known against it
 
 - **The streak rule failed its one registered read** on Kalshi (T-967, `docs/T967_READ_2026-12-25.md`). The operator knows
-  and runs it anyway. Nothing here is evidence that it earns money on a second venue.
+  and runs it anyway.
+- **It read negative on this venue too, on paper** (PS-016, the prediction desk, repo `polymarket-arbitrage`, commit
+  3cb4d16, read once on 2026-12-26 at 303 orders). The 96 bids a trade went through stood at -6.36c after 60 s (t -4.9);
+  held to the end -6.5c (t -1.2, not settled). Bids nobody touched would have made +19c: the good ones are missed. Its
+  books were public copies up to 30 s old and 19c wide at the median, which flatters nothing and may overstate the loss.
+  T-1069, on the live stream, is the cleaner test and is still running.
+- **Because of that**, a streak bid here waits up to 20 s for a book no wider than 3c (`max_spread`, the no-streak rule's
+  own limit), else the window is skipped and counted (`wide_book`). `streaks: false` turns the streak bets off and leaves
+  the no-streak rule alone. Neither exists on Kalshi, and both only take bets away.
 - **It is not a second, independent bet.** Both venues settle on the same number, and both bots see the same signal in the
   same window: when both fill, they win or lose together. In all, half as much again is at risk on each signal.
 - The paper test of the streak rule on this venue (T-1069) goes on beside it and is still read once, at 300 fills. A FAIL

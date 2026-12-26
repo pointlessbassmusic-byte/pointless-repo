@@ -158,6 +158,9 @@ def confidence_size(run: int, ev: dict, least: float, most: float, when: str = "
     return base, f"not proven either way over {ev['n']} graded fills"
 
 
+WIDE_WAIT_S = 20.0           # `max_spread`: how far into a window a wide book may still close up
+
+
 def _tight_mid(book: dict) -> Optional[float]:
     """The YES mid of a two-sided book no wider than the breakaway rule was
     tested on, else None."""
@@ -517,6 +520,8 @@ class Crypto15Sleeve:
         if not 0.0 <= self.explore <= self.explore_max <= SMALL_MAX:
             raise ValueError(f"explore_stake_usd is $0 up to explore_max_usd, itself at most ${SMALL_MAX:.2f}")
         # Only the registered coins may bet over $1; every other market is capped until its own record earns more.
+        self.streaks = bool(cfg.get("streaks", True))      # both only ever take bets away; Kalshi sets neither
+        self.max_spread = None if cfg.get("max_spread") is None else float(cfg["max_spread"])
         self.wide_stake = float(cfg.get("wide_stake_usd", min(self.stake, SMALL_MAX)))
         if not 0.0 < self.wide_stake <= SMALL_MAX:
             raise ValueError(f"wide_stake_usd is at most ${SMALL_MAX:.2f}")
@@ -813,6 +818,9 @@ class Crypto15Sleeve:
             if not self.explore or (self.record_only and series in self.brk_series):
                 return self._decide(series, w, "no_streak", streak=n, direction=direction)
             stake, arm = self.explore_size(n, now, series)[0], "explore"
+        elif not self.streaks:                             # and no other bet in a window that had a run
+            self.store.set_kv(f"brk:{series}", w)
+            return self._decide(series, w, "streaks_off", streak=n, direction=direction)
         blocked = self.guard.blocked()
         if blocked:
             return self._decide(series, w, "blocked", reason=blocked, streak=n, direction=direction)
@@ -840,6 +848,9 @@ class Crypto15Sleeve:
             return self._decide(series, w, "no_bid", **base)
         if opp is not None and bid + opp >= 1.0 - 1e-9:
             return self._decide(series, w, "crossed_book", **base)
+        if self.max_spread is not None and (opp is None or 1.0 - opp - bid > self.max_spread + 1e-9):
+            self._tried[series] = (w, "wide_book")         # looked at again each second, then skipped and counted
+            return self._decide(series, w, "wide_book", **base) if now - w > WIDE_WAIT_S else None
         size = math.floor(stake / bid * 100 + 1e-9) / 100
         cost = round(size * bid, 4)
         if size < self.min_size:

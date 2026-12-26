@@ -21,6 +21,8 @@ win_x_75: 3.75
 breakaway_x: 1.5
 wide_x: 0.5
 breakaway_gap: 0.20
+streaks: true              # false: no bet after a run, only the no-streak rule
+max_spread: 0.03           # no streak bid while bid and ask are further apart than this (books here open wide)
 stop_usd: 25.0             # realised loss that halts it for good: half of the Kalshi bot's $50
 wide_stop_usd: 8.5         # everything but the BTC/ETH/SOL streaks stops for good here: half of its $17
 min_streak: 3

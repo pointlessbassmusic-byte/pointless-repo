@@ -208,6 +208,28 @@ def test_three_the_same_way_rests_one_post_only_bid_on_the_other_side_with_an_ex
     assert len(client.sent) == 3                                   # one order a window
 
 
+def test_a_wide_book_gets_no_streak_bid_until_it_closes_up(tmp_path):
+    sl, store, clock, client, stream, _ = make(tmp_path)
+    for b in stream.books.values():
+        b.update(bid=0.40, ask=0.59)
+    go(sl, clock, W + 1, 12)
+    assert not client.sent and not decisions(store)
+    stream.books[slug_for(BTC, W + WINDOW_S)].update(bid=0.48, ask=0.51)
+    go(sl, clock, W + 14, 12)
+    assert len(client.sent) == 1 and decisions(store) == ["order"] and decisions(store, "KXETH15M") == ["wide_book"]
+    stream.books[slug_for("KXETH15M", W + WINDOW_S)].update(bid=0.48, ask=0.49)
+    go(sl, clock, W + 30, 10)
+    assert len(client.sent) == 1
+
+
+def test_streaks_can_be_turned_off_and_such_a_window_gets_no_bet_at_all(tmp_path):
+    sl, store, clock, client, stream, _ = make(tmp_path, series=(BTC, "KXETH15M", "KXSOL15M", HYPE), streaks=False)
+    stream.books[slug_for(HYPE, W + WINDOW_S)] = {"bid": 0.75, "ask": 0.77}
+    go(sl, clock, W + 1, 10)
+    go(sl, clock, W + 120, 5)
+    assert not client.sent and decisions(store) == ["streaks_off"]
+
+
 def test_a_run_up_bids_on_down_in_the_venues_yes_price(tmp_path):
     sl, store, clock, client, _, _ = make(tmp_path, "duuu")
     go(sl, clock, W + 1, 8)
@@ -324,7 +346,7 @@ def test_a_smaller_coins_own_record_decides_as_it_does_on_kalshi(tmp_path):
 
 
 @pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 26.0}, {"wide_stop_usd": 9.0}, {"series": ["KXNEAR15M"]},
-                                 {"series": ["KXXRP15M"]}, {"learn_exits": True}, {"explore_stake_usd": 0.5}, {"win_x_75": 4.0}])
+                                 {"series": ["KXXRP15M"]}, {"learn_exits": True}, {"max_spread": 0.04}, {"explore_stake_usd": 0.5}, {"win_x_75": 4.0}])
 def test_nothing_above_what_was_agreed_starts(tmp_path, bad):
     with pytest.raises(ValueError):
         make(tmp_path, **bad)
@@ -584,5 +606,6 @@ def test_the_go_live_script_knows_it():
     for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s"):
         assert us[k] == kal[k], k                                  # the same rule: only size_x is different
     assert us["stop_usd"] == kal["stop_usd"] / 2 and us["wide_stop_usd"] == kal["wide_stop_usd"] / 2 and us["mode"] == "paper"
+    assert us["max_spread"] == 0.03 and "max_spread" not in kal and "streaks" not in kal
     assert us["stake_usd"] == 1.0                                  # the smallest, for when the Kalshi bot's book is unread
     assert re.search(r"\$25 lost, and at \\\$8.50", sh)

@@ -35,6 +35,7 @@ log = logging.getLogger(__name__)
 
 SERIES = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXZEC15M", "KXBNB15M", "KXHYPE15M")
 SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 25.0, 8.5
+SPREAD_MAX = 0.03            # streak bids only in a book this tight, the no-streak rule's own limit (PS-016, 2026-12-26)
 FRESH_S = 5.0                # a book counts only while the connection carried something this recently ...
 BOOK_S = 30.0                # ... and the book itself is no older than this (a quiet book does not move)
 VALUE_S, RETRY_S = 115, 10.0 # the newest price value is asked for every second this far in; a missing one behind it, this often
@@ -318,7 +319,9 @@ class CoinsUSSleeve(Crypto15Sleeve):
             raise ValueError(f"no 15-minute market on Polymarket US for {sorted(set(cfg['series']) - set(SERIES))}")
         if cfg.get("learn_exits") or float(cfg.get("explore_stake_usd", 0.0)):
             raise ValueError("no early sales and no other kind of bet here")
-        cfg = {"stop_usd": STOP_MAX, "wide_stop_usd": WIDE_STOP_MAX, **cfg, "series": list(cfg.get("series") or SERIES)}
+        if not 0.0 < float(cfg.get("max_spread", SPREAD_MAX)) <= SPREAD_MAX:
+            raise ValueError(f"max_spread is at most {SPREAD_MAX}")
+        cfg = {"max_spread": SPREAD_MAX, "stop_usd": STOP_MAX, "wide_stop_usd": WIDE_STOP_MAX, **cfg, "series": list(cfg.get("series") or SERIES)}
         self.kalshi = sizes or KalshiSizes(str(cfg.get("size_from", "data/sleeve_crypto15.sqlite")))
         self._size_said = False
         self._own: dict[str, tuple[float, Optional[dict]]] = {}      # coin -> (read at, the Kalshi bot's record on it)
