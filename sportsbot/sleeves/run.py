@@ -28,6 +28,9 @@ def build(name: str, config_path: Optional[str] = None, venue=None):
     if name in KALSHI15:
         from sportsbot.sleeves.crypto15 import Crypto15Sleeve, KalshiCryptoVenue
         return Crypto15Sleeve(cfg, store, venue or KalshiCryptoVenue())
+    if name == "pmus15":
+        from sportsbot.sleeves.coins_us import CoinsUSSleeve, PMUSCoinVenue
+        return CoinsUSSleeve(cfg, store, venue or PMUSCoinVenue())
     if name == "tabletennis":
         from sportsbot.sleeves.tabletennis import PMUSTableTennisVenue, TableTennisSleeve
         return TableTennisSleeve(cfg, store, venue or PMUSTableTennisVenue())
@@ -43,11 +46,13 @@ def report(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     mode = mode or ("live" if store.orders("live") or guard.mode == "live" or _started_live(store) else "paper")
     if name in KALSHI15:
         from sportsbot.sleeves.crypto15 import report as rep
+    elif name == "pmus15":
+        from sportsbot.sleeves.coins_us import report as rep
     elif name == "tabletennis":
         from sportsbot.sleeves.tabletennis import report as rep
     else:
         from sportsbot.sleeves.tennis import report as rep
-    out = rep(store, mode, guard.stop_usd, cfg) if name not in KALSHI15 else rep(store, mode, guard.stop_usd)
+    out = rep(store, mode, guard.stop_usd, cfg) if name not in (*KALSHI15, "pmus15") else rep(store, mode, guard.stop_usd)
     start = next(iter(reversed(store.logs("start"))), None)
     out.update(sleeve=name, last_start=(f"{start['data'].get('mode')} at {iso(start['ts'])}: "
                                         f"{start['data'].get('reason')}") if start else "never started",
@@ -232,6 +237,8 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
             others = sorted(t for t in on_venue if t not in sleeve.series)
             add(PASS, "venue.coverage", f"Kalshi lists {len(on_venue)} 15-minute series; not on this test's list: "
                 + (", ".join(others) or "none"))
+        elif name == "pmus15":
+            _coins_us_rows(sleeve, add, key_ok, missing)
         else:
             import time
             ms = v.matches(time.time())
@@ -257,6 +264,42 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
         except Exception as exc:                           # noqa: BLE001
             add(FAIL, "venue.balance", repr(exc)[:200])
     return rows
+
+
+def _coins_us_rows(sleeve, add, key_ok: bool, missing: str) -> None:
+    """The live book of every coin, the price values the runs are read from, and today's sizes."""
+    from sportsbot.sleeves.crypto15 import WINDOW_S
+    v = sleeve.venue
+    end, books, held = time.time() + 20.0, [], []
+    while time.time() < end and not (len(held) == len(sleeve.series) and (books or not key_ok) and time.time() > end - 12):
+        now = time.time()
+        w = int(now // WINDOW_S) * WINDOW_S
+        if key_ok:
+            v.tick(sleeve.series, now)
+            books = [s for s in sleeve.series if v.window(s, w + WINDOW_S)["status"] == "active"]
+        elif v.gw.ready():
+            v._started = True                              # no key: the prices only, no connection
+            v.tick(sleeve.series, now)
+        held = [s for s in sleeve.series if (v.window(s, w)["result"])]
+        time.sleep(0.5)
+    v.stream.stop()
+    add(PASS if len(held) == len(sleeve.series) else FAIL, "venue.results",
+        f"the last window's result read for {len(held)} of {len(sleeve.series)} coins")
+    add(PASS if len(books) == len(sleeve.series) else WARN if books else missing, "venue.live_prices",
+        f"live book received for {len(books)} of {len(sleeve.series)} coins"
+        + ("" if books else f" ({v.stream.last_error or 'nothing arrived'})"))
+    try:
+        n = len(sleeve.kalshi.positions())
+        add(PASS, "sizes", f"half of the Kalshi bot's, from its {n} bets")
+    except Exception as exc:                               # noqa: BLE001
+        add(WARN, "sizes", f"the Kalshi bot's book is unread, base sizes are used: {exc!r}"[:200])
+    names = {"t967": "streak", "wide15": "streak", "breakaway": "no streak"}
+    from sportsbot.sleeves.crypto15 import arm_of
+    for s in sleeve.series:
+        arm = arm_of(s)
+        a = (sleeve.stake if arm == "t967" else sleeve._wide_size(0.0, s)) * sleeve.win_x(s, arm)[0] * sleeve.arm_x.get(arm, 1.0)
+        b = sleeve.break_size()[0] * sleeve.win_x(s, "breakaway")[0] * sleeve.arm_x["breakaway"]
+        add(PASS, f"size.{s[2:-3]}", f"{names[arm]} ${a:.2f}, no streak ${b:.2f}")
 
 
 def _patient(fn, *args, tries: int = 5):
