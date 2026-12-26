@@ -59,3 +59,6 @@ and from the sports feeds that already read the same socket. The first messages 
   10, 20 and 40 s apart, and a fresh connection is made between windows after every second boundary.
 - The rule did not change. A market with no book was skipped, never guessed, so the first runs give few windows, not wrong ones.
 - 197 of 2,918 trades (7%) had no taker side.
+- **Second flaw, fixed the same day:** a market sends no book until its window opens, so the host asks for it again, and the
+  venue answers "slug already subscribed". That was read as a refusal, which turned good orders into `no_tape`. It now counts as
+  what it is: the first request stands. A market that was never accepted is still a refusal.

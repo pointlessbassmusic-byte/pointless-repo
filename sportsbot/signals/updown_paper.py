@@ -173,6 +173,9 @@ class Session:
         self.tries: dict[str, int] = {}           # slug -> how often it was asked for
         self.rids: dict[str, tuple[list[str], str]] = {}      # request id -> (its slugs, kind)
         self.failed: dict[tuple[str, str], str] = {}    # (slug, kind) -> the venue's error for it
+        self.stands: set[tuple[str, str]] = set()       # (slug, kind) asked for, and not refused so far
+        self.again: dict[str, set[str]] = {}      # request id -> its slugs whose earlier request still stood
+        self.sure: set[tuple[str, str]] = set()   # (slug, kind) the venue has said it already has
         self.owner: dict[str, Any] = {}           # slug -> the request id its trades arrive under
         self.books: dict[str, list[dict]] = {}
         self.prints: dict[str, list[tuple]] = {}  # (time, Up price, shares, "up" | "down" | None)
@@ -323,8 +326,17 @@ class Stream:
             self.last_error = str(msg["error"])[:200]
             self._sample("error", raw, 10)
             slugs, kind = s.rids.get(str(rid), ([], ""))
+            # a market sends no book until its window opens, so it is asked for twice; "slug already
+            # subscribed" then says the first request stands (seen 2026-12-26), it refuses nothing
+            had = s.again.get(str(rid), set()) if "already subscribed" in self.last_error else set()
+            self.stats["already_subscribed"] += bool(had)
             with self._lock:
-                s.failed.update({(slug, kind): self.last_error for slug in slugs})
+                for slug in slugs:
+                    if slug in had:
+                        s.sure.add((slug, kind))
+                    else:
+                        s.failed[(slug, kind)] = self.last_error
+                        s.stands.discard((slug, kind))
             return
         md = _get(msg, "marketData", "market_data")
         if isinstance(md, dict):
@@ -382,7 +394,8 @@ class Stream:
             want = sorted(self._want)
         due = [x for x in want if (not s.books.get(x) or (x, TRADE) in s.failed)
                and (x not in s.asked or now - s.asked[x] >= RESUB_S * 2 ** (s.tries[x] - 1))]
-        for kind, slugs in ((BOOK, [x for x in due if not s.books.get(x)]), (TRADE, due)):
+        for kind, slugs in ((BOOK, [x for x in due if not s.books.get(x) and (x, BOOK) not in s.sure]),
+                            (TRADE, [x for x in due if (x, TRADE) not in s.sure])):
             if not slugs:
                 continue
             if len(s.rids) >= MAX_SUBS:
@@ -391,9 +404,11 @@ class Stream:
             rid = f"u{s.n}-{len(s.rids)}"
             with self._lock:
                 s.rids[rid] = (slugs, kind)
+                s.again[rid] = {x for x in slugs if (x, kind) in s.stands}
                 for x in slugs:
                     s.failed.pop((x, kind), None)
-                    if kind == TRADE:                      # coverage counts from the trade request
+                    s.stands.add((x, kind))
+                    if kind == TRADE:                      # coverage counts from the last trade request
                         s.subs[x] = now
             self.stats["subscribes"] += 1
             await ws.send(json.dumps({"subscribe": {"requestId": rid, "subscriptionType": f"SUBSCRIPTION_TYPE_{kind}",
