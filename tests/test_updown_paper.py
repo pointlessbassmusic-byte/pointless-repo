@@ -333,9 +333,15 @@ def test_the_connection_subscribes_books_and_trades_and_asks_again_for_what_was_
 
 
 class Limited:
-    """The venue as seen on 2026-12-26: a connection's eleventh subscription is refused. `dead`: no market answers."""
+    """The venue as seen on 2026-12-26: a connection's eleventh subscription is refused, no market has a book before
+    its window opens, and a market asked for twice is "already subscribed". `dead`: no market answers."""
     def __init__(self, stream, dead=False):
-        self.stream, self.n, self.refused, self.dead = stream, 0, 0, dead
+        self.stream, self.n, self.refused, self.dead, self.has, self.rid = stream, 0, 0, dead, set(), {}
+
+    def open(self, slugs):
+        for x in slugs:
+            if (x, "SUBSCRIPTION_TYPE_MARKET_DATA") in self.has:
+                self.stream.on_message(book_msg(x, [(0.49, 5)], [(0.5, 5)], rid=self.rid[x]))
 
     async def send(self, raw):
         q = json.loads(raw)["subscribe"]
@@ -343,9 +349,14 @@ class Limited:
         if self.n > 10:
             self.refused += 1
             return self.stream.on_message(json.dumps({"requestId": q["requestId"], "error": "max subscriptions per connection reached"}))
-        if q["subscriptionType"].endswith("MARKET_DATA") and not self.dead:
-            for x in q["marketSlugs"]:
-                self.stream.on_message(book_msg(x, [(0.49, 5)], [(0.5, 5)], rid=q["requestId"]))
+        if self.dead:
+            return
+        both = [x for x in q["marketSlugs"] if (x, q["subscriptionType"]) in self.has]
+        if both:
+            return self.stream.on_message(json.dumps({"requestId": q["requestId"], "error": f"slug already subscribed: {both[0]}"}))
+        for x in q["marketSlugs"]:
+            self.has.add((x, q["subscriptionType"]))
+            self.rid.setdefault(x, q["requestId"])
 
 
 @pytest.mark.parametrize("dead", [False, True])
@@ -370,13 +381,16 @@ def test_six_hours_never_ask_for_more_than_a_connection_may_have(tmp_path, dead)
         asyncio.run(st._subscribe(ws, st.s))
         assert ws.refused == 0 and st.used() <= up.MAX_SUBS
         if t % 300 == 0 and t > T0 and not dead:
+            ws.open([core.slug(c, m, t) for m in core.RULES for c in core.COINS if t % (60 * m) == 0])
             for m in core.RULES:
                 if t % (60 * m) == 0:
                     for c in core.COINS:
                         x = core.slug(c, m, t)
-                        assert st.s.books[x] and st.s.subs[x] <= t - 50 and not st.s.failed
+                        assert st.s.books[x] and st.s.subs[x] <= t - 40 and not st.s.failed
+                        st.s.alive_at = t + 121
+                        assert st.record(x, t + 1, t + 120) == (None, [])          # a complete record, not "refused"
                         seen += 1
-    assert len(restarts) > 30 and st.stats["errors"] == 0
+    assert len(restarts) > 30 and st.stats["errors"] == st.stats["already_subscribed"]
     assert dead or seen == 71 * 3 + 23 * 3
     assert not dead or st.stats["not_asked_at_the_limit"] == 0
 
@@ -445,3 +459,24 @@ def test_the_deploy_starts_this_test_and_no_live_unit():
         started = [ln for ln in sh.splitlines() if ln.strip().startswith("systemctl ") and ("restart" in ln or "enable" in ln)]
         assert not any("sleeve" in ln or "sportsbot-maker" in ln or ln.strip().endswith(" sportsbot") for ln in started)
     assert "updown-paper --status" in (ROOT / "deploy" / "export_reports.sh").read_text()
+
+
+def test_already_subscribed_is_a_refusal_for_a_market_that_was_never_accepted():
+    clock, sent = Clock(T0), []
+    st = up.Stream("k", "s", clock=clock)
+    st.s = up.Session(1, T0)
+
+    class Ws:
+        async def send(self, raw):
+            sent.append(json.loads(raw)["subscribe"])
+    st.watch(["a"])
+    asyncio.run(st._subscribe(Ws(), st.s))
+    st.on_message(json.dumps({"requestId": sent[1]["requestId"], "error": "slug already subscribed: a"}))
+    assert ("a", up.TRADE) in st.s.failed and st.record("a", T0 + 9, T0 + 10)[0] == "subscription refused"
+    clock.t += up.RESUB_S
+    asyncio.run(st._subscribe(Ws(), st.s))                             # both again: the book's first request stood
+    st.on_message(json.dumps({"requestId": sent[2]["requestId"], "error": "slug already subscribed: a"}))
+    assert not st.s.failed and ("a", up.BOOK) in st.s.sure and len(sent) == 4
+    clock.t += 1000
+    asyncio.run(st._subscribe(Ws(), st.s))
+    assert [q["subscriptionType"] for q in sent[4:]] == ["SUBSCRIPTION_TYPE_TRADE"]      # the book is not asked for a third time
