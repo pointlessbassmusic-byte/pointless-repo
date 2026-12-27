@@ -12,8 +12,11 @@ They share nothing with the main runner's book, budgets or executor.
 - `tabletennis`: Polymarket US in-play table tennis (sportsdaytrader SDT-018),
   with contrarian versions recorded on paper beside it.
 
+- `pmus15`: the `crypto15` code on Polymarket US, at half the Kalshi bot's bets
+  (operator, 2026-12-26; docs/COINS_POLYMARKET_US_2026-12-26.md).
+
 See docs/SLEEVES_2026-12-22.md.
 """
 
 KALSHI15 = ("crypto15", "other15")
-SLEEVES = ("crypto15", "other15", "tennis", "tabletennis")
+SLEEVES = ("crypto15", "other15", "tennis", "tabletennis", "pmus15")

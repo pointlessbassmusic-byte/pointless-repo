@@ -158,6 +158,9 @@ def confidence_size(run: int, ev: dict, least: float, most: float, when: str = "
     return base, f"not proven either way over {ev['n']} graded fills"
 
 
+WIDE_WAIT_S = 20.0           # `max_spread`: how far into a window a wide book may still close up
+
+
 def _tight_mid(book: dict) -> Optional[float]:
     """The YES mid of a two-sided book no wider than the breakaway rule was
     tested on, else None."""
@@ -179,6 +182,10 @@ def _refused(exc: Exception) -> bool:
 
 class NoWindow(Exception):
     """The venue has no market for a window of this series: the series is not running."""
+
+
+class NotReady(Exception):
+    """The venue adapter cannot answer yet (no live book, a price still to be read): asked again next pass, never guessed."""
 
 
 class NotUpDown(Exception):
@@ -492,6 +499,8 @@ class KalshiCryptoVenue:
 
 class Crypto15Sleeve:
     name = "crypto15"
+    CID = "c15"
+    CASH_AT, CASH_FIX = "Kalshi", "Move cash at kalshi.com/account/exchange-indexes"
 
     def __init__(self, cfg: dict, store: SleeveStore, venue, guard: Optional[Guard] = None) -> None:
         self.cfg = cfg
@@ -511,6 +520,8 @@ class Crypto15Sleeve:
         if not 0.0 <= self.explore <= self.explore_max <= SMALL_MAX:
             raise ValueError(f"explore_stake_usd is $0 up to explore_max_usd, itself at most ${SMALL_MAX:.2f}")
         # Only the registered coins may bet over $1; every other market is capped until its own record earns more.
+        self.streaks = bool(cfg.get("streaks", True))      # both only ever take bets away; Kalshi sets neither
+        self.max_spread = None if cfg.get("max_spread") is None else float(cfg["max_spread"])
         self.wide_stake = float(cfg.get("wide_stake_usd", min(self.stake, SMALL_MAX)))
         if not 0.0 < self.wide_stake <= SMALL_MAX:
             raise ValueError(f"wide_stake_usd is at most ${SMALL_MAX:.2f}")
@@ -605,6 +616,18 @@ class Crypto15Sleeve:
             self._book_logs[pos["market"]] = {"t0": t0, "until": t0 + self.book_log_s, "last": 0.0}
 
     # ------------------------------------------------------------------ util
+    # What another venue under the same rule (`coins_us.py`) answers for itself.
+    def _ticker(self, series: str, close_ts: int) -> str:
+        return ticker_for(series, close_ts)
+
+    def _mine(self, ticker: str, now: float) -> bool:
+        """Is this venue position in a market of this test?"""
+        return any(ticker.startswith(ser + "-") for ser in DEFAULT_SERIES)
+
+    def _wide_size(self, now: float, series: str) -> float:
+        """The other coins' size after a run of three: by what these fills have done, up to the cap."""
+        return min(self.wide_stake, self.explore_size(3, now, series)[0]) if self.learn else self.wide_stake
+
     def _due(self, key: str, now: float, every: float) -> bool:
         if now < self._next.get(key, 0.0):
             return False
@@ -647,6 +670,8 @@ class Crypto15Sleeve:
         for series in self.series:
             try:
                 self._entry(series, clock())
+            except NotReady as exc:
+                self._tried[series] = (int(clock() // WINDOW_S) * WINDOW_S, str(exc))
             except Exception as exc:                       # noqa: BLE001
                 if _refused(exc):
                     self._read_refused(series, clock())
@@ -787,14 +812,15 @@ class Crypto15Sleeve:
         if direction is None:
             return                                         # settlement not published yet: ask again
         arm = arm_of(series)
-        stake = self.stake if arm == "t967" else self.wide_stake
-        if arm != "t967" and self.learn:                  # sized by what these fills have done, $0.10 to the cap
-            stake = min(self.wide_stake, self.explore_size(3, now, series)[0])
+        stake = self.stake if arm == "t967" else self._wide_size(now, series)
         stake *= self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0)
         if n < self.min_streak:
             if not self.explore or (self.record_only and series in self.brk_series):
                 return self._decide(series, w, "no_streak", streak=n, direction=direction)
             stake, arm = self.explore_size(n, now, series)[0], "explore"
+        elif not self.streaks:                             # and no other bet in a window that had a run
+            self.store.set_kv(f"brk:{series}", w)
+            return self._decide(series, w, "streaks_off", streak=n, direction=direction)
         blocked = self.guard.blocked()
         if blocked:
             return self._decide(series, w, "blocked", reason=blocked, streak=n, direction=direction)
@@ -822,6 +848,9 @@ class Crypto15Sleeve:
             return self._decide(series, w, "no_bid", **base)
         if opp is not None and bid + opp >= 1.0 - 1e-9:
             return self._decide(series, w, "crossed_book", **base)
+        if self.max_spread is not None and (opp is None or 1.0 - opp - bid > self.max_spread + 1e-9):
+            self._tried[series] = (w, "wide_book")         # looked at again each second, then skipped and counted
+            return self._decide(series, w, "wide_book", **base) if now - w > WIDE_WAIT_S else None
         size = math.floor(stake / bid * 100 + 1e-9) / 100
         cost = round(size * bid, 4)
         if size < self.min_size:
@@ -848,7 +877,7 @@ class Crypto15Sleeve:
               now: float, book: dict, extra: dict) -> str:
         """Rest one post-only bid until `deadline`, and say what became of it:
         order, rejected, unconfirmed or paper_only. Every entry goes through here."""
-        client_id = f"c15-{self.mode[0]}-{ticker}" + ("-b" if arm == "breakaway" else "")      # one order per market
+        client_id = f"{self.CID}-{self.mode[0]}-{ticker}" + ("-b" if arm == "breakaway" else "")      # one order per market
         raw = {"series": series, "window_open": w, "window_close": w + WINDOW_S, **extra,
                "book": book, "deadline": deadline, "queue_ahead": book.get(f"{side}_bid_size"),
                "s_into_window": round(now - w, 2), "arm": arm}
@@ -907,7 +936,7 @@ class Crypto15Sleeve:
         want = tuple(dict.fromkeys(REGISTERED + tuple(todo)))
         for c in want:
             try:
-                books[c] = self.venue.book(ticker_for(c, w + WINDOW_S))
+                books[c] = self.venue.book(self._ticker(c, w + WINDOW_S))
             except Exception as exc:                       # noqa: BLE001 — an unread book is no signal
                 log.info("breakaway: %s unread: %r", c, exc)
         if len(books) == len(want):
@@ -923,7 +952,7 @@ class Crypto15Sleeve:
 
     def _break_order(self, series: str, w: int, minute: int, gap: float, book: dict, now: float) -> None:
         side, other = ("yes", "no") if gap > 0 else ("no", "yes")
-        bid, ticker = float(book[f"{side}_bid"]), ticker_for(series, w + WINDOW_S)
+        bid, ticker = float(book[f"{side}_bid"]), self._ticker(series, w + WINDOW_S)
         ask = 1.0 - float(book[f"{other}_bid"])
         if not BREAK_ASK[0] - 1e-9 <= ask <= BREAK_ASK[1] + 1e-9:
             return                                         # outside the tested prices: look again next minute
@@ -1286,6 +1315,8 @@ class Crypto15Sleeve:
             st["last"] = now
             try:
                 b = self.venue.book(ticker)
+            except NotReady:
+                continue
             except Exception as exc:                       # noqa: BLE001
                 self.store.log("error", market=ticker, where="book_log", err=repr(exc)[:200])
                 continue
@@ -1318,8 +1349,7 @@ class Crypto15Sleeve:
         was = self.store.get_kv("cash_by_index") or {}
         self.store.set_kv("cash_by_index", out)
         if low and out != was:
-            text = ("Kalshi cash is short on " + ", ".join(low) + ": orders there will be refused. Move cash at "
-                    "kalshi.com/account/exchange-indexes")
+            text = f"{self.CASH_AT} cash is short on " + ", ".join(low) + f": orders there will be refused. {self.CASH_FIX}"
             self.store.log("cash_low", ts=now, detail=text)
             log.error(text)
             _alert("halt", text)
@@ -1428,7 +1458,7 @@ class Crypto15Sleeve:
               now: float) -> Optional[tuple[float, float, float]]:
         """Send one take-it-now order: (contracts, price, fee a contract), or
         None when nothing is known to have filled. The row is written first."""
-        cid = f"c15-{self.mode[0]}-{pos['market']}-{'x' if purpose == 'exit' else 's'}"
+        cid = f"{self.CID}-{self.mode[0]}-{pos['market']}-{'x' if purpose == 'exit' else 's'}"
         raw = {"arm": _arm(pos), "series": pos["raw"].get("series"), "of": pos["id"]}
         rec = dict(client_id=cid, ts=now, mode=self.mode, market=pos["market"], grp=pos["grp"], side=side,
                    purpose=purpose, price=price, size=size, filled=0.0, fill_price=None, fee=0.0,
@@ -1572,7 +1602,7 @@ class Crypto15Sleeve:
                 if coin not in self.series:
                     continue
                 try:
-                    b = self.venue.book(ticker_for(coin, w + WINDOW_S))
+                    b = self.venue.book(self._ticker(coin, w + WINDOW_S))
                     yb, nb = b.get("yes_bid"), b.get("no_bid")
                     out[coin] = None if yb is None or nb is None else round((yb + 1 - nb) / 2, 4)
                 except Exception:                          # noqa: BLE001
@@ -1595,6 +1625,9 @@ class Crypto15Sleeve:
                 continue
             try:
                 result = self.venue.result(pos["market"])
+            except NotReady:
+                self._next.pop(f"settle:{pos['market']}", None)      # nothing was asked: the next pass asks
+                continue
             except Exception:                              # noqa: BLE001
                 log.exception("settlement read failed for %s", pos["market"])
                 continue
@@ -1619,7 +1652,7 @@ class Crypto15Sleeve:
             return
         try:
             venue = {t: s for t, s in self.venue.positions().items()
-                     if any(t.startswith(ser + "-") for ser in DEFAULT_SERIES)}   # bets still open in a market now on paper too
+                     if self._mine(t, now)}                # bets still open in a market now on paper too
         except Exception:                                  # noqa: BLE001
             log.exception("reconcile: positions read failed")
             return
