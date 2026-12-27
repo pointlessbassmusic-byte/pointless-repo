@@ -1,6 +1,6 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '24 s ago',
+    'last_tick': '12 s ago',
     'up_since': '2026-12-27T11:08:45Z',
     'errors': 0,
     '5_minutes': {
@@ -57,23 +57,23 @@
     'index_vs_published': {'checked': 938, 'equal': 938},
     'stream': {
         'connected': True,
-        'session_age_s': 210,
-        'watched': 6,
+        'session_age_s': 362,
+        'watched': 3,
         'subscriptions_used': 4,
-        'with_book': 6,
+        'with_book': 3,
         'connects': 2,
         'subscribes': 8,
         'markets_asked_again': 18,
-        'messages': 5839,
+        'messages': 15740,
         'errors': 4,
         'already_subscribed': 4,
-        'books': 4361,
-        'prints': 1474,
-        'prints_no_side': 279,
+        'books': 12411,
+        'prints': 3325,
+        'prints_no_side': 692,
         'last_error': 'slug already subscribed: 
 cpc-btc-updown-15m-2026-12-27-1115z',
         'first_book_s': {'n': 9, 'median': 29.57, 'p95': 30.16, 'max': 30.16},
-        'print_lag_s': {'n': 500, 'median': 0.05, 'p95': 0.11, 'max': 0.19}
+        'print_lag_s': {'n': 500, 'median': 0.06, 'p95': 0.12, 'max': 0.5}
     },
     'gateway': {'reads': 4},
     'newest_errors': [],

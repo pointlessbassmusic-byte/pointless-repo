@@ -66,7 +66,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
 'no_streak': 347, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
   orders: 2869
   rejected: 0
-  resting: 1
+  resting: 0
   fills: 2140
   contracts: 2294.41
   settled: 2140
@@ -144,7 +144,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
     {"series": "KXXRP15M", "window_open": 1798366500, "streak": 3, "direction": "no", "queue_ahead": 245.0, "s_into_window": 8.34, "arm": "wide15"}
 2026-12-27T10:15:10Z done      entry  KXDOGE15M-26DEC270530-30 yes px 0.65 size 0.76 filled 0.0 fill_px None fee 0.0
     {"series": "KXDOGE15M", "window_open": 1798366500, "streak": 3, "direction": "no", "queue_ahead": 360.3, "s_into_window": 10.34, "arm": "wide15"}
-2026-12-27T11:15:12Z resting   entry  KXDOGE15M-26DEC270630-30 yes px 0.66 size 0.75 filled 0.0 fill_px None fee 0.0
+2026-12-27T11:15:12Z done      entry  KXDOGE15M-26DEC270630-30 yes px 0.66 size 0.75 filled 0.0 fill_px None fee 0.0
     {"series": "KXDOGE15M", "window_open": 1798370100, "streak": 3, "direction": "no", "queue_ahead": 185.0, "s_into_window": 12.09, "arm": "wide15"}
 -- open paper positions
 -- newest log rows

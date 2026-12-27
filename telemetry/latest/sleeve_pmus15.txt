@@ -11,7 +11,7 @@
   windows_decided: {'no_streak': 4, 'unconfirmed': 1, 'wide_book': 1}
   orders: 1
   rejected: 0
-  resting: 1
+  resting: 0
   fills: 0
   contracts: 0
   settled: 0
@@ -51,7 +51,7 @@ already subscribed: cpc-btc-updown-15m-2026-12-27-1115z', 'first_book_s': {'n':
   blocked: None
   db: data/sleeve_pmus15.sqlite
 -- last 25 live orders (newest last)
-2026-12-27T11:15:13Z resting   entry  cpczec-zec-updown-15m-2026-12-27-1115z yes px 0.64 size 0.36 filled 0.0 fill_px None fee 0.0
+2026-12-27T11:15:13Z done      entry  cpczec-zec-updown-15m-2026-12-27-1115z yes px 0.64 size 0.36 filled 0.0 fill_px None fee 0.0
     {"series": "KXZEC15M", "window_open": 1798370100, "streak": 3, "direction": "no", "queue_ahead": 1.0, "s_into_window": 13.52, "arm": "wide15", "placed_ms": 5015, "response": {"error": "The read operation timed out"}}
 -- open live positions
 -- newest log rows
