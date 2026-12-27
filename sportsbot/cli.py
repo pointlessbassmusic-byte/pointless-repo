@@ -1670,6 +1670,19 @@ def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
             print(line)
 
 
+@app.command("live-report")
+def live_report(notify: bool = typer.Option(False, "--notify", help="send the warnings to Discord when they changed")):
+    """Everything that holds real money on one page: both coin bots and the
+    sports maker, with warnings. Offline, read-only."""
+    load_dotenv()
+    from sportsbot.sleeves import live_report as lr
+
+    r = lr.collect()
+    print(lr.text(r))
+    if notify:
+        print("\n" + lr.notify(r, "data/live_report_sent.json"))
+
+
 @app.command("t967-read")
 def t967_read(db: str = typer.Option("data/sleeve_crypto15.sqlite", help="the live coin test's database (opened read-only)"),
               out: str = typer.Option("data/t967_read.json", help="where the one verdict is kept")):

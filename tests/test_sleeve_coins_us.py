@@ -609,3 +609,52 @@ def test_the_go_live_script_knows_it():
     assert us["max_spread"] == 0.03 and "max_spread" not in kal and "streaks" not in kal
     assert us["stake_usd"] == 1.0                                  # the smallest, for when the Kalshi bot's book is unread
     assert re.search(r"\$50 lost, and at \\\$17 lost", sh)
+
+
+def test_an_orders_answer_comes_well_inside_the_time_the_client_waits():
+    """2026-12-27: the venue held a resting order's answer for 5 s and the client gave up at 5 s, so every order looked
+    lost and the other coins stood in line behind it."""
+    from sportsbot.exchanges.polymarket_us import MAX_BLOCK_S
+    from sportsbot.sleeves.coins_us import OneTry
+    assert MAX_BLOCK_S.isdigit() and int(MAX_BLOCK_S) + 3 <= OneTry(key_id="k", secret_key="s", timeout=5.0).http.timeout.read
+
+
+def _bets(store, n, mark, pnl, arm="t967", first=0):
+    for i in range(first, first + n):
+        w, m = 1000.0 + 900 * i, f"m{i}"
+        store.update_position(store.open_position("live", m, "yes", 1.0, 0.50, 0.50, w + 10, BTC, {"arm": arm, "window_close": w}),
+                              closed=w + 900, pnl=pnl)
+        store.log("book", market=m, ts=w + 75, yes_bid=0.50 + mark + 0.001 * (i % 3), no_bid=0.50 - mark - 0.001 * (i % 3))
+
+
+def test_its_own_losing_record_halves_the_bets_here_and_nothing_ever_raises_them(tmp_path):
+    sl, store, *_ = make(tmp_path, sizes=Sizes({(BTC, "t967"): (4, 4)}))
+    full = 3.75 / 2
+    _bets(store, 39, -0.05, -0.10)
+    sl.check_own(1e6)
+    assert sl.win_x(BTC, "t967")[0] == full                      # one fill short of the count
+    _bets(store, 1, -0.05, -0.10, first=39)
+    sl.check_own(1e6)
+    assert sl.win_x(BTC, "t967")[0] == full / 2 and sl.win_x(BTC, "breakaway")[0] == 0.5      # that kind of bet alone
+    assert store.logs("own_size")[-1]["data"]["times"] == 0.5
+    assert CoinsUSSleeve(sl.cfg, store, sl.venue, sl.guard, sizes=sl.kalshi).own_x("t967") == 0.5      # after a restart too
+    _bets(store, 1, -0.05, 50.0, first=40)                       # in profit after all: back to Kalshi's half, no more
+    sl.check_own(1e6)
+    assert sl.win_x(BTC, "t967")[0] == full
+
+
+@pytest.mark.parametrize("mark,pnl", [(-0.05, 0.10), (0.05, -0.10), (0.05, 0.10)])
+def test_one_bad_sign_alone_cuts_nothing_and_a_good_record_adds_nothing(tmp_path, mark, pnl):
+    sl, store, *_ = make(tmp_path)
+    _bets(store, 60, mark, pnl)
+    sl.check_own(1e6)
+    assert sl.own_x("t967") == 1.0
+
+
+def test_the_check_runs_by_itself(tmp_path):
+    sl, store, clock, *_ = make(tmp_path)
+    _bets(store, 40, -0.05, -0.10)
+    go(sl, clock, W + 1, 3)
+    assert store.get_kv("own_check:live") is None                # never in front of a window's entries
+    go(sl, clock, W + 301, 2)
+    assert store.get_kv("own_check:live")["t967"]["times"] == 0.5

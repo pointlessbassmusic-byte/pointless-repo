@@ -108,6 +108,7 @@ SPORT_FOR_KEY = {
 STALE_GAME_HOURS = 8
 LOOKAHEAD_DAYS = 7
 
+MAX_BLOCK_S = "1"            # whole seconds, as a string (create-order docs: int64)
 _TIF = {
     OrderType.LIMIT: "TIME_IN_FORCE_GOOD_TILL_CANCEL",
     OrderType.LIMIT_GTD: "TIME_IN_FORCE_GOOD_TILL_CANCEL",
@@ -501,6 +502,11 @@ class PolymarketUSClient(ExchangeClient):
             # only "if synchronous execution was requested" (create-order docs,
             # checked 2026-12-10); without it a rejected maker order read as OPEN
             "synchronousExecution": True,
+            # A resting order never fills "synchronously", so the venue holds the
+            # answer for its whole block time: 5.0-5.1 s an order without this
+            # (2026-12-27, sports and coin bots alike). Fills and a post-only
+            # refusal happen at once; a later fill is read from the order itself.
+            "maxBlockTime": MAX_BLOCK_S,
         }
         # Venue-enforced expiry (EDGE_VERDICT Result 23): GTD + goodTillTime.
         # The docs type it only as a string (date-time on responses); sent as

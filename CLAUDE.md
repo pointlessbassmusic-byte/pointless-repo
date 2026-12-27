@@ -32,7 +32,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
   Kalshi takes Ed25519 keys since 2026-09-24; `doctor` FAILs any other type),
   `polymarket_us.py` (the CFTC-regulated US exchange: public gateway for
   events/books/settlement, Ed25519-signed orders, prices in YES terms,
-  post-only via `participateDontInitiate`, makers pay nothing (no rebate below
+  post-only via `participateDontInitiate`, orders ask for `maxBlockTime` 1 s (else a resting order's answer takes 5 s), makers pay nothing (no rebate below
   $10M/month); takers: API flat 0.0695 (70% rebated through 2026-12-31), app/web
   tiered by 30-day taker volume, 0.11 below $10k down to 0.0695 at $250k+; the
   `feeCoefficient` 0.11 on every gateway market is that app tier-1 rate, not the
@@ -210,6 +210,8 @@ mode; Kalshi client implements the same interface for the US-legal path.
   session: field names + YES price frame vs the public `/bbo` last trade).
 - Venue queue study: `sportsbot queue-log` (public reads, no keys) then
   `sportsbot queue-report` (offline).
+- All live money on one page: `sportsbot live-report [--notify]` (both coin bots + the sports maker, warnings; offline, read-only;
+  exported hourly as `telemetry/latest/live_report.txt`). `pmus15` halves a kind of bet on its own losing record (`own_x`), never raises one.
 - Operator: `sportsbot digest [--post]` (daily lines, Discord webhook via
   `SPORTSBOT_DISCORD_WEBHOOK`), `sportsbot board-serve` (board on localhost
   for Tailscale Serve; whitelisted pages only).

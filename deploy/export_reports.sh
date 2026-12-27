@@ -49,6 +49,8 @@ for SL in crypto15 other15 pmus15 tennis tabletennis; do
     run "$BIN/sportsbot" sleeve-status "$SL" -c "$SC" --detail 25 > "$OUT/sleeve_$SL.txt" 2>&1 || true
   fi
 done
+# Both coin bots and the sports maker on one page, and new warnings to the phone when a webhook is set.
+run "$BIN/sportsbot" live-report --notify > "$OUT/live_report.txt" 2>&1 || true
 # The one registered read of the BTC/ETH/SOL streak test, at 150 filled orders: totals only, taken once and kept.
 [ -f "$APP/data/sleeve_crypto15.sqlite" ] && run "$BIN/sportsbot" t967-read > "$OUT/t967_read.txt" 2>&1 || true
 run "$BIN/sportsbot" status -c "$APP/config/sim.yaml" > "$OUT/status_sim.txt" 2>&1 || true
@@ -123,7 +125,7 @@ PY
 # Service health and the last lines of each recorder's log.
 systemctl --no-pager --type=service --state=running | grep -E "sportsbot|weather|arb-scanner|kalshi-engine|polymarket-edge" > "$OUT/services.txt" 2>&1 || true
 [ -f "$APP/data/update_status.json" ] && cp "$APP/data/update_status.json" "$OUT/update_status.json" || true
-for u in sportsbot-update sportsbot sportsbot-sleeve-crypto15 sportsbot-sleeve-other15 sportsbot-sleeve-pmus15 sportsbot-sleeve-tennis sportsbot-sleeve-tabletennis sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-updown sportsbot-queuelog sportsbot-reddit arb-scanner kalshi-engine polymarket-edge kalshi-weather-calibrate; do
+for u in sportsbot-update sportsbot-livecheck sportsbot sportsbot-sleeve-crypto15 sportsbot-sleeve-other15 sportsbot-sleeve-pmus15 sportsbot-sleeve-tennis sportsbot-sleeve-tabletennis sportsbot-maker sportsbot-prematch sportsbot-sim sportsbot-pilot sportsbot-pilot-pmus sportsbot-lip sportsbot-booklines sportsbot-freshwatch sportsbot-ustape sportsbot-updown sportsbot-queuelog sportsbot-reddit arb-scanner kalshi-engine polymarket-edge kalshi-weather-calibrate; do
   journalctl -u "$u" -n 40 --no-pager > "$OUT/log_$u.txt" 2>/dev/null || true
 done
 

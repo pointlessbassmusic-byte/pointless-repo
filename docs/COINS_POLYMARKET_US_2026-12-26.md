@@ -66,3 +66,23 @@ Not tested before the first live window: its own stream on the box (the same cla
     bash /opt/sportsbot/deploy/golive_sleeve.sh pmus15 stop
 
 It uses the cash of the Polymarket US account, which the sports maker test uses too.
+
+## First live windows and what they changed (2026-12-27)
+
+Live since 2026-12-27T11:12:31Z. The first order (ZEC, 11:15:13Z) took 5,015 ms and its answer was lost; the bot found
+the order again five seconds later. The cause is not the coin bot's own: `synchronousExecution` makes the venue hold the
+answer to a resting order for its block time, and the sports bot's log shows 5.0 to 5.1 s for every order too. The coin
+bot's client gave up at 5 s, so every order looked lost, and the coins behind it in the same pass waited.
+
+* Every Polymarket US order now asks for `maxBlockTime: "1"` (seconds). Fills at once and post-only refusals still come
+  back with the answer; a later fill is read from the order, as before. Whether the venue keeps to one second is to be
+  read from `placed_ms` on the first orders.
+* **Its own results can cut its bets.** The sizes come from the Kalshi bot's record. Every five minutes this bot also reads
+  its own: when one kind of bet has lost money here AND its price after 60 s is below what was paid with one-sided 95%
+  confidence, over 40 graded fills in 25 windows, that kind is halved until either stops being true. It never raises a bet.
+* `sportsbot live-report` puts both coin bots and the sports maker on one page with warnings; it is part of the export,
+  which is now asked for hourly (`telemetry/latest/live_report.txt`; GitHub can start it hours late). The box runs it itself
+  every 15 minutes (`sportsbot-livecheck.timer`) and sends new warnings to Discord when a webhook is set.
+
+A running bot keeps the code it was started with: `deploy/golive_sleeve.sh pmus15` (and `deploy/golive.sh` for sports) picks
+these up. The two start separately.

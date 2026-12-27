@@ -38,6 +38,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import os
 import random
 import signal
@@ -86,7 +87,12 @@ CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL,
 CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
 """
 # an order's states: resting -> unfilled | no_tape | filled; filled -> graded | bad_run | unsettled
-FINAL = ("graded", "bad_run", "unsettled")
+# a trade with no taker side that decides a fill (amendment of 2026-12-26, before any mark was seen): both answers are
+# kept, `a` = blank trades can fill us, `b` = they cannot. resting -> two_ways -> two_ways_graded | bad_run | unsettled
+FINAL = ("graded", "two_ways_graded", "bad_run", "unsettled")
+BLANK = "taker side missing on a trade that decides it"
+COUNT_FROM = 1798263957              # 2026-12-26T05:45:57Z: the first start with a working subscription; older orders judge nothing
+VOID_LOST, VOID_BLANK = 0.10, 0.35   # an arm is void over these shares of its orders
 
 
 # --------------------------------------------------------------------- store
@@ -147,7 +153,7 @@ class Store:
     def unchecked(self) -> list[dict]:
         """Orders that are over but whose run has not been checked yet."""
         return [{**json.loads(r["body"]), "state": r["state"]} for r in self.all(
-            "SELECT * FROM orders WHERE state IN ('filled', 'unfilled', 'no_tape') "
+            "SELECT * FROM orders WHERE state IN ('filled', 'two_ways', 'unfilled', 'no_tape') "
             "AND json_extract(body, '$.checked') IS NULL ORDER BY start, slug")]
 
     def put_order(self, o: dict, state: str, prints: Optional[list] = None) -> None:
@@ -256,6 +262,18 @@ class Stream:
                 or b["state"] not in (None, "MARKET_STATE_OPEN"):
             return "none", None
         return "ok", (b["bid"] + b["ask"]) / 2.0
+
+    def sizes(self, slug: str, start: float, until: float) -> list[list]:
+        """The touch each second from `start` to `until`: [seconds from start, bid, its size, ask, its size]."""
+        with self._lock:
+            rows = [] if self.s is None else list(self.s.books.get(slug) or [])
+        out, i, last = [], 0, None
+        for k in range(int(until - start) + 1):
+            while i < len(rows) and rows[i]["at"] <= start + k:
+                last, i = rows[i], i + 1
+            if last is not None:
+                out.append([k, last["bid"], last["bid_qty"], last["ask"], last["ask_qty"]])
+        return out
 
     def record(self, slug: str, placed: float, until: float) -> tuple[Optional[str], list[tuple]]:
         """(why the trade record is not complete, or None; the prints)."""
@@ -376,6 +394,8 @@ class Stream:
             return
         self.stats["prints"] += 1
         self._sample("trade", raw)
+        taker = _get(msg["trade"], "taker") or {}          # does the plain side agree with the intent, where both are there?
+        self.stats[f"side_{_get(taker, 'side')}_{p.taker_side or 'blank'}"] += 1
         if p.taker_side is None:
             self.stats["prints_no_side"] += 1
             self._sample("trade_no_side", raw)
@@ -555,16 +575,21 @@ def kalshi_bids(coin: str, close_ts: int, http=None) -> dict:
 
 
 # --------------------------------------------------------------------- fills
+def both_ways(order: dict, prints: list[tuple]) -> tuple[tuple, tuple]:
+    """(state, filled at) when a trade with no taker side can fill us, and when it cannot."""
+    other = "down" if order["side"] == "up" else "up"
+    return (core.fill_time(order, [(t, p, q, k or other) for t, p, q, k in prints], True),
+            core.fill_time(order, [(t, p, q, k or order["side"]) for t, p, q, k in prints], True))
+
+
 def resolve(order: dict, why: Optional[str], prints: list[tuple]) -> tuple[str, Optional[float], Optional[str]]:
     """The core's `fill_time`, with the prints whose taker side the venue left
     blank tried both ways. (state, filled at, why there is no answer)."""
     if why:
         return (*core.fill_time(order, [], False), why)
-    other = "down" if order["side"] == "up" else "up"
-    a = core.fill_time(order, [(t, p, q, k or other) for t, p, q, k in prints], True)
-    b = core.fill_time(order, [(t, p, q, k or order["side"]) for t, p, q, k in prints], True)
+    a, b = both_ways(order, prints)
     if a[0] != b[0] or (a[1] is not None and abs(a[1] - b[1]) > 1.0):
-        return "no_tape", None, "taker side missing on a trade that decides it"
+        return "no_tape", None, BLANK
     return (*b, None)
 
 
@@ -583,6 +608,10 @@ class Host:
         for o in store.orders("filled"):
             if "mid" not in o:
                 store.put_order({**o, "mid": None}, "filled")
+        for o in store.orders("two_ways"):
+            for r in o["ways"].values():
+                r.setdefault("mid", None)
+            store.put_order(o, "two_ways")
 
     # one tick --------------------------------------------------------------
     def step(self) -> None:
@@ -709,6 +738,14 @@ class Host:
                 continue
             state, at, why = resolve(o, why, prints)
             o.update({k: v for k, v in (("filled_at", at), ("why", why)) if v is not None})
+            if why == BLANK:
+                state = "two_ways"
+                o["ways"] = {n: {"at": x[1]} if x[0] == "filled" else {"at": None, "mid": None}
+                             for n, x in zip("ab", both_ways(o, prints))}
+            try:
+                o["seen"] = self.seen(o)
+            except Exception as exc:                       # noqa: BLE001 — kept for a later test, never in the way
+                log.warning("sizes not kept for %s: %r", o["slug"], exc)
             self.store.put_order(o, state, [list(p) for p in prints[-MAX_KEPT_PRINTS:]])
         for o in self.store.orders("filled"):
             if "mid" in o or now < o["filled_at"] + core.MARK_S:
@@ -716,11 +753,32 @@ class Host:
             state, mid = self.stream.mid_at(o["slug"], o["filled_at"] + core.MARK_S)
             if state != "wait" or now > o["filled_at"] + core.MARK_S + MARK_WAIT_S:
                 self.store.put_order({**o, "mid": mid}, "filled")
+        for o in self.store.orders("two_ways"):
+            for r in o["ways"].values():
+                if "mid" in r or now < r["at"] + core.MARK_S:
+                    continue
+                state, mid = self.stream.mid_at(o["slug"], r["at"] + core.MARK_S)
+                if state != "wait" or now > r["at"] + core.MARK_S + MARK_WAIT_S:
+                    r["mid"] = mid
+                    self.store.put_order(o, "two_ways")
+
+    def seen(self, o: dict) -> dict:
+        """Data for a later test; it judges nothing here. The touch in Up terms from one second before the order to its
+        end, and how far the run moved the index beside its usual 5-minute move over the 288 before the run."""
+        v, first = self.store.values(o["coin"], o["start"]), o["start"] - o["run"] * 60 * o["minutes"]
+        out: dict[str, Any] = {"touch_from_1_s_before": self.stream.sizes(o["slug"], o["placed"] - 1, o["cancel_at"]),
+                               "run_move": math.log(v[o["start"]] / v[first]) if o["start"] in v and first in v else None}
+        back = [v.get(first - k * GRID) for k in range(289)]
+        out["usual_5m_move"] = None if None in back else math.sqrt(
+            sum(math.log(a / b) ** 2 for a, b in zip(back, back[1:])) / 288)
+        return out
 
     def grade(self) -> None:
         for o in self.store.unchecked():
-            if o["state"] == "filled" and "mid" not in o:
+            if (o["state"] == "filled" and "mid" not in o) or \
+                    (o["state"] == "two_ways" and any("mid" not in r for r in o["ways"].values())):
                 continue
+            judged = o["state"] in ("filled", "two_ways")
             step, official = 60 * o["minutes"], self.store.values(o["coin"], o["start"], official=True)
             need = [o["start"] - k * step for k in range(core.MIN_RUN + 1)]
             slugs = [core.slug(o["coin"], 5, b - GRID) for b in need if b not in official] + [o["slug"]]
@@ -729,7 +787,7 @@ class Host:
             if any(r["done"] == 0 for r in rows.values()):
                 continue
             if any(b not in official for b in need) or rows[o["slug"]]["done"] != 1:
-                self.store.put_order({**o, "checked": "unsettled"}, "unsettled" if o["state"] == "filled" else o["state"])
+                self.store.put_order({**o, "checked": "unsettled"}, "unsettled" if judged else o["state"])
                 continue
             n, way = core.run_before({b: official[b] for b in need}, o["minutes"], o["start"])
             right = n >= core.MIN_RUN and way == ("down" if o["side"] == "up" else "up")
@@ -737,8 +795,13 @@ class Host:
             if o["state"] == "filled" and right:
                 o["graded"] = core.grade(o, o["filled_at"], o["mid"], bool(rows[o["slug"]]["up"]))
                 self.store.put_order(o, "graded")
+            elif o["state"] == "two_ways" and right:
+                up_won = bool(rows[o["slug"]]["up"])
+                o["graded_ways"] = {n: None if r["at"] is None else core.grade(o, r["at"], r["mid"], up_won)
+                                    for n, r in o["ways"].items()}
+                self.store.put_order(o, "two_ways_graded")
             else:
-                self.store.put_order(o, "bad_run" if o["state"] == "filled" else o["state"])
+                self.store.put_order(o, "bad_run" if judged else o["state"])
 
     # bookkeeping -----------------------------------------------------------
     def save(self, now: float) -> None:
@@ -770,13 +833,30 @@ class Host:
 
 
 # -------------------------------------------------------------------- report
-def status(store: Store, now: Optional[float] = None) -> dict:
-    """Counts, and the core's verdict. Never an interim mark or result: the
-    test is read once, at the registered number of fills."""
+def progress(orders: list[dict], minutes: int, since: float) -> dict:
+    """Fills under the reading with fewer, and the two void counts. No mark and no result, not even at the end: with the
+    fills there it says so, and the one read is made on purpose, under both readings on the same orders."""
+    mine = [o for o in orders if o["placed"] >= since]
+    lost = Counter("blank" if o.get("why") == BLANK else "other" for o in mine if o["state"] == "no_tape")
+    two = [o for o in mine if "ways" in o]
+    fills = {n: sum(1 for o in mine if not o["over_cap"] and (
+        o["state"] == "graded" or (o["state"] == "two_ways_graded" and o["graded_ways"][n]))) for n in "ab"}
+    n, need, few = len(mine), core.MIN_FILLS[minutes], min(fills.values())
+    blank = len(two) + lost["blank"]
+    state = "collecting" if few < need else "void" if lost["other"] > VOID_LOST * n or blank > VOID_BLANK * n else "ready for the one read"
+    return {"state": state, "fills": few, "needed": need, "counted_since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(since)),
+            "orders": n, "fills_if_blank_trades_can_fill_us": fills["a"], "fills_if_they_cannot": fills["b"],
+            "lost_orders": lost["other"], "lost_pct_void_over_10": round(100 * lost["other"] / n, 1) if n else None,
+            "blank_side_orders": blank, "blank_side_pct_void_over_35": round(100 * blank / n, 1) if n else None,
+            "blank_side_left_out_books_not_kept": lost["blank"]}
+
+
+def status(store: Store, now: Optional[float] = None, since: float = COUNT_FROM) -> dict:
+    """Counts only. Never an interim mark or result: the test is read once,
+    at the registered number of fills."""
     now = time.time() if now is None else now
     orders = store.orders()
     run = store.get_kv("running") or {}
-    graded = [o["graded"] for o in orders if o["state"] == "graded"]
     out: dict[str, Any] = {
         "what": "paper only, no order is ever sent",
         "last_tick": f"{now - run['at']:.0f} s ago" if run else "never run",
@@ -787,7 +867,7 @@ def status(store: Store, now: Optional[float] = None) -> dict:
         w = store.all("SELECT * FROM windows WHERE minutes = ?", m)
         waits = [o["placed"] - o["start"] for o in mine]
         out[f"{m}_minutes"] = {
-            "verdict": core.verdict(graded, m), "windows": len(w), "orders": len(mine),
+            "verdict": progress(mine, m, since), "windows": len(w), "orders": len(mine),
             "by_state": dict(Counter(o["state"] for o in mine)),
             "over_cap": sum(1 for o in mine if o["over_cap"]),
             "no_tape_why": dict(Counter(o.get("why") for o in mine if o["state"] == "no_tape")),

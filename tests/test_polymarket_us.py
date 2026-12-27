@@ -189,6 +189,7 @@ def test_order_body_prices_in_yes_terms_and_sends_the_maker_only_flag():
     assert b["participateDontInitiate"] is True and b["tif"] == "TIME_IN_FORCE_GOOD_TILL_CANCEL"
     assert b["quantity"] == 2.04 and b["marketSlug"] == "aec-nhl-nj-det"
     assert b["manualOrderIndicator"] == "MANUAL_ORDER_INDICATOR_AUTOMATIC"
+    assert b["maxBlockTime"] == "1"                 # without it a resting order's answer takes the venue's 5 s
     assert b["synchronousExecution"] is True        # else the response carries no executions
     no = Order(market_id="aec-nhl-nj-det", side=Side.NO, price=0.50, size=2.0, order_type=OrderType.IOC)
     nb = c.order_body(no)
