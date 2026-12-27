@@ -1,3 +1,4 @@
-snapshots    5144683  2026-10-21 20:51Z .. 2026-12-27 18:06Z
-trades        313439  2026-10-21 21:05Z .. 2026-12-27 17:46Z
-settled markets: 1238
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "<stdin>", line 5, in <lambda>
+sqlite3.OperationalError: database is locked
