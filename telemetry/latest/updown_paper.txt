@@ -1,11 +1,11 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '1 s ago',
+    'last_tick': '24 s ago',
     'up_since': '2026-12-27T11:08:45Z',
     'errors': 0,
     '5_minutes': {
         'verdict': {'state': 'collecting', 'fills': 94, 'needed': 600},
-        'windows': 1212,
+        'windows': 1215,
         'orders': 282,
         'by_state': {'no_tape': 55, 'unfilled': 75, 'graded': 152},
         'over_cap': 116,
@@ -17,7 +17,7 @@
         'no_mark_after_60_s': 0,
         'run_check': {'ok': 282},
         'skips': {
-            'no run': 910,
+            'no run': 913,
             'no usable book in time: no two-sided live book': 19,
             'no usable book in time: crossed or wide book': 1
         },
@@ -31,7 +31,7 @@
     },
     '15_minutes': {
         'verdict': {'state': 'collecting', 'fills': 20, 'needed': 300},
-        'windows': 402,
+        'windows': 405,
         'orders': 76,
         'by_state': {'no_tape': 19, 'graded': 30, 'unfilled': 27},
         'over_cap': 25,
@@ -42,7 +42,7 @@
         'no_mark_after_60_s': 0,
         'run_check': {'ok': 76},
         'skips': {
-            'no run': 323,
+            'no run': 326,
             'no usable book in time: no two-sided live book': 3
         },
         'skips_with_an_index_gap': 0,
@@ -57,25 +57,25 @@
     'index_vs_published': {'checked': 938, 'equal': 938},
     'stream': {
         'connected': True,
-        'session_age_s': 149,
+        'session_age_s': 210,
         'watched': 6,
         'subscriptions_used': 4,
-        'with_book': 0,
+        'with_book': 6,
         'connects': 2,
         'subscribes': 8,
-        'markets_asked_again': 12,
-        'messages': 4307,
+        'markets_asked_again': 18,
+        'messages': 5839,
         'errors': 4,
         'already_subscribed': 4,
-        'books': 3087,
-        'prints': 1216,
-        'prints_no_side': 261,
+        'books': 4361,
+        'prints': 1474,
+        'prints_no_side': 279,
         'last_error': 'slug already subscribed: 
 cpc-btc-updown-15m-2026-12-27-1115z',
-        'first_book_s': {'n': 3, 'median': 29.57, 'p95': 30.16, 'max': 30.16},
-        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.11, 'max': 0.16}
+        'first_book_s': {'n': 9, 'median': 29.57, 'p95': 30.16, 'max': 30.16},
+        'print_lag_s': {'n': 500, 'median': 0.05, 'p95': 0.11, 'max': 0.19}
     },
-    'gateway': {'reads': 3},
+    'gateway': {'reads': 4},
     'newest_errors': [],
     'first_messages': {
         'error': [
