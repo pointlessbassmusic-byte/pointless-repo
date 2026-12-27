@@ -20,7 +20,7 @@ from sportsbot.sleeves.base import HALT_FILE_NAME, SleeveStore, clustered_mean, 
 from sportsbot.sleeves.crypto15 import _arm, markout
 
 COINS = (("Kalshi coins", "crypto15"), ("Polymarket coins", "pmus15"))
-ARMS = {"t967": "streaks, BTC/ETH/SOL", "wide15": "streaks, other coins", "breakaway": "no streak"}
+ARMS = {"t967": "streaks, BTC/ETH/SOL", "wide15": "streaks, other coins", "breakaway": "no streak", "lean": "no streak, no 20c gap"}
 MAKER = "Polymarket sports"
 QUIET_S = 45 * 60            # a coin bot judges every coin every 15 minutes; this long without one is a fault
 SLOW_MS, SLOW_N = 3000, 5    # half of the newest orders taking this long to be answered
@@ -69,6 +69,7 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
             arms[text] = {"orders": len(n), "filled": sum(float(o["filled"] or 0) > 0 for o in n),
                           "won": sum(float(p["pnl"] or 0) > 0 for p in d), "finished": len(d),
                           "pnl": round(sum(float(p["pnl"] or 0) for p in d), 2),
+                          "paid_cents": round(100 * sum(float(p["price"]) for p in d) / len(d)) if d else None,
                           "after_60s_cents": round(100 * m["mean"], 2) if m else None}
         looked = s.conn.execute("SELECT MAX(ts) AS t FROM log WHERE kind = 'decision'").fetchone()["t"]
         ms = sorted(int(o["raw"]["placed_ms"]) for o in sent[-10:] if o["raw"].get("placed_ms") is not None)
@@ -93,6 +94,9 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
             warn.append(f"{label}: everything but the BTC/ETH/SOL streaks is stopped")
         elif wide and -side >= NEAR * wide:
             warn.append(f"{label}: bets outside the BTC/ETH/SOL streaks are down ${-side:.2f} of their ${wide:.0f} limit")
+        was = s.get_kv("lean_stopped:live") if cfg.get("lean_series") else None
+        if was and float(was["stop_usd"]) >= float(cfg["lean_stop_usd"]) and not (s.count_from and float(was["ts"]) < s.count_from):
+            warn.append(f"{label}: the Bitcoin and Solana bets without a 20c gap are stopped at ${was['realised_loss']} lost")
         if s.get_kv("mismatch"):
             warn.append(f"{label}: paused, the venue holds something this book does not know")
         if live and now - max(looked or 0, start["ts"]) > QUIET_S and not (name == "crypto15" and _kalshi_closed(now)):
@@ -252,7 +256,8 @@ def text(r: dict) -> str:
         for k, a in (b.get("arms") or b.get("sports")).items():
             fills = f"{a['filled']:4d} of {a['orders']:4d} filled" if "orders" in a else f"{a['filled']:4d} filled        "
             out.append(f"  {k:22s} {fills}  won {a['won']:3d} of {a['finished']:3d}  ${a['pnl']:+8.2f}  "
-                       f"price after 60 s {_c(a['after_60s_cents'])}")
+                       f"price after 60 s {_c(a['after_60s_cents'])}"
+                       + (f"  paid {a['paid_cents']}c" if a.get("paid_cents") is not None else ""))
     return "\n".join(out)
 
 

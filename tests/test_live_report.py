@@ -70,7 +70,7 @@ def test_three_books_on_one_page_and_nothing_to_warn_of(box):
     assert r["warnings"] == [] and list(r["books"]) == ["Kalshi coins", "Polymarket coins", "Polymarket sports"]
     k, m = r["books"]["Kalshi coins"], r["books"]["Polymarket sports"]
     assert k["pnl"] == 0.3 and k["filled_24h"] == 6 and k["order_answer_ms"] == 900
-    assert k["arms"]["streaks, BTC/ETH/SOL"] == {"orders": 6, "filled": 6, "won": 3, "finished": 6, "pnl": 0.3, "after_60s_cents": 1.0}
+    assert k["arms"]["streaks, BTC/ETH/SOL"] == {"orders": 6, "filled": 6, "won": 3, "finished": 6, "pnl": 0.3, "paid_cents": 50, "after_60s_cents": 1.0}
     assert m["pnl"] == 1.5 and m["filled"] == 2 and m["finished"] == 1           # since the fresh start, live bets only
     t = lr.text(r)
     assert "All together $+2.10" in t and "No warnings." in t
@@ -157,3 +157,16 @@ def test_it_runs_with_the_hourly_export():
     assert "live-report --notify" in (ROOT / "deploy" / "export_reports.sh").read_text()
     wf = (ROOT / ".github" / "workflows" / "telemetry.yml").read_text()
     assert '"17 * * * *"' in wf and "concurrency:" in wf
+
+
+def test_the_bets_without_a_gap_have_their_own_line_price_and_warning(box):
+    t, k, p, m = box
+    f = t / "config" / "sleeve_crypto15.yaml"
+    f.write_text(f.read_text() + "lean_series: [KXBTC15M]\nlean_stop_usd: 10.0\n")
+    bet(k, 50, -0.5, arm="lean")
+    k.set_kv("lean_stopped:live", {"realised_loss": 9.7, "stop_usd": 10.0, "ts": NOW - 100})
+    r = get(t)
+    a = r["books"]["Kalshi coins"]["arms"]["no streak, no 20c gap"]
+    assert (a["filled"], a["finished"], a["won"], a["pnl"], a["paid_cents"]) == (1, 1, 0, -0.5, 50)
+    assert any("without a 20c gap are stopped at $9.7 lost" in w for w in r["warnings"])
+    assert "paid 50c" in lr.text(r)

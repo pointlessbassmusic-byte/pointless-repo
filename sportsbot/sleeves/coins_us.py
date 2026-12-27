@@ -308,6 +308,7 @@ class KalshiSizes:
 class CoinsUSSleeve(Crypto15Sleeve):
     name = "pmus15"
     CID = "us15"
+    LEAN_MAX, LEAN_STOP_MAX = 0.25, 5.0                    # half of Kalshi's, as every bet here (operator, 2026-12-27)
     CASH_AT, CASH_FIX = "Polymarket US", "Add cash to the Polymarket US account"
 
     def __init__(self, cfg: dict, store: SleeveStore, venue, guard: Optional[Guard] = None, sizes=None) -> None:
@@ -423,9 +424,9 @@ class CoinsUSSleeve(Crypto15Sleeve):
         rows: dict[str, list] = {}
         pnl: dict[str, float] = {}
         for p in self.store.positions(self.mode):
-            if p["closed"] is None:
-                continue
             arm = _arm(p)
+            if p["closed"] is None or arm == "lean":       # `lean` has one fixed size and its own stop
+                continue
             pnl[arm] = pnl.get(arm, 0.0) + float(p["pnl"] or 0)
             if p["id"] not in self._own_marks:
                 self._own_marks[p["id"]] = markout(self.store, p)
@@ -486,7 +487,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     for k in ("on_kalshi_not_traded", "registered_read", "learned_exits", "minute_rows_for_exit_study", "small_bet_size",
               "reads_refused_last_hour", "markets"):
         out.pop(k, None)
-    names = {"t967": "streak_btc_eth_sol", "wide15": "streak_other_coins", "breakaway": "no_streak"}
+    names = {"t967": "streak_btc_eth_sol", "wide15": "streak_other_coins", "breakaway": "no_streak", "lean": "no_streak_no_gap"}
     out["by_arm"] = {names.get(k, k): v for k, v in out["by_arm"].items()}
     out["by_market"] = {coin_of(k): v for k, v in out["by_market"].items()}
     out["cash"] = out.pop("cash_by_exchange_index")

@@ -76,3 +76,10 @@ these bets cost about 61-64c, so they must win about that often to break even.
 where no 20c gap came at minutes 2-4): 125 bids a day, **50 to 52% won at a 52-53c price**. Nov+Dec: -0.6c a contract on touch
 fills (t -1.1), -1.9c on through fills (t -3.4). New days: -2.6c and -3.6c. At $0.50 a bet that is about $0.70 to $2.05 lost a day.
 The live win rates (SOL 21 of 28, BTC 9 of 14) come only from 20c gaps and do not carry over.
+
+**Live on the operator's instruction (2026-12-27):** "Make Bitcoin and Solana no-streak bets active even without the 20 cent gap,
+on Kalshi and Polymarket ... 50 cents a bet on Kalshi and 25 cents on Polymarket, stop at $10 lost on Kalshi and $5 on Polymarket."
+Given after the table above was shown to them, so it is an instruction and not an edge. Arm `lean` (`lean_series`, `lean_usd`,
+`lean_stop_usd`): the rule in the paragraph above, never after a run of three or where the run is not known. One fixed size: no
+win rate, record or `size_x` changes it, and its bets never count in the 20c rule's record. Its stop is for good and counts what is
+open, so it cannot lose more than the limit; its losses also count inside the $17 and $50 limits. Own line in `sportsbot live-report`.

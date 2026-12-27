@@ -658,3 +658,22 @@ def test_the_check_runs_by_itself(tmp_path):
     assert store.get_kv("own_check:live") is None                # never in front of a window's entries
     go(sl, clock, W + 301, 2)
     assert store.get_kv("own_check:live")["t967"]["times"] == 0.5
+
+
+def test_btc_and_sol_bet_a_flat_quarter_without_a_gap_and_stop_at_five_dollars(tmp_path):
+    sl, store, clock, client, stream, _ = make(tmp_path, "udu", sizes=Sizes({(BTC, "lean"): (9, 9), (BTC, "breakaway"): (9, 9)}))
+    stream.books[slug_for(BTC, W + WINDOW_S)].update(bid=0.55, ask=0.57)
+    go(sl, clock, W + 1, 260)
+    lean = [o for o in store.orders("live") if o["raw"]["arm"] == "lean"]
+    assert {o["grp"] for o in lean} == {BTC, "KXSOL15M"} and len(client.sent) == 2
+    assert all(o["size"] * o["price"] == pytest.approx(0.25, abs=0.01) and o["raw"]["minute"] == 4 for o in lean)
+    assert next(o for o in lean if o["grp"] == BTC)["side"] == "yes" and next(o for o in lean if o["grp"] != BTC)["side"] == "no"
+    pid = store.open_position("live", "old", "yes", 10, 0.5, 4.3, W - 2000, BTC, {"arm": "lean", "window_close": W - 1000})
+    store.update_position(pid, closed=W - 1000, pnl=-4.3)
+    assert not sl._lean_room(0.25) and store.get_kv("lean_stopped:live") is None    # $4.30 lost and two bets out
+    sl.check_own(W + 400)
+    assert "lean" not in sl._own_check                                              # one fixed size, never cut or raised
+    assert (sl.lean_usd, sl.lean_stop) == (0.25, 5.0)
+    for i, bad in enumerate(({"lean_usd": 0.5}, {"lean_stop_usd": 10.0})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), **bad)
