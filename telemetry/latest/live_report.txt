@@ -1,28 +1,30 @@
-Live money report, 2026-12-27T12:23:16Z
+Live money report, 2026-12-27T18:07:08Z
 
 No warnings.
 
-All together $+202.93 since each one's own start date (finished bets)
+All together $+210.04 since each one's own start date (finished bets)
 
-Kalshi coins: $+190.16 since 2026-12-23T04:15:00Z, stops at $50 lost
-  last 24 h: $+53.58, 172 of 193 orders filled, answer in 0.1 s, 23 refused, 0 answers lost; last looked 2026-12-27T12:17:00Z
-  streaks, BTC/ETH/SOL    208 of  240 filled  won 131 of 208  $ +162.09  price after 60 s  -1.43c
-  streaks, other coins    357 of  400 filled  won 195 of 356  $   +5.26  price after 60 s  -1.22c
-  no streak               311 of  336 filled  won 209 of 311  $  +23.29  price after 60 s  -0.41c
+Kalshi coins: $+195.56 since 2026-12-23T04:15:00Z, stops at $50 lost
+  last 24 h: $+57.61, 162 of 181 orders filled, answer in 0.0 s, 21 refused, 0 answers lost; last looked 2026-12-27T18:02:00Z
+  streaks, BTC/ETH/SOL    216 of  248 filled  won 134 of 215  $ +162.61  price after 60 s  -1.57c  paid 52c
+  streaks, other coins    369 of  412 filled  won 203 of 367  $   +7.96  price after 60 s  -1.26c  paid 51c
+  no streak               328 of  355 filled  won 221 of 328  $  +25.47  price after 60 s  -0.64c  paid 63c
+  no streak, no 20c gap     0 of    0 filled  won   0 of   0  $   +0.00  price after 60 s       -
 
-Polymarket coins: $+0.49 since the first bet, stops at $50 lost
-  last 24 h: $+0.49, 1 of 5 orders filled, answer in 1.1 s, 0 refused, 2 answers lost; last looked 2026-12-27T12:15:01Z
-  streaks, BTC/ETH/SOL      0 of    0 filled  won   0 of   0  $   +0.00  price after 60 s       -
-  streaks, other coins      0 of    3 filled  won   0 of   0  $   +0.00  price after 60 s       -
-  no streak                 1 of    2 filled  won   1 of   1  $   +0.49  price after 60 s  +5.50c
+Polymarket coins: $+3.61 since the first bet, stops at $50 lost
+  last 24 h: $+3.61, 26 of 34 orders filled, answer in 1.1 s, 1 refused, 2 answers lost; last looked 2026-12-27T18:00:10Z
+  streaks, BTC/ETH/SOL      7 of    8 filled  won   3 of   7  $   +0.73  price after 60 s  -6.71c  paid 48c
+  streaks, other coins      7 of   11 filled  won   3 of   5  $   +0.31  price after 60 s  -5.70c  paid 45c
+  no streak                12 of   15 filled  won  10 of  12  $   +2.57  price after 60 s  +2.87c  paid 66c
+  no streak, no 20c gap     0 of    0 filled  won   0 of   0  $   +0.00  price after 60 s       -
 
-Polymarket sports: $+12.28 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-  142 of 155 bets finished; last cycle 2026-12-27T12:22:06Z
-  basketball               57 filled          won  28 of  57  $   -0.49  price after 60 s  -0.17c
+Polymarket sports: $+10.87 since 2026-12-23T04:15:00Z, stops at $100 below its best point
+  148 of 195 bets finished; last cycle 2026-12-27T18:06:02Z
+  basketball               73 filled          won  28 of  57  $   -0.49  price after 60 s  -0.16c
   college_football         25 filled          won   9 of  25  $   -5.72  price after 60 s  -0.18c
-  cricket                  17 filled          won   6 of  15  $   -2.85  price after 60 s  +0.88c
-  football                 31 filled          won  14 of  26  $   +7.18  price after 60 s  -0.01c
-  hockey                    4 filled          won   3 of   4  $   +1.56  price after 60 s  -0.25c
-  soccer                   21 filled          won  10 of  15  $  +12.60  price after 60 s  -0.33c
+  cricket                  17 filled          won   7 of  17  $   -3.67  price after 60 s  +0.88c
+  football                 44 filled          won  14 of  26  $   +7.18  price after 60 s  -0.03c
+  hockey                    6 filled          won   3 of   4  $   +1.56  price after 60 s  -0.17c
+  soccer                   30 filled          won  12 of  19  $  +12.01  price after 60 s  -0.27c
 
 Phone alerts: OFF (no Discord webhook on this machine)

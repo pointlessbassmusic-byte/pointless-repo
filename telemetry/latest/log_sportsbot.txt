@@ -1,40 +1,40 @@
-Dec 27 12:22:00 localhost sportsbot[205761]: 2026-12-27 12:22:00,041 INFO sportsbot.bot.executor: [live] YES atc-epl-cov-cfc-2026-12-27-cfc 1.72 @ 0.580 edge=0.005 (touch join bid=0.580 ask=0.590 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
-Dec 27 12:22:01 localhost sportsbot[205761]: 2026-12-27 12:22:01,116 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
-Dec 27 12:22:01 localhost sportsbot[205761]: 2026-12-27 12:22:01,128 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-mnu-not-2026-12-27-mnu/book "HTTP/1.1 200 OK"
-Dec 27 12:22:01 localhost sportsbot[205761]: 2026-12-27 12:22:01,130 INFO sportsbot.bot.executor: [live] YES atc-epl-mnu-not-2026-12-27-mnu 2.17 @ 0.460 edge=0.005 (touch join bid=0.460 ask=0.470 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
-Dec 27 12:22:02 localhost sportsbot[205761]: 2026-12-27 12:22:02,221 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
-Dec 27 12:22:02 localhost sportsbot[205761]: 2026-12-27 12:22:02,235 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-mnu-not-2026-12-27-draw/book "HTTP/1.1 200 OK"
-Dec 27 12:22:02 localhost sportsbot[205761]: 2026-12-27 12:22:02,237 INFO sportsbot.bot.executor: [live] YES atc-epl-mnu-not-2026-12-27-draw 3.85 @ 0.260 edge=0.005 (touch join bid=0.260 ask=0.270 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
-Dec 27 12:22:03 localhost sportsbot[205761]: 2026-12-27 12:22:03,333 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
-Dec 27 12:22:03 localhost sportsbot[205761]: 2026-12-27 12:22:03,345 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-mnu-not-2026-12-27-not/book "HTTP/1.1 200 OK"
-Dec 27 12:22:03 localhost sportsbot[205761]: 2026-12-27 12:22:03,349 INFO sportsbot.bot.executor: [live] YES atc-epl-mnu-not-2026-12-27-not 3.70 @ 0.270 edge=0.005 (touch join bid=0.270 ask=0.280 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,455 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,466 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cry-ars-2026-12-27-cry/book "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,476 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cry-ars-2026-12-27-draw/book "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,487 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cry-ars-2026-12-27-ars/book "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,497 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-acle-aln-alw-2026-12-27-aln/book "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,507 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-acle-aln-alw-2026-12-27-draw/book "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,518 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-acle-aln-alw-2026-12-27-alw/book "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,530 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-t20icr-india-slr-2026-12-27/book "HTTP/1.1 200 OK"
-Dec 27 12:22:04 localhost sportsbot[205761]: 2026-12-27 12:22:04,531 INFO sportsbot.bot.executor: [live] YES aec-t20icr-india-slr-2026-12-27 1.33 @ 0.750 edge=0.010 (touch join bid=0.750 ask=0.770 spread=0.020 half=0.0100 fee=0.0000 age=0s maker)
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,637 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,667 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK13YAGG17S3/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,695 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK13YK9G17S1/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,734 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK13YVY017RY/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,759 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK13Z4JG17S0/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,781 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK13ZD5G17S0/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,823 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK13ZNVG17S5/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,864 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK13ZYJG17S4/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,903 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK14077G17S0/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,905 INFO sportsbot.bot.executor: tape shadow skipped: no complete Polymarket US tape for atc-epl-cov-cfc-2026-12-27-draw since 2026-12-27T12:19:58.433662+00:00
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,930 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK140G3017S1/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,931 INFO sportsbot.bot.executor: tape shadow skipped: no complete Polymarket US tape for atc-epl-cov-cfc-2026-12-27-cfc since 2026-12-27T12:19:59.547402+00:00
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,961 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK140RXG17S5/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,962 INFO sportsbot.bot.executor: tape shadow skipped: no complete Polymarket US tape for atc-epl-mnu-not-2026-12-27-mnu since 2026-12-27T12:20:00.681537+00:00
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,984 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK1411P017S3/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:05 localhost sportsbot[205761]: 2026-12-27 12:22:05,986 INFO sportsbot.bot.executor: tape shadow skipped: no complete Polymarket US tape for atc-epl-mnu-not-2026-12-27-draw since 2026-12-27T12:20:01.812597+00:00
-Dec 27 12:22:06 localhost sportsbot[205761]: 2026-12-27 12:22:06,027 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK141B7017S2/cancel "HTTP/1.1 200 OK"
-Dec 27 12:22:06 localhost sportsbot[205761]: 2026-12-27 12:22:06,028 INFO sportsbot.bot.executor: tape shadow skipped: no complete Polymarket US tape for aec-t20icr-india-slr-2026-12-27 since 2026-12-27T12:20:03.031159+00:00
-Dec 27 12:22:06 localhost sportsbot[205761]: 2026-12-27 12:22:06,029 INFO sportsbot.bot.runner: expired 12 stale orders
-Dec 27 12:22:06 localhost sportsbot[205761]: 2026-12-27 12:22:06,051 INFO sportsbot.bot.runner: cycle done: {'markets': 215, 'scanned': 0, 'dropped': 215, 'intents': 0, 'orders': 13, 'arbs': 0, 'settled': 0, 'exits': 0, 'blocked': None, 'touch': {'posted': 13, 'vetoed': 0, 'skipped': {'start': 196, 'underdog:nothing': 5, 'arm': 7, 'mid': 1}, 'unpriced': 19}, 'sharp_closes': 0, 'sharp': None, 'live_prices': 'in use', 'equity': 227.48}
-Dec 27 12:22:44 localhost sportsbot[205761]: 2026-12-27 12:22:44,089 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cov-cfc-2026-12-27-cfc/book "HTTP/1.1 200 OK"
+Dec 27 18:05:56 localhost sportsbot[205761]: 2026-12-27 18:05:56,797 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nhl-bos-nj-2026-12-27/book "HTTP/1.1 200 OK"
+Dec 27 18:05:56 localhost sportsbot[205761]: 2026-12-27 18:05:56,799 INFO sportsbot.bot.executor: [live] YES aec-nhl-bos-nj-2026-12-27 2.78 @ 0.360 edge=0.005 (touch join bid=0.360 ask=0.370 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
+Dec 27 18:05:57 localhost sportsbot[205761]: 2026-12-27 18:05:57,916 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
+Dec 27 18:05:57 localhost sportsbot[205761]: 2026-12-27 18:05:57,929 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nhl-dal-mon-2026-12-27/book "HTTP/1.1 200 OK"
+Dec 27 18:05:57 localhost sportsbot[205761]: 2026-12-27 18:05:57,931 INFO sportsbot.bot.executor: [live] YES aec-nhl-dal-mon-2026-12-27 1.96 @ 0.510 edge=0.005 (touch join bid=0.510 ask=0.520 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,070 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,085 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nhl-col-ana-2026-12-27/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,096 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nfl-ten-lv-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,110 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nfl-sf-kc-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,121 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nfl-jax-dal-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,131 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-okc-hou-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,142 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-cha-mia-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,153 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-bkn-ny-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,165 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-mil-orl-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,205 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-was-cle-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,216 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-uta-sac-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,227 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-por-det-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,238 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-atl-sa-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,249 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-ind-den-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,259 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-min-gs-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,269 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-phi-lac-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,280 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/aec-nba-mem-lal-2026-12-27-v2/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,291 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cry-ars-2026-12-27-cry/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,302 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cry-ars-2026-12-27-draw/book "HTTP/1.1 200 OK"
+Dec 27 18:05:59 localhost sportsbot[205761]: 2026-12-27 18:05:59,303 INFO sportsbot.bot.executor: [live] NO atc-epl-cry-ars-2026-12-27-draw 1.25 @ 0.800 edge=0.005 (touch join bid=0.190 ask=0.200 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
+Dec 27 18:06:00 localhost sportsbot[205761]: 2026-12-27 18:06:00,402 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
+Dec 27 18:06:00 localhost sportsbot[205761]: 2026-12-27 18:06:00,414 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cry-ars-2026-12-27-ars/book "HTTP/1.1 200 OK"
+Dec 27 18:06:00 localhost sportsbot[205761]: 2026-12-27 18:06:00,416 INFO sportsbot.bot.executor: [live] YES atc-epl-cry-ars-2026-12-27-ars 1.47 @ 0.680 edge=0.005 (touch join bid=0.680 ask=0.690 spread=0.010 half=0.0050 fee=0.0000 age=0s maker)
+Dec 27 18:06:01 localhost sportsbot[205761]: 2026-12-27 18:06:01,538 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
+Dec 27 18:06:01 localhost sportsbot[205761]: 2026-12-27 18:06:01,571 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK61DWM017S3/cancel "HTTP/1.1 200 OK"
+Dec 27 18:06:01 localhost sportsbot[205761]: 2026-12-27 18:06:01,618 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK61E5C017S7/cancel "HTTP/1.1 200 OK"
+Dec 27 18:06:01 localhost sportsbot[205761]: 2026-12-27 18:06:01,665 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK61EE1017S1/cancel "HTTP/1.1 200 OK"
+Dec 27 18:06:01 localhost sportsbot[205761]: 2026-12-27 18:06:01,723 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK61EPSG17S2/cancel "HTTP/1.1 200 OK"
+Dec 27 18:06:02 localhost sportsbot[205761]: 2026-12-27 18:06:02,160 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK61EZMG17S0/cancel "HTTP/1.1 200 OK"
+Dec 27 18:06:02 localhost sportsbot[205761]: 2026-12-27 18:06:02,193 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK61F8GG17S1/cancel "HTTP/1.1 200 OK"
+Dec 27 18:06:02 localhost sportsbot[205761]: 2026-12-27 18:06:02,231 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/order/EK61FKG037RY/cancel "HTTP/1.1 200 OK"
+Dec 27 18:06:02 localhost sportsbot[205761]: 2026-12-27 18:06:02,232 INFO sportsbot.bot.executor: tape shadow skipped: no complete Polymarket US tape for atc-epl-cry-ars-2026-12-27-draw since 2026-12-27T18:03:59.728670+00:00
+Dec 27 18:06:02 localhost sportsbot[205761]: 2026-12-27 18:06:02,233 INFO sportsbot.bot.runner: expired 7 stale orders
+Dec 27 18:06:02 localhost sportsbot[205761]: 2026-12-27 18:06:02,264 INFO sportsbot.bot.runner: cycle done: {'markets': 234, 'scanned': 0, 'dropped': 234, 'intents': 0, 'orders': 8, 'arbs': 0, 'settled': 0, 'exits': 0, 'blocked': None, 'touch': {'posted': 8, 'vetoed': 0, 'skipped': {'start': 200, 'too': 9, 'underdog:nothing': 10, 'arm': 12, 'mid': 2, 'market': 3}, 'unpriced': 25}, 'sharp_closes': 0, 'sharp': None, 'live_prices': 'in use', 'equity': 225.69}
+Dec 27 18:06:48 localhost sportsbot[205761]: 2026-12-27 18:06:48,321 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/markets/atc-epl-cry-ars-2026-12-27-ars/book "HTTP/1.1 200 OK"
