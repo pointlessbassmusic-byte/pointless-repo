@@ -41,7 +41,7 @@ KXUSDTWD15M, KXUSDZAR15M, KXWTI15M
 'KXETH15M (ETH 15 min)', 'KXGBPUSD15MTEST (GBPUSD 15M TEST)', 'KXHYPE15M (HYPE 
 15 min)', 'KXNEAR15M (NEAR 15m)', 'KXSOL15M (SOL 15 min)', 'KXTON15M (TON 15m)',
 'KXZEC15M (Zcash 15min)']
-  last_hour: {'windows_judged': 8, 'orders': 2, 'missed': 0}
+  last_hour: {'windows_judged': 8, 'orders': 1, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'explore': {'orders': 2064, 'filled_orders': 1502, 'realised_pnl': 
 -14.6827}, 'wide15': {'orders': 774, 'filled_orders': 608, 'realised_pnl': 
@@ -63,7 +63,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
   windows_decided: {'order': 2838, 'no_market': 39, 'no_result_in_time': 19, 
-'no_streak': 352, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
+'no_streak': 354, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
   orders: 2870
   rejected: 0
   resting: 0

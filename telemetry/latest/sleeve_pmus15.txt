@@ -1,13 +1,13 @@
   mode: live
   by_market: {'btc': {'filled': 1, 'pnl': 0.49, 'after_60s_cents': 5.5, 
 'lower_bound_cents': None}}
-  last_hour: {'windows_judged': 28, 'orders': 1, 'missed': 0}
+  last_hour: {'windows_judged': 26, 'orders': 1, 'missed': 0}
   by_arm: {'streak_other_coins': {'orders': 3, 'filled_orders': 0, 
 'realised_pnl': 0.0}, 'no_streak': {'orders': 2, 'filled_orders': 1, 
 'realised_pnl': 0.4879}}
-  breakaway: {'usd': 0.5, 'why': 'not proven either way over 309 graded fills', 
-'n': 309, 'windows': 205, 'mean': 0.03948220064724919, 'pnl': 22.1373, 'lo': 
--0.006458241952034809}
+  breakaway: {'usd': 0.5, 'why': 'not proven either way over 311 graded fills', 
+'n': 311, 'windows': 206, 'mean': 0.04186495176848874, 'pnl': 23.2925, 'lo': 
+-0.0039456338804853205}
   times_by_kind_of_bet: {'breakaway': 1.5, 'wide15': 0.5}
   wider_arms_stopped: None
   windows_decided: {'no_streak': 25, 'unconfirmed': 2, 'wide_book': 2, 
@@ -35,21 +35,21 @@
 'times': 0.9375}, 'eth no_streak': {'won': 4, 'of': 8, 'pct': 50, 'times': 0.5},
 'sol streak_btc_eth_sol': {'won': 40, 'of': 69, 'pct': 58, 'times': 0.9375}, 
 'sol no_streak': {'won': 21, 'of': 28, 'pct': 75, 'times': 1.875}, 'zec 
-streak_other_coins': {'won': 42, 'of': 64, 'pct': 66, 'times': 0.9375}, 'zec 
+streak_other_coins': {'won': 43, 'of': 65, 'pct': 66, 'times': 0.9375}, 'zec 
 no_streak': {'won': 41, 'of': 62, 'pct': 66, 'times': 0.9375}, 'bnb 
 streak_other_coins': {'won': 47, 'of': 78, 'pct': 60, 'times': 0.9375}, 'bnb 
 no_streak': {'won': 15, 'of': 18, 'pct': 83, 'times': 1.875}, 'hype 
 streak_other_coins': {'won': 42, 'of': 88, 'pct': 48, 'times': 0.5}, 'hype 
-no_streak': {'won': 50, 'of': 76, 'pct': 66, 'times': 0.9375}}
-  feed: {'stream': {'connected': True, 'session_age_s': 837, 'watched': 6, 
-'subscriptions_used': 6, 'with_book': 6, 'connects': 2, 'subscribes': 12, 
-'markets_asked_again': 24, 'messages': 80440, 'books': 76249, 'prints': 4187, 
-'side_ORDER_SIDE_SELL_no': 1491, 'side_ORDER_SIDE_BUY_yes': 1582, 
-'side_ORDER_SIDE_SELL_blank': 664, 'prints_no_side': 1114, 
-'side_ORDER_SIDE_BUY_blank': 450, 'errors': 4, 'already_subscribed': 4, 
-'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-27-1200z', 
-'first_book_s': {'n': 24, 'median': 29.4, 'p95': 30.53, 'max': 31.53}, 
-'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.14, 'max': 0.27}}, 
+no_streak': {'won': 51, 'of': 77, 'pct': 66, 'times': 0.9375}}
+  feed: {'stream': {'connected': True, 'session_age_s': 598, 'watched': 6, 
+'subscriptions_used': 6, 'with_book': 6, 'connects': 3, 'subscribes': 18, 
+'markets_asked_again': 36, 'messages': 106526, 'books': 101064, 'prints': 5456, 
+'side_ORDER_SIDE_SELL_no': 1909, 'side_ORDER_SIDE_BUY_yes': 1980, 
+'side_ORDER_SIDE_SELL_blank': 1025, 'prints_no_side': 1567, 
+'side_ORDER_SIDE_BUY_blank': 542, 'errors': 6, 'already_subscribed': 6, 
+'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-27-1215z', 
+'first_book_s': {'n': 36, 'median': 29.4, 'p95': 30.53, 'max': 31.53}, 
+'print_lag_s': {'n': 500, 'median': 0.06, 'p95': 0.13, 'max': 0.37}}, 
 'results_checked': 1, 'results_wrong': 0}
   own_results_check: {'no_streak': {'times': 1.0, 'fills': 1, 'windows': 1, 
 'after_60s_cents': 5.5, 'pnl': 0.49}}
