@@ -63,7 +63,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
   windows_decided: {'order': 2836, 'no_market': 39, 'no_result_in_time': 19, 
-'no_streak': 344, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
+'no_streak': 346, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
   orders: 2868
   rejected: 0
   resting: 0
