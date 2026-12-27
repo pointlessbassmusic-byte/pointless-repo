@@ -36,16 +36,13 @@ streak_other_coins': {'won': 47, 'of': 78, 'pct': 60, 'times': 0.9375}, 'bnb
 no_streak': {'won': 15, 'of': 18, 'pct': 83, 'times': 1.875}, 'hype 
 streak_other_coins': {'won': 41, 'of': 86, 'pct': 48, 'times': 0.5}, 'hype 
 no_streak': {'won': 50, 'of': 76, 'pct': 66, 'times': 0.9375}}
-  feed: {'stream': {'connected': True, 'session_age_s': 120, 'watched': 12, 
-'subscriptions_used': 6, 'with_book': 6, 'connects': 1, 'subscribes': 6, 
-'markets_asked_again': 12, 'messages': 6038, 'books': 5251, 'prints': 785, 
-'prints_no_side': 130, 'errors': 2, 'already_subscribed': 2, 'last_error': 'slug
-already subscribed: cpc-btc-updown-15m-2026-12-27-1115z', 'first_book_s': {'n': 
-6, 'median': 0.01, 'p95': 0.01, 'max': 0.01}, 'print_lag_s': {'n': 500, 
-'median': 0.04, 'p95': 0.06, 'max': 0.15}}, 'results_checked': 0, 
-'results_wrong': 0}
+  feed: {'stream': {'connected': True, 'session_age_s': 0, 'watched': 6, 
+'subscriptions_used': 2, 'with_book': 6, 'connects': 1, 'subscribes': 2, 
+'markets_asked_again': 0, 'messages': 8, 'books': 8, 'last_error': None, 
+'first_book_s': {'n': 6, 'median': 0.01, 'p95': 0.01, 'max': 0.01}, 
+'print_lag_s': None}, 'results_checked': 0, 'results_wrong': 0}
   sleeve: pmus15
-  last_start: live at 2026-12-27T11:12:31Z: armed at approved commit bb127e9484
+  last_start: live at 2026-12-27T11:21:19Z: armed at approved commit bb127e9484
   counted_from: the first bet
   counted_pnl: 0.0
   blocked: None
@@ -56,6 +53,7 @@ already subscribed: cpc-btc-updown-15m-2026-12-27-1115z', 'first_book_s': {'n':
 -- open live positions
 -- newest log rows
 2026-12-27T11:12:31Z start  {"mode": "live", "reason": "armed at approved commit bb127e9484", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
+2026-12-27T11:21:19Z start  {"mode": "live", "reason": "armed at approved commit bb127e9484", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
 2026-12-27T11:12:31Z ladder  {"stake": 0.9375, "why": "KXZEC15M breakaway: won 41 of 62", "n": 62}
 2026-12-27T11:12:31Z ladder  {"stake": 0.9375, "why": "KXBNB15M wide15: won 47 of 78", "n": 78}
 2026-12-27T11:12:31Z ladder  {"stake": 1.875, "why": "KXBNB15M breakaway: won 15 of 18", "n": 18}
