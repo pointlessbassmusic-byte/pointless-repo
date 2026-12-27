@@ -63,10 +63,10 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
   windows_decided: {'order': 2838, 'no_market': 39, 'no_result_in_time': 19, 
-'no_streak': 348, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
+'no_streak': 350, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
   orders: 2870
   rejected: 0
-  resting: 1
+  resting: 0
   fills: 2140
   contracts: 2294.41
   settled: 2140
@@ -79,7 +79,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   markout60_per_fill: {'n': 2140, 'weight': 2140.0, 'clusters': 308, 'mean': 
 -0.013535046728971963, 'se': 0.005245516350574496, 't': -2.5803077951495825}
   registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2026-12-27T10:30:00Z', 'days_of_windows': 
+  learned_exits: {'learned_up_to': '2026-12-27T11:30:00Z', 'days_of_windows': 
 27, 'calls_graded_on_every_window': {'loose': {'calls': 5271, 'windows': 1433, 
 'gain_cents': -1.01, 'se_cents': 0.62, 'may': 'hold'}, 'strict': {'calls': 382, 
 'windows': 161, 'gain_cents': -1.99, 'se_cents': 1.49, 'may': 'hold'}}, 
@@ -144,7 +144,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
     {"series": "KXDOGE15M", "window_open": 1798366500, "streak": 3, "direction": "no", "queue_ahead": 360.3, "s_into_window": 10.34, "arm": "wide15"}
 2026-12-27T11:15:12Z done      entry  KXDOGE15M-26DEC270630-30 yes px 0.66 size 0.75 filled 0.0 fill_px None fee 0.0
     {"series": "KXDOGE15M", "window_open": 1798370100, "streak": 3, "direction": "no", "queue_ahead": 185.0, "s_into_window": 12.09, "arm": "wide15"}
-2026-12-27T11:30:16Z resting   entry  KXDOGE15M-26DEC270645-45 yes px 0.59 size 0.84 filled 0.0 fill_px None fee 0.0
+2026-12-27T11:30:16Z done      entry  KXDOGE15M-26DEC270645-45 yes px 0.59 size 0.84 filled 0.0 fill_px None fee 0.0
     {"series": "KXDOGE15M", "window_open": 1798371000, "streak": 4, "direction": "no", "queue_ahead": 279.0, "s_into_window": 16.79, "arm": "wide15"}
 -- open paper positions
 -- newest log rows

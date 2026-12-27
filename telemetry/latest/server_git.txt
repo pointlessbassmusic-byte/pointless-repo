@@ -1,3 +1,3 @@
-server HEAD:  bb127e9484824040740aebd0ba5c78010572aac4 2026-12-27T11:06:15+00:00 Live coin bot on Polymarket US at half the Kalshi bets (pmus15) (#194)
-origin/main:  bb127e9484824040740aebd0ba5c78010572aac4
+server HEAD:  c84a432ca8ecdfd367b70590724e58a3a3a26de7 2026-12-27T11:35:37+00:00 Live feedback for both venues, faster Polymarket orders, and the paper coin test fix (#195)
+origin/main:  c84a432ca8ecdfd367b70590724e58a3a3a26de7
 local changes (block the ff-only pull if a merged commit touches them):
