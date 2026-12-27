@@ -1,5 +1,3 @@
-Dec 27 11:00:14 localhost sportsbot[168817]: 2026-12-27 11:00:14,834 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/events/KXETH15M-26DEC270600?with_nested_markets=true "HTTP/1.1 200 OK"
-Dec 27 11:00:14 localhost sportsbot[168817]: 2026-12-27 11:00:14,872 INFO sportsbot.sleeves.crypto15: [live] KXETH15M 2026-12-27T11:00:00Z: no_streak {'streak': 1, 'direction': 'yes'}
 Dec 27 11:00:14 localhost sportsbot[168817]: 2026-12-27 11:00:14,906 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/events/KXBNB15M-26DEC270600?with_nested_markets=true "HTTP/1.1 200 OK"
 Dec 27 11:00:14 localhost sportsbot[168817]: 2026-12-27 11:00:14,938 INFO sportsbot.sleeves.crypto15: [live] KXBNB15M 2026-12-27T11:00:00Z: no_streak {'streak': 2, 'direction': 'no'}
 Dec 27 11:00:16 localhost sportsbot[168817]: 2026-12-27 11:00:16,810 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/events/KXBTC15M-26DEC270600?with_nested_markets=true "HTTP/1.1 200 OK"
@@ -38,3 +36,5 @@ Dec 27 11:07:00 localhost sportsbot[168817]: 2026-12-27 11:07:00,146 INFO httpx:
 Dec 27 11:07:11 localhost sportsbot[168817]: 2026-12-27 11:07:11,148 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions?limit=200 "HTTP/1.1 200 OK"
 Dec 27 11:08:11 localhost sportsbot[168817]: 2026-12-27 11:08:11,156 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions?limit=200 "HTTP/1.1 200 OK"
 Dec 27 11:09:11 localhost sportsbot[168817]: 2026-12-27 11:09:11,195 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions?limit=200 "HTTP/1.1 200 OK"
+Dec 27 11:10:11 localhost sportsbot[168817]: 2026-12-27 11:10:11,214 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions?limit=200 "HTTP/1.1 200 OK"
+Dec 27 11:11:11 localhost sportsbot[168817]: 2026-12-27 11:11:11,217 INFO httpx: HTTP Request: GET https://api.elections.kalshi.com/trade-api/v2/portfolio/positions?limit=200 "HTTP/1.1 200 OK"
