@@ -277,3 +277,32 @@ def test_each_resting_arm_caps_its_own_cost_basis_in_a_market(tmp_path):
     arms = {str(t.order.raw.get("arm")) for t in r.executor._open.values()}
     assert arms == {"hockey/underdog/maker"}
     assert summary["touch"]["skipped"] == {"market": 1}
+
+
+@pytest.mark.parametrize("staked,starting,blocked", [
+    (32.36, 227.0, False),       # 2026-12-27: 25% of the account is $56.75, but a restarted bot used 25% of the config's $100
+    (57.00, 227.0, True),        # the real cap still holds
+    (15.50, 60.0, True),         # and an account under the config amount is held to its own size from the first cycle
+])
+def test_the_first_cycle_after_a_restart_judges_the_limits_on_the_real_account(tmp_path, staked, starting, blocked):
+    from sportsbot.core.staking import StakingConfig
+
+    class Reached(Exception):
+        pass
+
+    def stop():
+        raise Reached
+
+    r = _runner(tmp_path)
+    r.risk.cfg.bankroll, r.risk.cfg.max_daily_new_risk, r.risk.cfg.daily_loss_limit = 100.0, 0.25, 25.0
+    r.staking, r.starting_balance = StakingConfig(bankroll=100.0), starting
+    r.alloc_cfg = AllocationConfig(bankroll_mode="equity")
+    r._settle_resolved, r._sharp_backfill, r._cycle_configs = (lambda: 0), (lambda: 0), stop
+    r.store.record_bet("m9", "hockey", "yes", 0.5, 0.5, staked, staked * 2, 0.0, "x", "paper")
+    if blocked:
+        assert "daily new-risk cap" in r.cycle()["blocked"]
+        assert "daily new-risk cap" in r.store.get_kv("last_cycle:paper")["blocked"]
+    else:
+        with pytest.raises(Reached):
+            r.cycle()
+        assert r.store.get_kv("last_cycle:paper")["blocked"] is None
