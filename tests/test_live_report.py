@@ -117,6 +117,13 @@ def test_the_same_trouble_is_sent_once_and_its_end_too(tmp_path, monkeypatch):
     assert "OFF" in lr.notify(r, path)
 
 
+def test_the_box_runs_it_every_quarter_hour_and_it_holds_no_live_switch():
+    unit, timer, up = ((ROOT / "deploy" / f).read_text() for f in
+                       ("sportsbot-livecheck.service", "sportsbot-livecheck.timer", "update_sportsbot.sh"))
+    assert "live-report --notify" in unit and "SPORTSBOT_LIVE" not in unit and "*:10,25,40,55" in timer
+    assert "enable -q --now sportsbot-livecheck.timer" in up
+
+
 def test_it_runs_with_the_hourly_export():
     assert "live-report --notify" in (ROOT / "deploy" / "export_reports.sh").read_text()
     wf = (ROOT / ".github" / "workflows" / "telemetry.yml").read_text()

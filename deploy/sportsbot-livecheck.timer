@@ -1,0 +1,9 @@
+[Unit]
+Description=Run sportsbot-livecheck every 15 minutes, away from the start of a coin window
+
+[Timer]
+OnCalendar=*:10,25,40,55
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

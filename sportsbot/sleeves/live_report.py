@@ -3,7 +3,7 @@
 `sportsbot live-report` reads the three books and nothing else (opened read-only, no network). It prints what each has
 made, what is left before its stop, how fast its orders go in, and WARNINGS for what needs a person. With `--notify`
 the warnings go to the Discord webhook when the set of them changes. It changes no size and stops nothing: the bots do
-that themselves, at every order. `deploy/export_reports.sh` runs it at every export (hourly).
+that themselves, at every order. The box runs it every 15 minutes (`deploy/sportsbot-livecheck.timer`) and at every export.
 """
 from __future__ import annotations
 

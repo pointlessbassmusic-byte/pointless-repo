@@ -1,0 +1,17 @@
+[Unit]
+Description=sportsbot live check: both coin bots and the sports maker, warnings to Discord (reads only, places no order)
+
+[Service]
+Type=oneshot
+User=sportsbot
+Group=sportsbot
+WorkingDirectory=/opt/sportsbot
+ExecStart=/opt/sportsbot/.venv/bin/sportsbot live-report --notify
+TimeoutStartSec=120
+Nice=10
+MemoryMax=400M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/sportsbot/data /opt/sportsbot/logs
+PrivateTmp=true

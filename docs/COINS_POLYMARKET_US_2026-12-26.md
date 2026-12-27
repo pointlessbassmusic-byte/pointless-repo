@@ -81,7 +81,8 @@ bot's client gave up at 5 s, so every order looked lost, and the coins behind it
   its own: when one kind of bet has lost money here AND its price after 60 s is below what was paid with one-sided 95%
   confidence, over 40 graded fills in 25 windows, that kind is halved until either stops being true. It never raises a bet.
 * `sportsbot live-report` puts both coin bots and the sports maker on one page with warnings; it is part of the export,
-  which now runs hourly (`telemetry/latest/live_report.txt`), and new warnings go to Discord when a webhook is set.
+  which is now asked for hourly (`telemetry/latest/live_report.txt`; GitHub can start it hours late). The box runs it itself
+  every 15 minutes (`sportsbot-livecheck.timer`) and sends new warnings to Discord when a webhook is set.
 
 A running bot keeps the code it was started with: `deploy/golive_sleeve.sh pmus15` (and `deploy/golive.sh` for sports) picks
 these up. The two start separately.
