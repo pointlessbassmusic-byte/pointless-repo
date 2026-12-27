@@ -155,6 +155,9 @@ def maker_book(cfg: dict, now: float, base: str = ".") -> tuple[dict, list[str]]
         sent = [str(r["status"]).lower() for r in c.execute("SELECT status FROM orders ORDER BY ts DESC LIMIT ?", (REFUSED_N,))]
         ks = c.execute("SELECT value FROM kv WHERE key = 'kill_switch_tripped'").fetchone()
         ks = json.loads(ks["value"]) if ks else None
+        cy = c.execute("SELECT value FROM kv WHERE key = 'last_cycle:live'").fetchone()
+        cy = json.loads(cy["value"]) if cy else {}
+        last = max(filter(None, (last, cy.get("ts"))), default=None)
     finally:
         c.close()
     if isinstance(ks, dict) and before(ks.get("at"), since):
@@ -170,6 +173,8 @@ def maker_book(cfg: dict, now: float, base: str = ".") -> tuple[dict, list[str]]
         fall = max(fall, peak - cum)
     out = {"since": iso(since.timestamp()) if since else "the first bet", "pnl": round(pnl, 2), "stop_usd": round(stop, 2),
            "worst_fall": round(fall, 2), "filled": len(rows), "finished": len(done), "sports": sports, "last_cycle": str(last or "never")[:19] + "Z"}
+    if cy.get("blocked") and not ks:                       # the daily cap is an ordinary day's end: it lifts at 00:00 UTC
+        warn.append(f"{MAKER}: placing no bets now ({cy['blocked']})")
     if ks:
         warn.append(f"{MAKER}: STOPPED by its loss limit ({ks.get('reason') if isinstance(ks, dict) else ks})")
     elif fall >= NEAR * stop:

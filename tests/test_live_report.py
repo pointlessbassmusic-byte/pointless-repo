@@ -93,6 +93,8 @@ def test_three_books_on_one_page_and_nothing_to_warn_of(box):
     (lambda t, k, p, m: ([p.conn.execute("DELETE FROM log WHERE kind = 'decision'")] +
                          [p.log("decision", ts=NOW - 60 * i, mode="live", action="no_live_book_in_time") for i in range(6)]),
      "no coin could be judged for an hour (no_live_book_in_time)"),
+    (lambda t, k, p, m: m.set_kv("last_cycle:live", {"ts": "2026-12-27T11:59:00+00:00", "blocked": "daily new-risk cap (32.36)"}),
+     "Polymarket sports: placing no bets now (daily new-risk cap (32.36))"),
     (lambda t, k, p, m: [sport(m, x) for x in (60.0, -41.0)], "has fallen $41.00 from its best point, of the $50 that stops it"),
     (lambda t, k, p, m: sport(m, -8.5, arm="hockey/underdog/maker"), "hockey/underdog has been down $8.50 of its $10 limit"),
     (lambda t, k, p, m: [sport(m, x, arm="hockey/underdog/maker") for x in (-10.0, 20.0)], "hockey/underdog is stopped for good"),

@@ -28,8 +28,10 @@ def test_a_halted_cycle_pulls_the_orders_already_resting(tmp_path):
     from datetime import datetime, timedelta, timezone
 
     from sportsbot.bot.executor import Executor
+    from sportsbot.bot.portfolio import AllocationConfig
     from sportsbot.bot.risk import RiskConfig, RiskManager
     from sportsbot.bot.runner import Runner
+    from sportsbot.core.staking import StakingConfig
     from sportsbot.core.types import BetIntent, BookLevel, Exchange, MarketInfo, MarketQuote, Side, Sport
     from sportsbot.data.store import Store
     from sportsbot.exchanges.paper import PaperExchange
@@ -40,6 +42,7 @@ def test_a_halted_cycle_pulls_the_orders_already_resting(tmp_path):
     r.store, r.mode, r.data_client = store, "paper", paper
     r.executor = Executor(paper, store)
     r.risk = RiskManager(RiskConfig(bankroll=100.0), store, mode="paper")
+    r.alloc_cfg, r.staking = AllocationConfig(), StakingConfig(bankroll=100.0)
     r._settle_resolved = lambda: 0
     r._sharp_backfill = lambda: 0
     m = MarketInfo(exchange=Exchange.POLYMARKET, market_id="m1", yes_token_id="t1", no_token_id="t2",

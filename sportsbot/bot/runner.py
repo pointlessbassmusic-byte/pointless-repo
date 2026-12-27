@@ -349,6 +349,18 @@ def _resting_cfgs_of(obj) -> list:
             if c is not None and getattr(c, "enabled", False)]
 
 
+def _live_bankroll_of(bot) -> float:
+    """The config amount, or the account's live equity when the allocation
+    file says `bankroll_mode: equity` (profits roll in, losses roll out)."""
+    if bot.alloc_cfg.bankroll_mode == "equity":
+        try:
+            eq = account_equity(bot.store, bot.account, bot.starting_balance)
+            return effective_bankroll(bot.alloc_cfg, bot.staking.bankroll, eq["equity"])
+        except Exception:
+            log.exception("equity read failed; sizing on the config bankroll")
+    return bot.staking.bankroll
+
+
 def _base_stakes_of(obj) -> dict:
     """Configured order size per running resting arm (the ladder's base)."""
     out = {}
@@ -701,17 +713,8 @@ class Runner:
         staking, strategy = self.staking, self.strategy
         ad = self.adaptive
 
-        # Bankroll: config amount, or the account's live equity when the
-        # allocation file says `bankroll_mode: equity` (profits roll in and
-        # losses roll out). The risk limits that scale with it follow.
-        bankroll = self.staking.bankroll
-        if self.alloc_cfg.bankroll_mode == "equity":
-            try:
-                eq = account_equity(self.store, self.account, self.starting_balance)
-                bankroll = effective_bankroll(self.alloc_cfg, self.staking.bankroll,
-                                              eq["equity"])
-            except Exception:
-                log.exception("equity read failed; sizing on the config bankroll")
+        # The risk limits that scale with the bankroll follow it.
+        bankroll = _live_bankroll_of(self)
         if bankroll != staking.bankroll:
             staking = StakingConfig(**{**staking.__dict__, "bankroll": bankroll})
         self.risk.set_bankroll(bankroll)
@@ -1154,7 +1157,11 @@ class Runner:
         self.executor.reconcile_open_orders()
         summary["settled"] = self._settle_resolved()
         summary["sharp_closes"] = self._sharp_backfill()
+        # Before the check, not after it: a restarted bot judged its limits on the config amount ($100 on a $227
+        # account), found its daily cap already used, and never got as far as reading the account (2026-12-27).
+        self.risk.set_bankroll(_live_bankroll_of(self))
         ok, reason = self.risk.check_global()
+        self.store.set_kv(f"last_cycle:{self.mode}", {"ts": datetime.now(timezone.utc).isoformat(), "blocked": None if ok else reason})
         if not ok:
             log.warning("cycle blocked by risk: %s", reason)
             summary["blocked"] = reason
