@@ -1,26 +1,26 @@
-Live money report, 2026-12-27T12:01:49Z
+Live money report, 2026-12-27T12:15:07Z
 
 No warnings.
 
-All together $+200.95 since each one's own start date (finished bets)
+All together $+201.25 since each one's own start date (finished bets)
 
 Kalshi coins: $+188.48 since 2026-12-23T04:15:00Z, stops at $50 lost
-  last 24 h: $+51.44, 171 of 192 orders filled, answer in 0.1 s, 23 refused, 0 answers lost; last looked 2026-12-27T12:00:15Z
+  last 24 h: $+51.90, 173 of 194 orders filled, answer in 0.0 s, 23 refused, 0 answers lost; last looked 2026-12-27T12:15:08Z
   streaks, BTC/ETH/SOL    208 of  240 filled  won 131 of 208  $ +162.09  price after 60 s  -1.43c
   streaks, other coins    356 of  399 filled  won 194 of 355  $   +4.74  price after 60 s  -1.23c
-  no streak               309 of  334 filled  won 207 of 309  $  +22.14  price after 60 s  -0.53c
+  no streak               311 of  336 filled  won 207 of 309  $  +22.14  price after 60 s  -0.53c
 
 Polymarket coins: $+0.49 since the first bet, stops at $50 lost
-  last 24 h: $+0.49, 1 of 5 orders filled, answer in 1.1 s, 0 refused, 2 answers lost; last looked 2026-12-27T12:00:14Z
+  last 24 h: $+0.49, 1 of 5 orders filled, answer in 1.1 s, 0 refused, 2 answers lost; last looked 2026-12-27T12:15:01Z
   streaks, BTC/ETH/SOL      0 of    0 filled  won   0 of   0  $   +0.00  price after 60 s       -
   streaks, other coins      0 of    3 filled  won   0 of   0  $   +0.00  price after 60 s       -
   no streak                 1 of    2 filled  won   1 of   1  $   +0.49  price after 60 s  +5.50c
 
-Polymarket sports: $+11.98 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-  138 of 154 bets finished; last cycle 2026-12-27T11:58:52Z
+Polymarket sports: $+12.28 since 2026-12-23T04:15:00Z, stops at $100 below its best point
+  142 of 154 bets finished; last cycle 2026-12-27T12:14:19Z
   basketball               57 filled          won  28 of  57  $   -0.49  price after 60 s  -0.17c
   college_football         25 filled          won   9 of  25  $   -5.72  price after 60 s  -0.18c
-  cricket                  17 filled          won   4 of  11  $   -3.15  price after 60 s  +0.88c
+  cricket                  17 filled          won   6 of  15  $   -2.85  price after 60 s  +0.88c
   football                 31 filled          won  14 of  26  $   +7.18  price after 60 s  -0.01c
   hockey                    4 filled          won   3 of   4  $   +1.56  price after 60 s  -0.25c
   soccer                   20 filled          won  10 of  15  $  +12.60  price after 60 s  -0.33c

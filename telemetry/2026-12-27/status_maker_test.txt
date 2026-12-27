@@ -1,17 +1,17 @@
- open exposure: $14.40 across 6 positions {'cricket': 5.62, 'soccer': 4.28, 
+ open exposure: $10.40 across 5 positions {'cricket': 1.62, 'soccer': 4.28, 
 'football': 4.5}
 {
-    'n_bets': 158,
-    'n_settled': 158,
+    'n_bets': 162,
+    'n_settled': 162,
     'n_closed_early': 0,
-    'total_staked': 151.62,
-    'pnl': 26.92,
-    'roi': 0.1775,
+    'total_staked': 155.62,
+    'pnl': 27.22,
+    'roi': 0.1749,
     'hit_rate': 0.5,
-    'brier': 0.2525,
-    'log_loss': 0.7015,
-    'mean_clv': -0.0051,
-    'clv_positive_rate': 0.3506
+    'brier': 0.2532,
+    'log_loss': 0.7029,
+    'mean_clv': -0.0048,
+    'clv_positive_rate': 0.3544
 }
 max drawdown: $17.35
                       per category (adaptive layer state)                       
@@ -21,12 +21,12 @@ max drawdown: $17.35
 ┡━━━━━━━━━━╇━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━┩
 │ basketb… │ 57   │ $-0.49 │ -0.0037  │ 49.1% │ tighten… │ 0.050    │ $2       │
 │ college… │ 25   │ $-5.72 │ -0.0173  │ 36.0% │ normal   │ 0.030    │ $4       │
-│ cricket  │ 11   │ $-3.15 │ +0.0059  │ 36.4% │ normal   │ 0.030    │ $4       │
+│ cricket  │ 15   │ $-2.85 │ +0.0063  │ 40.0% │ normal   │ 0.030    │ $4       │
 │ football │ 27   │ $12.53 │ +0.0007  │ 55.6% │ normal   │ 0.030    │ $4       │
 │ hockey   │ 23   │ $11.15 │ -0.0027  │ 56.5% │ normal   │ 0.030    │ $4       │
 │ soccer   │ 15   │ $12.60 │ -0.0136  │ 66.7% │ normal   │ 0.030    │ $4       │
 └──────────┴──────┴────────┴──────────┴───────┴──────────┴──────────┴──────────┘
-effective Kelly multiplier: 0.2349 (drawdown $6.06 below peak)
+effective Kelly multiplier: 0.2356 (drawdown $5.76 below peak)
              fill markouts (cents/share after our fills; 163 fills)             
 ┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport            ┃ +5s          ┃ +1m          ┃ +5m          ┃ +30m         ┃
@@ -38,6 +38,6 @@ effective Kelly multiplier: 0.2349 (drawdown $6.06 below peak)
 │ hockey           │ +0.00 (n 12) │ -0.21 (n 12) │ -0.17 (n 12) │ -0.88 (n 12) │
 │ soccer           │ -0.17 (n 20) │ -0.33 (n 20) │ -0.62 (n 20) │ -0.82 (n 20) │
 └──────────────────┴──────────────┴──────────────┴──────────────┴──────────────┘
-since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 138 
-bets, $+11.98
+since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 142 
+bets, $+12.28
 kill switch: clear

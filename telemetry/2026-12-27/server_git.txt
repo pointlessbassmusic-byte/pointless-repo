@@ -1,3 +1,3 @@
-server HEAD:  c84a432ca8ecdfd367b70590724e58a3a3a26de7 2026-12-27T11:35:37+00:00 Live feedback for both venues, faster Polymarket orders, and the paper coin test fix (#195)
-origin/main:  c84a432ca8ecdfd367b70590724e58a3a3a26de7
+server HEAD:  fc7b8603f187797bf960b72c32c8e4404976f5e1 2026-12-27T12:08:32+00:00 Sports bot: read the account's size before checking the limits (#196)
+origin/main:  fc7b8603f187797bf960b72c32c8e4404976f5e1
 local changes (block the ff-only pull if a merged commit touches them):
