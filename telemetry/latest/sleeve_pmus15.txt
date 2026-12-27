@@ -1,8 +1,8 @@
   mode: live
   by_market: {'btc': {'filled': 1, 'pnl': 0.49, 'after_60s_cents': 5.5, 
 'lower_bound_cents': None}}
-  last_hour: {'windows_judged': 20, 'orders': 0, 'missed': 0}
-  by_arm: {'streak_other_coins': {'orders': 2, 'filled_orders': 0, 
+  last_hour: {'windows_judged': 26, 'orders': 1, 'missed': 0}
+  by_arm: {'streak_other_coins': {'orders': 3, 'filled_orders': 0, 
 'realised_pnl': 0.0}, 'no_streak': {'orders': 2, 'filled_orders': 1, 
 'realised_pnl': 0.4879}}
   breakaway: {'usd': 0.5, 'why': 'not proven either way over 309 graded fills', 
@@ -10,11 +10,11 @@
 -0.006458241952034809}
   times_by_kind_of_bet: {'breakaway': 1.5, 'wide15': 0.5}
   wider_arms_stopped: None
-  windows_decided: {'no_streak': 14, 'unconfirmed': 2, 'wide_book': 2, 
-'breakaway_order': 2}
-  orders: 4
+  windows_decided: {'no_streak': 19, 'unconfirmed': 2, 'wide_book': 2, 
+'breakaway_order': 2, 'order': 1}
+  orders: 5
   rejected: 0
-  resting: 0
+  resting: 1
   fills: 1
   contracts: 1.19
   settled: 1
@@ -41,10 +41,10 @@ streak_other_coins': {'won': 47, 'of': 78, 'pct': 60, 'times': 0.9375}, 'bnb
 no_streak': {'won': 15, 'of': 18, 'pct': 83, 'times': 1.875}, 'hype 
 streak_other_coins': {'won': 41, 'of': 87, 'pct': 47, 'times': 0.5}, 'hype 
 no_streak': {'won': 50, 'of': 76, 'pct': 66, 'times': 0.9375}}
-  feed: {'stream': {'connected': True, 'session_age_s': 952, 'watched': 6, 
+  feed: {'stream': {'connected': True, 'session_age_s': 1012, 'watched': 6, 
 'subscriptions_used': 6, 'with_book': 6, 'connects': 1, 'subscribes': 6, 
-'markets_asked_again': 12, 'messages': 38608, 'books': 36114, 'prints': 2492, 
-'side_ORDER_SIDE_SELL_no': 752, 'side_ORDER_SIDE_BUY_yes': 965, 
+'markets_asked_again': 12, 'messages': 40434, 'books': 37937, 'prints': 2495, 
+'side_ORDER_SIDE_SELL_no': 755, 'side_ORDER_SIDE_BUY_yes': 965, 
 'side_ORDER_SIDE_SELL_blank': 411, 'prints_no_side': 775, 
 'side_ORDER_SIDE_BUY_blank': 364, 'errors': 2, 'already_subscribed': 2, 
 'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-27-1145z', 
@@ -68,6 +68,8 @@ no_streak': {'won': 50, 'of': 76, 'pct': 66, 'times': 0.9375}}
     {"series": "KXBTC15M", "window_open": 1798371000, "queue_ahead": 627.52, "s_into_window": 240.49, "arm": "breakaway", "placed_ms": 148, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1.19, "cumQuantity": 0, "leavesQuantity": 1.19, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.59"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "1.1900", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1.19, "cumQuantity": 1.19, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.59"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.5900"}}, "lastPx": {"value": "0.5900"}}]}}}
 2026-12-27T11:49:00Z done      entry  cpcbnb-bnb-updown-15m-2026-12-27-1145z yes px 0.83 size 1.69 filled 0.0 fill_px None fee 0.0
     {"series": "KXBNB15M", "window_open": 1798371900, "queue_ahead": 20.0, "s_into_window": 240.85, "arm": "breakaway", "placed_ms": 1116, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 1.69, "cumQuantity": 0, "leavesQuantity": 1.69, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.83"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
+2026-12-27T12:00:13Z resting   entry  cpczec-zec-updown-15m-2026-12-27-1200z no px 0.46 size 0.5 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798372800, "streak": 3, "direction": "yes", "queue_ahead": 1.0, "s_into_window": 13.16, "arm": "wide15", "placed_ms": 1122, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 0.5, "cumQuantity": 0, "leavesQuantity": 0.5, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.54"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
 -- open live positions
 -- newest log rows
 2026-12-27T11:12:31Z start  {"mode": "live", "reason": "armed at approved commit bb127e9484", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}

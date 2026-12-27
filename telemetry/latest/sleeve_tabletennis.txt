@@ -48,14 +48,14 @@
 'pnl': -0.33}]
   underdog_trades: {'closed': 106, 'pnl': -2.55}
   skipped_for_old_price: 3
-  price_jumps_without_a_point: 602
+  price_jumps_without_a_point: 603
   contrarian_paper_only: {'away15': {'trades': 75, 'settled': 75, 'won': 45, 
-'pnl': -2.5187, 'per_share': -0.0204, 't': -0.38}, 'away10': {'trades': 244, 
+'pnl': -2.5187, 'per_share': -0.0204, 't': -0.38}, 'away10': {'trades': 245, 
 'settled': 244, 'won': 136, 'pnl': -8.1227, 'per_share': -0.0371, 't': -1.28}, 
 'away15_next': {'trades': 77, 'settled': 77, 'won': 50, 'pnl': 0.5825, 
 'per_share': 0.0063, 't': 0.12}, 'toward15': {'trades': 3, 'settled': 3, 'won': 
-2, 'pnl': -0.073, 'per_share': -0.0243, 't': -0.1}, 'inverse': {'trades': 1303, 
-'settled': 1300, 'won': 824, 'pnl': -22.6869, 'per_share': -0.0187, 't': -1.49}}
+2, 'pnl': -0.073, 'per_share': -0.0243, 't': -0.1}, 'inverse': {'trades': 1304, 
+'settled': 1302, 'won': 825, 'pnl': -23.0619, 'per_share': -0.019, 't': -1.51}}
   sleeve: tabletennis
   last_start: paper at 2026-12-25T07:53:22Z: paper mode
   counted_from: the first bet
@@ -130,18 +130,18 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-27T11:49:26Z skip aec-setkameua-ziaole-sykole-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.21, "shares": 2, "bid": 0.2, "ask": 0.21, "f": 0.3145, "score": "11-8, 11-3, 11-13, 6-11, 1-3", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T11:50:42Z skip aec-setkameua-ziaole-sykole-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.09, "shares": 5, "bid": 0.08, "ask": 0.09, "f": 0.1719, "score": "11-8, 11-3, 11-13, 6-11, 4-7", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T11:52:28Z skip aec-setkameua-ishvad-habdan-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.43, "shares": 1, "bid": 0.57, "ask": 0.58, "f": 0.4606, "score": "11-13, 11-2, 11-9, 7-11, 2-2", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-27T11:53:59Z skip aec-setkamecz-kravoj-obrmar-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.28, "shares": 1, "bid": 0.27, "ask": 0.28, "f": 0.374, "score": "11-9, 10-12, 7-11, 11-8, 0-2", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-27T11:54:45Z skip aec-setkamecz-kravoj-obrmar-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.45, "shares": 1, "bid": 0.55, "ask": 0.56, "f": 0.4513, "score": "11-9, 10-12, 7-11, 11-8, 2-3", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T11:56:46Z skip aec-setkamecz-kravoj-obrmar-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.33, "shares": 1, "bid": 0.67, "ask": 0.68, "f": 0.5399, "score": "11-9, 10-12, 7-11, 11-8, 6-6", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T11:59:02Z skip aec-setkameua-melpav-bolole-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.44, "shares": 1, "bid": 0.56, "ask": 0.57, "f": 0.4713, "score": "9-8", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T11:59:33Z skip aec-setkamecz-kravoj-obrmar-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.29, "shares": 1, "bid": 0.28, "ask": 0.29, "f": 0.5292, "score": "11-9, 10-12, 7-11, 11-8, 11-11", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:47:51Z quotes aec-czechligapro-id2503634978103564 {"agree": true, "trusted": true, "public": [0.37, 0.55], "live": [0.37, 0.55]}
 2026-12-24T06:41:15Z quotes aec-czechligapro-id2503634978135094 {"agree": true, "trusted": true, "public": [0.4, 0.88], "live": [0.4, 0.88]}
 2026-12-25T06:45:59Z quotes aec-setkameua-kurole-mirser-2026-12-25 {"agree": true, "trusted": true, "public": [0.73, 0.74], "live": [0.73, 0.74]}
 2026-12-25T07:54:39Z quotes aec-czechligapro-id2503634978152082 {"agree": true, "trusted": true, "public": [0.34, 0.57], "live": [0.34, 0.57]}
-2026-12-27T11:06:39Z jump aec-setkameua-hairus-hurore-2026-12-27 {"moved": 0.13, "away": false, "f": 0.592, "mid": 0.655, "score": "6-11, 11-9, 12-12", "src": "live", "lg": "setkameua"}
 2026-12-27T11:07:40Z jump aec-setkameua-hairus-hurore-2026-12-27 {"moved": -0.12, "away": true, "f": 0.7093, "mid": 0.535, "score": "6-11, 11-9, 14-13", "src": "live", "lg": "setkameua"}
 2026-12-27T11:09:57Z jump aec-setkameua-hairus-hurore-2026-12-27 {"moved": -0.12, "away": true, "f": 0.7093, "mid": 0.535, "score": "6-11, 11-9, 16-15", "src": "live", "lg": "setkameua"}
 2026-12-27T11:14:30Z jump aec-setkameua-solser-kurand-2026-12-27 {"moved": 0.1, "away": true, "f": 0.7076, "mid": 0.825, "score": "10-12, 11-7, 11-9, 9-11, 5-3", "src": "live", "lg": "setkameua"}
 2026-12-27T11:38:18Z jump aec-setkamecz-rulluk-listom-2026-12-27 {"moved": 0.115, "away": false, "f": 0.7027, "mid": 0.77, "score": "7-11, 6-11, 11-8, 11-7, 5-3", "src": "live", "lg": "setkamecz"}
+2026-12-27T11:58:32Z jump aec-setkamecz-kravoj-obrmar-2026-12-27 {"moved": 0.12, "away": true, "f": 0.1402, "mid": 0.275, "score": "11-9, 10-12, 7-11, 11-8, 8-10", "src": "live", "lg": "setkamecz"}
