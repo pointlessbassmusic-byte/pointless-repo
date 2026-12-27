@@ -74,5 +74,5 @@ these bets cost about 61-64c, so they must win about that often to break even.
 
 **The proposed no-gap bet** (BTC and SOL only; minute 4, on the side the coin leans from the average of the other two, and only
 where no 20c gap came at minutes 2-4): 125 bids a day, **50 to 52% won at a 52-53c price**. Nov+Dec: -0.6c a contract on touch
-fills (t -1.1), -1.9c on through fills (t -3.4). New days: -2.6c and -3.6c. At $0.50 a bet that is about $0.65 to $2.15 lost a day.
+fills (t -1.1), -1.9c on through fills (t -3.4). New days: -2.6c and -3.6c. At $0.50 a bet that is about $0.70 to $2.05 lost a day.
 The live win rates (SOL 21 of 28, BTC 9 of 14) come only from 20c gaps and do not carry over.
