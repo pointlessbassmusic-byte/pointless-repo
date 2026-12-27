@@ -49,6 +49,8 @@ for SL in crypto15 other15 pmus15 tennis tabletennis; do
     run "$BIN/sportsbot" sleeve-status "$SL" -c "$SC" --detail 25 > "$OUT/sleeve_$SL.txt" 2>&1 || true
   fi
 done
+# Both coin bots and the sports maker on one page, and new warnings to the phone when a webhook is set.
+run "$BIN/sportsbot" live-report --notify > "$OUT/live_report.txt" 2>&1 || true
 # The one registered read of the BTC/ETH/SOL streak test, at 150 filled orders: totals only, taken once and kept.
 [ -f "$APP/data/sleeve_crypto15.sqlite" ] && run "$BIN/sportsbot" t967-read > "$OUT/t967_read.txt" 2>&1 || true
 run "$BIN/sportsbot" status -c "$APP/config/sim.yaml" > "$OUT/status_sim.txt" 2>&1 || true

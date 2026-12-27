@@ -27,9 +27,9 @@ from typing import Any, Optional
 from sportsbot.core.types import Order, OrderStatus, OrderType, Side
 from sportsbot.exchanges.polymarket_us import PolymarketUSClient, _px, sign_headers
 from sportsbot.signals import updown_core as core
-from sportsbot.sleeves.base import Guard, SleeveStore, _alert
-from sportsbot.sleeves.crypto15 import (CONF_BASE, CONF_STEPS, SMALL_MAX, STAKE_RANGE, WINDOW_S, Crypto15Sleeve, NotReady,
-                                        confidence_size)
+from sportsbot.sleeves.base import Guard, SleeveStore, _alert, clustered_mean
+from sportsbot.sleeves.crypto15 import (CONF_BASE, CONF_STEPS, SMALL_MAX, STAKE_RANGE, WINDOW_S, Crypto15Sleeve, NotReady, _arm,
+                                        confidence_size, markout)
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +43,7 @@ LEAD_S = 60                  # subscribe this long before a window opens
 QUIET_S = (780, 835)         # no order rests and no book is logged then: the connection may be renewed
 BOUNDARIES = 5               # price values kept filled behind the window: a run of three needs four
 SLUG = re.compile(r"^cpc[a-z]*-([a-z]+)-updown-15m-(\d{4}-\d\d-\d\d-\d{4})z$")
+OWN_FILLS, OWN_WINDOWS, OWN_X = 40, 25, 0.5     # see `own_x`
 FOUND = "position:"          # the order id of a lost order that is known only by the position it left
 
 
@@ -325,6 +326,8 @@ class CoinsUSSleeve(Crypto15Sleeve):
         self.kalshi = sizes or KalshiSizes(str(cfg.get("size_from", "data/sleeve_crypto15.sqlite")))
         self._size_said = False
         self._own: dict[str, tuple[float, Optional[dict]]] = {}      # coin -> (read at, the Kalshi bot's record on it)
+        self._own_marks: dict[int, Optional[float]] = {}   # this book's position ids -> their 60 s markout
+        self._own_check: dict[str, dict] = store.get_kv("own_check") or {}      # a restart keeps a cut
         super().__init__(cfg, store, venue, guard)
         self._base_stake = self.stake
         self.refresh_stake()
@@ -352,6 +355,8 @@ class CoinsUSSleeve(Crypto15Sleeve):
                                                  for o in self.store.orders(self.mode, status="resting")))
         if self._due("stake", t, 60.0):
             self.refresh_stake()
+        if self._due("own_check", t, 300.0):
+            self.check_own(t)
         super().step(now)
         if t % WINDOW_S >= 300 and self._due("feed_status", t, 60.0):
             self.store.set_kv("feed", {"stream": self.venue.stream.status(), "results_checked": self.venue.checked,
@@ -404,7 +409,40 @@ class CoinsUSSleeve(Crypto15Sleeve):
 
     def win_x(self, series: str, arm: str) -> tuple[float, int, int]:
         x, won, n = self._from_kalshi(lambda: self._as_kalshi(super(CoinsUSSleeve, self).win_x, series, arm), (1.0, 0, 0))
-        return x * self.size_x, won, n
+        return x * self.size_x * self.own_x(arm), won, n
+
+    def own_x(self, arm: str) -> float:
+        """This venue's own evidence on one kind of bet, and it can only cut: half size while its bets HERE have lost
+        money and the price has moved against them after 60 s beyond doubt (one-sided 95%), over `OWN_FILLS` graded
+        fills in `OWN_WINDOWS` windows. Full size again when either stops being true. Never above Kalshi's half."""
+        return (self._own_check.get(arm) or {}).get("times", 1.0)
+
+    def check_own(self, now: float) -> None:
+        rows: dict[str, list] = {}
+        pnl: dict[str, float] = {}
+        for p in self.store.positions(self.mode):
+            if p["closed"] is None:
+                continue
+            arm = _arm(p)
+            pnl[arm] = pnl.get(arm, 0.0) + float(p["pnl"] or 0)
+            if p["id"] not in self._own_marks:
+                self._own_marks[p["id"]] = markout(self.store, p)
+            if self._own_marks[p["id"]] is not None:
+                rows.setdefault(arm, []).append((p["raw"].get("window_close"), self._own_marks[p["id"]]))
+        out = {}
+        for arm, total in pnl.items():
+            m = clustered_mean(rows.get(arm, []))
+            hi = None if m is None or m["se"] is None else m["mean"] + 1.645 * m["se"]
+            bad = m is not None and hi is not None and m["n"] >= OWN_FILLS and m["clusters"] >= OWN_WINDOWS \
+                and hi < 0 and total < 0
+            out[arm] = {"times": OWN_X if bad else 1.0, "fills": m["n"] if m else 0, "windows": m["clusters"] if m else 0,
+                        "after_60s_cents": round(100 * m["mean"], 2) if m else None, "pnl": round(total, 2)}
+            if out[arm]["times"] != self.own_x(arm):
+                self.store.log("own_size", ts=now, arm=arm, **out[arm])
+                _alert("size", f"sleeve {self.name}: {arm} bets now {out[arm]['times']}x, on their own record here: "
+                               f"${total:.2f}, {out[arm]['after_60s_cents']}c after 60 s over {out[arm]['fills']} fills")
+        self._own_check = out
+        self.store.set_kv("own_check", out)
 
     def break_size(self) -> tuple[float, str, dict]:
         return self._from_kalshi(lambda: self._as_kalshi(super(CoinsUSSleeve, self).break_size),
@@ -453,4 +491,5 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     out["sizes_against_kalshi_base"] = {f"{coin_of(k.split()[0])} {names.get(k.split()[1])}": v for k, v in
                                         (out.pop("win_rate_sizes") or {}).items()}
     out["feed"] = store.get_kv("feed")
+    out["own_results_check"] = {names.get(k, k): v for k, v in (store.get_kv("own_check") or {}).items()} or "no finished bet yet"
     return out

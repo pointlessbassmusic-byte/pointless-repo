@@ -1,0 +1,123 @@
+"""`sportsbot live-report`: everything that holds real money, on one page, with warnings."""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from sportsbot.data.store import Store
+from sportsbot.sleeves import live_report as lr
+from sportsbot.sleeves.base import SleeveStore
+
+NOW = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc).timestamp()      # a Sunday
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def sleeve(tmp_path, name, live=True, looked=NOW - 60, ms=900):
+    s = SleeveStore(str(tmp_path / "data" / f"sleeve_{name}.sqlite"))
+    s.log("start", ts=NOW - 7200, mode="live" if live else "paper", reason="armed" if live else "not armed")
+    if looked:
+        s.log("decision", ts=looked, mode="live", action="order")
+    for i in range(6):
+        bet(s, i, 0.2 if i % 2 else -0.1, ms=ms)
+    return s
+
+
+def bet(s, i, pnl, arm="t967", ms=900, ts=NOW - 5000):
+    m, raw = f"m{i}", {"arm": arm, "window_close": ts + 900 * i, "placed_ms": ms}
+    s.put_order(client_id=f"c{i}", ts=ts, mode="live", market=m, grp="KXBTC15M", side="yes", purpose="entry", price=0.5, size=1.0,
+                filled=1.0, fill_price=0.5, fee=0.0, status="filled", order_id=f"o{i}", raw=raw)
+    s.update_position(s.open_position("live", m, "yes", 1.0, 0.5, 0.5, ts, "KXBTC15M", raw), closed=ts + 900, pnl=pnl)
+    s.log("book", market=m, ts=ts + 65, yes_bid=0.50, no_bid=0.48)
+
+
+@pytest.fixture
+def box(tmp_path):
+    (tmp_path / "config").mkdir()
+    for n in ("crypto15", "pmus15"):
+        (tmp_path / "config" / f"sleeve_{n}.yaml").write_text(f"db: data/sleeve_{n}.sqlite\nstop_usd: 50.0\nwide_stop_usd: 17.0\n")
+    (tmp_path / "config" / "maker_test.yaml").write_text(
+        "risk:\n  count_from: '2026-12-23T04:15:00Z'\n  max_drawdown: 100.0\ndata:\n  sqlite_path: data/maker_test.sqlite\n")
+    k, p = sleeve(tmp_path, "crypto15"), sleeve(tmp_path, "pmus15")
+    m = Store(str(tmp_path / "data" / "maker_test.sqlite"))
+    for ts, sport, pnl, mode in (("2026-12-20T00:00:00+00:00", "hockey", -30.0, "live"), ("2026-12-26T00:00:00+00:00", "hockey", 1.5, "live"),
+                                 ("2026-12-26T01:00:00+00:00", "soccer", None, "live"), ("2026-12-26T02:00:00+00:00", "soccer", -9.0, "paper")):
+        m.conn.execute("INSERT INTO bets (ts, market_id, sport, side, pnl, mode) VALUES (?, 'x', ?, 'yes', ?, ?)", (ts, sport, pnl, mode))
+    m.conn.execute("INSERT INTO equity_snapshots (ts, account) VALUES ('2026-12-27T11:58:00+00:00', 'real')")
+    m.conn.commit()
+    return tmp_path, k, p, m
+
+
+def get(tmp_path, now=NOW):
+    return lr.collect(str(tmp_path), now)
+
+
+def test_three_books_on_one_page_and_nothing_to_warn_of(box):
+    r = get(box[0])
+    assert r["warnings"] == [] and list(r["books"]) == ["Kalshi coins", "Polymarket coins", "Polymarket sports"]
+    k, m = r["books"]["Kalshi coins"], r["books"]["Polymarket sports"]
+    assert k["pnl"] == 0.3 and k["filled_24h"] == 6 and k["order_answer_ms"] == 900
+    assert k["arms"]["streaks, BTC/ETH/SOL"] == {"orders": 6, "filled": 6, "won": 3, "finished": 6, "pnl": 0.3, "after_60s_cents": 1.0}
+    assert m["pnl"] == 1.5 and m["filled"] == 2 and m["finished"] == 1           # since the fresh start, live bets only
+    t = lr.text(r)
+    assert "All together $+2.10" in t and "No warnings." in t
+
+
+@pytest.mark.parametrize("break_it,said", [
+    (lambda t, k, p, m: p.log("start", ts=NOW, mode="paper", reason="code changed"), "Polymarket coins: NOT live (code changed)"),
+    (lambda t, k, p, m: bet(p, 9, -41.0), "Polymarket coins: down $40.70 of its $50 limit"),
+    (lambda t, k, p, m: bet(p, 9, -14.0, arm="wide15"), "outside the BTC/ETH/SOL streaks are down $14.00 of their $17 limit"),
+    (lambda t, k, p, m: p.set_kv("stopped", {"at": "2026-12-27T10:00:00Z", "realised_loss": 50.2}), "STOPPED for good at $50.2 lost"),
+    (lambda t, k, p, m: p.set_kv("mismatch", "x"), "Polymarket coins: paused"),
+    (lambda t, k, p, m: p.set_kv("feed", {"stream": {"connected": False}}), "the live price connection is down"),
+    (lambda t, k, p, m: p.set_kv("feed", {"stream": {"connected": True}, "results_wrong": 1, "results_checked": 9}), "1 of 9 published"),
+    (lambda t, k, p, m: p.set_kv("own_check", {"t967": {"times": 0.5, "pnl": -4, "after_60s_cents": -3}}), "BTC/ETH/SOL cut to half size"),
+    (lambda t, k, p, m: [bet(p, 20 + i, 0.0, ms=5015) for i in range(10)], "orders take 5.0 s to be answered"),
+    (lambda t, k, p, m: (m.set_kv("kill_switch_tripped", {"reason": "drawdown"})), "Polymarket sports: STOPPED by its loss limit (drawdown)"),
+    (lambda t, k, p, m: (t / "data" / "KILL_SWITCH").write_text(""), "every bot is halted by hand"),
+    (lambda t, k, p, m: (t / "config" / "maker_test.yaml").write_text("data: {sqlite_path: data/none.sqlite}"), "its book could not be read"),
+])
+def test_what_needs_a_person_is_said(box, break_it, said):
+    break_it(*box)
+    w = get(box[0])["warnings"]
+    assert len(w) == 1 and said in w[0], w
+
+
+def test_a_bot_that_stopped_looking_is_said_but_not_kalshis_weekly_closing(box):
+    w = get(box[0], NOW + 3600)["warnings"]
+    assert [x.split(":")[0] for x in w] == ["Kalshi coins", "Polymarket coins", "Polymarket sports"]
+    thursday = datetime(2026, 12, 31, 9, 0, tzinfo=timezone.utc).timestamp()
+    assert not any(x.startswith("Kalshi") for x in get(box[0], thursday)["warnings"])
+
+
+def test_a_stop_from_before_the_fresh_start_is_not_news(box):
+    box[1].set_kv("stopped", {"at": "2026-12-22T10:00:00Z", "realised_loss": 50.2})
+    f = box[0] / "config" / "sleeve_crypto15.yaml"
+    f.write_text(f.read_text() + "count_from: '2026-12-23T04:15:00Z'\n")
+    assert get(box[0])["warnings"] == []
+
+
+def test_it_writes_nothing_into_a_running_bots_book(box):
+    before = {f: f.read_bytes() for f in (box[0] / "data").glob("*.sqlite")}
+    lr.text(get(box[0]))
+    assert before == {f: f.read_bytes() for f in (box[0] / "data").glob("*.sqlite")} and len(before) == 3
+
+
+def test_the_same_trouble_is_sent_once_and_its_end_too(tmp_path, monkeypatch):
+    path, sent = str(tmp_path / "sent.json"), []
+    send = lambda t: sent.append(t) or True                                       # noqa: E731
+    r = {"warnings": ["down $40.10 of its $50 limit"]}
+    lr.notify(r, path, send)
+    lr.notify({"warnings": ["down $41.90 of its $50 limit"]}, path, send)
+    assert sent == r["warnings"]
+    lr.notify({"warnings": []}, path, send)
+    assert len(sent) == 2 and "all clear" in sent[1]
+    assert "refused" in lr.notify(r, path, lambda t: False) and json.load(open(path)) == []      # tried again next time
+    monkeypatch.delenv("SPORTSBOT_DISCORD_WEBHOOK", raising=False)
+    assert "OFF" in lr.notify(r, path)
+
+
+def test_it_runs_with_the_hourly_export():
+    assert "live-report --notify" in (ROOT / "deploy" / "export_reports.sh").read_text()
+    wf = (ROOT / ".github" / "workflows" / "telemetry.yml").read_text()
+    assert '"17 * * * *"' in wf and "concurrency:" in wf
