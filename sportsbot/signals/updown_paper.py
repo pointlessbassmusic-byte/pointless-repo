@@ -38,6 +38,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import os
 import random
 import signal
@@ -261,6 +262,18 @@ class Stream:
                 or b["state"] not in (None, "MARKET_STATE_OPEN"):
             return "none", None
         return "ok", (b["bid"] + b["ask"]) / 2.0
+
+    def sizes(self, slug: str, start: float, until: float) -> list[list]:
+        """The touch each second from `start` to `until`: [seconds from start, bid, its size, ask, its size]."""
+        with self._lock:
+            rows = [] if self.s is None else list(self.s.books.get(slug) or [])
+        out, i, last = [], 0, None
+        for k in range(int(until - start) + 1):
+            while i < len(rows) and rows[i]["at"] <= start + k:
+                last, i = rows[i], i + 1
+            if last is not None:
+                out.append([k, last["bid"], last["bid_qty"], last["ask"], last["ask_qty"]])
+        return out
 
     def record(self, slug: str, placed: float, until: float) -> tuple[Optional[str], list[tuple]]:
         """(why the trade record is not complete, or None; the prints)."""
@@ -729,6 +742,10 @@ class Host:
                 state = "two_ways"
                 o["ways"] = {n: {"at": x[1]} if x[0] == "filled" else {"at": None, "mid": None}
                              for n, x in zip("ab", both_ways(o, prints))}
+            try:
+                o["seen"] = self.seen(o)
+            except Exception as exc:                       # noqa: BLE001 — kept for a later test, never in the way
+                log.warning("sizes not kept for %s: %r", o["slug"], exc)
             self.store.put_order(o, state, [list(p) for p in prints[-MAX_KEPT_PRINTS:]])
         for o in self.store.orders("filled"):
             if "mid" in o or now < o["filled_at"] + core.MARK_S:
@@ -744,6 +761,17 @@ class Host:
                 if state != "wait" or now > r["at"] + core.MARK_S + MARK_WAIT_S:
                     r["mid"] = mid
                     self.store.put_order(o, "two_ways")
+
+    def seen(self, o: dict) -> dict:
+        """Data for a later test; it judges nothing here. The touch in Up terms from one second before the order to its
+        end, and how far the run moved the index beside its usual 5-minute move over the 288 before the run."""
+        v, first = self.store.values(o["coin"], o["start"]), o["start"] - o["run"] * 60 * o["minutes"]
+        out: dict[str, Any] = {"touch_from_1_s_before": self.stream.sizes(o["slug"], o["placed"] - 1, o["cancel_at"]),
+                               "run_move": math.log(v[o["start"]] / v[first]) if o["start"] in v and first in v else None}
+        back = [v.get(first - k * GRID) for k in range(289)]
+        out["usual_5m_move"] = None if None in back else math.sqrt(
+            sum(math.log(a / b) ** 2 for a, b in zip(back, back[1:])) / 288)
+        return out
 
     def grade(self) -> None:
         for o in self.store.unchecked():

@@ -287,6 +287,26 @@ def test_a_blank_side_trade_that_decides_keeps_both_answers_each_with_its_own_ma
     assert "mark_c" not in str(st) and "settled_c" not in str(st)
 
 
+def test_the_sizes_and_the_runs_move_are_kept_and_cannot_stop_an_order(tmp_path):
+    host, _ = make(tmp_path, down)
+    btc, eth = core.slug("btc", 5, T0), core.slug("eth", 5, T0)
+    for k in range(400):
+        host.store.put_value("full", T0 - k * 300, 1000.0 * 1.001 ** (k % 2), 60, T0)      # 0.1% each way, every time
+    drive(host, T0 + 60, lambda t: quotes(t, bq=10 if t < T0 + 20 else 33))
+    o = host.store.order(btc)
+    rows = o["seen"]["touch_from_1_s_before"]
+    assert rows[0][:2] in ([0, 0.49], [1, 0.49]) and rows[-1][0] >= 38
+    assert rows[5] == [rows[5][0], 0.49, 10.0, 0.50, 20.0] and rows[-1][2] == 33.0
+    assert host.store.order(eth)["seen"]["usual_5m_move"] is None and host.store.order(eth)["seen"]["run_move"] < 0
+    long = {**o, "coin": "full", "run": 4}
+    assert host.seen(long)["usual_5m_move"] == pytest.approx(0.0009995, rel=1e-3) and host.seen(long)["run_move"] == 0
+    host.stream.sizes = None                                      # broken bookkeeping
+    drive(host, T0 + 360, quotes)
+    later = [x for x in host.store.orders() if x["start"] == T0 + 300]
+    assert later and all(x["state"] != "resting" and "seen" not in x for x in later)
+    assert "touch_from" not in str(up.status(host.store, host.clock()))
+
+
 def test_the_counts_say_when_the_read_is_due_or_void_and_never_what_it_says():
     base = {"placed": 100.0, "over_cap": False}
     full = [{**base, "state": "graded", "graded": {"mark_c": 1}} for _ in range(300)]
