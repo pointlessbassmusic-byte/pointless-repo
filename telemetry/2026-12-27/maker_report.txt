@@ -1,19 +1,19 @@
-maker fill-share test, arm signal 'touch': 8706 orders
-  status: {'canceled': 8523, 'filled': 161, 'open': 22}  (orphaned by a restart,
+maker fill-share test, arm signal 'touch': 8839 orders
+  status: {'canceled': 8652, 'filled': 162, 'open': 25}  (orphaned by a restart,
 no shadow, excluded from the share: 4)
-  contracts posted 20735.66, filled 397.31 (169 orders)
-  tape shadow on 4945 orders: the tape rule would have filled 2332 orders / 
-5307.47 contracts
+  contracts posted 21067.86, filled 399.0 (170 orders)
+  tape shadow on 5011 orders: the tape rule would have filled 2346 orders / 
+5334.45 contracts
   fill share: orders 5.6%, contracts 6.0%  (paper self-check mismatches: 0)
   by queue at entry (tape printed through): queue cleared 31/31 (100%), not 
-cleared 91/2301 (4%)
+cleared 91/2315 (4%)
   real fills vs the three references (1.0 = real fills match that rule):
-    front of queue (upper)   reference 5307.47 contracts on 4945 orders -> 
+    front of queue (upper)   reference 5334.45 contracts on 5011 orders -> 
 real/ref 0.06
-    behind the queue         reference 81.33 contracts on 4945 orders -> 
-real/ref 3.89
-    level swept (lower)      reference 121.07 contracts on 4945 orders -> 
-real/ref 2.62
+    behind the queue         reference 81.33 contracts on 5011 orders -> 
+real/ref 3.91
+    level swept (lower)      reference 121.07 contracts on 5011 orders -> 
+real/ref 2.63
   CLV per fill vs venue close: -0.0053 [-0.0102, -0.0014] n=146 markets=53
   CLV per fill vs sharp close: —
     wait < 30 s    —
@@ -21,6 +21,6 @@ real/ref 2.62
     wait > 120 s   -0.0076 [-0.0132, -0.0026] n=34 markets=24
   locked pairs: 25 of 64 markets with fills have both sides filled; 61.95 
 contracts locked at +0.61 pt per contract ($+0.3794 before fees, 
-outcome-independent); naked yes 153.56 / no 119.85 carry direction
+outcome-independent); naked yes 153.56 / no 121.54 carry direction
   gate: 146/200 graded fills; interval lower bound not above zero; realised PnL 
-+25.38 on 161 bets
++25.38 on 162 bets

@@ -41,7 +41,7 @@ KXUSDTWD15M, KXUSDZAR15M, KXWTI15M
 'KXETH15M (ETH 15 min)', 'KXGBPUSD15MTEST (GBPUSD 15M TEST)', 'KXHYPE15M (HYPE 
 15 min)', 'KXNEAR15M (NEAR 15m)', 'KXSOL15M (SOL 15 min)', 'KXTON15M (TON 15m)',
 'KXZEC15M (Zcash 15min)']
-  last_hour: {'windows_judged': 9, 'orders': 2, 'missed': 0}
+  last_hour: {'windows_judged': 8, 'orders': 2, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'explore': {'orders': 2064, 'filled_orders': 1502, 'realised_pnl': 
 -14.6827}, 'wide15': {'orders': 772, 'filled_orders': 608, 'realised_pnl': 
@@ -63,7 +63,7 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   times_by_kind_of_bet: {'breakaway': 1.0, 'wide15': 1.0}
   wider_arms_stopped: None
   windows_decided: {'order': 2836, 'no_market': 39, 'no_result_in_time': 19, 
-'no_streak': 342, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
+'no_streak': 344, 'breakaway_already_in_market': 15, 'breakaway_order': 32}
   orders: 2868
   rejected: 0
   resting: 0
@@ -79,8 +79,8 @@ fills lose: -2.43c after 60 s over 489', 'n': 489, 'windows': 178, 'mean':
   markout60_per_fill: {'n': 2140, 'weight': 2140.0, 'clusters': 308, 'mean': 
 -0.013535046728971963, 'se': 0.005245516350574496, 't': -2.5803077951495825}
   registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2026-12-27T09:45:00Z', 'days_of_windows': 
-27, 'calls_graded_on_every_window': {'loose': {'calls': 5270, 'windows': 1432, 
+  learned_exits: {'learned_up_to': '2026-12-27T10:30:00Z', 'days_of_windows': 
+27, 'calls_graded_on_every_window': {'loose': {'calls': 5271, 'windows': 1433, 
 'gain_cents': -1.01, 'se_cents': 0.62, 'may': 'hold'}, 'strict': {'calls': 382, 
 'windows': 161, 'gain_cents': -1.99, 'se_cents': 1.49, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 

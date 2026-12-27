@@ -51,11 +51,11 @@
   price_jumps_without_a_point: 596
   contrarian_paper_only: {'away15': {'trades': 75, 'settled': 75, 'won': 45, 
 'pnl': -2.5187, 'per_share': -0.0204, 't': -0.38}, 'away10': {'trades': 242, 
-'settled': 241, 'won': 134, 'pnl': -8.0086, 'per_share': -0.037, 't': -1.27}, 
+'settled': 242, 'won': 135, 'pnl': -7.7697, 'per_share': -0.0359, 't': -1.24}, 
 'away15_next': {'trades': 77, 'settled': 77, 'won': 50, 'pnl': 0.5825, 
 'per_share': 0.0063, 't': 0.12}, 'toward15': {'trades': 3, 'settled': 3, 'won': 
-2, 'pnl': -0.073, 'per_share': -0.0243, 't': -0.1}, 'inverse': {'trades': 1286, 
-'settled': 1280, 'won': 814, 'pnl': -19.3921, 'per_share': -0.0166, 't': -1.31}}
+2, 'pnl': -0.073, 'per_share': -0.0243, 't': -0.1}, 'inverse': {'trades': 1292, 
+'settled': 1288, 'won': 819, 'pnl': -19.7181, 'per_share': -0.0168, 't': -1.33}}
   sleeve: tabletennis
   last_start: paper at 2026-12-25T07:53:22Z: paper mode
   counted_from: the first bet
@@ -130,11 +130,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-27T10:30:44Z skip aec-setkameua-smyvas-necvol-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.14, "shares": 3, "bid": 0.13, "ask": 0.14, "f": 0.2485, "score": "0-11, 2-11, 12-10, 1-0", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T10:31:15Z skip aec-setkamecz-rulluk-makmic-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.78, "shares": 1, "bid": 0.77, "ask": 0.78, "f": 0.8435, "score": "11-6, 5-11, 11-4, 6-5", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T10:32:30Z skip aec-setkamecz-rulluk-makmic-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.15, "shares": 3, "bid": 0.85, "ask": 0.86, "f": 0.7854, "score": "11-6, 5-11, 11-4, 8-8", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T10:35:17Z skip aec-setkameua-habdan-tiumak-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.43, "shares": 1, "bid": 0.57, "ask": 0.58, "f": 0.4774, "score": "9-9", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T10:36:03Z skip aec-setkameua-ziaole-ariser-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.46, "shares": 1, "bid": 0.54, "ask": 0.55, "f": 0.4646, "score": "11-9, 1-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T10:51:44Z skip aec-setkameua-hairus-hurore-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.37, "shares": 1, "bid": 0.36, "ask": 0.37, "f": 0.4298, "score": "6-11, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T10:52:14Z skip aec-setkameua-hairus-hurore-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.37, "shares": 1, "bid": 0.36, "ask": 0.37, "f": 0.4298, "score": "6-11, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T10:52:45Z skip aec-setkameua-hairus-hurore-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.33, "shares": 1, "bid": 0.32, "ask": 0.33, "f": 0.4298, "score": "6-11, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T10:55:01Z skip aec-setkameua-hairus-hurore-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.3, "shares": 1, "bid": 0.29, "ask": 0.3, "f": 0.4225, "score": "6-11, 5-5", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T10:55:47Z skip aec-setkameua-solser-kurand-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.33, "shares": 1, "bid": 0.32, "ask": 0.33, "f": 0.4019, "score": "10-11", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:47:51Z quotes aec-czechligapro-id2503634978103564 {"agree": true, "trusted": true, "public": [0.37, 0.55], "live": [0.37, 0.55]}
 2026-12-24T06:41:15Z quotes aec-czechligapro-id2503634978135094 {"agree": true, "trusted": true, "public": [0.4, 0.88], "live": [0.4, 0.88]}
