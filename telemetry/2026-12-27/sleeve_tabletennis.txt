@@ -130,11 +130,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-27T11:44:23Z skip aec-setkameua-ishvad-habdan-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.29, "shares": 1, "bid": 0.71, "ask": 0.72, "f": 0.6034, "score": "11-13, 11-2, 9-7", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T11:47:40Z skip aec-setkameua-ishvad-habdan-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.21, "shares": 2, "bid": 0.79, "ask": 0.8, "f": 0.7082, "score": "11-13, 11-2, 11-9, 3-3", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-27T11:47:55Z skip aec-setkamecz-kravoj-obrmar-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.24, "shares": 2, "bid": 0.23, "ask": 0.24, "f": 0.3083, "score": "11-9, 10-12, 7-11, 1-1", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-27T11:49:26Z skip aec-setkameua-ziaole-sykole-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.21, "shares": 2, "bid": 0.2, "ask": 0.21, "f": 0.3145, "score": "11-8, 11-3, 11-13, 6-11, 1-3", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-27T11:50:42Z skip aec-setkameua-ziaole-sykole-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.09, "shares": 5, "bid": 0.08, "ask": 0.09, "f": 0.1719, "score": "11-8, 11-3, 11-13, 6-11, 4-7", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T11:52:28Z skip aec-setkameua-ishvad-habdan-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.43, "shares": 1, "bid": 0.57, "ask": 0.58, "f": 0.4606, "score": "11-13, 11-2, 11-9, 7-11, 2-2", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T11:53:59Z skip aec-setkamecz-kravoj-obrmar-2026-12-27 {"why": "no room under the cap", "side": "long", "price": 0.28, "shares": 1, "bid": 0.27, "ask": 0.28, "f": 0.374, "score": "11-9, 10-12, 7-11, 11-8, 0-2", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-27T11:54:45Z skip aec-setkamecz-kravoj-obrmar-2026-12-27 {"why": "no room under the cap", "side": "short", "price": 0.45, "shares": 1, "bid": 0.55, "ask": 0.56, "f": 0.4513, "score": "11-9, 10-12, 7-11, 11-8, 2-3", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:47:51Z quotes aec-czechligapro-id2503634978103564 {"agree": true, "trusted": true, "public": [0.37, 0.55], "live": [0.37, 0.55]}
 2026-12-24T06:41:15Z quotes aec-czechligapro-id2503634978135094 {"agree": true, "trusted": true, "public": [0.4, 0.88], "live": [0.4, 0.88]}

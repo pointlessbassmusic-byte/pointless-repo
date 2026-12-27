@@ -28,7 +28,7 @@
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
-  cash: not read yet
+  cash: {'0': 'enough for a full window ($0.70)'}
   sizes_against_kalshi_base: {'btc streak_btc_eth_sol': {'won': 56, 'of': 91, 
 'pct': 62, 'times': 0.9375}, 'btc no_streak': {'won': 9, 'of': 14, 'pct': 64, 
 'times': 0.9375}, 'eth streak_btc_eth_sol': {'won': 53, 'of': 88, 'pct': 60, 
@@ -41,15 +41,15 @@ streak_other_coins': {'won': 47, 'of': 78, 'pct': 60, 'times': 0.9375}, 'bnb
 no_streak': {'won': 15, 'of': 18, 'pct': 83, 'times': 1.875}, 'hype 
 streak_other_coins': {'won': 41, 'of': 87, 'pct': 47, 'times': 0.5}, 'hype 
 no_streak': {'won': 50, 'of': 76, 'pct': 66, 'times': 0.9375}}
-  feed: {'stream': {'connected': True, 'session_age_s': 652, 'watched': 6, 
+  feed: {'stream': {'connected': True, 'session_age_s': 952, 'watched': 6, 
 'subscriptions_used': 6, 'with_book': 6, 'connects': 1, 'subscribes': 6, 
-'markets_asked_again': 12, 'messages': 27980, 'books': 26240, 'prints': 1738, 
-'side_ORDER_SIDE_SELL_no': 565, 'side_ORDER_SIDE_BUY_yes': 560, 
-'side_ORDER_SIDE_SELL_blank': 266, 'prints_no_side': 613, 
-'side_ORDER_SIDE_BUY_blank': 347, 'errors': 2, 'already_subscribed': 2, 
+'markets_asked_again': 12, 'messages': 38608, 'books': 36114, 'prints': 2492, 
+'side_ORDER_SIDE_SELL_no': 752, 'side_ORDER_SIDE_BUY_yes': 965, 
+'side_ORDER_SIDE_SELL_blank': 411, 'prints_no_side': 775, 
+'side_ORDER_SIDE_BUY_blank': 364, 'errors': 2, 'already_subscribed': 2, 
 'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-27-1145z', 
 'first_book_s': {'n': 12, 'median': 29.4, 'p95': 30.53, 'max': 30.53}, 
-'print_lag_s': {'n': 500, 'median': 0.05, 'p95': 0.45, 'max': 0.47}}, 
+'print_lag_s': {'n': 500, 'median': 0.05, 'p95': 0.15, 'max': 0.39}}, 
 'results_checked': 1, 'results_wrong': 0}
   own_results_check: {'no_streak': {'times': 1.0, 'fills': 1, 'windows': 1, 
 'after_60s_cents': 5.5, 'pnl': 0.49}}
