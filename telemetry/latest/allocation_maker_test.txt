@@ -1,24 +1,24 @@
- config/allocation.local.yaml: bankroll $222.60 (equity); allocated $93.74 of a 
-$111.30 cap
+ config/allocation.local.yaml: bankroll $227.04 (equity); allocated $93.74 of a 
+$113.52 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
 ┃ arm            ┃ budget ┃ source        ┃ running ┃ learn ┃ CLV n ┃ mean CLV ┃
 ┡━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━┩
-│ basketball/to… │ $15.00 │ fixed budget  │ yes     │ no    │ 48    │ -0.0045  │
+│ basketball/to… │ $15.00 │ fixed budget  │ yes     │ no    │ 57    │ -0.0037  │
 │                │        │ $15.00        │         │       │       │          │
-│ football/touc… │ $15.00 │ fixed budget  │ yes     │ no    │ 16    │ +0.0017  │
+│ football/touc… │ $15.00 │ fixed budget  │ yes     │ no    │ 20    │ +0.0013  │
 │                │        │ $15.00        │         │       │       │          │
-│ hockey/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 18    │ -0.0022  │
+│ hockey/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 20    │ -0.0025  │
 │                │        │ $15.00        │         │       │       │          │
 │ soccer/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 14    │ -0.0136  │
 │                │        │ $15.00        │         │       │       │          │
 │ cricket/touch… │ $10.00 │ fixed budget  │ yes     │ no    │ 11    │ +0.0059  │
 │                │        │ $10.00        │         │       │       │          │
-│ college_footb… │ $8.74  │ fixed budget  │ yes     │ no    │ 22    │ -0.0186  │
+│ college_footb… │ $8.74  │ fixed budget  │ yes     │ no    │ 24    │ -0.0173  │
 │                │        │ $10.00        │         │       │       │          │
 │ baseball/touc… │ $5.00  │ fixed budget  │ yes     │ no    │ 0     │ —        │
 │                │        │ $5.00         │         │       │       │          │
-│ football/unde… │ $5.00  │ fixed budget  │ yes     │ no    │ 4     │ -0.0013  │
+│ football/unde… │ $5.00  │ fixed budget  │ yes     │ no    │ 6     │ -0.0012  │
 │                │        │ $5.00         │         │       │       │          │
 │ hockey/underd… │ $5.00  │ fixed budget  │ yes     │ no    │ 2     │ -0.0050  │
 │                │        │ $5.00         │         │       │       │          │
