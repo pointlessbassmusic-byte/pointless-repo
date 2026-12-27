@@ -1362,3 +1362,110 @@ def test_the_breakaway_list_is_checked(tmp_path):
     import yaml
     other = yaml.safe_load(open("config/sleeve_other15.yaml"))
     assert set(other["breakaway_series"]) == set(PAPER_COINS) and other["breakaway_gap"] == yaml_cfg()["breakaway_gap"]
+
+
+# ------------------------------------------------ arm `lean`: BTC and SOL without the 20c gap (operator, 2026-12-27)
+LEAN = dict(series=FOUR, breakaway_gap=0.20, wide_stop_usd=17.0, lean_series=[SER, "KXSOL15M"], lean_usd=0.50, lean_stop_usd=10.0)
+
+
+def leaning(history="yny", btc=(0.55, 0.44), sol=(0.45, 0.54)):
+    v = coins(history, xrp=(0.49, 0.50))
+    for c, (yb, nb) in ((SER, btc), ("KXSOL15M", sol)):
+        v.books[ticker_for(c, W + WINDOW_S)].update(yes_bid=yb, no_bid=nb)
+    return v
+
+
+def test_btc_and_sol_bet_at_minute_four_when_no_gap_came(tmp_path):
+    v = leaning()
+    s, store = make(tmp_path, v, **LEAN, **WIN_X, **ARM_X)
+    _bets(store, SER, "breakaway", 4, 0)                                           # its 20c record is worth 3.75x: not here
+    _bets(store, SER, "lean", 4, 0)
+    before = s.win_x(SER, "breakaway")
+    for t in (20, 121, 181, 235):
+        s.step(W + t)
+    assert v.placed == []                                                          # a 20c gap may still come
+    s.step(W + 241)
+    s.step(W + 245)
+    got = {o["ticker"]: (o["side"], o["price"]) for o in v.placed}
+    assert got == {ticker_for(SER, W + WINDOW_S): ("yes", 0.55), ticker_for("KXSOL15M", W + WINDOW_S): ("no", 0.54)}      # never ETH or NEAR
+    assert all(o["size"] * o["price"] == pytest.approx(0.50, abs=0.01) for o in v.placed)      # flat
+    rows = store.orders("live")
+    assert {o["raw"]["arm"] for o in rows} == {"lean"} and all(o["client_id"].endswith("-n") for o in rows)
+    assert rows[0]["raw"]["deadline"] == W + 241 + 120 and decisions(store).count("lean_order") == 2
+    assert s.win_x(SER, "breakaway") == before and s.break_size()[2]["n"] == 4      # its bets never count for the 20c rule
+
+
+def test_a_20c_gap_comes_first_and_the_two_never_share_a_window(tmp_path):
+    v = leaning(btc=(0.55, 0.44), sol=(0.49, 0.50))
+    s, store = make(tmp_path, v, **LEAN)
+    for t in (20, 121):
+        s.step(W + t)
+    v.books[ticker_for(SER, W + WINDOW_S)].update(yes_bid=0.74, no_bid=0.25)
+    for t in (181, 241, 246):
+        s.step(W + t)
+    btc = [o for o in store.orders("live") if o["grp"] == SER]
+    assert [o["raw"]["arm"] for o in btc] == ["breakaway"]
+
+
+def test_no_lean_bet_after_a_run_of_three_on_an_unknown_run_or_with_no_lean(tmp_path):
+    v = leaning("nnn")
+    v.books[ticker_for(SER, W + WINDOW_S)].update(yes_bid=None, no_bid=None)        # the streak bet found no bid to join
+    s, store = make(tmp_path / "run", v, **LEAN)
+    s.step(W + 20)
+    v.books[ticker_for(SER, W + WINDOW_S)].update(yes_bid=0.55, no_bid=0.44)
+    s.step(W + 241)
+    assert "lean" not in {o["raw"]["arm"] for o in store.orders("live")}
+    rail = leaning(btc=(0.06, 0.93), sol=(0.05, 0.94))                             # every coin near zero: outside 10-90c
+    for c in ("KXETH15M", "KXNEAR15M"):
+        rail.books[ticker_for(c, W + WINDOW_S)].update(yes_bid=0.05, no_bid=0.94)
+    for k, v, early in (("unknown", leaning(), False), ("even", leaning(btc=(0.49, 0.50), sol=(0.49, 0.50)), True),
+                        ("wide", leaning(btc=(0.55, 0.40), sol=(0.45, 0.50)), True),
+                        ("rail", rail, True)):
+        s, store = make(tmp_path / k, v, **LEAN)
+        if early:
+            s.step(W + 20)
+        s.step(W + 241)
+        assert v.placed == [], k
+    s, _ = make(tmp_path / "off", v := leaning(), series=FOUR, breakaway_gap=0.20)   # off unless the config asks
+    for t in (20, 241):
+        s.step(W + t)
+    assert v.placed == []
+
+
+def _lost(store, arm, pnl, opened=W - 2000):
+    pid = store.open_position("live", f"{SER}-X{arm}{pnl}", "no", 40, 0.5, -pnl, opened, grp=SER, raw={"arm": arm})
+    store.update_position(pid, closed=opened + 900, proceeds=0.0, pnl=pnl, how="settle")
+
+
+def test_lean_bets_stop_for_good_before_ten_dollars_and_leave_the_rest_alone(tmp_path):
+    v = leaning()
+    s, store = make(tmp_path, v, **LEAN)
+    _lost(store, "lean", -9.2)
+    for t in (20, 241):
+        s.step(W + t)
+    assert len(v.placed) == 1                                                      # $0.80 left: one bet fits, not two
+    assert store.get_kv("lean_stopped:live") is None                               # the open one may still win
+    v2 = leaning()
+    s2, st2 = make(tmp_path / "b", v2, **LEAN)
+    _lost(st2, "lean", -9.6)
+    for t in (20, 241):
+        s2.step(W + t)
+    assert v2.placed == [] and st2.get_kv("lean_stopped:live")["realised_loss"] == 9.6
+    _lost(st2, "lean", +5.0)
+    assert not s2._lean_room(0.5)                                                  # for good, whatever settles later
+    assert s2._wide_room(0.75) and not s2.guard.blocked()                          # the 20c rule and the streaks go on
+    assert report(st2, "live", 50.0)["lean_stopped"]["stop_usd"] == 10.0
+    v3 = leaning()
+    s3, st3 = make(tmp_path / "c", v3, **LEAN)
+    _lost(st3, "breakaway", -17.0)
+    for t in (20, 241):
+        s3.step(W + t)
+    assert v3.placed == [] and "lean_wide_stopped" in decisions(st3)               # and never outside the $17
+
+
+def test_the_lean_settings_cannot_go_past_the_operators_words(tmp_path):
+    for i, bad in enumerate(({"lean_usd": 0.51}, {"lean_stop_usd": 10.5}, {"lean_series": ["KXETH15M"]}, {"breakaway_gap": 0.0}, {"lean_usd": 0.0})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), coins(), **{**LEAN, **bad})
+    y = yaml_cfg()
+    assert (y["lean_series"], y["lean_usd"], y["lean_stop_usd"]) == ([SER, "KXSOL15M"], 0.50, 10.0)

@@ -21,6 +21,11 @@ win_x_75: 3.75
 breakaway_x: 1.5
 wide_x: 0.5
 breakaway_gap: 0.20
+lean_series: [KXBTC15M, KXSOL15M]   # operator, 2026-12-27: "Make Bitcoin and Solana no-streak bets active even without the 20
+                           # cent gap". Four minutes in, when no 20c gap has come: the same bid on the side the coin leans to.
+                           # Arm `lean`. It lost in both months of history (docs/COIN_BREAKAWAY_2026-12-23.md): an instruction
+lean_usd: 0.25             # a bet, fixed, and not multiplied by size_x: it is the operator's own figure for this venue
+lean_stop_usd: 5.0         # and its own stop for good, inside the two limits below
 streaks: true              # false: no bet after a run, only the no-streak rule
 max_spread: 0.03           # no streak bid while bid and ask are further apart than this (books here open wide)
 stop_usd: 50.0             # realised loss that halts it for good (operator, 2026-12-27: "Put $50 loss limit on polymarket coins")

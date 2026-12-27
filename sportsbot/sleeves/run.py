@@ -139,7 +139,7 @@ def detail(name: str, config_path: Optional[str] = None, mode: Optional[str] = N
     for kind in ("start", "mismatch", "mismatch_cleared", "exit", "manual", "manual_app", "sell_asked", "switch", "wide_reopened", "error", "skip", "ladder", "series", "coverage", "refused", "quotes", "miss", "score",
                  "unknown", "resolved", "unconfirmed", "found", "exit_blocked", "exit_reduced", "left_live", "key_refused", "cash_low", "by_hand",
                  "jump",
-                 "wide_stopped"):
+                 "wide_stopped", "lean_stopped"):
         for r in store.logs(kind)[-5:]:
             out.append(f"{iso(r['ts'])} {kind} {r.get('market') or ''} "
                        + json.dumps(_show(r["data"]), default=str)[:400])
@@ -299,7 +299,8 @@ def _coins_us_rows(sleeve, add, key_ok: bool, missing: str) -> None:
         arm = arm_of(s)
         a = (sleeve.stake if arm == "t967" else sleeve._wide_size(0.0, s)) * sleeve.win_x(s, arm)[0] * sleeve.arm_x.get(arm, 1.0)
         b = sleeve.break_size()[0] * sleeve.win_x(s, "breakaway")[0] * sleeve.arm_x["breakaway"]
-        add(PASS, f"size.{s[2:-3]}", f"{names[arm]} ${a:.2f}, no streak ${b:.2f}")
+        add(PASS, f"size.{s[2:-3]}", f"{names[arm]} ${a:.2f}, no streak ${b:.2f}"
+            + (f", no 20c gap ${sleeve.lean_usd:.2f}" if s in sleeve.lean_series else ""))
 
 
 def _patient(fn, *args, tries: int = 5):

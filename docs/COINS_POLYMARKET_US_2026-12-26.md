@@ -86,3 +86,6 @@ bot's client gave up at 5 s, so every order looked lost, and the coins behind it
 
 A running bot keeps the code it was started with: `deploy/golive_sleeve.sh pmus15` (and `deploy/golive.sh` for sports) picks
 these up. The two start separately.
+
+**2026-12-27, arm `lean`:** Bitcoin and Solana in a no-streak window where no 20c gap came, $0.25 a bet flat (not times `size_x`),
+stopped for good at $5 lost. The operator's instruction; it loses in Kalshi's history (docs/COIN_BREAKAWAY_2026-12-23.md, last section).
