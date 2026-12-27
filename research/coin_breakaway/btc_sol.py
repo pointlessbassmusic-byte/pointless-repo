@@ -58,3 +58,22 @@ if __name__ == "__main__":
             for p in (("Nov",), ("Dec",), ("Nov", "Dec"), ("fresh",)):
                 v = [x for x in B if P[x[0]] in p]
                 print(f"{c} {name:19s} {'+'.join(p):8s}{len(v)/sum(windows[k] for k in p):8.1f}  | {cell(v,3)} | {cell(v,4)}")
+    # Proposed 2026-12-27: no minimum gap, at minute 4 only, and only where no 20c gap came at minutes 2, 3 or 4.
+    def lean(c):
+        for o in T:
+            if (o, c) not in Q or not no_run(o, c): continue
+            g = None
+            for t in (2, 3, 4):
+                q = quote(o, c, t); l = [quote(o, x, t) for x in BIG if x != c]
+                g = mid(q) - sum(map(mid, l)) / 2 if q and all(l) else None
+                if g is not None and abs(g) >= .2 - 1e-9 and .1 <= (q[1] if g > 0 else 1 - q[0]) <= .9: break
+            else:
+                if not g or abs(g) < 1e-9: continue
+                y = g > 0; b, a = (q[0], q[1]) if y else (1 - q[1], 1 - q[0])
+                if .1 <= a <= .9: yield o, b, float(R[o, c] == y), filled(o, c, 4, y, b, False), filled(o, c, 4, y, b, True)
+    pooled = {}
+    for c in ("BTC", "SOL", "both"):
+        B = pooled.setdefault(c, list(lean(c))) if c != "both" else pooled["BTC"] + pooled["SOL"]
+        for p in (("Nov",), ("Dec",), ("Nov", "Dec"), ("fresh",)):
+            v = [x for x in B if P[x[0]] in p]
+            print(f"{c:4s}lean, minute 4      {'+'.join(p):8s}{len(v)/sum(windows[k] for k in p):8.1f}  | {cell(v,3)} | {cell(v,4)}")
