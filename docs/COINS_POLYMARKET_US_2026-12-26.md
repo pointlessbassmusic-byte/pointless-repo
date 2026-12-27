@@ -3,6 +3,10 @@
 Operator, 2026-12-26: "Go live with it on Polymarket with 1/2 bet sizes of current kalshi to start, now we should have
 maker sports and the 15 min coins live on Polymarket".
 
+On 2026-12-27, told that the streak bets read negative on this venue: "Put $50 loss limit on polymarket coins and go live
+with 15 min same strategies as current kalshi live, once those are implemented then merge 194". So both kinds of bet, and
+the Kalshi bot's own limits. The bet stays at half of Kalshi's.
+
 ## What it is
 
 `sportsbot/sleeves/coins_us.py`: the Kalshi coin bot's own code (`crypto15.py`) with another venue under it. Both rules
@@ -13,7 +17,7 @@ no-fee bid behind a coin 20c or more away from the BTC/ETH/SOL average, two to f
 |---|---|---|
 | Coins | BTC, ETH, SOL, NEAR, ZEC, BNB, HYPE | the same without NEAR (not listed there) |
 | Bet | its own record | half of the Kalshi bot's bet on that coin and kind at that moment, read from its book |
-| Loss limit | $50, of which $17 outside the BTC/ETH/SOL streaks | $25, of which $8.50 |
+| Loss limit | $50, of which $17 outside the BTC/ETH/SOL streaks | the same: $50, of which $17 |
 | Result of the last window | Kalshi's settlement | the settlement index one second before the boundary |
 | Prices | public order book | the authenticated markets stream only |
 | Maker fee | none | none |
@@ -38,7 +42,7 @@ no-fee bid behind a coin 20c or more away from the BTC/ETH/SOL average, two to f
 ## Safety, and what was checked before it could send an order
 
 - The three live gates, `KILL_SWITCH`, its own database, and both loss limits are the shared sleeve code. `size_x` over
-  0.5, a stop over $25 or a coin outside the six is refused at the start.
+  0.5, a stop over $50 or a coin outside the six is refused at the start.
 - Post-only with an expiry at the venue. The row is written before the order goes out. The venue does not return our order
   id, so an order whose answer is lost is looked for among the open orders by market, side, price and size, then by the
   position it left. Unread is never "not filled".

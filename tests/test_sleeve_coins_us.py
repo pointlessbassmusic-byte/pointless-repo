@@ -161,7 +161,7 @@ def make(tmp_path, runs="ddd", live=True, sizes=None, series=(BTC, "KXETH15M", "
     conf = {**yaml.safe_load((ROOT / "config" / "sleeve_pmus15.yaml").read_text()), "series": list(series), **cfg}
     guard = None
     if live:
-        guard = Guard("pmus15", store, "paper", 25.0)
+        guard = Guard("pmus15", store, "paper", 50.0)
         guard.armed, guard.mode, guard.armed_reason = True, "live", "test"
     return CoinsUSSleeve(conf, store, venue, guard, sizes=sizes or Sizes()), store, clock, client, stream, gw
 
@@ -345,7 +345,7 @@ def test_a_smaller_coins_own_record_decides_as_it_does_on_kalshi(tmp_path):
     assert not sl._marks and len(sl.kalshi.marks) == 100
 
 
-@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 26.0}, {"wide_stop_usd": 9.0}, {"series": ["KXNEAR15M"]},
+@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 51.0}, {"wide_stop_usd": 17.5}, {"series": ["KXNEAR15M"]},
                                  {"series": ["KXXRP15M"]}, {"learn_exits": True}, {"max_spread": 0.04}, {"explore_stake_usd": 0.5}, {"win_x_75": 4.0}])
 def test_nothing_above_what_was_agreed_starts(tmp_path, bad):
     with pytest.raises(ValueError):
@@ -371,7 +371,7 @@ def test_a_fill_is_booked_and_settles_on_the_published_result(tmp_path):
     p = store.positions("live")[0]
     assert p["closed"] and p["pnl"] == pytest.approx(3.12 * 0.52)   # ... the published result is what counts
     assert sl.venue.checked == 1 and sl.venue.wrong == 1
-    out = report(store, "live", 25.0)
+    out = report(store, "live", 50.0)
     assert out["by_arm"]["streak_btc_eth_sol"]["filled_orders"] == 1 and "btc" in out["by_market"]
 
 
@@ -521,11 +521,11 @@ def test_a_coin_that_breaks_away_gets_one_small_bid_and_none_where_an_order_rest
 # ------------------------------------------------------------------ guards
 def test_the_two_loss_limits(tmp_path):
     sl, store, clock, client, _, _ = make(tmp_path)
-    pid = store.open_position("live", "x", "yes", 10, 0.9, 9.0, W - 5000.0, grp=HYPE, raw={"arm": "wide15", "window_close": 1})
-    store.update_position(pid, closed=W - 4000.0, pnl=-9.0, proceeds=0)
+    pid = store.open_position("live", "x", "yes", 20, 0.85, 17.0, W - 5000.0, grp=HYPE, raw={"arm": "wide15", "window_close": 1})
+    store.update_position(pid, closed=W - 4000.0, pnl=-17.0, proceeds=0)
     assert not sl._wide_room(0.1) and sl.guard.blocked() is None
-    pid = store.open_position("live", "y", "yes", 20, 0.8, 16.0, W - 5000.0, grp=BTC, raw={"arm": "t967", "window_close": 1})
-    store.update_position(pid, closed=W - 4000.0, pnl=-16.0, proceeds=0)
+    pid = store.open_position("live", "y", "yes", 40, 0.825, 33.0, W - 5000.0, grp=BTC, raw={"arm": "t967", "window_close": 1})
+    store.update_position(pid, closed=W - 4000.0, pnl=-33.0, proceeds=0)
     go(sl, clock, W + 1, 6)
     assert not client.sent and "permanent stop" in sl.guard.blocked()
 
@@ -605,7 +605,7 @@ def test_the_go_live_script_knows_it():
     kal, us = (yaml.safe_load((ROOT / "config" / f"sleeve_{n}.yaml").read_text()) for n in ("crypto15", "pmus15"))
     for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s"):
         assert us[k] == kal[k], k                                  # the same rule: only size_x is different
-    assert us["stop_usd"] == kal["stop_usd"] / 2 and us["wide_stop_usd"] == kal["wide_stop_usd"] / 2 and us["mode"] == "paper"
+    assert us["stop_usd"] == kal["stop_usd"] == 50 and us["wide_stop_usd"] == kal["wide_stop_usd"] == 17 and us["streaks"] is True and us["mode"] == "paper"
     assert us["max_spread"] == 0.03 and "max_spread" not in kal and "streaks" not in kal
     assert us["stake_usd"] == 1.0                                  # the smallest, for when the Kalshi bot's book is unread
-    assert re.search(r"\$25 lost, and at \\\$8.50", sh)
+    assert re.search(r"\$50 lost, and at \\\$17 lost", sh)

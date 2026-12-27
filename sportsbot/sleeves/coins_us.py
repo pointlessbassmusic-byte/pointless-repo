@@ -11,7 +11,7 @@ docs/COINS_POLYMARKET_US_2026-12-26.md.
 * The run: the settlement index one second before each boundary (`updown_core`), the value both venues settle on.
   Every bet's published result is compared with it afterwards and a difference is counted.
 * Books: the authenticated markets stream only. The public book is a copy up to 30 s old and is never used.
-* Its own database and its own limits: $25 in all, $8.50 of it for everything but BTC/ETH/SOL streaks.
+* Its own database and its own limits, the Kalshi bot's: $50 in all, $17 of it for everything but BTC/ETH/SOL streaks.
 
 It bets beside the Kalshi bot, on the same windows: the two bets win and lose together.
 """
@@ -34,7 +34,7 @@ from sportsbot.sleeves.crypto15 import (CONF_BASE, CONF_STEPS, SMALL_MAX, STAKE_
 log = logging.getLogger(__name__)
 
 SERIES = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXZEC15M", "KXBNB15M", "KXHYPE15M")
-SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 25.0, 8.5
+SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 50.0, 17.0
 SPREAD_MAX = 0.03            # streak bids only in a book this tight, the no-streak rule's own limit (PS-016, 2026-12-26)
 FRESH_S = 5.0                # a book counts only while the connection carried something this recently ...
 BOOK_S = 30.0                # ... and the book itself is no older than this (a quiet book does not move)
