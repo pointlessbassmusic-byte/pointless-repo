@@ -1,0 +1,58 @@
+  mode: live
+  by_market: {}
+  last_hour: {'windows_judged': 0, 'orders': 0, 'missed': 0}
+  by_arm: {}
+  breakaway: {'usd': 0.5, 'why': 'not proven either way over 308 graded fills', 
+'n': 308, 'windows': 204, 'mean': 0.03827922077922078, 'pnl': 21.1615, 'lo': 
+-0.007768995359570312}
+  times_by_kind_of_bet: {'breakaway': 1.5, 'wide15': 0.5}
+  wider_arms_stopped: None
+  windows_decided: {}
+  orders: 0
+  rejected: 0
+  resting: 0
+  fills: 0
+  contracts: 0
+  settled: 0
+  wins: 0
+  realised_pnl: 0
+  open_cost: 0.0
+  markout60_per_contract: None
+  markout60_per_fill: None
+  unconfirmed_orders: 0
+  stop_usd: 50.0
+  stopped: None
+  cash: not read yet
+  sizes_against_kalshi_base: {'btc streak_btc_eth_sol': {'won': 56, 'of': 91, 
+'pct': 62, 'times': 0.9375}, 'btc no_streak': {'won': 8, 'of': 13, 'pct': 62, 
+'times': 0.9375}, 'eth streak_btc_eth_sol': {'won': 53, 'of': 88, 'pct': 60, 
+'times': 0.9375}, 'eth no_streak': {'won': 4, 'of': 8, 'pct': 50, 'times': 0.5},
+'sol streak_btc_eth_sol': {'won': 40, 'of': 69, 'pct': 58, 'times': 0.9375}, 
+'sol no_streak': {'won': 21, 'of': 28, 'pct': 75, 'times': 1.875}, 'zec 
+streak_other_coins': {'won': 41, 'of': 63, 'pct': 65, 'times': 0.9375}, 'zec 
+no_streak': {'won': 41, 'of': 62, 'pct': 66, 'times': 0.9375}, 'bnb 
+streak_other_coins': {'won': 47, 'of': 78, 'pct': 60, 'times': 0.9375}, 'bnb 
+no_streak': {'won': 15, 'of': 18, 'pct': 83, 'times': 1.875}, 'hype 
+streak_other_coins': {'won': 41, 'of': 86, 'pct': 48, 'times': 0.5}, 'hype 
+no_streak': {'won': 50, 'of': 76, 'pct': 66, 'times': 0.9375}}
+  feed: {'stream': {'connected': True, 'session_age_s': 60, 'watched': 6, 
+'subscriptions_used': 2, 'with_book': 6, 'connects': 1, 'subscribes': 2, 
+'markets_asked_again': 0, 'messages': 3062, 'books': 2698, 'prints': 364, 
+'prints_no_side': 62, 'last_error': None, 'first_book_s': {'n': 6, 'median': 
+0.01, 'p95': 0.01, 'max': 0.01}, 'print_lag_s': {'n': 364, 'median': 0.04, 
+'p95': 0.07, 'max': 0.13}}, 'results_checked': 0, 'results_wrong': 0}
+  sleeve: pmus15
+  last_start: live at 2026-12-27T11:12:31Z: armed at approved commit bb127e9484
+  counted_from: the first bet
+  counted_pnl: 0.0
+  blocked: None
+  db: data/sleeve_pmus15.sqlite
+-- last 25 live orders (newest last)
+-- open live positions
+-- newest log rows
+2026-12-27T11:12:31Z start  {"mode": "live", "reason": "armed at approved commit bb127e9484", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
+2026-12-27T11:12:31Z ladder  {"stake": 0.9375, "why": "KXZEC15M breakaway: won 41 of 62", "n": 62}
+2026-12-27T11:12:31Z ladder  {"stake": 0.9375, "why": "KXBNB15M wide15: won 47 of 78", "n": 78}
+2026-12-27T11:12:31Z ladder  {"stake": 1.875, "why": "KXBNB15M breakaway: won 15 of 18", "n": 18}
+2026-12-27T11:12:31Z ladder  {"stake": 0.5, "why": "KXHYPE15M wide15: won 41 of 86", "n": 86}
+2026-12-27T11:12:31Z ladder  {"stake": 0.9375, "why": "KXHYPE15M breakaway: won 50 of 76", "n": 76}

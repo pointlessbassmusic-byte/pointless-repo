@@ -1,6 +1,6 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '24 s ago',
+    'last_tick': '1 s ago',
     'up_since': '2026-12-27T11:08:45Z',
     'errors': 0,
     '5_minutes': {
@@ -57,25 +57,25 @@
     'index_vs_published': {'checked': 938, 'equal': 938},
     'stream': {
         'connected': True,
-        'session_age_s': 153,
-        'watched': 3,
+        'session_age_s': 149,
+        'watched': 6,
         'subscriptions_used': 4,
-        'with_book': 3,
-        'connects': 1,
-        'subscribes': 4,
-        'markets_asked_again': 6,
-        'messages': 3150,
-        'errors': 2,
-        'already_subscribed': 2,
-        'books': 2258,
-        'prints': 890,
-        'prints_no_side': 178,
+        'with_book': 0,
+        'connects': 2,
+        'subscribes': 8,
+        'markets_asked_again': 12,
+        'messages': 4307,
+        'errors': 4,
+        'already_subscribed': 4,
+        'books': 3087,
+        'prints': 1216,
+        'prints_no_side': 261,
         'last_error': 'slug already subscribed: 
-cpc-btc-updown-5m-2026-12-27-1110z',
+cpc-btc-updown-15m-2026-12-27-1115z',
         'first_book_s': {'n': 3, 'median': 29.57, 'p95': 30.16, 'max': 30.16},
-        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.09, 'max': 0.17}
+        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.11, 'max': 0.16}
     },
-    'gateway': {'reads': 1},
+    'gateway': {'reads': 3},
     'newest_errors': [],
     'first_messages': {
         'error': [
@@ -84,6 +84,12 @@ cpc-btc-updown-5m-2026-12-27-1110z",
 "subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
             '{"requestId":"u1-3", "error":"slug already subscribed: 
 cpc-btc-updown-5m-2026-12-27-1110z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
+            '{"requestId":"u2-2", "error":"slug already subscribed: 
+cpc-btc-updown-15m-2026-12-27-1115z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
+            '{"requestId":"u2-3", "error":"slug already subscribed: 
+cpc-btc-updown-15m-2026-12-27-1115z", 
 "subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}'
         ],
         'book': [
