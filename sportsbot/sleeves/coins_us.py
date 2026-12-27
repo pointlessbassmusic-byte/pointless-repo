@@ -327,8 +327,9 @@ class CoinsUSSleeve(Crypto15Sleeve):
         self._size_said = False
         self._own: dict[str, tuple[float, Optional[dict]]] = {}      # coin -> (read at, the Kalshi bot's record on it)
         self._own_marks: dict[int, Optional[float]] = {}   # this book's position ids -> their 60 s markout
-        self._own_check: dict[str, dict] = store.get_kv("own_check") or {}      # a restart keeps a cut
+        self._own_check: dict[str, dict] = {}
         super().__init__(cfg, store, venue, guard)
+        self._own_check = store.get_kv(f"own_check:{self.mode}") or {}      # a restart keeps a cut
         self._base_stake = self.stake
         self.refresh_stake()
         if hasattr(venue, "sent"):
@@ -355,10 +356,11 @@ class CoinsUSSleeve(Crypto15Sleeve):
                                                  for o in self.store.orders(self.mode, status="resting")))
         if self._due("stake", t, 60.0):
             self.refresh_stake()
-        if self._due("own_check", t, 300.0):
+        # after the entries of a window, never in front of them; a cut survives a restart in the book
+        if t % WINDOW_S >= 300 and self._due("own_check", t, 300.0):
             self.check_own(t)
         super().step(now)
-        if t % WINDOW_S >= 300 and self._due("feed_status", t, 60.0):
+        if 300 <= t % WINDOW_S < QUIET_S[0] and self._due("feed_status", t, 60.0):      # not while it is renewed
             self.store.set_kv("feed", {"stream": self.venue.stream.status(), "results_checked": self.venue.checked,
                                        "results_wrong": self.venue.wrong})
 
@@ -442,7 +444,7 @@ class CoinsUSSleeve(Crypto15Sleeve):
                 _alert("size", f"sleeve {self.name}: {arm} bets now {out[arm]['times']}x, on their own record here: "
                                f"${total:.2f}, {out[arm]['after_60s_cents']}c after 60 s over {out[arm]['fills']} fills")
         self._own_check = out
-        self.store.set_kv("own_check", out)
+        self.store.set_kv(f"own_check:{self.mode}", out)
 
     def break_size(self) -> tuple[float, str, dict]:
         return self._from_kalshi(lambda: self._as_kalshi(super(CoinsUSSleeve, self).break_size),
@@ -491,5 +493,5 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
     out["sizes_against_kalshi_base"] = {f"{coin_of(k.split()[0])} {names.get(k.split()[1])}": v for k, v in
                                         (out.pop("win_rate_sizes") or {}).items()}
     out["feed"] = store.get_kv("feed")
-    out["own_results_check"] = {names.get(k, k): v for k, v in (store.get_kv("own_check") or {}).items()} or "no finished bet yet"
+    out["own_results_check"] = {names.get(k, k): v for k, v in (store.get_kv(f"own_check:{mode}") or {}).items()} or "no finished bet yet"
     return out

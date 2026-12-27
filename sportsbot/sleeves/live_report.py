@@ -14,7 +14,8 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sportsbot.bot.fresh import parse_time
+from sportsbot.bot.fresh import before, parse_time
+from sportsbot.bot.portfolio import worst_loss
 from sportsbot.sleeves.base import HALT_FILE_NAME, SleeveStore, clustered_mean, iso
 from sportsbot.sleeves.crypto15 import _arm, markout
 
@@ -23,6 +24,8 @@ ARMS = {"t967": "streaks, BTC/ETH/SOL", "wide15": "streaks, other coins", "break
 MAKER = "Polymarket sports"
 QUIET_S = 45 * 60            # a coin bot judges every coin every 15 minutes; this long without one is a fault
 SLOW_MS, SLOW_N = 3000, 5    # half of the newest orders taking this long to be answered
+REFUSED_N = 5                # this many refused orders in a row
+BLIND_N = 6                  # judged windows in an hour, none of which could be judged
 NEAR = 0.8                   # of a loss limit used
 DAY = 86400.0
 
@@ -75,8 +78,9 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
                "stop_usd": stop, "left_before_stop": round(stop + min(pnl, 0.0), 2), "arms": arms,
                "orders_24h": sum(o["ts"] > now - DAY for o in sent),
                "filled_24h": sum(o["ts"] > now - DAY and float(o["filled"] or 0) > 0 for o in sent),
+               "refused_24h": sum(o["ts"] > now - DAY and o["status"] == "rejected" for o in orders),
                "order_answer_ms": ms[len(ms) // 2] if ms else None, "answers_lost_24h": lost,
-               "last_looked": iso(looked) if looked else "never", "own_check": s.get_kv("own_check")}
+               "last_looked": iso(looked) if looked else "never", "own_check": s.get_kv("own_check:live")}
         if not live:
             warn.append(f"{label}: NOT live ({(start or {}).get('data', {}).get('reason', 'never started')})")
         stopped = s.get_kv("stopped")
@@ -84,7 +88,8 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
             warn.append(f"{label}: STOPPED for good at ${stopped.get('realised_loss')} lost")
         elif -pnl >= NEAR * stop:
             warn.append(f"{label}: down ${-pnl:.2f} of its ${stop:.0f} limit")
-        if wide and s.get_kv("wide_stopped:live"):
+        was = s.get_kv("wide_stopped:live") if wide else None        # the bot's own reading of it (`_wide_room`)
+        if was and float(was.get("stop_usd") or 20.0) >= wide and not (s.count_from and float(was.get("ts") or 0) < s.count_from):
             warn.append(f"{label}: everything but the BTC/ETH/SOL streaks is stopped")
         elif wide and -side >= NEAR * wide:
             warn.append(f"{label}: bets outside the BTC/ETH/SOL streaks are down ${-side:.2f} of their ${wide:.0f} limit")
@@ -94,6 +99,20 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
             warn.append(f"{label}: has not looked at a window since {out['last_looked']}")
         if len(ms) >= SLOW_N and ms[len(ms) // 2] > SLOW_MS:
             warn.append(f"{label}: orders take {ms[len(ms) // 2] / 1000:.1f} s to be answered")
+        last = orders[-REFUSED_N:]
+        if len(last) == REFUSED_N and all(o["status"] == "rejected" for o in last):
+            r = last[-1]["raw"].get("response") or {}
+            why = r.get("reject_reason") or r.get("error") or "no reason given"
+            warn.append(f"{label}: its last {REFUSED_N} orders were all refused ({str(why)[:90]})")
+        if any(str(v).startswith("LOW") for v in (s.get_kv("cash_by_index") or {}).values()):
+            warn.append(f"{label}: not enough cash on the account for a full window")
+        if any(r["ts"] > now - 1800 for r in s.logs("key_refused")):
+            warn.append(f"{label}: the venue refused the key, new orders are paused")
+        acts = [json.loads(r["data"] or "{}") for r in
+                s.conn.execute("SELECT data FROM log WHERE kind = 'decision' AND ts > ?", (now - 3600,))]
+        acts = [str(a.get("action")) for a in acts if a.get("mode") == "live"]
+        if len(acts) >= BLIND_N and all(a.endswith("in_time") or a == "blocked" for a in acts):
+            warn.append(f"{label}: no coin could be judged for an hour ({', '.join(sorted(set(acts)))})")
         if any(o["raw"].get("unresolved") and o["status"] == "resting" for o in orders):
             warn.append(f"{label}: an order was never confirmed or found, check the app")
         feed = s.get_kv("feed") or {}
@@ -110,13 +129,13 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
         s.conn.close()
 
 
-def maker_book(cfg: dict, now: float) -> tuple[dict, list[str]]:
+def maker_book(cfg: dict, now: float, base: str = ".") -> tuple[dict, list[str]]:
     path = (cfg.get("storage") or {}).get("sqlite_path") or cfg.get("sqlite_path") or "data/maker_test.sqlite"
     risk, warn = cfg.get("risk") or {}, []
     since = parse_time(risk.get("count_from")) if risk.get("count_from") else None
     c = _ro(path)
     try:
-        rows = [dict(r) for r in c.execute("SELECT id, ts, sport, pnl FROM bets WHERE mode = 'live' ORDER BY id")]
+        rows = [dict(r) for r in c.execute("SELECT id, ts, sport, pnl, arm FROM bets WHERE mode = 'live' ORDER BY id")]
         rows = [r for r in rows if since is None or (t := parse_time(r["ts"])) is None or t >= since]
         done = [r for r in rows if r["pnl"] is not None]
         try:
@@ -131,18 +150,41 @@ def maker_book(cfg: dict, now: float) -> tuple[dict, list[str]]:
             sports[sp] = {"filled": len(d), "finished": sum(r["pnl"] is not None for r in d),
                           "won": sum((r["pnl"] or 0) > 0 for r in d), "pnl": round(sum(r["pnl"] or 0 for r in d), 2),
                           "after_60s_cents": round(100 * sum(m) / len(m), 2) if m else None}
-        last = c.execute("SELECT MAX(ts) AS t FROM equity_snapshots WHERE account = 'real'").fetchone()["t"]
+        eq = c.execute("SELECT ts, equity FROM equity_snapshots WHERE account = 'real' ORDER BY id DESC LIMIT 1").fetchone()
+        last, bank = (eq["ts"], eq["equity"]) if eq else (None, None)
+        sent = [str(r["status"]).lower() for r in c.execute("SELECT status FROM orders ORDER BY ts DESC LIMIT ?", (REFUSED_N,))]
         ks = c.execute("SELECT value FROM kv WHERE key = 'kill_switch_tripped'").fetchone()
         ks = json.loads(ks["value"]) if ks else None
     finally:
         c.close()
-    pnl, stop = sum(r["pnl"] for r in done), float(risk.get("max_drawdown", 100.0))
-    out = {"since": iso(since.timestamp()) if since else "the first bet", "pnl": round(pnl, 2), "stop_usd": stop,
-           "filled": len(rows), "finished": len(done), "sports": sports, "last_cycle": str(last or "never")[:19] + "Z"}
+    if isinstance(ks, dict) and before(ks.get("at"), since):
+        ks = None                                          # tripped before the operator's fresh start: the bot runs
+    # the bot's own limit (bot/risk.py): the fall from the best point, against the tighter of dollars and account share
+    pnl, stop = sum(r["pnl"] for r in done), abs(float(risk.get("max_drawdown", 100.0)))
+    if risk.get("max_drawdown_fraction") is not None and bank:
+        stop = min(stop, abs(float(risk["max_drawdown_fraction"])) * float(bank))
+    cum = peak = fall = 0.0
+    for r in done:
+        cum += r["pnl"]
+        peak = max(peak, cum)
+        fall = max(fall, peak - cum)
+    out = {"since": iso(since.timestamp()) if since else "the first bet", "pnl": round(pnl, 2), "stop_usd": round(stop, 2),
+           "worst_fall": round(fall, 2), "filled": len(rows), "finished": len(done), "sports": sports, "last_cycle": str(last or "never")[:19] + "Z"}
     if ks:
         warn.append(f"{MAKER}: STOPPED by its loss limit ({ks.get('reason') if isinstance(ks, dict) else ks})")
-    elif -pnl >= NEAR * stop:
-        warn.append(f"{MAKER}: down ${-pnl:.2f} of its ${stop:.0f} limit")
+    elif fall >= NEAR * stop:
+        warn.append(f"{MAKER}: has fallen ${fall:.2f} from its best point, of the ${stop:.0f} that stops it")
+    path = os.path.join(base, (cfg.get("allocation") or {}).get("path") or "")
+    arms = (_cfg(path).get("arms") or {}) if os.path.isfile(path) else {}
+    for arm, spec in arms.items():
+        lim = float((spec or {}).get("loss_limit_usd") or 0)
+        low = worst_loss([r for r in done if (r["arm"] or "") == arm])
+        if lim and low >= lim - 1e-9:
+            warn.append(f"{MAKER}: {arm.split('/maker')[0]} is stopped for good, it was down ${low:.2f} of its ${lim:.0f}")
+        elif lim and low >= NEAR * lim:
+            warn.append(f"{MAKER}: {arm.split('/maker')[0]} has been down ${low:.2f} of its ${lim:.0f} limit")
+    if len(sent) == REFUSED_N and all(x.endswith("rejected") for x in sent):
+        warn.append(f"{MAKER}: its last {REFUSED_N} orders were all refused")
     t = parse_time(last) if last else None
     if t is None or now - t.timestamp() > QUIET_S:
         warn.append(f"{MAKER}: no live cycle since {out['last_cycle']}")
@@ -178,7 +220,7 @@ def collect(base: str = ".", now: Optional[float] = None) -> dict:
         add(label, lambda: coin_book(label, name, at(cfg, "db", f"data/sleeve_{name}.sqlite"), now))
     cfg = _cfg(*(os.path.join(base, f"config/maker_test{x}.yaml") for x in (".local", "")))
     path = next((v["sqlite_path"] for v in cfg.values() if isinstance(v, dict) and v.get("sqlite_path")), None)
-    add(MAKER, lambda: maker_book(at({**cfg, "sqlite_path": path, "storage": None}, "sqlite_path", "data/maker_test.sqlite"), now))
+    add(MAKER, lambda: maker_book(at({**cfg, "sqlite_path": path, "storage": None}, "sqlite_path", "data/maker_test.sqlite"), now, base))
     if os.path.exists(os.path.join(base, "data", HALT_FILE_NAME)):
         warn.insert(0, "every bot is halted by hand: the file data/KILL_SWITCH exists")
     return {"at": iso(now), "books": books, "warnings": warn}
@@ -194,11 +236,12 @@ def text(r: dict) -> str:
     total = sum(b["pnl"] for b in r["books"].values())
     out += ["", f"All together ${total:+.2f} since each one's own start date (finished bets)"]
     for label, b in r["books"].items():
-        out += ["", f"{label}: ${b['pnl']:+.2f} since {b['since']}, stops at ${b['stop_usd']:.0f} lost"]
+        how = "lost" if "arms" in b else "below its best point"
+        out += ["", f"{label}: ${b['pnl']:+.2f} since {b['since']}, stops at ${b['stop_usd']:.0f} {how}"]
         if "arms" in b:
             wait = "-" if b["order_answer_ms"] is None else f"{b['order_answer_ms'] / 1000:.1f} s"
             out.append(f"  last 24 h: ${b['pnl_24h']:+.2f}, {b['filled_24h']} of {b['orders_24h']} orders filled, "
-                       f"answer in {wait}, {b['answers_lost_24h']} answers lost; last looked {b['last_looked']}")
+                       f"answer in {wait}, {b['refused_24h']} refused, {b['answers_lost_24h']} answers lost; last looked {b['last_looked']}")
         else:
             out.append(f"  {b['finished']} of {b['filled']} bets finished; last cycle {b['last_cycle']}")
         for k, a in (b.get("arms") or b.get("sports")).items():

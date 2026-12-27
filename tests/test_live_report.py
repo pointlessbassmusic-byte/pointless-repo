@@ -31,19 +31,32 @@ def bet(s, i, pnl, arm="t967", ms=900, ts=NOW - 5000):
     s.log("book", market=m, ts=ts + 65, yes_bid=0.50, no_bid=0.48)
 
 
+def refused(s):
+    for i in range(5):
+        s.put_order(client_id=f"r{i}", ts=NOW - 100 + i, mode="live", market=f"r{i}", grp="KXBTC15M", side="yes", purpose="entry",
+                    price=0.5, size=1.0, status="rejected", raw={"arm": "t967", "response": {"error": "400 unknown field"}})
+
+
+def sport(m, pnl, arm=None):
+    m.conn.execute("INSERT INTO bets (ts, market_id, sport, side, pnl, mode, arm) VALUES (?, 'x', 'hockey', 'yes', ?, 'live', ?)",
+                   (f"2026-12-26T05:00:{len(m.conn.execute('SELECT id FROM bets').fetchall()):02d}+00:00", pnl, arm))
+    m.conn.commit()
+
+
 @pytest.fixture
 def box(tmp_path):
     (tmp_path / "config").mkdir()
     for n in ("crypto15", "pmus15"):
         (tmp_path / "config" / f"sleeve_{n}.yaml").write_text(f"db: data/sleeve_{n}.sqlite\nstop_usd: 50.0\nwide_stop_usd: 17.0\n")
     (tmp_path / "config" / "maker_test.yaml").write_text(
-        "risk:\n  count_from: '2026-12-23T04:15:00Z'\n  max_drawdown: 100.0\ndata:\n  sqlite_path: data/maker_test.sqlite\n")
+        "risk:\n  count_from: '2026-12-23T04:15:00Z'\n  max_drawdown: 100.0\n  max_drawdown_fraction: 0.5\nallocation: {path: config/a.yaml}\ndata:\n  sqlite_path: data/maker_test.sqlite\n")
+    (tmp_path / "config" / "a.yaml").write_text("arms:\n  hockey/underdog/maker: {budget_usd: 5, loss_limit_usd: 10}\n")
     k, p = sleeve(tmp_path, "crypto15"), sleeve(tmp_path, "pmus15")
     m = Store(str(tmp_path / "data" / "maker_test.sqlite"))
     for ts, sport, pnl, mode in (("2026-12-20T00:00:00+00:00", "hockey", -30.0, "live"), ("2026-12-26T00:00:00+00:00", "hockey", 1.5, "live"),
                                  ("2026-12-26T01:00:00+00:00", "soccer", None, "live"), ("2026-12-26T02:00:00+00:00", "soccer", -9.0, "paper")):
         m.conn.execute("INSERT INTO bets (ts, market_id, sport, side, pnl, mode) VALUES (?, 'x', ?, 'yes', ?, ?)", (ts, sport, pnl, mode))
-    m.conn.execute("INSERT INTO equity_snapshots (ts, account) VALUES ('2026-12-27T11:58:00+00:00', 'real')")
+    m.conn.execute("INSERT INTO equity_snapshots (ts, account, equity) VALUES ('2026-12-27T11:58:00+00:00', 'real', 100.0)")
     m.conn.commit()
     return tmp_path, k, p, m
 
@@ -71,9 +84,20 @@ def test_three_books_on_one_page_and_nothing_to_warn_of(box):
     (lambda t, k, p, m: p.set_kv("mismatch", "x"), "Polymarket coins: paused"),
     (lambda t, k, p, m: p.set_kv("feed", {"stream": {"connected": False}}), "the live price connection is down"),
     (lambda t, k, p, m: p.set_kv("feed", {"stream": {"connected": True}, "results_wrong": 1, "results_checked": 9}), "1 of 9 published"),
-    (lambda t, k, p, m: p.set_kv("own_check", {"t967": {"times": 0.5, "pnl": -4, "after_60s_cents": -3}}), "BTC/ETH/SOL cut to half size"),
+    (lambda t, k, p, m: p.set_kv("own_check:live", {"t967": {"times": 0.5, "pnl": -4, "after_60s_cents": -3}}), "BTC/ETH/SOL cut to half size"),
     (lambda t, k, p, m: [bet(p, 20 + i, 0.0, ms=5015) for i in range(10)], "orders take 5.0 s to be answered"),
     (lambda t, k, p, m: (m.set_kv("kill_switch_tripped", {"reason": "drawdown"})), "Polymarket sports: STOPPED by its loss limit (drawdown)"),
+    (lambda t, k, p, m: refused(p), "its last 5 orders were all refused (400 unknown field)"),
+    (lambda t, k, p, m: p.set_kv("cash_by_index", {"0": "LOW: under the $9.00 a full window can need"}), "not enough cash"),
+    (lambda t, k, p, m: p.log("key_refused", ts=NOW - 60, detail="401"), "refused the key"),
+    (lambda t, k, p, m: ([p.conn.execute("DELETE FROM log WHERE kind = 'decision'")] +
+                         [p.log("decision", ts=NOW - 60 * i, mode="live", action="no_live_book_in_time") for i in range(6)]),
+     "no coin could be judged for an hour (no_live_book_in_time)"),
+    (lambda t, k, p, m: [sport(m, x) for x in (60.0, -41.0)], "has fallen $41.00 from its best point, of the $50 that stops it"),
+    (lambda t, k, p, m: sport(m, -8.5, arm="hockey/underdog/maker"), "hockey/underdog has been down $8.50 of its $10 limit"),
+    (lambda t, k, p, m: [sport(m, x, arm="hockey/underdog/maker") for x in (-10.0, 20.0)], "hockey/underdog is stopped for good"),
+    (lambda t, k, p, m: [m.conn.execute("INSERT INTO orders (client_id, ts, status) VALUES (?, 't', 'rejected')", (str(i),))
+                         for i in range(5)] + [m.conn.commit()], "Polymarket sports: its last 5 orders were all refused"),
     (lambda t, k, p, m: (t / "data" / "KILL_SWITCH").write_text(""), "every bot is halted by hand"),
     (lambda t, k, p, m: (t / "config" / "maker_test.yaml").write_text("data: {sqlite_path: data/none.sqlite}"), "its book could not be read"),
 ])
@@ -92,6 +116,9 @@ def test_a_bot_that_stopped_looking_is_said_but_not_kalshis_weekly_closing(box):
 
 def test_a_stop_from_before_the_fresh_start_is_not_news(box):
     box[1].set_kv("stopped", {"at": "2026-12-22T10:00:00Z", "realised_loss": 50.2})
+    box[1].set_kv("wide_stopped:live", {"ts": NOW - 5 * 86400, "stop_usd": 17.0})
+    box[2].set_kv("wide_stopped:live", {"ts": NOW, "stop_usd": 5.0})                    # hit at a smaller limit, since raised
+    box[3].set_kv("kill_switch_tripped", {"at": "2026-12-22T10:00:00+00:00", "reason": "drawdown"})
     f = box[0] / "config" / "sleeve_crypto15.yaml"
     f.write_text(f.read_text() + "count_from: '2026-12-23T04:15:00Z'\n")
     assert get(box[0])["warnings"] == []

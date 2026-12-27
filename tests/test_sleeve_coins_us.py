@@ -654,5 +654,7 @@ def test_one_bad_sign_alone_cuts_nothing_and_a_good_record_adds_nothing(tmp_path
 def test_the_check_runs_by_itself(tmp_path):
     sl, store, clock, *_ = make(tmp_path)
     _bets(store, 40, -0.05, -0.10)
-    go(sl, clock, W + 1, 2)
-    assert store.get_kv("own_check")["t967"]["times"] == 0.5
+    go(sl, clock, W + 1, 3)
+    assert store.get_kv("own_check:live") is None                # never in front of a window's entries
+    go(sl, clock, W + 301, 2)
+    assert store.get_kv("own_check:live")["t967"]["times"] == 0.5
