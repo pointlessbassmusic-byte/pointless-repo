@@ -1,26 +1,26 @@
-maker fill-share test, arm signal 'touch': 7342 orders
-  status: {'canceled': 7205, 'filled': 137}  (orphaned by a restart, no shadow, 
-excluded from the share: 4)
-  contracts posted 17449.66, filled 331.39 (141 orders)
-  tape shadow on 4483 orders: the tape rule would have filled 2120 orders / 
-4853.96 contracts
-  fill share: orders 5.2%, contracts 5.5%  (paper self-check mismatches: 0)
-  by queue at entry (tape printed through): queue cleared 23/23 (100%), not 
-cleared 82/2097 (4%)
+maker fill-share test, arm signal 'touch': 7817 orders
+  status: {'canceled': 7662, 'filled': 153, 'open': 2}  (orphaned by a restart, 
+no shadow, excluded from the share: 4)
+  contracts posted 18493.37, filled 376.86 (158 orders)
+  tape shadow on 4855 orders: the tape rule would have filled 2298 orders / 
+5240.47 contracts
+  fill share: orders 5.6%, contracts 6.0%  (paper self-check mismatches: 0)
+  by queue at entry (tape printed through): queue cleared 30/30 (100%), not 
+cleared 91/2268 (4%)
   real fills vs the three references (1.0 = real fills match that rule):
-    front of queue (upper)   reference 4853.96 contracts on 4483 orders -> 
+    front of queue (upper)   reference 5240.47 contracts on 4855 orders -> 
 real/ref 0.06
-    behind the queue         reference 59.31 contracts on 4483 orders -> 
-real/ref 4.51
-    level swept (lower)      reference 89.56 contracts on 4483 orders -> 
-real/ref 2.99
-  CLV per fill vs venue close: -0.0069 [-0.0133, -0.0016] n=106 markets=37
+    behind the queue         reference 79.64 contracts on 4855 orders -> 
+real/ref 3.93
+    level swept (lower)      reference 119.38 contracts on 4855 orders -> 
+real/ref 2.62
+  CLV per fill vs venue close: -0.0060 [-0.0116, -0.0017] n=129 markets=46
   CLV per fill vs sharp close: —
     wait < 30 s    —
-    wait 30–120 s  -0.0068 [-0.0151, -0.0009] n=81 markets=31
-    wait > 120 s   -0.0074 [-0.0147, -0.0015] n=23 markets=17
-  locked pairs: 20 of 52 markets with fills have both sides filled; 51.67 
-contracts locked at +0.58 pt per contract ($+0.2999 before fees, 
-outcome-independent); naked yes 129.7 / no 98.35 carry direction
-  gate: 106/200 graded fills; interval lower bound not above zero; realised PnL 
-+13.18 on 133 bets
+    wait 30–120 s  -0.0057 [-0.0123, -0.0005] n=96 markets=38
+    wait > 120 s   -0.0082 [-0.0145, -0.0022] n=29 markets=21
+  locked pairs: 23 of 59 markets with fills have both sides filled; 57.31 
+contracts locked at +0.54 pt per contract ($+0.3120 before fees, 
+outcome-independent); naked yes 153.1 / no 109.14 carry direction
+  gate: 129/200 graded fills; interval lower bound not above zero; realised PnL 
++24.19 on 150 bets

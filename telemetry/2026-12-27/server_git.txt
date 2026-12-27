@@ -1,0 +1,3 @@
+server HEAD:  21d4e37df2ad009f678b605e6cc95570e43984f4 2026-12-26T05:43:40+00:00 Paper coin test: "already subscribed" is not a refusal (#193)
+origin/main:  21d4e37df2ad009f678b605e6cc95570e43984f4
+local changes (block the ff-only pull if a merged commit touches them):

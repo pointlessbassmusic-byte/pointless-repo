@@ -1,0 +1,40 @@
+Dec 26 07:55:34 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 08:07:08 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 08:27:42 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) server shutting down; then sent 1001 (going away) server shutting down
+Dec 26 08:56:43 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 09:05:06 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 09:07:02 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 09:18:35 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 09:30:27 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 10:04:06 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 10:08:22 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 10:31:45 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 10:36:25 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 10:41:03 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 10:45:57 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 11:06:45 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 11:11:50 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 11:13:45 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 11:32:04 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 11:52:13 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 11:53:53 localhost sportsbot[155284]: us-tape: no message in 90 s; reconnecting
+Dec 26 12:43:09 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 13:36:24 localhost sportsbot[155284]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 14:19:43 localhost systemd[1]: Stopping sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders)...
+Dec 26 14:19:43 localhost systemd[1]: sportsbot-ustape.service: Deactivated successfully.
+Dec 26 14:19:43 localhost systemd[1]: Stopped sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 26 14:19:43 localhost systemd[1]: sportsbot-ustape.service: Consumed 2min 45.368s CPU time, 81.5M memory peak, 7.0M memory swap peak.
+Dec 26 14:19:43 localhost systemd[1]: Started sportsbot-ustape.service - sportsbot Polymarket US trade-tape recorder (authenticated markets websocket; reads only, no orders).
+Dec 26 15:13:39 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 16:27:05 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 17:21:41 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 18:17:14 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 19:04:30 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 19:59:56 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 21:12:32 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 22:02:39 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 22:55:15 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 26 23:55:05 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 27 01:02:14 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 27 01:47:53 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
+Dec 27 03:00:12 localhost sportsbot[179337]: us-tape: connection failed: received 1001 (going away) max connection age; then sent 1001 (going away) max connection age
