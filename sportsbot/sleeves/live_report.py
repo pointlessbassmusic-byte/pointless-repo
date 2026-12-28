@@ -1,7 +1,8 @@
 """One page on everything that holds real money: the Kalshi coin bot, the Polymarket US coin bot, the sports maker.
 
-`sportsbot live-report` reads the three books and nothing else (opened read-only, no network). It prints what each has
+`sportsbot live-report` reads the three books and the bet groups' own file (opened read-only, no network). It prints what each has
 made, what is left before its stop, how fast its orders go in, and WARNINGS for what needs a person. With `--notify`
+public prices sort new finished coin bets into groups first (`bet_groups.py`) and
 the warnings go to the Discord webhook when the set of them changes. It changes no size and stops nothing: the bots do
 that themselves, at every order. The box runs it every 15 minutes (`deploy/sportsbot-livecheck.timer`) and at every export.
 """
@@ -16,6 +17,7 @@ from typing import Any, Optional
 
 from sportsbot.bot.fresh import before, parse_time
 from sportsbot.bot.portfolio import worst_loss
+from sportsbot.sleeves import bet_groups
 from sportsbot.sleeves.base import HALT_FILE_NAME, SleeveStore, clustered_mean, iso
 from sportsbot.sleeves.crypto15 import _arm, markout
 
@@ -48,7 +50,7 @@ def _kalshi_closed(now: float) -> bool:
     return d.weekday() == 3 and 7 <= d.hour < 11
 
 
-def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[str]]:
+def coin_book(label: str, name: str, cfg: dict, now: float, seen: Optional[dict] = None) -> tuple[dict, list[str]]:
     s = _book(cfg.get("db") or f"data/sleeve_{name}.sqlite", cfg)
     warn: list[str] = []
     try:
@@ -82,6 +84,10 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
                "refused_24h": sum(o["ts"] > now - DAY and o["status"] == "rejected" for o in orders),
                "order_answer_ms": ms[len(ms) // 2] if ms else None, "answers_lost_24h": lost,
                "last_looked": iso(looked) if looked else "never", "own_check": s.get_kv("own_check:live")}
+        rows = bet_groups.bets(s)
+        out["groups"] = bet_groups.split(rows, seen or {})
+        if name == "crypto15":                             # the other venue bets the same windows: one of them is judged
+            out["judged"] = {k: bet_groups.judge(rows, seen or {}, k) for k in bet_groups.PAIRS}
         if not live:
             warn.append(f"{label}: NOT live ({(start or {}).get('data', {}).get('reason', 'never started')})")
         stopped = s.get_kv("stopped")
@@ -209,6 +215,24 @@ def _cfg(*paths: str) -> dict:
     return {}
 
 
+def label_bets(base: str = ".") -> None:
+    """Sort the finished coin bets into groups (public prices, a file of its own). Trouble here never costs the report."""
+    try:
+        todo = []
+        for _, name in COINS:
+            cfg = _cfg(*(os.path.join(base, f"config/sleeve_{name}{x}.yaml") for x in (".local", "")))
+            path = os.path.join(base, cfg.get("db") or f"data/sleeve_{name}.sqlite")
+            if os.path.exists(path):
+                s = _book(path, cfg)
+                try:
+                    todo += bet_groups.bets(s)
+                finally:
+                    s.conn.close()
+        bet_groups.label(todo, os.path.join(base, bet_groups.DB))
+    except Exception as exc:                               # noqa: BLE001
+        print(f"bet groups not updated: {type(exc).__name__}: {str(exc)[:120]}")
+
+
 def collect(base: str = ".", now: Optional[float] = None) -> dict:
     """Every book with its warnings. A book that cannot be read is a warning, never a blank."""
     now = time.time() if now is None else now
@@ -224,9 +248,13 @@ def collect(base: str = ".", now: Optional[float] = None) -> dict:
     def at(cfg: dict, key: str, default: str) -> dict:
         return {**cfg, key: os.path.join(base, cfg.get(key) or default)}
 
+    try:
+        seen = bet_groups.seen(os.path.join(base, bet_groups.DB))
+    except (sqlite3.Error, ValueError):                    # only the two extra tables stay empty
+        seen = {}
     for label, name in COINS:
         cfg = _cfg(*(os.path.join(base, f"config/sleeve_{name}{x}.yaml") for x in (".local", "")))
-        add(label, lambda: coin_book(label, name, at(cfg, "db", f"data/sleeve_{name}.sqlite"), now))
+        add(label, lambda: coin_book(label, name, at(cfg, "db", f"data/sleeve_{name}.sqlite"), now, seen))
     cfg = _cfg(*(os.path.join(base, f"config/maker_test{x}.yaml") for x in (".local", "")))
     path = next((v["sqlite_path"] for v in cfg.values() if isinstance(v, dict) and v.get("sqlite_path")), None)
     add(MAKER, lambda: maker_book(at({**cfg, "sqlite_path": path, "storage": None}, "sqlite_path", "data/maker_test.sqlite"), now, base))
@@ -260,7 +288,23 @@ def text(r: dict) -> str:
             out.append(f"  {k:22s} {fills}  won {a['won']:3d} of {a['finished']:3d}  ${a['pnl']:+8.2f}  "
                        f"price after 60 s {_c(a['after_60s_cents'])}"
                        + (f"  paid {a['paid_cents']}c" if a.get("paid_cents") is not None else ""))
+        if "groups" in b:
+            out += _groups_text(b)
     return "\n".join(out)
+
+
+def _groups_text(b: dict) -> list[str]:
+    g, day = b["groups"], time.strftime("%b %d", time.gmtime(bet_groups.COUNT_FROM))
+    one = lambda x: f"won {x['won']:3d} of {x['finished']:3d}  ${x['pnl']:+8.2f} {_c(x['cents_a_contract'])} a contract"      # noqa: E731
+    out = [f"  Tracked groups (change no bet): since {day} | before, for information"]
+    out += [f"  {n:32s} {one(g[n]['since'])} | {one(g[n]['before'])}" for pair in bet_groups.PAIRS.values() for n in pair]
+    if g["unlabelled"]:
+        out.append(f"  {g['unlabelled']} bets not sorted yet")
+    for kind, r in (b.get("judged") or {}).items():
+        a, z = bet_groups.PAIRS[kind]
+        out.append(f"  {a} against {z}: " + (f"judged once at {r['needed']} bets in the smaller group, now {r['smaller_group']}" if r["state"] == "collecting" else
+                   f"{'HOLDS UP' if r['holds'] else 'DOES NOT HOLD UP'}, {r['difference_c']:+.2f}c a contract, t {r['t']}"))
+    return out
 
 
 def notify(r: dict, state_path: str, send=None) -> str:

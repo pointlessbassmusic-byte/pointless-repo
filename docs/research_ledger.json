@@ -287,6 +287,27 @@
       "verdict": "FAIL",
       "result": "First 150 filled live orders, 96 windows, every one marked: 60 s markout -2.76c per contract (t -2.0) and -2.00c per fill (t -1.57). Settled +2.7c per contract (t 0.5) and +$20.91, which is not distinguishable from zero. Normal-size fills alone -1.11c (t -0.8). Record hash e1dd2a6ab440.",
       "doc": "docs/T967_READ_2026-12-25.md"
+    },
+    {
+      "date": "2026-12-28",
+      "test": "Kalshi 15-minute coins: 17 patterns other than streaks, windows with no run of three (exploratory, 69 versions)",
+      "verdict": "FAIL",
+      "result": "None is above zero on strict fills beyond what 69 tries give by luck; the best is the live 20c gap bet in another form (+1.4c, t 0.6 without those bets).",
+      "doc": "docs/COIN_PATTERNS_2026-12-28.md"
+    },
+    {
+      "date": "2026-12-28",
+      "test": "Kalshi 15-minute coins: one coin predicts another (72 pairs, four rules), a nine-coin model, and groups of coins (exploratory)",
+      "verdict": "FAIL",
+      "result": "6 of the 45 pairs that stood out in November did so again in December; the model makes -0.1c to -1.4c on strict fills on unseen days; every group signal is zero or changes sign.",
+      "doc": "docs/COIN_PATTERNS_2026-12-28.md"
+    },
+    {
+      "date": "2026-12-28",
+      "test": "5-minute coin markets: bet against a 5-minute run of three inside a 15-minute streak the same way (exploratory, international Polymarket results)",
+      "verdict": "INCONCLUSIVE",
+      "result": "Won 56.9% of 2,067 (t 5.3), but 600 sampled older bets cost 53.7c and won 55.5%: +1.8c, t 0.8, before costs. The last 8 days +11c on 215. Paper test on Polymarket US registered, read once at 600 fills.",
+      "doc": "docs/COIN_PATTERNS_2026-12-28.md"
     }
   ]
 }

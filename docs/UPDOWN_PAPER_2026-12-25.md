@@ -86,3 +86,8 @@ The venue also sends a plain `side` beside the taker's intent. The host now coun
 Asked for by Mandel after T-1091, T-1092 and T-1094 on international 5-minute books: the touch sizes each second from one
 second before the order to its end, the run's index move, and the usual 5-minute move over the 288 before the run (empty
 until the index record reaches back that far). A skip rule built on them would be a new registration.
+
+## A second reading of the 5-minute orders (2026-12-28)
+
+Each 5-minute order now also keeps the run of finished 15-minute windows it was placed in. `updown_combo.py` counts the ones placed
+against both streaks as its own registered paper test (`docs/COIN_PATTERNS_2026-12-28.md`). Nothing in T-1068 changes.

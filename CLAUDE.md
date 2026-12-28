@@ -130,6 +130,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `updown_paper.py` + `updown_core.py`: Mandel's Polymarket US 5/15-minute coin test (T-1068, T-1069), PAPER ONLY, no order
   route; the core is an exact copy pinned by hash, never edit it; `sportsbot updown-paper [--status]`,
   `sportsbot-updown.service`, `docs/UPDOWN_PAPER_2026-12-25.md`. Its result is read once, at 600 / 300 fills.
+  `updown_combo.py` counts the 5-minute orders placed inside a 15-minute streak as a second paper test (read once at 600 fills, `--combo-read`).
 - `maker/` — standalone paper-only maker research scripts (L2 capture bot
   + replay optimizer), kept as verbatim consolidations with self-tests
   (`python3 maker/<file>.py --self-test`).
@@ -211,7 +212,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
 - Venue queue study: `sportsbot queue-log` (public reads, no keys) then
   `sportsbot queue-report` (offline).
 - All live money on one page: `sportsbot live-report [--notify]` (both coin bots + the sports maker, warnings; offline, read-only;
-  exported hourly as `telemetry/latest/live_report.txt`). `pmus15` halves a kind of bet on its own losing record (`own_x`), never raises one.
+  exported hourly as `telemetry/latest/live_report.txt`). `sleeves/bet_groups.py` sorts finished coin bets into steady/choppy streaks and big/small gaps there: tracking only, no bot reads it, judged once at 800 bets (`docs/COIN_PATTERNS_2026-12-28.md`, which also lists the patterns that failed). `pmus15` halves a kind of bet on its own losing record (`own_x`), never raises one.
 - Operator: `sportsbot digest [--post]` (daily lines, Discord webhook via
   `SPORTSBOT_DISCORD_WEBHOOK`), `sportsbot board-serve` (board on localhost
   for Tailscale Serve; whitelisted pages only).
