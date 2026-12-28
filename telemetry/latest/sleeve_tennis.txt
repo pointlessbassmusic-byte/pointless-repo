@@ -144,11 +144,11 @@
 2026-12-24T07:30:24Z miss aec-itfwo-beaspa-dogtur-2026-12-24 {"price2": 0.76, "depth": 0.01, "why": "depth", "side": "short", "price": 0.76, "shares": 1, "bid": 0.24, "ask": 0.25, "f": 0.1823, "score": "2-2:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-27T03:21:30Z miss aec-itfme-egoaga-rensal-2026-12-27 {"price2": 0.4, "depth": 1.0, "why": "depth", "side": "long", "price": 0.4, "shares": 2, "bid": 0.39, "ask": 0.4, "f": 0.4767, "score": "1-3:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-28T08:13:48Z miss aec-itfwo-sonpat-anjrat-2026-12-28 {"price2": 0.6, "depth": 0.01, "why": "depth", "side": "long", "price": 0.6, "shares": 1, "bid": 0.59, "ask": 0.6, "f": 0.6503, "score": "5-7, 3-0:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
-2026-12-28T05:33:13Z score aec-itfme-eliwer-rafcos-2026-12-28 {"score": "0-6, 3-6:0-0", "why": "live score reads as finished"}
-2026-12-28T06:32:40Z score aec-itfme-nichion-ethzap-2026-12-28 {"score": "6-4, 6-1:0-0", "why": "live score reads as finished"}
 2026-12-28T07:21:27Z score aec-itfwo-madsaw-aisjad-2026-12-28 {"score": "6-1, 2-6, 10-8:0-0", "why": "live score reads as finished"}
 2026-12-28T07:26:16Z score aec-itfme-azuvis-jakdem-2026-12-28 {"score": "6-3, 6-2:0-0", "why": "live score reads as finished"}
 2026-12-28T07:44:44Z score aec-itfme-yutoki-shaala-2026-12-28 {"score": "7-6, 6-7, 9-11:0-0", "why": "live score reads as finished"}
+2026-12-28T08:46:56Z score aec-itfwo-sanrao-danfer-2026-12-28 {"score": "6-1, 6-2:0-0", "why": "live score reads as finished"}
+2026-12-28T08:49:13Z score aec-itfwo-sonpat-anjrat-2026-12-28 {"score": "5-7, 6-1, 10-6:0-0", "why": "live score reads as finished"}
 2026-12-23T03:35:14Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:29Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:44Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
