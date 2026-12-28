@@ -38,6 +38,12 @@ streak and streak".
 - Limits, on each venue: $50 to $100 in all, and the $17 inside it to $34. Both still count from the same start date.
 - An instruction, not an edge: when it was made, BTC/ETH/SOL streaks had moved 1.8c against us after 60 s and T-967 had failed.
 
+Same day: "Raise all on both Polymarket and kalshi to 2.81 minimum if over 60% win rate (unless already higher than that) for both
+sports and crypto". `floor_usd: 2.81`, `floor_win: 0.60` in both configs: a coin that has won over 60% of one kind of bet on Kalshi
+bets at least $2.81 on that kind, on both venues (not halved on Polymarket US). Read at every order, so it ends when the rate falls
+to 60%. No sport was over 60% that day (football 58%), so no sports setting changed. A win rate did not predict the next bet when
+tested, and the smaller coins' streaks had no edge in history: an instruction, not an edge.
+
 ## A first look at a better smaller-coin streak rule
 
 51 days of one-minute quotes (4,856 windows, November and December, read apart), bid at the end of minute one, two

@@ -23,6 +23,9 @@ wide_x: 0.5
 coin_x: {KXBTC15M: 2.0, KXSOL15M: 2.0, KXZEC15M: 2.0, KXBNB15M: 2.0}   # operator, 2026-12-28: "2x bet size in the Polymarket venue for
                            # BNB SOLANA ZCASH AND BITCOIN so it matches current kalshi, then 2x the kalshi bet size for those ... both no
                            # streak and streak". The same list as Kalshi's, before size_x: half of the doubled bet. docs/COIN_BET_SIZES_2026-12-24.md
+floor_usd: 2.81            # operator, 2026-12-28: "Raise all on both Polymarket and kalshi to 2.81 minimum if over 60% win rate (unless
+floor_win: 0.60            # already higher than that)": a coin that has won over this share of one kind of bet bets at least this
+                           # much on that kind. The Kalshi bot's win rates; not halved by size_x. docs/COIN_BET_SIZES_2026-12-24.md
 breakaway_gap: 0.20
 lean_series: []            # OFF (operator, 2026-12-28: "Undo these until we have better paper strategy refined for non streak
                            # bets"). It was [KXBTC15M, KXSOL15M]. Operator, 2026-12-27: "Make Bitcoin and Solana no-streak bets active even without the 20

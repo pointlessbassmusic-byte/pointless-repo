@@ -284,7 +284,7 @@ def test_a_gap_filled_price_is_not_used_at_first(tmp_path):
 def test_every_size_is_half_of_the_kalshi_bots_bet(tmp_path):
     record = {(BTC, "t967"): (43, 69), ("KXSOL15M", "t967"): (31, 58), (HYPE, "wide15"): (32, 72), ("KXZEC15M", "wide15"): (31, 49),
               (BTC, "breakaway"): (7, 11), ("KXSOL15M", "breakaway"): (20, 25)}
-    sl, *_ = make(tmp_path, sizes=Sizes(record), series=SERIES, coin_x={})
+    sl, *_ = make(tmp_path, sizes=Sizes(record), series=SERIES, coin_x={}, floor_usd=0.0)
     full = {s: round(sl.stake * sl.win_x(s, "t967")[0], 4) for s in (BTC, "KXETH15M", "KXSOL15M")}
     assert full == {BTC: 2.8125, "KXETH15M": 1.5, "KXSOL15M": 1.5}                    # half of $5.62, $3 and $3
     wide = {s: round(sl._wide_size(0, s) * sl.win_x(s, "wide15")[0] * sl.arm_x["wide15"], 4) for s in (HYPE, "KXZEC15M")}
@@ -304,6 +304,18 @@ def test_with_kalshi_doubled_on_four_coins_this_venue_bets_what_kalshi_did_befor
     assert sl._wide_size(0, "KXZEC15M") * sl.times("KXZEC15M", "wide15") == pytest.approx(0.46875)
     assert sl.break_size()[0] * sl.times("KXBNB15M", "breakaway") == pytest.approx(2.8125)
     assert sl.break_size()[0] * sl.times(HYPE, "breakaway") == pytest.approx(0.375)
+
+
+def test_over_sixty_percent_on_kalshi_bets_at_least_the_minimum_here_and_a_losing_record_here_still_halves_it(tmp_path):
+    record = {(HYPE, "breakaway"): (62, 96), ("KXZEC15M", "wide15"): (53, 80), (HYPE, "wide15"): (48, 98), ("KXETH15M", "t967"): (57, 98),
+              (BTC, "t967"): (58, 94)}
+    sl, *_ = make(tmp_path, sizes=Sizes(record), series=SERIES)
+    assert sl.bet_usd(HYPE, "breakaway", 0.5) == sl.bet_usd("KXZEC15M", "wide15", 0.5) == 2.81
+    assert sl.bet_usd(HYPE, "wide15", 0.5) == pytest.approx(0.125) and sl.bet_usd("KXETH15M", "t967", 3.0) == pytest.approx(2.8125)
+    assert sl.bet_usd(BTC, "t967", 3.0) == pytest.approx(5.625)                        # already higher
+    assert sl.bet_usd("KXBNB15M", "wide15", 0.5) == pytest.approx(0.25)                # no record, no minimum
+    sl._own_check = {"wide15": {"times": 0.5}}
+    assert sl.bet_usd("KXZEC15M", "wide15", 0.5) == pytest.approx(1.405)
 
 
 def test_an_unreadable_kalshi_book_means_the_base_size_and_is_said_once(tmp_path):
@@ -356,7 +368,7 @@ def test_a_smaller_coins_own_record_decides_as_it_does_on_kalshi(tmp_path):
     assert not sl._marks and len(sl.kalshi.marks) == 100
 
 
-@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 101.0}, {"wide_stop_usd": 34.5}, {"coin_x": {BTC: 2.5}}, {"coin_x": {"KXETH15M": 2.0}}, {"series": ["KXNEAR15M"]},
+@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 101.0}, {"wide_stop_usd": 34.5}, {"coin_x": {BTC: 2.5}}, {"floor_usd": 3.0}, {"floor_win": 0.5}, {"coin_x": {"KXETH15M": 2.0}}, {"series": ["KXNEAR15M"]},
                                  {"series": ["KXXRP15M"]}, {"learn_exits": True}, {"max_spread": 0.04}, {"explore_stake_usd": 0.5}, {"win_x_75": 4.0}])
 def test_nothing_above_what_was_agreed_starts(tmp_path, bad):
     with pytest.raises(ValueError):
@@ -524,7 +536,7 @@ def test_a_coin_that_breaks_away_gets_one_small_bid_and_none_where_an_order_rest
     go(sl, clock, W + 120, 5)
     assert len(client.sent) == 1
     b = client.sent[0][0]
-    assert b["marketSlug"].startswith("cpchype") and float(b["price"]["value"]) == 0.75 and b["quantity"] == 0.93    # $0.70
+    assert b["marketSlug"].startswith("cpchype") and float(b["price"]["value"]) == 0.75 and b["quantity"] == 3.74    # $2.81: 66% won on Kalshi
     go(sl, clock, W + 180, 5)
     assert len(client.sent) == 1
 
@@ -614,7 +626,7 @@ def test_the_go_live_script_knows_it():
     assert "crypto15|other15|pmus15|tennis|tabletennis) ;;" in sh and "sleeve-run pmus15" in unit and "tennis" not in unit
     assert "SPORTSBOT_LIVE" not in unit and "pmus15" in (ROOT / "deploy" / "export_reports.sh").read_text()
     kal, us = (yaml.safe_load((ROOT / "config" / f"sleeve_{n}.yaml").read_text()) for n in ("crypto15", "pmus15"))
-    for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s", "coin_x"):
+    for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s", "coin_x", "floor_usd", "floor_win"):
         assert us[k] == kal[k], k                                  # the same rule: only size_x is different
     assert us["stop_usd"] == kal["stop_usd"] == 100 and us["wide_stop_usd"] == kal["wide_stop_usd"] == 34 and us["streaks"] is True and us["mode"] == "paper"
     assert us["max_spread"] == 0.03 and "max_spread" not in kal and "streaks" not in kal

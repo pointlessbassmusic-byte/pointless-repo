@@ -1250,7 +1250,7 @@ def test_status_shows_each_coins_win_rate_and_size(tmp_path):
     _bets(store, SER, "t967", 6, 4)
     s.step(W + 400)
     s.step(W + 400 + 700)
-    assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 1.875}}
+    assert report(store, "live", 50.0)["win_rate_sizes"] == {f"{SER} t967": {"won": 6, "of": 10, "pct": 60, "times": 1.875, "usd": 1.88}}
     assert len(store.logs("ladder")) == 1
 
 
@@ -1336,6 +1336,39 @@ def test_the_coin_sizes_are_off_unless_asked_for_and_never_past_the_operators_wo
     import yaml
     other = yaml.safe_load(open("config/sleeve_other15.yaml"))
     assert "coin_x" not in other
+
+
+def test_over_sixty_percent_won_bets_at_least_the_operators_minimum_until_the_rate_falls_back(tmp_path):
+    F = dict(floor_usd=2.81, floor_win=0.60, wide_stop_usd=34.0, stop_usd=100.0, **ARM_X, **WIN_X)
+    s, store = make(tmp_path, coins("nnn"), series=FOUR, stake_usd=3.0, breakaway_gap=0.20, explore_stake_usd=0.0, explore_max_usd=0.0, **F)
+    _bets(store, "KXNEAR15M", "wide15", 7, 4)
+    _bets(store, SER, "t967", 7, 4)
+    assert s.bet_usd("KXNEAR15M", "breakaway", 0.5) == pytest.approx(0.75)      # the other kind of bet: no record yet
+    s.step(W + 20)
+    cost = {o["grp"]: o["size"] * o["price"] for o in store.orders("live")}
+    assert cost["KXNEAR15M"] == pytest.approx(2.81, abs=0.01) and cost[SER] == pytest.approx(5.625, abs=0.01)      # never lowered
+    assert s._full_stake("KXNEAR15M") == pytest.approx(2.81)
+    pid = store.open_position("live", "L", "yes", 1.0, 0.5, 0.5, W, grp="KXNEAR15M", raw={"arm": "wide15", "final": "no"})
+    store.update_position(pid, closed=W, proceeds=0.0, pnl=-0.5, how="settled")
+    assert s.bet_usd("KXNEAR15M", "wide15", 0.5) == pytest.approx(0.5 * 0.5 * 1.875)      # 7 of 12
+    b, st2 = make(tmp_path / "b", coins(), series=FOUR, breakaway_gap=0.20, **F)
+    _bets(st2, "KXNEAR15M", "breakaway", 7, 4)
+    b.step(W + 121)
+    (o,) = st2.orders("live")
+    assert o["raw"]["arm"] == "breakaway" and o["size"] * o["price"] == pytest.approx(2.81, abs=0.01)
+    sixty, st3 = make(tmp_path / "c", coins(), series=FOUR, **F)
+    _bets(st3, SER, "breakaway", 6, 4)
+    assert sixty.bet_usd(SER, "breakaway", 0.5) == pytest.approx(0.5 * 1.5 * 1.875)       # 60% is not over 60%
+
+
+def test_the_minimum_is_off_unless_asked_for_and_bounded(tmp_path):
+    s, store = make(tmp_path / "off", coins(), series=FOUR, **WIN_X)
+    _bets(store, SER, "wide15", 9, 0)
+    assert s.bet_usd(SER, "wide15", 0.1) == pytest.approx(0.375)
+    for i, bad in enumerate(({"floor_usd": 2.9}, {"floor_usd": 1.0, "floor_win": 0.55}, {"floor_usd": -1.0})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), coins(), series=FOUR, **bad)
+    assert (yaml_cfg()["floor_usd"], yaml_cfg()["floor_win"]) == (2.81, 0.60)
 
 
 # ------------------------------------------------ XRP and Dogecoin on paper (operator, 2026-12-24)
