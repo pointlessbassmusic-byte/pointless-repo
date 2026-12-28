@@ -1,3 +1,3 @@
-server HEAD:  87ac402069feb57bf4038d2d503e7728a4f2a4af 2026-12-28T07:28:13+00:00 Coin bots: at least $2.81 a bet where a coin has won over 60% (#200)
-origin/main:  87ac402069feb57bf4038d2d503e7728a4f2a4af
+server HEAD:  9f4e2abcf6a547e61967693b240671e51030d569 2026-12-28T15:58:10+00:00 Coin bots: at least $11.14 / $5.57 a bet over 65% won, loss limits $250 / $150 (#201)
+origin/main:  9f4e2abcf6a547e61967693b240671e51030d569
 local changes (block the ff-only pull if a merged commit touches them):
