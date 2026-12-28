@@ -1,17 +1,16 @@
- open exposure: $9.00 across 4 positions {'football': 4.0, 'basketball': 4.0, 
-'cricket': 1.0}
+ open exposure: $1.00 across 1 positions {'cricket': 1.0}
 {
-    'n_bets': 230,
-    'n_settled': 230,
+    'n_bets': 238,
+    'n_settled': 238,
     'n_closed_early': 0,
-    'total_staked': 218.9,
-    'pnl': 16.83,
-    'roi': 0.0769,
-    'hit_rate': 0.4913,
-    'brier': 0.2463,
-    'log_loss': 0.6885,
-    'mean_clv': -0.0045,
-    'clv_positive_rate': 0.3689
+    'total_staked': 226.9,
+    'pnl': 20.26,
+    'roi': 0.0893,
+    'hit_rate': 0.5042,
+    'brier': 0.2433,
+    'log_loss': 0.6822,
+    'mean_clv': -0.0047,
+    'clv_positive_rate': 0.3648
 }
 max drawdown: $20.72
                       per category (adaptive layer state)                       
@@ -19,14 +18,14 @@ max drawdown: $20.72
 ┃          ┃      ┃        ┃          ┃       ┃          ┃          ┃ stake    ┃
 ┃ sport    ┃ bets ┃ PnL    ┃ mean CLV ┃ hit   ┃ state    ┃ min edge ┃ cap      ┃
 ┡━━━━━━━━━━╇━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━┩
-│ basketb… │ 73   │ $-3.42 │ -0.0037  │ 47.9% │ tighten… │ 0.050    │ $2       │
+│ basketb… │ 77   │ $-2.39 │ -0.0035  │ 49.4% │ tighten… │ 0.050    │ $2       │
 │ college… │ 25   │ $-5.72 │ -0.0173  │ 36.0% │ normal   │ 0.030    │ $4       │
 │ cricket  │ 17   │ $-3.67 │ +0.0062  │ 41.2% │ normal   │ 0.030    │ $4       │
-│ football │ 48   │ $10.09 │ -0.0050  │ 54.2% │ tighten… │ 0.050    │ $2       │
+│ football │ 52   │ $12.49 │ -0.0064  │ 57.7% │ tighten… │ 0.050    │ $2       │
 │ hockey   │ 37   │ $11.33 │ -0.0022  │ 54.0% │ tighten… │ 0.050    │ $2       │
 │ soccer   │ 30   │ $8.22  │ -0.0040  │ 53.3% │ normal   │ 0.030    │ $4       │
 └──────────┴──────┴────────┴──────────┴───────┴──────────┴──────────┴──────────┘
-effective Kelly multiplier: 0.2096 (drawdown $16.15 below peak)
+effective Kelly multiplier: 0.2182 (drawdown $12.72 below peak)
              fill markouts (cents/share after our fills; 228 fills)             
 ┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport            ┃ +5s          ┃ +1m          ┃ +5m          ┃ +30m         ┃
@@ -38,6 +37,6 @@ effective Kelly multiplier: 0.2096 (drawdown $16.15 below peak)
 │ hockey           │ +0.04 (n 26) │ -0.10 (n 26) │ -0.12 (n 26) │ -0.56 (n 26) │
 │ soccer           │ -0.13 (n 30) │ -0.27 (n 30) │ -0.58 (n 30) │ -0.75 (n 30) │
 └──────────────────┴──────────────┴──────────────┴──────────────┴──────────────┘
-since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 210 
-bets, $+1.89
+since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 218 
+bets, $+5.32
 kill switch: clear
