@@ -7,11 +7,12 @@ docs/COINS_POLYMARKET_US_2026-12-26.md.
 * Coins: BTC, ETH, SOL, BNB, ZEC, HYPE. Polymarket US lists no 15-minute NEAR market.
 * Size: `size_x` (one half, the most the config may ask) of what the Kalshi bot would bet on the same coin and
   kind of bet at that moment, worked out from the Kalshi bot's own book, opened read-only. When that book cannot
-  be read the size is half of the base size, never more.
+  be read the size is half of the base size, never more. Since 2026-12-28 four coins bet twice as much on Kalshi
+  (`coin_x`, the same list here), so half of that is what Kalshi bet on them until then.
 * The run: the settlement index one second before each boundary (`updown_core`), the value both venues settle on.
   Every bet's published result is compared with it afterwards and a difference is counted.
 * Books: the authenticated markets stream only. The public book is a copy up to 30 s old and is never used.
-* Its own database and its own limits, the Kalshi bot's: $50 in all, $17 of it for everything but BTC/ETH/SOL streaks.
+* Its own database and its own limits, the Kalshi bot's: $100 in all, $34 of it for everything but BTC/ETH/SOL streaks.
 
 It bets beside the Kalshi bot, on the same windows: the two bets win and lose together.
 """
@@ -34,7 +35,7 @@ from sportsbot.sleeves.crypto15 import (CONF_BASE, CONF_STEPS, SMALL_MAX, STAKE_
 log = logging.getLogger(__name__)
 
 SERIES = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXZEC15M", "KXBNB15M", "KXHYPE15M")
-SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 50.0, 17.0
+SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 100.0, 34.0      # the limits doubled by the operator, 2026-12-28
 SPREAD_MAX = 0.03            # streak bids only in a book this tight, the no-streak rule's own limit (PS-016, 2026-12-26)
 FRESH_S = 5.0                # a book counts only while the connection carried something this recently ...
 BOOK_S = 30.0                # ... and the book itself is no older than this (a quiet book does not move)

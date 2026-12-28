@@ -26,7 +26,7 @@ The registered rule, executed as written and nothing more:
   so never more than one position per market, and no adding.
 * After a fill, log the book each second for five minutes.
 * Judged on the mean 60-second markout per filled contract at 150 fills,
-  clustered by window close, not on PnL. Halt for good at `stop_usd` ($50)
+  clustered by window close, not on PnL. Halt for good at `stop_usd` ($100)
   realised loss.
 
 Only the coin markets may take real orders (`COINS`); every other market
@@ -121,6 +121,11 @@ WIN_X55_MAX, WIN_X75_MAX = 1.875, 3.75
 # Operator, 2026-12-24: "For the no streak rule, let's 1.5X the bet size since we are winning so far, for smaller
 # coin streaks let's 0.5X the bet size until we optimize that strategy". The most each may be; 1 is the size before.
 BREAK_X_MAX, WIDE_X_MAX = 1.5, 1.0
+# Operator, 2026-12-28: "Double the loss limit in both Polymarket and kalshi for cryptocurrency, 2x bet size in the
+# Polymarket venue for BNB SOLANA ZCASH AND BITCOIN so it matches current kalshi, then 2x the kalshi bet size for those
+# ... both no streak and streak". `coin_x`: these four coins only, on top of every size above. An instruction, not an edge.
+COIN_X_COINS, COIN_X_MAX = ("KXBTC15M", "KXSOL15M", "KXZEC15M", "KXBNB15M"), 2.0
+STOP_MAX = 100.0                    # the operator's $50, doubled that day; the $17 inside it became $34
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
@@ -539,11 +544,14 @@ class Crypto15Sleeve:
         self._market_ev: dict[str, dict] = {}            # market -> its own 60 s record, for its own size
         self._marks: dict[int, Optional[float]] = {}     # position id -> its 60 s markout, once final
         # Operator, 2026-12-22: the arms outside the registered test (`wide15`, `explore`) get their own
-        # smaller stop inside the sleeve's $50, so they cannot end the registered coin test early. $20, then
+        # smaller stop inside the sleeve's own, so they cannot end the registered coin test early. $20, then
         # "$15 more" the same evening: $35.
         self.arm_x = {"breakaway": float(cfg.get("breakaway_x", 1.0)), "wide15": float(cfg.get("wide_x", 1.0))}
         if not (0.0 < self.arm_x["breakaway"] <= BREAK_X_MAX and 0.0 < self.arm_x["wide15"] <= WIDE_X_MAX):
             raise ValueError(f"breakaway_x is at most {BREAK_X_MAX} and wide_x at most {WIDE_X_MAX}, both above 0")
+        self.coin_x = {str(k): float(v) for k, v in (cfg.get("coin_x") or {}).items()}
+        if set(self.coin_x) - set(COIN_X_COINS) or not all(0.0 < v <= COIN_X_MAX for v in self.coin_x.values()):
+            raise ValueError(f"coin_x is at most {COIN_X_MAX}, and only for {', '.join(COIN_X_COINS)}")
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
         if not 0 < self.wide_stop <= WIDE_STOP_MAX:
             raise ValueError(f"wide_stop_usd above the agreed ${WIDE_STOP_MAX:.0f}")
@@ -559,8 +567,8 @@ class Crypto15Sleeve:
         self.min_streak = int(cfg.get("min_streak", 3))
         if self.min_streak < 3:
             raise ValueError("min_streak below the registered 3")
-        if float(cfg.get("stop_usd", 50.0)) > 50.0:
-            raise ValueError("stop_usd above the agreed $50")
+        if float(cfg.get("stop_usd", 50.0)) > STOP_MAX:
+            raise ValueError(f"stop_usd above the agreed ${STOP_MAX:.0f}")
         if float(cfg.get("cancel_after_s", 120)) != 120 or not 0 < float(cfg.get("latest_entry_s", 110)) < 120:
             raise ValueError("the registered cancel is two minutes into the window; it changes only by an amendment")
         self.cancel_after = float(cfg.get("cancel_after_s", 120))
@@ -709,6 +717,7 @@ class Crypto15Sleeve:
             b = self.break_size()
             self.store.set_kv("break_size", {"usd": b[0], "why": b[1], **b[2]})
             self.store.set_kv("arm_x", self.arm_x)
+            self.store.set_kv("coin_x", self.coin_x)
         if self.x75 > 1.0 and clock() % WINDOW_S >= 300 and self._due("win_size", clock(), 600.0):
             self._save_win_sizes(clock())
         self._settle(clock())
@@ -826,7 +835,7 @@ class Crypto15Sleeve:
             return                                         # settlement not published yet: ask again
         arm = arm_of(series)
         stake = self.stake if arm == "t967" else self._wide_size(now, series)
-        stake *= self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0)
+        stake *= self.times(series, arm)
         if n < self.min_streak:
             self._no_run[series] = w
             if not self.explore or (self.record_only and series in self.brk_series):
@@ -980,7 +989,7 @@ class Crypto15Sleeve:
             dollars, ev = self.lean_usd, {"n": 0}
         else:
             dollars, _, ev = self.break_size()
-            dollars *= self.win_x(series, "breakaway")[0] * self.arm_x["breakaway"]
+            dollars *= self.times(series, "breakaway")
         size = math.floor(dollars / bid * 100 + 1e-9) / 100
         cost = round(size * bid, 4)
         if any(o["market"] == ticker for o in self.store.orders(self.mode)) or \
@@ -1024,12 +1033,16 @@ class Crypto15Sleeve:
     def _full_stake(self, series: str) -> float:
         """The most one window can cost on this coin (it takes one order a
         window): `stake_usd` on the registered coins, `wide_stake_usd`
-        everywhere else, times what its win rate earns and its kind of bet gets."""
+        everywhere else, times what its win rate, its kind of bet and the coin get."""
         arm = arm_of(series)
-        most = (self.stake if arm == "t967" else self.wide_stake) * self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0)
+        most = (self.stake if arm == "t967" else self.wide_stake) * self.times(series, arm)
         if series in self.brk_series:
-            most = max(most, self.break_size()[0] * self.win_x(series, "breakaway")[0] * self.arm_x["breakaway"])
+            most = max(most, self.break_size()[0] * self.times(series, "breakaway"))
         return max(most, self.lean_usd) if series in self.lean_series else most
+
+    def times(self, series: str, arm: str) -> float:
+        """What multiplies a bet's plain size: the coin's win rate, the kind of bet, and the operator's coin list."""
+        return self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0) * self.coin_x.get(series, 1.0)
 
     def win_x(self, series: str, arm: str) -> tuple[float, int, int]:
         """(times the normal size, bets won, bets finished) for one coin and
@@ -1874,6 +1887,7 @@ def report(store: SleeveStore, mode: str, stop_usd: float) -> dict:
         "breakaway": store.get_kv("break_size"),
         "win_rate_sizes": store.get_kv("win_sizes"),
         "times_by_kind_of_bet": store.get_kv("arm_x"),
+        "times_by_coin": store.get_kv("coin_x"),
         "wider_arms_stopped": store.get_kv(f"wide_stopped:{mode}"),
         "lean_stopped": store.get_kv(f"lean_stopped:{mode}"),
         "windows_decided": actions,

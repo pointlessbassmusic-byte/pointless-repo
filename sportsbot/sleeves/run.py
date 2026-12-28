@@ -297,8 +297,8 @@ def _coins_us_rows(sleeve, add, key_ok: bool, missing: str) -> None:
     from sportsbot.sleeves.crypto15 import arm_of
     for s in sleeve.series:
         arm = arm_of(s)
-        a = (sleeve.stake if arm == "t967" else sleeve._wide_size(0.0, s)) * sleeve.win_x(s, arm)[0] * sleeve.arm_x.get(arm, 1.0)
-        b = sleeve.break_size()[0] * sleeve.win_x(s, "breakaway")[0] * sleeve.arm_x["breakaway"]
+        a = (sleeve.stake if arm == "t967" else sleeve._wide_size(0.0, s)) * sleeve.times(s, arm)
+        b = sleeve.break_size()[0] * sleeve.times(s, "breakaway")
         add(PASS, f"size.{s[2:-3]}", f"{names[arm]} ${a:.2f}, no streak ${b:.2f}"
             + (f", no 20c gap ${sleeve.lean_usd:.2f}" if s in sleeve.lean_series else ""))
 
