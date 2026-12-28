@@ -661,7 +661,8 @@ def test_the_check_runs_by_itself(tmp_path):
 
 
 def test_btc_and_sol_bet_a_flat_quarter_without_a_gap_and_stop_at_five_dollars(tmp_path):
-    sl, store, clock, client, stream, _ = make(tmp_path, "udu", sizes=Sizes({(BTC, "lean"): (9, 9), (BTC, "breakaway"): (9, 9)}))
+    assert yaml.safe_load((ROOT / "config" / "sleeve_pmus15.yaml").read_text())["lean_series"] == []      # off since 2026-12-28
+    sl, store, clock, client, stream, _ = make(tmp_path, "udu", lean_series=[BTC, "KXSOL15M"], sizes=Sizes({(BTC, "lean"): (9, 9), (BTC, "breakaway"): (9, 9)}))
     stream.books[slug_for(BTC, W + WINDOW_S)].update(bid=0.55, ask=0.57)
     go(sl, clock, W + 1, 260)
     lean = [o for o in store.orders("live") if o["raw"]["arm"] == "lean"]

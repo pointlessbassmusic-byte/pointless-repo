@@ -83,3 +83,6 @@ Given after the table above was shown to them, so it is an instruction and not a
 `lean_stop_usd`): the rule in the paragraph above, never after a run of three or where the run is not known. One fixed size: no
 win rate, record or `size_x` changes it, and its bets never count in the 20c rule's record. Its stop is for good and counts what is
 open, so it cannot lose more than the limit; its losses also count inside the $17 and $50 limits. Own line in `sportsbot live-report`.
+
+**Off since 2026-12-28 on the operator's instruction** ("Undo these until we have better paper strategy refined for non streak bets.
+Keep everything else live"): `lean_series: []` in both coin configs. The code, the bets made and the report line stay.

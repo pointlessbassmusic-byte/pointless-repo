@@ -1468,4 +1468,4 @@ def test_the_lean_settings_cannot_go_past_the_operators_words(tmp_path):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), coins(), **{**LEAN, **bad})
     y = yaml_cfg()
-    assert (y["lean_series"], y["lean_usd"], y["lean_stop_usd"]) == ([SER, "KXSOL15M"], 0.50, 10.0)
+    assert (y["lean_series"], y["lean_usd"], y["lean_stop_usd"]) == ([], 0.50, 10.0)      # off since 2026-12-28

@@ -47,7 +47,8 @@ breakaway_gap: 0.20        # windows with no run of three (docs/COIN_BREAKAWAY_2
                            # more away from the average of BTC, ETH and SOL two to four minutes in, rest a bid on the side it
                            # broke away to. $0.50, up to $0.99 only on its own proven results (operator, 2026-12-23: "small
                            # bets only $0.5-$0.99 max"). Arm `breakaway`, inside wide_stop_usd
-lean_series: [KXBTC15M, KXSOL15M]   # operator, 2026-12-27: "Make Bitcoin and Solana no-streak bets active even without the 20
+lean_series: []            # OFF (operator, 2026-12-28: "Undo these until we have better paper strategy refined for non streak
+                           # bets"). It was [KXBTC15M, KXSOL15M]. Operator, 2026-12-27: "Make Bitcoin and Solana no-streak bets active even without the 20
                            # cent gap". Four minutes in, when no 20c gap has come: the same bid on the side the coin leans to.
                            # Arm `lean`. It lost in both months of history (docs/COIN_BREAKAWAY_2026-12-23.md): an instruction
 lean_usd: 0.50             # a bet, fixed: no win rate and no record changes it
