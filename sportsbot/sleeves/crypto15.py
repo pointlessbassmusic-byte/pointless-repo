@@ -125,6 +125,8 @@ BREAK_X_MAX, WIDE_X_MAX = 1.5, 1.0
 # Polymarket venue for BNB SOLANA ZCASH AND BITCOIN so it matches current kalshi, then 2x the kalshi bet size for those
 # ... both no streak and streak". `coin_x`: these four coins only, on top of every size above. An instruction, not an edge.
 COIN_X_COINS, COIN_X_MAX = ("KXBTC15M", "KXSOL15M", "KXZEC15M", "KXBNB15M"), 2.0
+# Same day: "Raise all on both Polymarket and kalshi to 2.81 minimum if over 60% win rate (unless already higher than that)".
+FLOOR_USD_MAX, FLOOR_WIN_MIN = 2.81, 0.60
 STOP_MAX = 100.0                    # the operator's $50, doubled that day; the $17 inside it became $34
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
@@ -552,6 +554,9 @@ class Crypto15Sleeve:
         self.coin_x = {str(k): float(v) for k, v in (cfg.get("coin_x") or {}).items()}
         if set(self.coin_x) - set(COIN_X_COINS) or not all(0.0 < v <= COIN_X_MAX for v in self.coin_x.values()):
             raise ValueError(f"coin_x is at most {COIN_X_MAX}, and only for {', '.join(COIN_X_COINS)}")
+        self.floor_usd, self.floor_win = float(cfg.get("floor_usd", 0.0)), float(cfg.get("floor_win", FLOOR_WIN_MIN))
+        if not (0.0 <= self.floor_usd <= FLOOR_USD_MAX and FLOOR_WIN_MIN <= self.floor_win < 1.0):
+            raise ValueError(f"floor_usd is at most ${FLOOR_USD_MAX}, for a win rate over {FLOOR_WIN_MIN:.0%} or more")
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
         if not 0 < self.wide_stop <= WIDE_STOP_MAX:
             raise ValueError(f"wide_stop_usd above the agreed ${WIDE_STOP_MAX:.0f}")
@@ -835,7 +840,7 @@ class Crypto15Sleeve:
             return                                         # settlement not published yet: ask again
         arm = arm_of(series)
         stake = self.stake if arm == "t967" else self._wide_size(now, series)
-        stake *= self.times(series, arm)
+        stake = self.bet_usd(series, arm, stake)
         if n < self.min_streak:
             self._no_run[series] = w
             if not self.explore or (self.record_only and series in self.brk_series):
@@ -989,7 +994,7 @@ class Crypto15Sleeve:
             dollars, ev = self.lean_usd, {"n": 0}
         else:
             dollars, _, ev = self.break_size()
-            dollars *= self.times(series, "breakaway")
+            dollars = self.bet_usd(series, "breakaway", dollars)
         size = math.floor(dollars / bid * 100 + 1e-9) / 100
         cost = round(size * bid, 4)
         if any(o["market"] == ticker for o in self.store.orders(self.mode)) or \
@@ -1035,14 +1040,25 @@ class Crypto15Sleeve:
         window): `stake_usd` on the registered coins, `wide_stake_usd`
         everywhere else, times what its win rate, its kind of bet and the coin get."""
         arm = arm_of(series)
-        most = (self.stake if arm == "t967" else self.wide_stake) * self.times(series, arm)
+        most = self.bet_usd(series, arm, self.stake if arm == "t967" else self.wide_stake)
         if series in self.brk_series:
-            most = max(most, self.break_size()[0] * self.times(series, "breakaway"))
+            most = max(most, self.bet_usd(series, "breakaway", self.break_size()[0]))
         return max(most, self.lean_usd) if series in self.lean_series else most
 
     def times(self, series: str, arm: str) -> float:
         """What multiplies a bet's plain size: the coin's win rate, the kind of bet, and the operator's coin list."""
         return self.win_x(series, arm)[0] * self.arm_x.get(arm, 1.0) * self.coin_x.get(series, 1.0)
+
+    def bet_usd(self, series: str, arm: str, plain: float) -> float:
+        """Dollars for one bet: its plain size times what applies, and at least `floor_usd` while this coin has won over
+        `floor_win` of this kind of bet. Read at every order: under that rate the minimum is gone on the next bet."""
+        usd = plain * self.times(series, arm)
+        _, won, n = self.win_x(series, arm)
+        return max(usd, self.floor_usd * self.own_x(arm)) if n and won / n > self.floor_win + 1e-9 else usd
+
+    def own_x(self, arm: str) -> float:
+        """A cut on this venue's own losing record (Polymarket US only, coins_us.py)."""
+        return 1.0
 
     def win_x(self, series: str, arm: str) -> tuple[float, int, int]:
         """(times the normal size, bets won, bets finished) for one coin and
@@ -1071,7 +1087,9 @@ class Crypto15Sleeve:
             for arm in (arm_of(s), "breakaway"):
                 x, won, n = self.win_x(s, arm)
                 if n:
-                    out[f"{s} {arm}"] = {"won": won, "of": n, "pct": round(100 * won / n), "times": x}
+                    plain = self.break_size()[0] if arm == "breakaway" else self.stake if arm == "t967" else self._wide_size(now, s)
+                    out[f"{s} {arm}"] = {"won": won, "of": n, "pct": round(100 * won / n), "times": x,
+                                         "usd": round(self.bet_usd(s, arm, plain), 2)}
         was = self.store.get_kv("win_sizes") or {}
         for k, v in out.items():
             if v["times"] != (was.get(k) or {}).get("times", 1.0):

@@ -290,15 +290,15 @@ def _coins_us_rows(sleeve, add, key_ok: bool, missing: str) -> None:
         + ("" if books else f" ({v.stream.last_error or 'nothing arrived'})"))
     try:
         n = len(sleeve.kalshi.positions())
-        add(PASS, "sizes", f"half of the Kalshi bot's, from its {n} bets")
+        add(PASS, "sizes", f"half of the Kalshi bot's, from its {n} bets (and any minimum)")
     except Exception as exc:                               # noqa: BLE001
         add(WARN, "sizes", f"the Kalshi bot's book is unread, base sizes are used: {exc!r}"[:200])
     names = {"t967": "streak", "wide15": "streak", "breakaway": "no streak"}
     from sportsbot.sleeves.crypto15 import arm_of
     for s in sleeve.series:
         arm = arm_of(s)
-        a = (sleeve.stake if arm == "t967" else sleeve._wide_size(0.0, s)) * sleeve.times(s, arm)
-        b = sleeve.break_size()[0] * sleeve.times(s, "breakaway")
+        a = sleeve.bet_usd(s, arm, sleeve.stake if arm == "t967" else sleeve._wide_size(0.0, s))
+        b = sleeve.bet_usd(s, "breakaway", sleeve.break_size()[0])
         add(PASS, f"size.{s[2:-3]}", f"{names[arm]} ${a:.2f}, no streak ${b:.2f}"
             + (f", no 20c gap ${sleeve.lean_usd:.2f}" if s in sleeve.lean_series else ""))
 
