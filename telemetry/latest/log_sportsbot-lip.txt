@@ -1,10 +1,3 @@
-Dec 27 12:56:51 localhost systemd[1]: sportsbot-lip.service: Consumed 9.183s CPU time, 160.3M memory peak, 0B memory swap peak.
-Dec 27 12:56:51 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
-Dec 27 12:56:55 localhost python[207166]: 2026-12-27 12:56:55,033 INFO lip: 6631 active liquidity programs
-Dec 27 13:29:36 localhost python[207166]: 2026-12-27 13:29:36,975 INFO lip: 6631 active liquidity programs
-Dec 27 14:03:14 localhost python[207166]: 2026-12-27 14:03:14,073 INFO lip: 6631 active liquidity programs
-Dec 27 14:33:48 localhost python[207166]: 2026-12-27 14:33:48,811 INFO lip: 6631 active liquidity programs
-Dec 27 15:05:17 localhost python[207166]: 2026-12-27 15:05:17,406 INFO lip: 6623 active liquidity programs
 Dec 27 15:36:38 localhost python[207166]: 2026-12-27 15:36:38,204 INFO lip: 6623 active liquidity programs
 Dec 27 16:06:59 localhost python[207166]: 2026-12-27 16:06:59,383 INFO lip: 6623 active liquidity programs
 Dec 27 16:40:18 localhost python[207166]: 2026-12-27 16:40:18,640 INFO lip: 6624 active liquidity programs
@@ -38,3 +31,10 @@ Dec 28 05:39:04 localhost systemd[1]: sportsbot-lip.service: Consumed 3min 1.039
 Dec 28 05:39:04 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
 Dec 28 05:39:11 localhost python[222705]: 2026-12-28 05:39:11,648 INFO lip: 6738 active liquidity programs
 Dec 28 06:11:36 localhost python[222705]: 2026-12-28 06:11:36,453 INFO lip: 6738 active liquidity programs
+Dec 28 06:43:44 localhost python[222705]: 2026-12-28 06:43:44,457 INFO lip: 6738 active liquidity programs
+Dec 28 06:52:29 localhost systemd[1]: Stopping sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades)...
+Dec 28 06:52:29 localhost systemd[1]: sportsbot-lip.service: Deactivated successfully.
+Dec 28 06:52:29 localhost systemd[1]: Stopped sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 28 06:52:29 localhost systemd[1]: sportsbot-lip.service: Consumed 14.282s CPU time, 160.4M memory peak, 52.0K memory swap peak.
+Dec 28 06:52:29 localhost systemd[1]: Started sportsbot-lip.service - sportsbot Kalshi LIP shadow recorder (data only, never trades).
+Dec 28 06:52:35 localhost python[226095]: 2026-12-28 06:52:35,321 INFO lip: 6738 active liquidity programs

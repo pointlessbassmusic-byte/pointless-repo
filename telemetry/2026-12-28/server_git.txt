@@ -1,3 +1,3 @@
-server HEAD:  07f9b6efef4ef75db028938ef6bd09dee0248907 2026-12-28T05:36:48+00:00 Coin bots: switch off the Bitcoin and Solana bets without a 20c gap (#198)
-origin/main:  07f9b6efef4ef75db028938ef6bd09dee0248907
+server HEAD:  2dd6046ea56e43a953c1a310a71887cb26468747 2026-12-28T06:49:27+00:00 Coin bots: twice the size on BTC, SOL, ZEC and BNB, and twice the loss limits (#199)
+origin/main:  2dd6046ea56e43a953c1a310a71887cb26468747
 local changes (block the ff-only pull if a merged commit touches them):
