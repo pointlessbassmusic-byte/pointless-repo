@@ -792,7 +792,7 @@ def test_a_late_increment_after_settlement_books_only_the_increment(tmp_path):
 
 def test_the_two_minute_cancel_and_the_stop_are_not_config_choices(tmp_path):
     for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 251.0},
-                             {"wide_stop_usd": 86.0}, {"series": ["KXCRYPTOLEAD15M"]})):
+                             {"wide_stop_usd": 86.0}, {"window_usd": 101.0}, {"window_usd": 0}, {"series": ["KXCRYPTOLEAD15M"]})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
 
@@ -1389,6 +1389,39 @@ def test_the_higher_minimum_is_for_over_sixty_five_percent_only(tmp_path):
     s.step(W + 20)
     (o,) = [o for o in store.orders("live") if o["grp"] == "KXNEAR15M"]
     assert o["size"] * o["price"] == pytest.approx(11.14, abs=0.01)
+
+
+
+def test_one_window_can_never_lose_more_than_its_cap(tmp_path):
+    kw = dict(series=FOUR, stake_usd=3.0, breakaway_gap=0.20, explore_stake_usd=0.0, explore_max_usd=0.0, wide_stop_usd=85.0, stop_usd=250.0)
+    s, store = make(tmp_path, coins("nnn"), window_usd=7.0, **kw)
+    s.step(W + 20)
+    sent = [o for o in store.orders("live") if o["status"] != "rejected"]
+    assert 0 < sum(o["size"] * o["price"] for o in sent) <= 7.0 and "window_full" in decisions(store)
+    free, st2 = make(tmp_path / "off", coins("nnn"), **kw)
+    free.step(W + 20)
+    assert len(st2.orders("live")) == 4 and "window_full" not in decisions(st2)            # unset: as before
+
+
+def test_the_window_cap_counts_open_resting_and_sold_at_a_loss_in_that_window_alone(tmp_path):
+    s, store = make(tmp_path, coins(), series=FOUR, window_usd=10.0)
+    here, last = (lambda c: ticker_for(c, W + WINDOW_S)), ticker_for(SER, W)
+    store.open_position("live", last, "yes", 100, 0.5, 50.0, W - 800, grp=SER, raw={"arm": "t967"})      # the window before
+    assert s._window_room(W, 10.0) and not s._window_room(W, 10.01)
+    store.open_position("live", here(SER), "yes", 8, 0.5, 4.0, W + 5, grp=SER, raw={"arm": "t967"})
+    store.put_order(client_id="r", ts=W, mode="live", market=here("KXETH15M"), grp="KXETH15M", side="yes", purpose="entry", price=0.5, size=6.0,
+                    filled=2.0, status="resting")                                         # $2 of it still rests
+    pid = store.open_position("live", here("KXSOL15M"), "yes", 4, 0.5, 2.0, W + 5, grp="KXSOL15M", raw={"arm": "t967"})
+    store.update_position(pid, closed=W + 300, proceeds=1.0, pnl=-1.0, how="sold")
+    assert s._window_room(W, 3.0) and not s._window_room(W, 3.01)
+    store.update_position(pid, closed=W + 300, proceeds=9.0, pnl=7.0, how="sold")
+    assert s._window_room(W, 4.0) and not s._window_room(W, 4.01)                          # a win makes no extra room
+
+
+def test_a_no_streak_bet_meets_the_window_cap_too(tmp_path):
+    s, store = make(tmp_path, coins(), series=FOUR, breakaway_gap=0.20, wide_stop_usd=34.0, window_usd=0.40)
+    s.step(W + 121)
+    assert store.orders("live") == [] and "breakaway_window_full" in decisions(store)
 
 
 def test_the_minimum_is_off_unless_asked_for_and_bounded(tmp_path):

@@ -368,7 +368,7 @@ def test_a_smaller_coins_own_record_decides_as_it_does_on_kalshi(tmp_path):
     assert not sl._marks and len(sl.kalshi.marks) == 100
 
 
-@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 151.0}, {"wide_stop_usd": 51.5}, {"coin_x": {BTC: 2.5}}, {"floor_usd": 3.0}, {"floor_top_usd": 5.6}, {"floor_top_usd": 5.0, "floor_top_win": 0.6}, {"floor_win": 0.5}, {"coin_x": {"KXETH15M": 2.0}}, {"series": ["KXNEAR15M"]},
+@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 151.0}, {"wide_stop_usd": 51.5}, {"window_usd": 51.0}, {"coin_x": {BTC: 2.5}}, {"floor_usd": 3.0}, {"floor_top_usd": 5.6}, {"floor_top_usd": 5.0, "floor_top_win": 0.6}, {"floor_win": 0.5}, {"coin_x": {"KXETH15M": 2.0}}, {"series": ["KXNEAR15M"]},
                                  {"series": ["KXXRP15M"]}, {"learn_exits": True}, {"max_spread": 0.04}, {"explore_stake_usd": 0.5}, {"win_x_75": 4.0}])
 def test_nothing_above_what_was_agreed_starts(tmp_path, bad):
     with pytest.raises(ValueError):
@@ -628,7 +628,7 @@ def test_the_go_live_script_knows_it():
     kal, us = (yaml.safe_load((ROOT / "config" / f"sleeve_{n}.yaml").read_text()) for n in ("crypto15", "pmus15"))
     for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s", "coin_x", "floor_usd", "floor_win", "floor_top_win"):
         assert us[k] == kal[k], k                                  # the same rule: only size_x is different
-    assert (us["stop_usd"], kal["stop_usd"], us["floor_top_usd"], kal["floor_top_usd"]) == (150, 250, 5.57, 11.14) and (us["wide_stop_usd"], kal["wide_stop_usd"]) == (51, 85) and us["streaks"] is True and us["mode"] == "paper"
+    assert (us["stop_usd"], kal["stop_usd"], us["floor_top_usd"], kal["floor_top_usd"]) == (150, 250, 5.57, 11.14) and (us["wide_stop_usd"], kal["wide_stop_usd"]) == (51, 85) and (us["window_usd"], kal["window_usd"]) == (50, 100) and us["streaks"] is True and us["mode"] == "paper"
     assert us["max_spread"] == 0.03 and "max_spread" not in kal and "streaks" not in kal
     assert us["stake_usd"] == 1.0                                  # the smallest, for when the Kalshi bot's book is unread
     assert re.search(r"\$150 lost, and at \\\$51 lost", sh)
