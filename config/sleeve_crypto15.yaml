@@ -38,11 +38,14 @@ coin_x: {KXBTC15M: 2.0, KXSOL15M: 2.0, KXZEC15M: 2.0, KXBNB15M: 2.0}   # operato
 floor_usd: 2.81            # operator, 2026-12-28: "Raise all on both Polymarket and kalshi to 2.81 minimum if over 60% win rate (unless
 floor_win: 0.60            # already higher than that)": a coin that has won over this share of one kind of bet bets at least this
                            # much on that kind. Read at every order. docs/COIN_BET_SIZES_2026-12-24.md
+floor_top_usd: 11.14       # and at least this much over 65%. Operator, 2026-12-28: "increase anything with >60% win rate to the
+floor_top_win: 0.65        # 11.4 on Kalshi and 5.57 on Polymarket" ($11.14 in the table they answered), then "only do that increase
+                           # for things over 65%"
 count_from: "2026-12-23T04:15:00Z"   # fresh start (operator, 2026-12-23): losses before this no longer count against
                            # the two limits below. Every bet, and all the evidence, stays (bot/fresh.py)
-stop_usd: 100.0            # realised loss that halts the sleeve for good; $50 until the operator doubled it, 2026-12-28
-wide_stop_usd: 34.0        # (doubled with it, from $17) everything outside the registered BTC/ETH/SOL streak test (arms wide15 and explore) stops for good
-                           # at this loss, inside the $100. The $17 was what was left of the operator's $35 at the fresh start: the
+stop_usd: 250.0            # realised loss that halts the sleeve for good (operator, 2026-12-28: "set stop loss to $250 on Kalshi"); $50, then $100
+wide_stop_usd: 85.0        # (raised with it, operator, 2026-12-28; $17, then $34 before) everything outside the registered BTC/ETH/SOL streak test (arms wide15 and explore) stops for good
+                           # at this loss, inside the $250. The $17 was what was left of the operator's $35 at the fresh start: the
                            # $18 lost was these arms' own bets, and nothing yet says they are a profitable strategy
 learn_exits: true          # operator, 2026-12-22: "constantly self improving ... exiting when necessary and rebalancing
                            # to opposite". Arms wide15 and explore only (sleeves/learner.py): learns from every finished

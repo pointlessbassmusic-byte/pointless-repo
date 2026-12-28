@@ -12,7 +12,7 @@ docs/COINS_POLYMARKET_US_2026-12-26.md.
 * The run: the settlement index one second before each boundary (`updown_core`), the value both venues settle on.
   Every bet's published result is compared with it afterwards and a difference is counted.
 * Books: the authenticated markets stream only. The public book is a copy up to 30 s old and is never used.
-* Its own database and its own limits, the Kalshi bot's: $100 in all, $34 of it for everything but BTC/ETH/SOL streaks.
+* Its own database and its own limits: $150 in all, $51 of it for everything but BTC/ETH/SOL streaks.
 
 It bets beside the Kalshi bot, on the same windows: the two bets win and lose together.
 """
@@ -35,7 +35,7 @@ from sportsbot.sleeves.crypto15 import (CONF_BASE, CONF_STEPS, SMALL_MAX, STAKE_
 log = logging.getLogger(__name__)
 
 SERIES = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXZEC15M", "KXBNB15M", "KXHYPE15M")
-SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 100.0, 34.0      # the limits doubled by the operator, 2026-12-28
+SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 150.0, 51.0      # the operator's, 2026-12-28 (doubled to $100 / $34, then this)
 SPREAD_MAX = 0.03            # streak bids only in a book this tight, the no-streak rule's own limit (PS-016, 2026-12-26)
 FRESH_S = 5.0                # a book counts only while the connection carried something this recently ...
 BOOK_S = 30.0                # ... and the book itself is no older than this (a quiet book does not move)
@@ -309,6 +309,7 @@ class KalshiSizes:
 class CoinsUSSleeve(Crypto15Sleeve):
     name = "pmus15"
     CID = "us15"
+    FLOOR_TOP_MAX = 5.57                                   # the least a coin over 65% won bets here (operator, 2026-12-28)
     LEAN_MAX, LEAN_STOP_MAX = 0.25, 5.0                    # half of Kalshi's, as every bet here (operator, 2026-12-27)
     CASH_AT, CASH_FIX = "Polymarket US", "Add cash to the Polymarket US account"
 

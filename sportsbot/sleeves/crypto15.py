@@ -26,7 +26,7 @@ The registered rule, executed as written and nothing more:
   so never more than one position per market, and no adding.
 * After a fill, log the book each second for five minutes.
 * Judged on the mean 60-second markout per filled contract at 150 fills,
-  clustered by window close, not on PnL. Halt for good at `stop_usd` ($100)
+  clustered by window close, not on PnL. Halt for good at `stop_usd` ($250)
   realised loss.
 
 Only the coin markets may take real orders (`COINS`); every other market
@@ -111,7 +111,7 @@ REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429
 # Operator, 2026-12-22: only BTC, ETH and SOL may bet over $1, and only after a run of three. 2026-12-23, for
 # every other order: "small bets only, $0.5-$0.99 max". Raising a market is a new instruction.
 SMALL_MAX = 0.99
-WIDE_STOP_MAX = 35.0                # the operator's $20, then "I still want the $15" (2026-12-22)
+WIDE_STOP_MAX = 85.0                # the operator's: $20, $35, $17, $34, and $85 on 2026-12-28 with the $250 around it
 # Operator, 2026-12-23: "1.25x for 54% and 2.5X for 75% or more"; 2026-12-26: "Let's double the kalshi bet size for
 # all markets that are winning more than 55% of the time", then "let's 1.5X instead of 2x": both
 # steps times 1.5, to 1.875 and 3.75. A coin's own share of
@@ -126,8 +126,12 @@ BREAK_X_MAX, WIDE_X_MAX = 1.5, 1.0
 # ... both no streak and streak". `coin_x`: these four coins only, on top of every size above. An instruction, not an edge.
 COIN_X_COINS, COIN_X_MAX = ("KXBTC15M", "KXSOL15M", "KXZEC15M", "KXBNB15M"), 2.0
 # Same day: "Raise all on both Polymarket and kalshi to 2.81 minimum if over 60% win rate (unless already higher than that)".
+# Later that day: "increase anything with >60% win rate to the 11.4 on Kalshi and 5.57 on Polymarket, set stop loss to $250 on
+# Kalshi, $150 on Polymarket", then "only do that increase for things over 65%": a second, higher minimum over 65%, of $11.14
+# (the figure in the table they answered). Polymarket US has its own (coins_us.py).
 FLOOR_USD_MAX, FLOOR_WIN_MIN = 2.81, 0.60
-STOP_MAX = 100.0                    # the operator's $50, doubled that day; the $17 inside it became $34
+FLOOR_TOP_MAX, FLOOR_TOP_WIN_MIN = 11.14, 0.65
+STOP_MAX = 250.0                    # $50, then $100, then this; `wide_stop_usd` inside it went from $34 to $85
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
@@ -511,6 +515,7 @@ class KalshiCryptoVenue:
 class Crypto15Sleeve:
     name = "crypto15"
     CID = "c15"
+    FLOOR_TOP_MAX = FLOOR_TOP_MAX
     LEAN_MAX, LEAN_STOP_MAX = 0.50, 10.0                   # the operator's dollars a bet, and lost, for arm `lean`
     CASH_AT, CASH_FIX = "Kalshi", "Move cash at kalshi.com/account/exchange-indexes"
 
@@ -557,6 +562,9 @@ class Crypto15Sleeve:
         self.floor_usd, self.floor_win = float(cfg.get("floor_usd", 0.0)), float(cfg.get("floor_win", FLOOR_WIN_MIN))
         if not (0.0 <= self.floor_usd <= FLOOR_USD_MAX and FLOOR_WIN_MIN <= self.floor_win < 1.0):
             raise ValueError(f"floor_usd is at most ${FLOOR_USD_MAX}, for a win rate over {FLOOR_WIN_MIN:.0%} or more")
+        self.floor_top, self.floor_top_win = float(cfg.get("floor_top_usd", 0.0)), float(cfg.get("floor_top_win", FLOOR_TOP_WIN_MIN))
+        if not (0.0 <= self.floor_top <= self.FLOOR_TOP_MAX and FLOOR_TOP_WIN_MIN <= self.floor_top_win < 1.0):
+            raise ValueError(f"floor_top_usd is at most ${self.FLOOR_TOP_MAX}, for a win rate over {FLOOR_TOP_WIN_MIN:.0%} or more")
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
         if not 0 < self.wide_stop <= WIDE_STOP_MAX:
             raise ValueError(f"wide_stop_usd above the agreed ${WIDE_STOP_MAX:.0f}")
@@ -1051,10 +1059,13 @@ class Crypto15Sleeve:
 
     def bet_usd(self, series: str, arm: str, plain: float) -> float:
         """Dollars for one bet: its plain size times what applies, and at least `floor_usd` while this coin has won over
-        `floor_win` of this kind of bet. Read at every order: under that rate the minimum is gone on the next bet."""
+        `floor_win` of this kind of bet, `floor_top_usd` over `floor_top_win`. Read at every order: under a rate its
+        minimum is gone on the next bet."""
         usd = plain * self.times(series, arm)
         _, won, n = self.win_x(series, arm)
-        return max(usd, self.floor_usd * self.own_x(arm)) if n and won / n > self.floor_win + 1e-9 else usd
+        least = max([low for low, over in ((self.floor_usd, self.floor_win), (self.floor_top, self.floor_top_win))
+                     if n and won / n > over + 1e-9], default=0.0)
+        return max(usd, least * self.own_x(arm))
 
     def own_x(self, arm: str) -> float:
         """A cut on this venue's own losing record (Polymarket US only, coins_us.py)."""

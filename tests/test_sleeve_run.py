@@ -26,7 +26,7 @@ def test_tracked_configs_are_paper_with_their_own_books_and_registered_limits():
     t = yaml.safe_load((ROOT / "config" / "sleeve_tennis.yaml").read_text())
     assert c["mode"] == t["mode"] == "paper"
     assert c["db"] == "data/sleeve_crypto15.sqlite" and t["db"] == "data/sleeve_tennis.sqlite"
-    assert 1.0 <= c["stake_usd"] <= 3.0 and c["stop_usd"] == 100.0 and c["min_streak"] == 3
+    assert 1.0 <= c["stake_usd"] <= 3.0 and c["stop_usd"] == 250.0 and c["min_streak"] == 3
     assert c["cancel_after_s"] == 120 and c["book_log_s"] == 300
     # the operator's latest word, 2026-12-23: price and serve model, held to the end; the $1-$8 ladder stays
     assert t["rule"] == "sdt027" and t["hold"] is True and t["stake_usd"] == 1.00 and t["stop_usd"] == 50.0 and t["tick_s"] == 15
@@ -101,7 +101,7 @@ def test_sed_makes_a_local_copy_live_and_leaves_the_tracked_file(tmp_path):
     subprocess.run(["sed", "-i", "s/^mode: paper /mode: live  /; s/^stake_usd: *[0-9.]*/stake_usd: 2/", str(dst)],
                    check=True)
     cfg = yaml.safe_load(dst.read_text())
-    assert cfg["mode"] == "live" and cfg["stake_usd"] == 2 and cfg["stop_usd"] == 100.0
+    assert cfg["mode"] == "live" and cfg["stake_usd"] == 2 and cfg["stop_usd"] == 250.0
     assert yaml.safe_load(src.read_text())["mode"] == "paper"
 
 
