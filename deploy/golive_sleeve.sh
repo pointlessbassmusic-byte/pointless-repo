@@ -55,7 +55,7 @@ if [ "$N" = "pmus15" ]; then
   echo "Each bet is HALF of what the Kalshi bot bets on the same coin at that moment (the check below lists them in dollars),"
   echo "and at least \$2.81 on a kind of bet that coin has won over 60% of on Kalshi, \$5.57 over 65%."
   echo "Both bots bet on the same windows, so the two bets win and lose together."
-  echo "Stops for good at \$150 lost, and at \$34 lost outside the Bitcoin, Ethereum and Solana streak bets."
+  echo "Stops for good at \$150 lost, and at \$51 lost outside the Bitcoin, Ethereum and Solana streak bets."
   WHERE=" (6 coin markets, half of the Kalshi bot's bets)"
 fi
 chown sportsbot:sportsbot $C

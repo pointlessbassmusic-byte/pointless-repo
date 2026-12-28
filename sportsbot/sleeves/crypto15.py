@@ -111,7 +111,7 @@ REFUSED_WAIT_S = 3.0                # a series whose read the venue refused (429
 # Operator, 2026-12-22: only BTC, ETH and SOL may bet over $1, and only after a run of three. 2026-12-23, for
 # every other order: "small bets only, $0.5-$0.99 max". Raising a market is a new instruction.
 SMALL_MAX = 0.99
-WIDE_STOP_MAX = 35.0                # the operator's $20, then "I still want the $15" (2026-12-22)
+WIDE_STOP_MAX = 85.0                # the operator's: $20, $35, $17, $34, and $85 on 2026-12-28 with the $250 around it
 # Operator, 2026-12-23: "1.25x for 54% and 2.5X for 75% or more"; 2026-12-26: "Let's double the kalshi bet size for
 # all markets that are winning more than 55% of the time", then "let's 1.5X instead of 2x": both
 # steps times 1.5, to 1.875 and 3.75. A coin's own share of
@@ -131,7 +131,7 @@ COIN_X_COINS, COIN_X_MAX = ("KXBTC15M", "KXSOL15M", "KXZEC15M", "KXBNB15M"), 2.0
 # (the figure in the table they answered). Polymarket US has its own (coins_us.py).
 FLOOR_USD_MAX, FLOOR_WIN_MIN = 2.81, 0.60
 FLOOR_TOP_MAX, FLOOR_TOP_WIN_MIN = 11.14, 0.65
-STOP_MAX = 250.0                    # $50, then $100, then this; `wide_stop_usd` inside it stays $34
+STOP_MAX = 250.0                    # $50, then $100, then this; `wide_stop_usd` inside it went from $34 to $85
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 

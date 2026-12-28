@@ -17,7 +17,7 @@ no-fee bid behind a coin 20c or more away from the BTC/ETH/SOL average, two to f
 |---|---|---|
 | Coins | BTC, ETH, SOL, NEAR, ZEC, BNB, HYPE | the same without NEAR (not listed there) |
 | Bet | its own record | half of the Kalshi bot's bet on that coin and kind at that moment, read from its book |
-| Loss limit | $50, of which $17 outside the BTC/ETH/SOL streaks | the same: $50, of which $17; since 2026-12-28 $150, of which $34 (Kalshi: $250, of which $34) |
+| Loss limit | $50, of which $17 outside the BTC/ETH/SOL streaks | the same: $50, of which $17; since 2026-12-28 $150, of which $51 (Kalshi: $250, of which $85) |
 | Result of the last window | Kalshi's settlement | the settlement index one second before the boundary |
 | Prices | public order book | the authenticated markets stream only |
 | Maker fee | none | none |

@@ -721,7 +721,7 @@ def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tm
     store.set_kv(f"decided:{SER}", 0)
     s2.step(W + 20)
     assert len(v2.placed) == 1 and store.orders("live")[-1]["raw"]["arm"] == "t967"
-    assert yaml_cfg()["wide_stop_usd"] == 34.0                    # $17 at the fresh start, doubled 2026-12-28
+    assert yaml_cfg()["wide_stop_usd"] == 85.0                    # $17 at the fresh start, $34, then this on 2026-12-28
 
 
 def yaml_cfg():
@@ -792,7 +792,7 @@ def test_a_late_increment_after_settlement_books_only_the_increment(tmp_path):
 
 def test_the_two_minute_cancel_and_the_stop_are_not_config_choices(tmp_path):
     for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 251.0},
-                             {"wide_stop_usd": 500.0}, {"series": ["KXCRYPTOLEAD15M"]})):
+                             {"wide_stop_usd": 86.0}, {"series": ["KXCRYPTOLEAD15M"]})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
 
@@ -1242,7 +1242,7 @@ def test_win_rate_sizes_are_off_unless_asked_for_and_never_above_what_the_operat
                              {"win_x_55": 1.875, "win_x_75": 1.0})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
-    assert (yaml_cfg()["win_x_55"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (1.875, 3.75, 250.0, 34.0)
+    assert (yaml_cfg()["win_x_55"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (1.875, 3.75, 250.0, 85.0)
 
 
 def test_status_shows_each_coins_win_rate_and_size(tmp_path):
@@ -1362,18 +1362,17 @@ def test_over_sixty_percent_won_bets_at_least_the_operators_minimum_until_the_ra
 
 
 
-def test_the_minimum_never_lowers_a_bigger_bet_and_the_34_inside_the_limit_holds_three_of_them(tmp_path):
+def test_the_minimum_never_lowers_a_bigger_bet_and_a_full_window_fits_the_inner_limit(tmp_path):
     big = {**ARM_X, **WIN_X, "coin_x": {SER: 2.0}}
-    s, store = make(tmp_path, coins(), series=FOUR, stake_usd=3.0, floor_top_usd=11.14, wide_stop_usd=34.0, stop_usd=250.0, **big)
+    s, store = make(tmp_path, coins(), series=FOUR, stake_usd=3.0, floor_top_usd=11.14, wide_stop_usd=85.0, stop_usd=250.0, **big)
     _bets(store, SER, "t967", 8, 3)
     assert s.bet_usd(SER, "t967", 3.0) == pytest.approx(11.25)                            # over $11.14 by itself
     lost = s.store.realised_pnl("live")
     assert lost > 0                                                                        # ahead: nothing used up
-    for i in range(3):
+    for i in range(7):                                                                     # one for every live coin
         assert s._wide_room(11.14)
         store.open_position("live", f"O{i}", "yes", 22.28, 0.5, 11.14, W, grp="KXNEAR15M", raw={"arm": "wide15"})
-    assert not s._wide_room(11.14) and s.guard.room(11.25)                                 # a fourth waits; BTC/ETH/SOL streaks go on
-
+    assert not s._wide_room(11.14) and s.guard.room(11.25)                                 # no eighth; BTC/ETH/SOL streaks go on
 
 
 def test_the_higher_minimum_is_for_over_sixty_five_percent_only(tmp_path):
