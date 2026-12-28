@@ -1,4 +1,4 @@
- open exposure: $3.00 across 1 positions {'cricket': 3.0}
+ open exposure: $4.00 across 1 positions {'cricket': 4.0}
 {
     'n_bets': 238,
     'n_settled': 238,
@@ -26,13 +26,13 @@ max drawdown: $20.72
 │ soccer   │ 30   │ $8.22  │ -0.0040  │ 53.3% │ normal   │ 0.030    │ $4       │
 └──────────┴──────┴────────┴──────────┴───────┴──────────┴──────────┴──────────┘
 effective Kelly multiplier: 0.2182 (drawdown $12.72 below peak)
-             fill markouts (cents/share after our fills; 230 fills)             
+             fill markouts (cents/share after our fills; 231 fills)             
 ┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport            ┃ +5s          ┃ +1m          ┃ +5m          ┃ +30m         ┃
 ┡━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
 │ basketball       │ -0.12 (n 77) │ -0.15 (n 77) │ -0.17 (n 77) │ -0.29 (n 77) │
 │ college_football │ -0.05 (n 25) │ -0.18 (n 25) │ -0.47 (n 25) │ -0.86 (n 25) │
-│ cricket          │ +0.80 (n 20) │ +0.78 (n 20) │ +0.75 (n 20) │ +1.43 (n 20) │
+│ cricket          │ +0.71 (n 21) │ +0.69 (n 21) │ +0.74 (n 21) │ +1.43 (n 20) │
 │ football         │ -0.01 (n 52) │ -0.02 (n 52) │ -0.04 (n 52) │ +0.68 (n 52) │
 │ hockey           │ +0.04 (n 26) │ -0.10 (n 26) │ -0.12 (n 26) │ -0.56 (n 26) │
 │ soccer           │ -0.13 (n 30) │ -0.27 (n 30) │ -0.58 (n 30) │ -0.75 (n 30) │

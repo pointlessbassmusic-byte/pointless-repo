@@ -1,4 +1,4 @@
- config/allocation.yaml: bankroll $111.18 (equity); allocated $55.62 of a $55.59
+ config/allocation.yaml: bankroll $111.29 (equity); allocated $55.62 of a $55.65
 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
