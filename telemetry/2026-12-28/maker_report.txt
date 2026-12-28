@@ -1,19 +1,19 @@
-maker fill-share test, arm signal 'touch': 13406 orders
-  status: {'canceled': 13135, 'filled': 261, 'rejected': 1, 'open': 9}  
+maker fill-share test, arm signal 'touch': 13513 orders
+  status: {'canceled': 13242, 'filled': 262, 'rejected': 1, 'open': 8}  
 (orphaned by a restart, no shadow, excluded from the share: 4)
-  contracts posted 31805.3, filled 635.28 (274 orders)
-  tape shadow on 8533 orders: the tape rule would have filled 3632 orders / 
-8206.4 contracts
+  contracts posted 32037.34, filled 638.31 (275 orders)
+  tape shadow on 8638 orders: the tape rule would have filled 3676 orders / 
+8297.68 contracts
   fill share: orders 6.0%, contracts 6.3%  (paper self-check mismatches: 0)
   by queue at entry (tape printed through): queue cleared 56/57 (98%), not 
-cleared 149/3575 (4%)
+cleared 150/3619 (4%)
   real fills vs the three references (1.0 = real fills match that rule):
-    front of queue (upper)   reference 8206.4 contracts on 8533 orders -> 
+    front of queue (upper)   reference 8297.68 contracts on 8638 orders -> 
 real/ref 0.06
-    behind the queue         reference 144.68 contracts on 8533 orders -> 
-real/ref 3.57
-    level swept (lower)      reference 197.84 contracts on 8533 orders -> 
-real/ref 2.61
+    behind the queue         reference 144.68 contracts on 8638 orders -> 
+real/ref 3.59
+    level swept (lower)      reference 197.84 contracts on 8638 orders -> 
+real/ref 2.62
   CLV per fill vs venue close: -0.0055 [-0.0090, -0.0021] n=234 markets=84
   CLV per fill vs sharp close: —
     wait < 30 s    —
@@ -21,6 +21,6 @@ real/ref 2.61
     wait > 120 s   -0.0087 [-0.0135, -0.0041] n=49 markets=34
   locked pairs: 40 of 99 markets with fills have both sides filled; 100.13 
 contracts locked at +0.52 pt per contract ($+0.5203 before fees, 
-outcome-independent); naked yes 273.15 / no 161.87 carry direction
+outcome-independent); naked yes 276.18 / no 161.87 carry direction
   gate: 234/200 graded fills; interval lower bound not above zero; realised PnL 
-+16.77 on 266 bets
++16.77 on 267 bets
