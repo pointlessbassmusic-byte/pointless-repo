@@ -60,7 +60,7 @@ USDJPY)', 'KXUSDKRW15M (15-minute USDKRW)', 'KXUSDMXN15M (15-minute USDMXN)',
 USDTHB)', 'KXUSDTRY15M (15-minute USDTRY)', 'KXUSDTWD15M (15-minute USDTWD)', 
 'KXUSDZAR15M (15-minute USDZAR)', 'KXWTI15M (WTI 15-minute)', 'KXXRP15M (XRP 15 
 min)']
-  last_hour: {'windows_judged': 30, 'orders': 7, 'missed': 0}
+  last_hour: {'windows_judged': 31, 'orders': 7, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'t967': {'orders': 328, 'filled_orders': 285, 'realised_pnl': 
 179.1254}, 'wide15': {'orders': 583, 'filled_orders': 506, 'realised_pnl': 
@@ -97,10 +97,10 @@ wide15': {'won': 55, 'of': 87, 'pct': 63, 'times': 1.875, 'usd': 2.81},
   lean_stopped: None
   windows_decided: {'no_streak': 3128, 'order': 1732, 'rejected': 477, 
 'blocked': 48, 'wide_stopped': 620, 'no_result_in_time': 14, 'no_market': 14, 
-'breakaway_order': 416, 'breakaway_rejected': 78, 'breakaway_already_in_market':
+'breakaway_order': 416, 'breakaway_rejected': 79, 'breakaway_already_in_market':
 137, 'lean_order': 47, 'lean_rejected': 6}
   orders: 2195
-  rejected: 561
+  rejected: 562
   resting: 0
   fills: 1859
   contracts: 3913.15
@@ -131,8 +131,6 @@ wide15': {'won': 55, 'of': 87, 'pct': 63, 'times': 1.875, 'usd': 2.81},
   blocked: None
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
-2026-12-28T13:17:02Z filled    entry  KXHYPE15M-26DEC280830-30 yes px 0.56 size 5.01 filled 5.01 fill_px 0.56 fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798463700, "queue_ahead": 86.0, "s_into_window": 122.25, "arm": "breakaway", "placed_ms": 57, "response": {"response": {}}}
 2026-12-28T13:18:00Z done      entry  KXNEAR15M-26DEC280830-30 yes px 0.58 size 4.84 filled 0.0 fill_px None fee 0.0
     {"series": "KXNEAR15M", "window_open": 1798463700, "queue_ahead": 95.0, "s_into_window": 180.81, "arm": "breakaway", "placed_ms": 57, "response": {"response": {}}}
 2026-12-28T13:30:15Z filled    entry  KXSOL15M-26DEC280845-45 no px 0.55 size 20.45 filled 20.45 fill_px 0.55 fee 0.0
@@ -181,6 +179,8 @@ wide15': {'won': 55, 'of': 87, 'pct': 63, 'times': 1.875, 'usd': 2.81},
     {"series": "KXNEAR15M", "window_open": 1798471800, "queue_ahead": 65.0, "s_into_window": 181.04, "arm": "breakaway", "placed_ms": 34, "response": {"response": {}}}
 2026-12-28T15:48:01Z filled    entry  KXHYPE15M-26DEC281100-00 yes px 0.68 size 4.13 filled 4.13 fill_px 0.68 fee 0.0
     {"series": "KXHYPE15M", "window_open": 1798472700, "queue_ahead": 118.0, "s_into_window": 181.35, "arm": "breakaway", "placed_ms": 35, "response": {"response": {}}}
+2026-12-28T16:03:01Z rejected  entry  KXHYPE15M-26DEC281115-15 yes px 0.61 size 4.6 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798473600, "queue_ahead": 514.75, "s_into_window": 181.32, "arm": "breakaway", "placed_ms": 37, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
 -- open live positions
 -- newest log rows
 2026-12-26T01:51:09Z start  {"mode": "live", "reason": "armed at approved commit 1e37fc7e44", "stake": 3.0, "series": ["KXBCH15M", "KXTON15M"]}

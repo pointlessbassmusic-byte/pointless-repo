@@ -1,33 +1,32 @@
   mode: paper
   by_market: {'KXEURUSD15M': {'filled': 165, 'pnl': 11.8, 'after_60s_cents': 
--1.09, 'lower_bound_cents': -3.36}, 'KXAUDUSD15M': {'filled': 166, 'pnl': 9.58, 
+-0.92, 'lower_bound_cents': -3.19}, 'KXAUDUSD15M': {'filled': 166, 'pnl': 9.58, 
 'after_60s_cents': 0.72, 'lower_bound_cents': -1.56}, 'KXDOGE15M': {'filled': 
 68, 'pnl': 3.85, 'after_60s_cents': -1.46, 'lower_bound_cents': -4.99}, 
-'KXUSDCAD15M': {'filled': 170, 'pnl': 3.8, 'after_60s_cents': -1.04, 
-'lower_bound_cents': -3.33}, 'KXXRP15M': {'filled': 74, 'pnl': 3.77, 
+'KXUSDCAD15M': {'filled': 170, 'pnl': 3.8, 'after_60s_cents': -1.17, 
+'lower_bound_cents': -3.45}, 'KXXRP15M': {'filled': 74, 'pnl': 3.77, 
 'after_60s_cents': 3.5, 'lower_bound_cents': 0.45}, 'KX30YRRATE15M': {'filled': 
 57, 'pnl': 3.41, 'after_60s_cents': -4.24, 'lower_bound_cents': -8.09}, 
 'KXINX15M': {'filled': 31, 'pnl': 1.83, 'after_60s_cents': 0.19, 
 'lower_bound_cents': -4.62}, 'KXUSDJPY15M': {'filled': 167, 'pnl': 1.42, 
-'after_60s_cents': -1.35, 'lower_bound_cents': -3.3}, 'KXNATGAS15M': {'filled': 
-265, 'pnl': 0.9, 'after_60s_cents': -0.95, 'lower_bound_cents': -2.46}, 
-'KX10YRRATE15M': {'filled': 72, 'pnl': -0.42, 'after_60s_cents': -0.65, 
-'lower_bound_cents': -3.84}, 'KXGBPUSD15M': {'filled': 170, 'pnl': -3.09, 
-'after_60s_cents': -3.3, 'lower_bound_cents': -5.55}, 'KXWTI15M': {'filled': 
-284, 'pnl': -4.24, 'after_60s_cents': -1.09, 'lower_bound_cents': -2.66}, 
-'KXGOLD15M': {'filled': 183, 'pnl': -4.3, 'after_60s_cents': -1.99, 
-'lower_bound_cents': -4.08}, 'KXBRENT15M': {'filled': 264, 'pnl': -5.03, 
-'after_60s_cents': -2.02, 'lower_bound_cents': -3.55}, 'KXSILVER15M': {'filled':
-169, 'pnl': -5.21, 'after_60s_cents': -2.91, 'lower_bound_cents': -4.88}, 
+'after_60s_cents': -1.19, 'lower_bound_cents': -3.14}, 'KXNATGAS15M': {'filled':
+265, 'pnl': 0.9, 'after_60s_cents': -0.95, 'lower_bound_cents': -2.45}, 
+'KX10YRRATE15M': {'filled': 72, 'pnl': -0.42, 'after_60s_cents': -0.49, 
+'lower_bound_cents': -3.64}, 'KXGBPUSD15M': {'filled': 170, 'pnl': -3.09, 
+'after_60s_cents': -3.45, 'lower_bound_cents': -5.7}, 'KXWTI15M': {'filled': 
+284, 'pnl': -4.24, 'after_60s_cents': -1.02, 'lower_bound_cents': -2.59}, 
+'KXGOLD15M': {'filled': 183, 'pnl': -4.3, 'after_60s_cents': -1.95, 
+'lower_bound_cents': -4.03}, 'KXBRENT15M': {'filled': 264, 'pnl': -5.03, 
+'after_60s_cents': -1.95, 'lower_bound_cents': -3.48}, 'KXSILVER15M': {'filled':
+169, 'pnl': -5.21, 'after_60s_cents': -2.9, 'lower_bound_cents': -4.86}, 
 'KX5YRRATE15M': {'filled': 63, 'pnl': -5.76, 'after_60s_cents': -5.21, 
 'lower_bound_cents': -8.7}, 'KXUSDMXN15M': {'filled': 73, 'pnl': -6.19, 
 'after_60s_cents': 0.16, 'lower_bound_cents': -3.13}, 'KXCOPPER15M': {'filled': 
-157, 'pnl': -6.4, 'after_60s_cents': -4.4, 'lower_bound_cents': -6.54}, 
-'KXPLATINUM15M': {'filled': 151, 'pnl': -6.71, 'after_60s_cents': -3.84, 
-'lower_bound_cents': -5.87}, 'KXPALLADIUM15M': {'filled': 159, 'pnl': -8.51, 
-'after_60s_cents': -4.57, 'lower_bound_cents': -6.56}, 'KX2YRRATE15M': 
-{'filled': 61, 'pnl': -8.84, 'after_60s_cents': -4.25, 'lower_bound_cents': 
--7.53}}
+157, 'pnl': -6.4, 'after_60s_cents': -4.46, 'lower_bound_cents': -6.58}, 
+'KXPLATINUM15M': {'filled': 151, 'pnl': -6.71, 'after_60s_cents': -3.76, 
+'lower_bound_cents': -5.78}, 'KXPALLADIUM15M': {'filled': 159, 'pnl': -8.51, 
+'after_60s_cents': -4.5, 'lower_bound_cents': -6.49}, 'KX2YRRATE15M': {'filled':
+61, 'pnl': -8.84, 'after_60s_cents': -4.25, 'lower_bound_cents': -7.53}}
   markets: 21 of 40 listed series have a market now; none on Kalshi for: 
 KXCOFFEE15M, KXDJIA15M, KXNDQ15M, KXUSDCNH15M, KXUSDCNY15M, KXUSDCZK15M, 
 KXUSDHKD15M, KXUSDHUF15M, KXUSDIDR15M, KXUSDINR15M, KXUSDKRW15M, KXUSDMYR15M, 
@@ -67,17 +66,17 @@ fills lose: -3.29c after 60 s over 702', 'n': 702, 'windows': 242, 'mean':
   orders: 3916
   rejected: 0
   resting: 0
-  fills: 2956
-  contracts: 3148.55
+  fills: 2969
+  contracts: 3162.44
   settled: 2956
   wins: 1427
   realised_pnl: -24.3093
   open_cost: 6.4831
-  markout60_per_contract: {'n': 2956, 'weight': 3148.55, 'clusters': 389, 
-'mean': -0.019847901414937034, 'se': 0.004541339889163859, 't': 
--4.370494589558541}
-  markout60_per_fill: {'n': 2956, 'weight': 2956.0, 'clusters': 389, 'mean': 
--0.019082374830852504, 'se': 0.004489667026333063, 't': -4.250287319511541}
+  markout60_per_contract: {'n': 2969, 'weight': 3162.44, 'clusters': 390, 
+'mean': -0.019561986946787922, 'se': 0.00453143187786774, 't': 
+-4.316954877404621}
+  markout60_per_fill: {'n': 2969, 'weight': 2969.0, 'clusters': 390, 'mean': 
+-0.018823678006062647, 'se': 0.004478356422063393, 't': -4.203255889442957}
   registered_read: 0/150 filled orders of arm t967 (BTC/ETH/SOL)
   learned_exits: {'learned_up_to': '2026-12-28T15:30:00Z', 'days_of_windows': 
 28, 'calls_graded_on_every_window': {'loose': {'calls': 5331, 'windows': 1470, 
@@ -85,7 +84,7 @@ fills lose: -3.29c after 60 s over 702', 'n': 702, 'windows': 242, 'mean':
 'windows': 165, 'gain_cents': -1.95, 'se_cents': 1.46, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 35398
+  minute_rows_for_exit_study: 35411
   unconfirmed_orders: 0
   stop_usd: 50.0
   stopped: None
