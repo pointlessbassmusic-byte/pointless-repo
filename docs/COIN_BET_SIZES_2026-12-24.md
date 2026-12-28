@@ -44,6 +44,12 @@ bets at least $2.81 on that kind, on both venues (not halved on Polymarket US). 
 to 60%. No sport was over 60% that day (football 58%), so no sports setting changed. A win rate did not predict the next bet when
 tested, and the smaller coins' streaks had no edge in history: an instruction, not an edge.
 
+Later that day, with $150 more in the accounts: "increase anything with >60% win rate to the 11.4 on Kalshi and 5.57 on
+Polymarket, set stop loss to $250 on Kalshi, $150 on Polymarket". `floor_usd` 11.14 on Kalshi (the figure in the table they
+answered) and 5.57 on Polymarket US; `stop_usd` 250 and 150. The $34 inside both limits was not mentioned and stays, and it now
+binds: everything outside the BTC/ETH/SOL streaks may have $34 at risk at once, so three $11.14 bets fit in a window and a fourth is
+refused. Still an instruction, not an edge.
+
 ## A first look at a better smaller-coin streak rule
 
 51 days of one-minute quotes (4,856 windows, November and December, read apart), bid at the end of minute one, two

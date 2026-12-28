@@ -17,7 +17,7 @@ no-fee bid behind a coin 20c or more away from the BTC/ETH/SOL average, two to f
 |---|---|---|
 | Coins | BTC, ETH, SOL, NEAR, ZEC, BNB, HYPE | the same without NEAR (not listed there) |
 | Bet | its own record | half of the Kalshi bot's bet on that coin and kind at that moment, read from its book |
-| Loss limit | $50, of which $17 outside the BTC/ETH/SOL streaks | the same: $50, of which $17; since 2026-12-28 $100, of which $34 |
+| Loss limit | $50, of which $17 outside the BTC/ETH/SOL streaks | the same: $50, of which $17; since 2026-12-28 $150, of which $34 (Kalshi: $250, of which $34) |
 | Result of the last window | Kalshi's settlement | the settlement index one second before the boundary |
 | Prices | public order book | the authenticated markets stream only |
 | Maker fee | none | none |
@@ -42,7 +42,7 @@ no-fee bid behind a coin 20c or more away from the BTC/ETH/SOL average, two to f
 ## Safety, and what was checked before it could send an order
 
 - The three live gates, `KILL_SWITCH`, its own database, and both loss limits are the shared sleeve code. `size_x` over
-  0.5, a stop over $100 (first $50) or a coin outside the six is refused at the start.
+  0.5, a stop over $150 (first $50) or a coin outside the six is refused at the start.
 - Post-only with an expiry at the venue. The row is written before the order goes out. The venue does not return our order
   id, so an order whose answer is lost is looked for among the open orders by market, side, price and size, then by the
   position it left. Unread is never "not filled".

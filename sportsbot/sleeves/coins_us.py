@@ -35,7 +35,8 @@ from sportsbot.sleeves.crypto15 import (CONF_BASE, CONF_STEPS, SMALL_MAX, STAKE_
 log = logging.getLogger(__name__)
 
 SERIES = ("KXBTC15M", "KXETH15M", "KXSOL15M", "KXZEC15M", "KXBNB15M", "KXHYPE15M")
-SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 100.0, 34.0      # the limits doubled by the operator, 2026-12-28
+SIZE_X_MAX, STOP_MAX, WIDE_STOP_MAX = 0.5, 150.0, 34.0      # the operator's, 2026-12-28 (doubled to $100 / $34, then $150)
+FLOOR_USD_MAX = 5.57         # the least a coin over 60% won bets here, the same day; Kalshi's is twice it
 SPREAD_MAX = 0.03            # streak bids only in a book this tight, the no-streak rule's own limit (PS-016, 2026-12-26)
 FRESH_S = 5.0                # a book counts only while the connection carried something this recently ...
 BOOK_S = 30.0                # ... and the book itself is no older than this (a quiet book does not move)
@@ -318,6 +319,8 @@ class CoinsUSSleeve(Crypto15Sleeve):
             raise ValueError(f"size_x is at most {SIZE_X_MAX}: half of the Kalshi bot's bet (operator, 2026-12-26)")
         if float(cfg.get("stop_usd", STOP_MAX)) > STOP_MAX or float(cfg.get("wide_stop_usd", WIDE_STOP_MAX)) > WIDE_STOP_MAX:
             raise ValueError(f"stop_usd is at most ${STOP_MAX:.0f} and wide_stop_usd at most ${WIDE_STOP_MAX:.2f}")
+        if float(cfg.get("floor_usd", 0.0)) > FLOOR_USD_MAX:
+            raise ValueError(f"floor_usd is at most ${FLOOR_USD_MAX} here (operator, 2026-12-28)")
         if set(cfg.get("series") or SERIES) - set(SERIES):
             raise ValueError(f"no 15-minute market on Polymarket US for {sorted(set(cfg['series']) - set(SERIES))}")
         if cfg.get("learn_exits") or float(cfg.get("explore_stake_usd", 0.0)):

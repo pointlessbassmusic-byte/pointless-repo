@@ -111,8 +111,8 @@ def test_shipped_settings_share_one_start_and_the_money_at_risk_is_what_was_agre
                   ("maker_test.yaml", "sim.yaml", "sleeve_crypto15.yaml", "sleeve_tennis.yaml"))
     assert len({m["risk"]["count_from"], s["risk"]["count_from"], c["count_from"], t["count_from"]}) == 1
     p = yaml.safe_load((ROOT / "config" / "sleeve_pmus15.yaml").read_text())
-    assert c["stop_usd"] == p["stop_usd"] == 100.0                                     # doubled by the operator, 2026-12-28
-    assert m["risk"]["max_drawdown"] + c["stop_usd"] + p["stop_usd"] + t["stop_usd"] <= 350.0          # of the $500
+    assert (c["stop_usd"], p["stop_usd"]) == (250.0, 150.0)                             # the operator, 2026-12-28
+    assert m["risk"]["max_drawdown"] + c["stop_usd"] + p["stop_usd"] + t["stop_usd"] <= 550.0          # of the $500, and the $150 added that day
     a = load_allocation(str(ROOT / "config" / "allocation_maker_test.yaml"))
     funded = {k for k, v in a.arms.items() if v.budget_usd}
     assert funded <= running_arms_for(m) and all(a.arms[k].loss_limit_usd for k in funded)

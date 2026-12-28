@@ -26,7 +26,7 @@ The registered rule, executed as written and nothing more:
   so never more than one position per market, and no adding.
 * After a fill, log the book each second for five minutes.
 * Judged on the mean 60-second markout per filled contract at 150 fills,
-  clustered by window close, not on PnL. Halt for good at `stop_usd` ($100)
+  clustered by window close, not on PnL. Halt for good at `stop_usd` ($250)
   realised loss.
 
 Only the coin markets may take real orders (`COINS`); every other market
@@ -126,8 +126,10 @@ BREAK_X_MAX, WIDE_X_MAX = 1.5, 1.0
 # ... both no streak and streak". `coin_x`: these four coins only, on top of every size above. An instruction, not an edge.
 COIN_X_COINS, COIN_X_MAX = ("KXBTC15M", "KXSOL15M", "KXZEC15M", "KXBNB15M"), 2.0
 # Same day: "Raise all on both Polymarket and kalshi to 2.81 minimum if over 60% win rate (unless already higher than that)".
-FLOOR_USD_MAX, FLOOR_WIN_MIN = 2.81, 0.60
-STOP_MAX = 100.0                    # the operator's $50, doubled that day; the $17 inside it became $34
+# Later that day: "increase anything with >60% win rate to the 11.4 on Kalshi and 5.57 on Polymarket, set stop loss to $250 on
+# Kalshi, $150 on Polymarket": $11.14, the figure in the table they answered. Polymarket US has its own two (coins_us.py).
+FLOOR_USD_MAX, FLOOR_WIN_MIN = 11.14, 0.60
+STOP_MAX = 250.0                    # $50, then $100, then this; `wide_stop_usd` inside it stays $34
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
