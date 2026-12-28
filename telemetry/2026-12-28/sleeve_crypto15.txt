@@ -71,9 +71,9 @@ min)']
   small_bet_size: {'run_of_3': {'usd': 0.5, 'why': 'its fills lose: -0.59c after
 60 s over 361', 'n': 361, 'windows': 248, 'mean': -0.005886426592797787, 'lo': 
 -0.01719729200678412, 'pnl': 39.156}}
-  breakaway: {'usd': 0.5, 'why': 'not proven either way over 383 graded fills', 
-'n': 383, 'windows': 256, 'mean': 0.038616187989556135, 'pnl': 25.3889, 'lo': 
--0.001702604943379378}
+  breakaway: {'usd': 0.5, 'why': 'not proven either way over 384 graded fills', 
+'n': 384, 'windows': 257, 'mean': 0.036744791666666665, 'pnl': 22.5805, 'lo': 
+-0.0035845295569140734}
   win_rate_sizes: {'KXBTC15M t967': {'won': 62, 'of': 99, 'pct': 63, 'times': 
 1.875, 'usd': 11.25}, 'KXBTC15M breakaway': {'won': 13, 'of': 19, 'pct': 68, 
 'times': 1.875, 'usd': 2.81}, 'KXETH15M t967': {'won': 60, 'of': 101, 'pct': 59,
@@ -88,7 +88,7 @@ min)']
 wide15': {'won': 55, 'of': 87, 'pct': 63, 'times': 1.875, 'usd': 2.81}, 
 'KXBNB15M breakaway': {'won': 18, 'of': 22, 'pct': 82, 'times': 3.75, 'usd': 
 5.62}, 'KXHYPE15M wide15': {'won': 52, 'of': 102, 'pct': 51, 'times': 1.0, 
-'usd': 0.25}, 'KXHYPE15M breakaway': {'won': 65, 'of': 99, 'pct': 66, 'times': 
+'usd': 0.25}, 'KXHYPE15M breakaway': {'won': 65, 'of': 100, 'pct': 65, 'times': 
 1.875, 'usd': 2.81}}
   times_by_kind_of_bet: {'breakaway': 1.5, 'wide15': 0.5}
   times_by_coin: {'KXBTC15M': 2.0, 'KXSOL15M': 2.0, 'KXZEC15M': 2.0, 'KXBNB15M':

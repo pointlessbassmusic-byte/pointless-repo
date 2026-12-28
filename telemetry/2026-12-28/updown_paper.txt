@@ -1,6 +1,6 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '5 s ago',
+    'last_tick': '9 s ago',
     'up_since': '2026-12-28T16:00:50Z',
     'errors': 0,
     '5_minutes': {
@@ -9,24 +9,24 @@
             'fills': 195,
             'needed': 600,
             'counted_since': '2026-12-26T05:45:57Z',
-            'orders': 520,
+            'orders': 522,
             'fills_if_blank_trades_can_fill_us': 199,
             'fills_if_they_cannot': 195,
             'lost_orders': 2,
             'lost_pct_void_over_10': 0.4,
             'blank_side_orders': 82,
-            'blank_side_pct_void_over_35': 15.8,
+            'blank_side_pct_void_over_35': 15.7,
             'blank_side_left_out_books_not_kept': 36
         },
-        'windows': 2250,
-        'orders': 538,
+        'windows': 2253,
+        'orders': 540,
         'by_state': {
             'no_tape': 56,
-            'unfilled': 136,
+            'unfilled': 137,
             'graded': 299,
             'two_ways_graded': 45,
             'two_ways': 1,
-            'filled': 1
+            'filled': 2
         },
         'over_cap': 228,
         'no_tape_why': {
@@ -35,15 +35,15 @@
             'share counter rose but no trade arrived': 2
         },
         'no_mark_after_60_s': 2,
-        'run_check': {'ok': 536, 'waiting': 2},
+        'run_check': {'ok': 536, 'waiting': 4},
         'skips': {
-            'no run': 1691,
+            'no run': 1692,
             'no usable book in time: no two-sided live book': 19,
             'no usable book in time: crossed or wide book': 2
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 538,
+            'n': 540,
             'median': 2.6,
             'p95': 8.6,
             'max': 23.6
@@ -95,26 +95,29 @@
     'index_vs_published': {'checked': 1717, 'equal': 1717},
     'stream': {
         'connected': True,
-        'session_age_s': 181,
-        'watched': 0,
-        'subscriptions_used': 2,
-        'with_book': 0,
+        'session_age_s': 303,
+        'watched': 3,
+        'subscriptions_used': 6,
+        'with_book': 3,
         'connects': 1,
-        'subscribes': 2,
-        'markets_asked_again': 0,
-        'messages': 14051,
-        'books': 10309,
-        'prints': 3742,
-        'side_ORDER_SIDE_BUY_yes': 1234,
-        'side_ORDER_SIDE_SELL_no': 2008,
-        'side_ORDER_SIDE_SELL_blank': 284,
-        'prints_no_side': 500,
-        'side_ORDER_SIDE_BUY_blank': 216,
-        'last_error': None,
-        'first_book_s': {'n': 6, 'median': 0.01, 'p95': 0.02, 'max': 0.02},
-        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.08, 'max': 0.1}
+        'subscribes': 6,
+        'markets_asked_again': 6,
+        'messages': 22283,
+        'books': 16844,
+        'prints': 5437,
+        'side_ORDER_SIDE_BUY_yes': 2143,
+        'side_ORDER_SIDE_SELL_no': 2540,
+        'side_ORDER_SIDE_SELL_blank': 370,
+        'prints_no_side': 754,
+        'side_ORDER_SIDE_BUY_blank': 384,
+        'errors': 2,
+        'already_subscribed': 2,
+        'last_error': 'slug already subscribed: 
+cpc-btc-updown-5m-2026-12-28-1605z',
+        'first_book_s': {'n': 9, 'median': 0.02, 'p95': 29.62, 'max': 29.62},
+        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.07, 'max': 0.11}
     },
-    'gateway': {'reads': 2},
+    'gateway': {'reads': 3},
     'newest_errors': [],
     'first_messages': {
         'book': [
@@ -212,6 +215,14 @@
 "taker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
 "outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
 "id":"EKRW9WWG772W", "state":"TRADE_STATE_NEW"}}'
+        ],
+        'error': [
+            '{"requestId":"u1-4", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-28-1605z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
+            '{"requestId":"u1-5", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-28-1605z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}'
         ]
     }
 }

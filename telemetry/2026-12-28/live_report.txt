@@ -1,10 +1,10 @@
-Live money report, 2026-12-28T16:03:49Z
+Live money report, 2026-12-28T16:05:26Z
 
 No warnings.
 
 All together $+293.31 since each one's own start date (finished bets)
 
-Kalshi coins: $+228.66 since 2026-12-23T04:15:00Z, stops at $100 lost
+Kalshi coins: $+228.66 since 2026-12-23T04:15:00Z, stops at $250 lost
   last 24 h: $+43.95, 187 of 205 orders filled, answer in 0.0 s, 28 refused, 0 answers lost; last looked 2026-12-28T16:03:01Z
   streaks, BTC/ETH/SOL    245 of  282 filled  won 152 of 245  $ +181.68  price after 60 s  -1.38c  paid 52c
   streaks, other coins    413 of  459 filled  won 235 of 413  $  +28.88  price after 60 s  -1.03c  paid 51c
@@ -19,7 +19,7 @@ Polymarket coins: $+57.45 since the first bet, stops at $100 lost
   no streak, no 20c gap    41 of   45 filled  won  16 of  41  $   -2.21  price after 60 s  -3.17c  paid 48c
 
 Polymarket sports: $+7.20 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-  222 of 227 bets finished; last cycle 2026-12-28T16:03:47Z
+  222 of 227 bets finished; last cycle 2026-12-28T16:03:59Z
   basketball               77 filled          won  38 of  77  $   -2.39  price after 60 s  -0.15c
   college_football         30 filled          won   9 of  25  $   -5.72  price after 60 s  -0.12c
   cricket                  21 filled          won  10 of  21  $   -1.79  price after 60 s  +0.69c

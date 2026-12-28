@@ -13,9 +13,9 @@
 'realised_pnl': 12.3913}, 'streak_btc_eth_sol': {'orders': 43, 'filled_orders': 
 37, 'realised_pnl': 36.5706}, 'no_streak_no_gap': {'orders': 45, 
 'filled_orders': 41, 'realised_pnl': -2.2078}}
-  breakaway: {'usd': 0.5, 'why': 'not proven either way over 383 graded fills', 
-'n': 383, 'windows': 256, 'mean': 0.038616187989556135, 'pnl': 25.3889, 'lo': 
--0.001702604943379378}
+  breakaway: {'usd': 0.5, 'why': 'not proven either way over 384 graded fills', 
+'n': 384, 'windows': 257, 'mean': 0.036744791666666665, 'pnl': 22.5805, 'lo': 
+-0.0035845295569140734}
   times_by_kind_of_bet: {'breakaway': 1.5, 'wide15': 0.5}
   times_by_coin: {'KXBTC15M': 2.0, 'KXSOL15M': 2.0, 'KXZEC15M': 2.0, 'KXBNB15M':
 2.0}
@@ -54,17 +54,17 @@ streak_other_coins': {'won': 58, 'of': 86, 'pct': 67, 'times': 0.9375, 'usd':
 2.81}, 'bnb streak_other_coins': {'won': 55, 'of': 87, 'pct': 63, 'times': 
 0.9375, 'usd': 2.81}, 'bnb no_streak': {'won': 18, 'of': 22, 'pct': 82, 'times':
 1.875, 'usd': 2.81}, 'hype streak_other_coins': {'won': 52, 'of': 102, 'pct': 
-51, 'times': 0.5, 'usd': 0.12}, 'hype no_streak': {'won': 65, 'of': 99, 'pct': 
-66, 'times': 0.9375, 'usd': 2.81}}
-  feed: {'stream': {'connected': True, 'session_age_s': 837, 'watched': 6, 
-'subscriptions_used': 6, 'with_book': 6, 'connects': 32, 'subscribes': 192, 
-'markets_asked_again': 384, 'messages': 1233014, 'books': 1155279, 'prints': 
-77671, 'side_ORDER_SIDE_BUY_yes': 28902, 'side_ORDER_SIDE_SELL_no': 28819, 
-'side_ORDER_SIDE_BUY_blank': 9761, 'prints_no_side': 19950, 
-'side_ORDER_SIDE_SELL_blank': 10189, 'errors': 64, 'already_subscribed': 64, 
-'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-28-1545z', 
-'first_book_s': {'n': 384, 'median': 29.06, 'p95': 30.97, 'max': 31.9}, 
-'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.07, 'max': 0.18}}, 
+51, 'times': 0.5, 'usd': 0.12}, 'hype no_streak': {'won': 65, 'of': 100, 'pct': 
+65, 'times': 0.9375, 'usd': 2.81}}
+  feed: {'stream': {'connected': True, 'session_age_s': 418, 'watched': 6, 
+'subscriptions_used': 6, 'with_book': 6, 'connects': 33, 'subscribes': 198, 
+'markets_asked_again': 396, 'messages': 1254098, 'books': 1175481, 'prints': 
+78551, 'side_ORDER_SIDE_BUY_yes': 29271, 'side_ORDER_SIDE_SELL_no': 29100, 
+'side_ORDER_SIDE_BUY_blank': 9859, 'prints_no_side': 20180, 
+'side_ORDER_SIDE_SELL_blank': 10321, 'errors': 66, 'already_subscribed': 66, 
+'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-28-1600z', 
+'first_book_s': {'n': 396, 'median': 29.06, 'p95': 30.97, 'max': 31.9}, 
+'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.07, 'max': 0.31}}, 
 'results_checked': 28, 'results_wrong': 0}
   own_results_check: {'no_streak': {'times': 1.0, 'fills': 33, 'windows': 29, 
 'after_60s_cents': 1.73, 'pnl': 12.39}, 'streak_other_coins': {'times': 1.0, 
