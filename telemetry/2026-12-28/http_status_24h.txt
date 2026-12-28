@@ -7,13 +7,13 @@
     299 gamma-api.polymarket.com 200
 == sportsbot-lip
 == sportsbot-prematch
-   2021 api.elections.kalshi.com 200
-    878 gateway.polymarket.us 200
-    533 api.elections.kalshi.com 429
+   2028 api.elections.kalshi.com 200
+    882 gateway.polymarket.us 200
+    537 api.elections.kalshi.com 429
 == sportsbot-booklines
 == sportsbot-ustape
 == sportsbot
-  21948 gateway.polymarket.us 200
-  13237 api.polymarket.us 200
-  12196 gateway.polymarket.us 404
+  21944 gateway.polymarket.us 200
+  13281 api.polymarket.us 200
+  12106 gateway.polymarket.us 404
       1 api.polymarket.us 500
