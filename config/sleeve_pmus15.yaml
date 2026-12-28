@@ -20,6 +20,9 @@ win_x_55: 1.875
 win_x_75: 3.75
 breakaway_x: 1.5
 wide_x: 0.5
+coin_x: {KXBTC15M: 2.0, KXSOL15M: 2.0, KXZEC15M: 2.0, KXBNB15M: 2.0}   # operator, 2026-12-28: "2x bet size in the Polymarket venue for
+                           # BNB SOLANA ZCASH AND BITCOIN so it matches current kalshi, then 2x the kalshi bet size for those ... both no
+                           # streak and streak". The same list as Kalshi's, before size_x: half of the doubled bet. docs/COIN_BET_SIZES_2026-12-24.md
 breakaway_gap: 0.20
 lean_series: []            # OFF (operator, 2026-12-28: "Undo these until we have better paper strategy refined for non streak
                            # bets"). It was [KXBTC15M, KXSOL15M]. Operator, 2026-12-27: "Make Bitcoin and Solana no-streak bets active even without the 20
@@ -29,8 +32,8 @@ lean_usd: 0.25             # a bet, fixed, and not multiplied by size_x: it is t
 lean_stop_usd: 5.0         # and its own stop for good, inside the two limits below
 streaks: true              # false: no bet after a run, only the no-streak rule
 max_spread: 0.03           # no streak bid while bid and ask are further apart than this (books here open wide)
-stop_usd: 50.0             # realised loss that halts it for good (operator, 2026-12-27: "Put $50 loss limit on polymarket coins")
-wide_stop_usd: 17.0        # everything but the BTC/ETH/SOL streaks stops for good here, as on Kalshi
+stop_usd: 100.0            # realised loss that halts it for good ($50 on 2026-12-27, doubled by the operator 2026-12-28)
+wide_stop_usd: 34.0        # everything but the BTC/ETH/SOL streaks stops for good here, as on Kalshi
 min_streak: 3
 cancel_after_s: 120
 latest_entry_s: 110

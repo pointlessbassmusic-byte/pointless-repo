@@ -27,6 +27,17 @@ not fit under them is not placed. The code refuses more than 1.5 and more than 1
 - Their real bets so far (XRP 91 filled, -$2.36; Dogecoin 68, -$1.73, at 2026-12-25 02:25Z) stay in the record and
   still count against the $17 and $50 limits. A bet open at the change is settled as before.
 
+## 2026-12-28: four coins doubled, and both loss limits
+
+Operator: "Double the loss limit in both Polymarket and kalshi for cryptocurrency, 2x bet size in the Polymarket venue for BNB SOLANA
+ZCASH AND BITCOIN so it matches current kalshi, then 2x the kalshi bet size for those so it is 2x its current. Do this for both no
+streak and streak".
+
+- `coin_x` in both configs: Bitcoin, Solana, Zcash and BNB bet twice what every other rule gives them, streak and no streak.
+  Polymarket US still bets half of Kalshi's, so on these coins it bets what Kalshi bet until now. ETH, HYPE and NEAR do not change.
+- Limits, on each venue: $50 to $100 in all, and the $17 inside it to $34. Both still count from the same start date.
+- An instruction, not an edge: when it was made, BTC/ETH/SOL streaks had moved 1.8c against us after 60 s and T-967 had failed.
+
 ## A first look at a better smaller-coin streak rule
 
 51 days of one-minute quotes (4,856 windows, November and December, read apart), bid at the end of minute one, two

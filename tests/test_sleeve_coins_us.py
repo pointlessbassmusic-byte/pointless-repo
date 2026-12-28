@@ -161,7 +161,7 @@ def make(tmp_path, runs="ddd", live=True, sizes=None, series=(BTC, "KXETH15M", "
     conf = {**yaml.safe_load((ROOT / "config" / "sleeve_pmus15.yaml").read_text()), "series": list(series), **cfg}
     guard = None
     if live:
-        guard = Guard("pmus15", store, "paper", 50.0)
+        guard = Guard("pmus15", store, "paper", conf["stop_usd"])
         guard.armed, guard.mode, guard.armed_reason = True, "live", "test"
     return CoinsUSSleeve(conf, store, venue, guard, sizes=sizes or Sizes()), store, clock, client, stream, gw
 
@@ -202,7 +202,7 @@ def test_three_the_same_way_rests_one_post_only_bid_on_the_other_side_with_an_ex
     assert body["marketSlug"] == slug_for(BTC, W + WINDOW_S) and body["intent"] == "ORDER_INTENT_BUY_LONG"
     assert body["participateDontInitiate"] is True and body["tif"] == "TIME_IN_FORCE_GOOD_TILL_DATE"
     assert float(body["price"]["value"]) == 0.48 and key == f"us15-l-{body['marketSlug']}"
-    assert body["quantity"] == 3.12                               # $3.00 halved, at 48c
+    assert body["quantity"] == 6.25                               # $3.00, doubled on Bitcoin and halved here, at 48c
     assert store.orders("live")[0]["raw"]["streak"] == 3
     go(sl, clock, W + 20, 5)
     assert len(client.sent) == 3                                   # one order a window
@@ -284,7 +284,7 @@ def test_a_gap_filled_price_is_not_used_at_first(tmp_path):
 def test_every_size_is_half_of_the_kalshi_bots_bet(tmp_path):
     record = {(BTC, "t967"): (43, 69), ("KXSOL15M", "t967"): (31, 58), (HYPE, "wide15"): (32, 72), ("KXZEC15M", "wide15"): (31, 49),
               (BTC, "breakaway"): (7, 11), ("KXSOL15M", "breakaway"): (20, 25)}
-    sl, *_ = make(tmp_path, sizes=Sizes(record), series=SERIES)
+    sl, *_ = make(tmp_path, sizes=Sizes(record), series=SERIES, coin_x={})
     full = {s: round(sl.stake * sl.win_x(s, "t967")[0], 4) for s in (BTC, "KXETH15M", "KXSOL15M")}
     assert full == {BTC: 2.8125, "KXETH15M": 1.5, "KXSOL15M": 1.5}                    # half of $5.62, $3 and $3
     wide = {s: round(sl._wide_size(0, s) * sl.win_x(s, "wide15")[0] * sl.arm_x["wide15"], 4) for s in (HYPE, "KXZEC15M")}
@@ -293,6 +293,17 @@ def test_every_size_is_half_of_the_kalshi_bots_bet(tmp_path):
     assert base == 0.5
     brk = {s: round(base * sl.win_x(s, "breakaway")[0] * sl.arm_x["breakaway"], 4) for s in (BTC, "KXSOL15M", HYPE)}
     assert brk == {BTC: 0.7031, "KXSOL15M": 1.4062, HYPE: 0.375}                      # half of $1.41, $2.81 and $0.75
+
+
+def test_with_kalshi_doubled_on_four_coins_this_venue_bets_what_kalshi_did_before(tmp_path):
+    x = {c: 2.0 for c in (BTC, "KXSOL15M", "KXZEC15M", "KXBNB15M")}
+    record = {(BTC, "t967"): (43, 69), (HYPE, "wide15"): (32, 72), ("KXZEC15M", "wide15"): (31, 49), ("KXBNB15M", "breakaway"): (18, 22)}
+    sl, *_ = make(tmp_path, sizes=Sizes(record), series=SERIES, coin_x=x)
+    assert sl.stake * sl.times(BTC, "t967") == pytest.approx(5.625)                    # Kalshi's $5.62; $11.25 there now
+    assert sl.stake * sl.times("KXETH15M", "t967") == pytest.approx(1.5)               # not on the list: still half
+    assert sl._wide_size(0, "KXZEC15M") * sl.times("KXZEC15M", "wide15") == pytest.approx(0.46875)
+    assert sl.break_size()[0] * sl.times("KXBNB15M", "breakaway") == pytest.approx(2.8125)
+    assert sl.break_size()[0] * sl.times(HYPE, "breakaway") == pytest.approx(0.375)
 
 
 def test_an_unreadable_kalshi_book_means_the_base_size_and_is_said_once(tmp_path):
@@ -345,7 +356,7 @@ def test_a_smaller_coins_own_record_decides_as_it_does_on_kalshi(tmp_path):
     assert not sl._marks and len(sl.kalshi.marks) == 100
 
 
-@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 51.0}, {"wide_stop_usd": 17.5}, {"series": ["KXNEAR15M"]},
+@pytest.mark.parametrize("bad", [{"size_x": 0.6}, {"size_x": 0}, {"stop_usd": 101.0}, {"wide_stop_usd": 34.5}, {"coin_x": {BTC: 2.5}}, {"coin_x": {"KXETH15M": 2.0}}, {"series": ["KXNEAR15M"]},
                                  {"series": ["KXXRP15M"]}, {"learn_exits": True}, {"max_spread": 0.04}, {"explore_stake_usd": 0.5}, {"win_x_75": 4.0}])
 def test_nothing_above_what_was_agreed_starts(tmp_path, bad):
     with pytest.raises(ValueError):
@@ -359,7 +370,7 @@ def test_a_fill_is_booked_and_settles_on_the_published_result(tmp_path):
     client.fill("o1", client.sent[0][0]["quantity"])
     go(sl, clock, W + 10, 3)
     pos = store.positions("live", open_only=True)
-    assert len(pos) == 1 and pos[0]["size"] == 3.12 and pos[0]["price"] == 0.48
+    assert len(pos) == 1 and pos[0]["size"] == 6.25 and pos[0]["price"] == 0.48
     go(sl, clock, W + 121, 8)
     assert {o for o, _ in client.canceled} == {"o2", "o3"}          # two minutes: the rest are cancelled
     assert not store.orders("live", status="resting")
@@ -369,7 +380,7 @@ def test_a_fill_is_booked_and_settles_on_the_published_result(tmp_path):
         gw.index[(c, W + WINDOW_S)] = 1.0                          # the index says down ...
     go(sl, clock, W + WINDOW_S + 1, 12)
     p = store.positions("live")[0]
-    assert p["closed"] and p["pnl"] == pytest.approx(3.12 * 0.52)   # ... the published result is what counts
+    assert p["closed"] and p["pnl"] == pytest.approx(6.25 * 0.52)   # ... the published result is what counts
     assert sl.venue.checked == 1 and sl.venue.wrong == 1
     out = report(store, "live", 50.0)
     assert out["by_arm"]["streak_btc_eth_sol"]["filled_orders"] == 1 and "btc" in out["by_market"]
@@ -389,7 +400,7 @@ def test_a_lost_answer_is_found_among_the_open_orders(tmp_path):
     assert len(client.sent) == 3 and store.resting_cost("live") > 4.4        # held against the limit meanwhile
     go(sl, clock, W + 7, 4)
     assert [o["order_id"] for o in store.orders("live")] and all(o["order_id"] for o in store.orders("live"))
-    client.fill(store.orders("live")[0]["order_id"], 3.12)
+    client.fill(store.orders("live")[0]["order_id"], 6.25)
     go(sl, clock, W + 12, 3)
     assert len(store.positions("live")) == 1 and len(client.sent) == 3
 
@@ -521,11 +532,11 @@ def test_a_coin_that_breaks_away_gets_one_small_bid_and_none_where_an_order_rest
 # ------------------------------------------------------------------ guards
 def test_the_two_loss_limits(tmp_path):
     sl, store, clock, client, _, _ = make(tmp_path)
-    pid = store.open_position("live", "x", "yes", 20, 0.85, 17.0, W - 5000.0, grp=HYPE, raw={"arm": "wide15", "window_close": 1})
-    store.update_position(pid, closed=W - 4000.0, pnl=-17.0, proceeds=0)
+    pid = store.open_position("live", "x", "yes", 40, 0.85, 34.0, W - 5000.0, grp=HYPE, raw={"arm": "wide15", "window_close": 1})
+    store.update_position(pid, closed=W - 4000.0, pnl=-34.0, proceeds=0)
     assert not sl._wide_room(0.1) and sl.guard.blocked() is None
-    pid = store.open_position("live", "y", "yes", 40, 0.825, 33.0, W - 5000.0, grp=BTC, raw={"arm": "t967", "window_close": 1})
-    store.update_position(pid, closed=W - 4000.0, pnl=-33.0, proceeds=0)
+    pid = store.open_position("live", "y", "yes", 80, 0.825, 66.0, W - 5000.0, grp=BTC, raw={"arm": "t967", "window_close": 1})
+    store.update_position(pid, closed=W - 4000.0, pnl=-66.0, proceeds=0)
     go(sl, clock, W + 1, 6)
     assert not client.sent and "permanent stop" in sl.guard.blocked()
 
@@ -533,7 +544,7 @@ def test_the_two_loss_limits(tmp_path):
 def test_other_bets_on_the_account_do_not_pause_it_and_an_unexplained_one_does(tmp_path):
     sl, store, clock, client, _, _ = make(tmp_path)
     go(sl, clock, W + 1, 6)
-    client.fill("o1", 3.12)
+    client.fill("o1", 6.25)
     go(sl, clock, W + 10, 3)
     mkt = store.positions("live")[0]["market"]
     client.net.update({"aec-nba-lal-bos-2026-12-26": 9.0, "cpc-btc-updown-5m-2026-12-26-0600z": 4.0,
@@ -603,12 +614,12 @@ def test_the_go_live_script_knows_it():
     assert "crypto15|other15|pmus15|tennis|tabletennis) ;;" in sh and "sleeve-run pmus15" in unit and "tennis" not in unit
     assert "SPORTSBOT_LIVE" not in unit and "pmus15" in (ROOT / "deploy" / "export_reports.sh").read_text()
     kal, us = (yaml.safe_load((ROOT / "config" / f"sleeve_{n}.yaml").read_text()) for n in ("crypto15", "pmus15"))
-    for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s"):
+    for k in ("win_x_55", "win_x_75", "breakaway_x", "wide_x", "breakaway_gap", "wide_stake_usd", "min_streak", "cancel_after_s", "coin_x"):
         assert us[k] == kal[k], k                                  # the same rule: only size_x is different
-    assert us["stop_usd"] == kal["stop_usd"] == 50 and us["wide_stop_usd"] == kal["wide_stop_usd"] == 17 and us["streaks"] is True and us["mode"] == "paper"
+    assert us["stop_usd"] == kal["stop_usd"] == 100 and us["wide_stop_usd"] == kal["wide_stop_usd"] == 34 and us["streaks"] is True and us["mode"] == "paper"
     assert us["max_spread"] == 0.03 and "max_spread" not in kal and "streaks" not in kal
     assert us["stake_usd"] == 1.0                                  # the smallest, for when the Kalshi bot's book is unread
-    assert re.search(r"\$50 lost, and at \\\$17 lost", sh)
+    assert re.search(r"\$100 lost, and at \\\$34 lost", sh)
 
 
 def test_an_orders_answer_comes_well_inside_the_time_the_client_waits():

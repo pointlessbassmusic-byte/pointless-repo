@@ -390,7 +390,7 @@ def test_the_list_is_every_price_up_down_series_and_none_of_the_other_products()
     import yaml
     cfg = yaml.safe_load(open("config/sleeve_crypto15.yaml"))
     other = yaml.safe_load(open("config/sleeve_other15.yaml"))
-    assert tuple(cfg["series"]) == COINS and set(PAPER_COINS) == {"KXXRP15M", "KXDOGE15M"} and cfg["stake_usd"] == 1.0 and cfg["stop_usd"] == 50.0
+    assert tuple(cfg["series"]) == COINS and set(PAPER_COINS) == {"KXXRP15M", "KXDOGE15M"} and cfg["stake_usd"] == 1.0 and cfg["stop_usd"] == 100.0
     both = list(cfg["series"]) + list(other["series"])
     assert len(both) == len(set(both)) and set(both) == set(DEFAULT_SERIES)                # every market, in exactly one
     assert other["mode"] == "paper" and other["record_only"] is True and other["db"] != cfg["db"]
@@ -721,7 +721,7 @@ def test_the_wider_arms_have_their_own_stop_and_never_end_the_registered_test(tm
     store.set_kv(f"decided:{SER}", 0)
     s2.step(W + 20)
     assert len(v2.placed) == 1 and store.orders("live")[-1]["raw"]["arm"] == "t967"
-    assert yaml_cfg()["wide_stop_usd"] == 17.0                    # what was left of $35 at the fresh start
+    assert yaml_cfg()["wide_stop_usd"] == 34.0                    # $17 at the fresh start, doubled 2026-12-28
 
 
 def yaml_cfg():
@@ -791,7 +791,7 @@ def test_a_late_increment_after_settlement_books_only_the_increment(tmp_path):
 
 
 def test_the_two_minute_cancel_and_the_stop_are_not_config_choices(tmp_path):
-    for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 80.0},
+    for i, bad in enumerate(({"cancel_after_s": 300}, {"latest_entry_s": 200}, {"stop_usd": 101.0},
                              {"wide_stop_usd": 500.0}, {"series": ["KXCRYPTOLEAD15M"]})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
@@ -1242,7 +1242,7 @@ def test_win_rate_sizes_are_off_unless_asked_for_and_never_above_what_the_operat
                              {"win_x_55": 1.875, "win_x_75": 1.0})):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), FakeKalshi("nnn"), **bad)
-    assert (yaml_cfg()["win_x_55"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (1.875, 3.75, 50.0, 17.0)
+    assert (yaml_cfg()["win_x_55"], yaml_cfg()["win_x_75"], yaml_cfg()["stop_usd"], yaml_cfg()["wide_stop_usd"]) == (1.875, 3.75, 100.0, 34.0)
 
 
 def test_status_shows_each_coins_win_rate_and_size(tmp_path):
@@ -1272,6 +1272,7 @@ def test_no_streak_bets_are_half_as_big_again_and_smaller_coin_streaks_half_the_
     assert s2._full_stake(SER) == pytest.approx(1.0)
     s2.step(W + 400)
     assert report(st2, "live", 50.0)["times_by_kind_of_bet"] == {"breakaway": 1.5, "wide15": 0.5}
+    assert report(st2, "live", 50.0)["times_by_coin"] == {}
 
 
 def test_the_bigger_no_streak_bet_still_stops_at_its_loss_limit(tmp_path):
@@ -1289,6 +1290,52 @@ def test_kind_of_bet_sizes_are_off_unless_asked_for_and_bounded(tmp_path):
         with pytest.raises(ValueError):
             make(tmp_path / str(i), coins(), series=FOUR, **bad)
     assert (yaml_cfg()["breakaway_x"], yaml_cfg()["wide_x"]) == (1.5, 0.5)
+
+
+# ------------------------------------------------ four coins at twice the size (operator, 2026-12-28)
+COIN_X = {c: 2.0 for c in ("KXBTC15M", "KXSOL15M", "KXZEC15M", "KXBNB15M")}
+
+
+def test_four_coins_bet_twice_as_much_on_both_kinds_of_bet_and_the_others_do_not(tmp_path):
+    six = ["KXBTC15M", "KXETH15M", "KXSOL15M", "KXZEC15M", "KXBNB15M", "KXHYPE15M", "KXNEAR15M"]
+    kw = dict(series=six, stake_usd=3.0, learn_exits=True, wide_stake_usd=0.99, breakaway_gap=0.20, wide_stop_usd=34.0,
+              stop_usd=100.0, explore_stake_usd=0.0, explore_max_usd=0.0, **ARM_X, **WIN_X)
+    cost = []
+    for k, x in (("old", {}), ("new", {"coin_x": COIN_X})):
+        s, store = make(tmp_path / k, coins("nnn"), **kw, **x)
+        _bets(store, "KXSOL15M", "t967", 6, 4)
+        for a in ("t967", "wide15", "breakaway"):
+            for c in six:
+                assert s.times(c, a) == pytest.approx(s.win_x(c, a)[0] * s.arm_x.get(a, 1.0) * (2 if x and c in COIN_X else 1))
+        s.step(W + 20)
+        cost.append({o["grp"]: o["size"] * o["price"] for o in store.orders("live")})
+    old, new = cost
+    assert set(old) == set(new) and {"KXBTC15M", "KXETH15M", "KXNEAR15M"} <= set(old)
+    for c in old:
+        assert new[c] == pytest.approx(old[c] * (2 if c in COIN_X else 1), abs=0.02), c
+
+
+def test_the_no_streak_order_and_the_cash_check_follow_the_coins_size(tmp_path):
+    s, _ = make(tmp_path, coins(), series=FOUR, breakaway_gap=0.20, wide_stop_usd=34.0, coin_x={SER: 2.0}, stake_usd=3.0, **ARM_X, **WIN_X)
+    assert s._full_stake(SER) == pytest.approx(6.0) and s._full_stake("KXETH15M") == pytest.approx(3.0)
+    v = coins()
+    s2, st2 = make(tmp_path / "b", v, series=FOUR, breakaway_gap=0.20, wide_stop_usd=34.0, **ARM_X)
+    s2.coin_x = {"KXNEAR15M": 2.0}                              # the coin this test's prices move, whatever the list says
+    s2.step(W + 121)
+    (o,) = st2.orders("live")
+    assert o["raw"]["arm"] == "breakaway" and o["size"] * o["price"] == pytest.approx(1.5, abs=0.02)
+
+
+def test_the_coin_sizes_are_off_unless_asked_for_and_never_past_the_operators_words(tmp_path):
+    s, _ = make(tmp_path / "off", coins(), series=FOUR)
+    assert s.coin_x == {} and s.times(SER, "t967") == 1.0
+    for i, bad in enumerate(({SER: 2.1}, {SER: 0.0}, {"KXETH15M": 2.0}, {"KXHYPE15M": 1.5})):
+        with pytest.raises(ValueError):
+            make(tmp_path / str(i), coins(), series=FOUR, coin_x=bad)
+    assert yaml_cfg()["coin_x"] == COIN_X
+    import yaml
+    other = yaml.safe_load(open("config/sleeve_other15.yaml"))
+    assert "coin_x" not in other
 
 
 # ------------------------------------------------ XRP and Dogecoin on paper (operator, 2026-12-24)
