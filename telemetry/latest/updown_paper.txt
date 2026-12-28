@@ -1,6 +1,6 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '16 s ago',
+    'last_tick': '5 s ago',
     'up_since': '2026-12-28T07:30:39Z',
     'errors': 0,
     '5_minutes': {
@@ -9,7 +9,7 @@
             'fills': 179,
             'needed': 600,
             'counted_since': '2026-12-26T05:45:57Z',
-            'orders': 462,
+            'orders': 463,
             'fills_if_blank_trades_can_fill_us': 183,
             'fills_if_they_cannot': 179,
             'lost_orders': 2,
@@ -18,14 +18,13 @@
             'blank_side_pct_void_over_35': 15.8,
             'blank_side_left_out_books_not_kept': 36
         },
-        'windows': 1974,
-        'orders': 480,
+        'windows': 1983,
+        'orders': 481,
         'by_state': {
             'no_tape': 56,
-            'unfilled': 118,
-            'graded': 268,
-            'two_ways_graded': 37,
-            'resting': 1
+            'unfilled': 119,
+            'graded': 269,
+            'two_ways_graded': 37
         },
         'over_cap': 200,
         'no_tape_why': {
@@ -34,15 +33,15 @@
             'share counter rose but no trade arrived': 2
         },
         'no_mark_after_60_s': 1,
-        'run_check': {'ok': 479, 'waiting': 1},
+        'run_check': {'ok': 481},
         'skips': {
-            'no run': 1474,
+            'no run': 1482,
             'no usable book in time: no two-sided live book': 19,
             'no usable book in time: crossed or wide book': 1
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 480,
+            'n': 481,
             'median': 2.6,
             'p95': 8.6,
             'max': 20.6
@@ -63,7 +62,7 @@
             'blank_side_pct_void_over_35': 28.0,
             'blank_side_left_out_books_not_kept': 15
         },
-        'windows': 657,
+        'windows': 660,
         'orders': 104,
         'by_state': {
             'no_tape': 19,
@@ -79,7 +78,7 @@
         'no_mark_after_60_s': 0,
         'run_check': {'ok': 104},
         'skips': {
-            'no run': 550,
+            'no run': 553,
             'no usable book in time: no two-sided live book': 3
         },
         'skips_with_an_index_gap': 0,
@@ -91,32 +90,32 @@
         },
         'would_go_to': {'pmus': 98, 'kalshi': 6}
     },
-    'index_vs_published': {'checked': 1508, 'equal': 1508},
+    'index_vs_published': {'checked': 1511, 'equal': 1511},
     'stream': {
         'connected': True,
-        'session_age_s': 117,
+        'session_age_s': 133,
         'watched': 3,
         'subscriptions_used': 4,
         'with_book': 3,
-        'connects': 10,
-        'subscribes': 42,
-        'markets_asked_again': 78,
-        'messages': 99867,
-        'books': 65960,
-        'prints': 33887,
-        'side_ORDER_SIDE_SELL_no': 16047,
-        'side_ORDER_SIDE_BUY_yes': 14401,
-        'side_ORDER_SIDE_SELL_blank': 1860,
-        'prints_no_side': 3439,
-        'side_ORDER_SIDE_BUY_blank': 1579,
-        'errors': 20,
-        'already_subscribed': 20,
+        'connects': 13,
+        'subscribes': 54,
+        'markets_asked_again': 102,
+        'messages': 122885,
+        'books': 82841,
+        'prints': 40018,
+        'side_ORDER_SIDE_SELL_no': 18485,
+        'side_ORDER_SIDE_BUY_yes': 17368,
+        'side_ORDER_SIDE_SELL_blank': 2222,
+        'prints_no_side': 4165,
+        'side_ORDER_SIDE_BUY_blank': 1943,
+        'errors': 26,
+        'already_subscribed': 26,
         'last_error': 'slug already subscribed: 
-cpc-btc-updown-5m-2026-12-28-0820z',
-        'first_book_s': {'n': 45, 'median': 29.49, 'p95': 29.81, 'max': 30.59},
-        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.06, 'max': 0.12}
+cpc-btc-updown-5m-2026-12-28-0835z',
+        'first_book_s': {'n': 57, 'median': 29.49, 'p95': 29.81, 'max': 30.59},
+        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.07, 'max': 0.22}
     },
-    'gateway': {'reads': 30},
+    'gateway': {'reads': 36},
     'newest_errors': [],
     'first_messages': {
         'book': [

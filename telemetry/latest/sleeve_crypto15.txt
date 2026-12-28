@@ -95,7 +95,7 @@ wide15': {'won': 51, 'of': 82, 'pct': 62, 'times': 1.875, 'usd': 2.81},
 2.0}
   wider_arms_stopped: None
   lean_stopped: None
-  windows_decided: {'no_streak': 2954, 'order': 1695, 'rejected': 472, 
+  windows_decided: {'no_streak': 2961, 'order': 1695, 'rejected': 472, 
 'blocked': 48, 'wide_stopped': 620, 'no_result_in_time': 13, 'no_market': 14, 
 'breakaway_order': 399, 'breakaway_rejected': 72, 'breakaway_already_in_market':
 132, 'lean_order': 47, 'lean_rejected': 6}
