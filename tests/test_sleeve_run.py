@@ -26,7 +26,7 @@ def test_tracked_configs_are_paper_with_their_own_books_and_registered_limits():
     t = yaml.safe_load((ROOT / "config" / "sleeve_tennis.yaml").read_text())
     assert c["mode"] == t["mode"] == "paper"
     assert c["db"] == "data/sleeve_crypto15.sqlite" and t["db"] == "data/sleeve_tennis.sqlite"
-    assert 1.0 <= c["stake_usd"] <= 3.0 and c["stop_usd"] == 50.0 and c["min_streak"] == 3
+    assert 1.0 <= c["stake_usd"] <= 3.0 and c["stop_usd"] == 100.0 and c["min_streak"] == 3
     assert c["cancel_after_s"] == 120 and c["book_log_s"] == 300
     # the operator's latest word, 2026-12-23: price and serve model, held to the end; the $1-$8 ladder stays
     assert t["rule"] == "sdt027" and t["hold"] is True and t["stake_usd"] == 1.00 and t["stop_usd"] == 50.0 and t["tick_s"] == 15
@@ -80,7 +80,7 @@ def test_golive_script_edits_match_the_config_lines():
     assert "\ncp config/sleeve_$N.yaml $C\n" in sh and "[ ! -f $C ]" not in sh
     assert sh.index('CUR=$(sed -n') < sh.index("\ncp config/sleeve_$N.yaml $C\n")     # the chosen stake is read first
     assert "grep -cE '^  - KX' $C" in sh
-    for name, n in (("crypto15", 12), ("other15", 38)):
+    for name, n in (("crypto15", 10), ("other15", 40)):
         assert len(re.findall(r"^  - KX[A-Z0-9]+15M$", (ROOT / "config" / f"sleeve_{name}.yaml").read_text(), flags=re.M)) == n
     assert sh.index('other15 is paper only') < sh.index("\ncp config/sleeve_$N.yaml $C\n")   # refused before a live copy exists
     assert 'bash "$0" other15 paper' in sh
@@ -101,7 +101,7 @@ def test_sed_makes_a_local_copy_live_and_leaves_the_tracked_file(tmp_path):
     subprocess.run(["sed", "-i", "s/^mode: paper /mode: live  /; s/^stake_usd: *[0-9.]*/stake_usd: 2/", str(dst)],
                    check=True)
     cfg = yaml.safe_load(dst.read_text())
-    assert cfg["mode"] == "live" and cfg["stake_usd"] == 2 and cfg["stop_usd"] == 50.0
+    assert cfg["mode"] == "live" and cfg["stake_usd"] == 2 and cfg["stop_usd"] == 100.0
     assert yaml.safe_load(src.read_text())["mode"] == "paper"
 
 

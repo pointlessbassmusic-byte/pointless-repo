@@ -47,3 +47,42 @@ from now on count.
   clustered by window. Below zero at that point or later: the bot stops it by itself.
 
 The older no-streak bet goes on, on paper, in the markets that are not coins (`other15`).
+
+## Would a smaller gap give Bitcoin and Solana more bets? (2026-12-27, exploratory)
+
+Asked because both win more than 54% of their live no-streak bets. `research/coin_breakaway/btc_sol.py`: each coin alone,
+windows with no run of three, the live arm's minutes, books and two-minute bid. November and December had been
+searched before, so those cells are a **second look**; 2026-12-23 04:00Z to 12-27 (4.3 days) had not been. Cents a
+contract, t clustered by window; "through" counts only prints through our price, "touch" any print at it.
+
+| Rule | Bets a day | Price | Won | Touch, Nov+Dec | Through, Nov+Dec | Through, Nov / Dec | Through, new days |
+|---|---|---|---|---|---|---|---|
+| BTC 20c or more (live) | 4.6 | 61c | 66% | +5.7c, t 1.9 | +5.4c, t 1.7 | +3.6 / +7.5 | +5.1c (13) |
+| BTC 15-20c | 10.4 | 57c | 60% | +2.9c, t 1.4 | +0.8c, t 0.4 | +2.1 / -0.6 | -4.7c (41) |
+| BTC 10-15c | 23.9 | 55c | 55% | +0.7c, t 0.5 | -0.6c, t -0.4 | -3.9 / +3.3 | +2.8c (89) |
+| SOL 20c or more (live) | 7.6 | 64c | 67% | +3.7c, t 1.6 | +2.9c, t 1.2 | +9.3 / -4.8 | +13.7c (29) |
+| SOL 15-20c | 13.4 | 60c | 61% | +0.7c, t 0.4 | -0.4c, t -0.2 | +4.0 / -4.9 | +9.2c (35) |
+| SOL 10-15c | 26.3 | 58c | 56% | -1.4c, t -1.1 | -3.0c, t -2.1 | -0.7 / -5.6 | +2.1c (104) |
+| BTC favourite, no gap | 72.6 | 63c | 64% | +1.0c, t 1.2 | -0.4c, t -0.5 | -0.7 / 0.0 | +1.8c (291) |
+| SOL favourite, no gap | 72.5 | 64c | 62% | -1.6c, t -1.9 | -3.4c, t -4.0 | -2.9 / -3.9 | 0.0c (276) |
+| BTC last window's side | 72.6 | 49c | 50% | +1.1c, t 1.4 | -0.6c, t -0.7 | -0.7 / -0.4 | +1.0c (288) |
+| SOL last window's side | 72.5 | 49c | 49% | +0.2c, t 0.3 | -1.3c, t -1.5 | -1.3 / -1.3 | -0.1c (283) |
+
+"Bets a day" is orders asked; price and won are for touch fills over the two months. No cell under 20c is reliably above
+zero, and the edge shrinks with the gap. **No change to the live rule.** A win rate means little without the price:
+these bets cost about 61-64c, so they must win about that often to break even.
+
+**The proposed no-gap bet** (BTC and SOL only; minute 4, on the side the coin leans from the average of the other two, and only
+where no 20c gap came at minutes 2-4): 125 bids a day, **50 to 52% won at a 52-53c price**. Nov+Dec: -0.6c a contract on touch
+fills (t -1.1), -1.9c on through fills (t -3.4). New days: -2.6c and -3.6c. At $0.50 a bet that is about $0.70 to $2.05 lost a day.
+The live win rates (SOL 21 of 28, BTC 9 of 14) come only from 20c gaps and do not carry over.
+
+**Live on the operator's instruction (2026-12-27):** "Make Bitcoin and Solana no-streak bets active even without the 20 cent gap,
+on Kalshi and Polymarket ... 50 cents a bet on Kalshi and 25 cents on Polymarket, stop at $10 lost on Kalshi and $5 on Polymarket."
+Given after the table above was shown to them, so it is an instruction and not an edge. Arm `lean` (`lean_series`, `lean_usd`,
+`lean_stop_usd`): the rule in the paragraph above, never after a run of three or where the run is not known. One fixed size: no
+win rate, record or `size_x` changes it, and its bets never count in the 20c rule's record. Its stop is for good and counts what is
+open, so it cannot lose more than the limit; its losses also count inside the $17 and $50 limits. Own line in `sportsbot live-report`.
+
+**Off since 2026-12-28 on the operator's instruction** ("Undo these until we have better paper strategy refined for non streak bets.
+Keep everything else live"): `lean_series: []` in both coin configs. The code, the bets made and the report line stay.

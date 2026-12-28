@@ -41,6 +41,17 @@ systemctl enable --now weather-snapshot 2>/dev/null || true
 systemctl restart sportsbot-sim sportsbot-board 2>/dev/null || true
 systemctl restart sportsbot-prematch sportsbot-lip 2>/dev/null || true
 
+# The Polymarket US 5/15-minute coin test (docs/UPDOWN_PAPER_2026-12-25.md): paper only, no order
+# route in its code. It reads the live stream with the US key and exits cleanly without one.
+systemctl enable -q sportsbot-updown 2>/dev/null || true
+systemctl restart sportsbot-updown 2>/dev/null || true
+
+# Reads the three live books every 15 minutes and sends a warning when one needs a person. On the box itself:
+# GitHub starts a scheduled run hours late.
+cp "$APP/deploy/sportsbot-livecheck.timer" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable -q --now sportsbot-livecheck.timer 2>/dev/null || true
+
 echo "==> pilot units installed but NOT enabled (real money needs the checklist)"
 systemctl disable sportsbot-pilot sportsbot-pilot-pmus sportsbot-pilot-board 2>/dev/null || true
 

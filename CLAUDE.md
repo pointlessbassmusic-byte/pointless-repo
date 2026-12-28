@@ -32,7 +32,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
   Kalshi takes Ed25519 keys since 2026-09-24; `doctor` FAILs any other type),
   `polymarket_us.py` (the CFTC-regulated US exchange: public gateway for
   events/books/settlement, Ed25519-signed orders, prices in YES terms,
-  post-only via `participateDontInitiate`, makers pay nothing (no rebate below
+  post-only via `participateDontInitiate`, orders ask for `maxBlockTime` 1 s (else a resting order's answer takes 5 s), makers pay nothing (no rebate below
   $10M/month); takers: API flat 0.0695 (70% rebated through 2026-12-31), app/web
   tiered by 30-day taker volume, 0.11 below $10k down to 0.0695 at $250k+; the
   `feeCoefficient` 0.11 on every gateway market is that app tier-1 rate, not the
@@ -72,7 +72,7 @@ mode; Kalshi client implements the same interface for the US-legal path.
 - `sportsbot/sleeves/` — small, separately guarded live tests, each one
   registered rule at minimum size on its own sqlite file
   (`docs/SLEEVES_2026-12-22.md`): `crypto15` (Kalshi 15-minute crypto streak
-  maker, Mandel T-967: $1-3 fixed order, $50 permanent stop) and `tennis`
+  maker, Mandel T-967: $1-3 fixed order, $100 permanent stop since 2026-12-28) and `tennis`
   (Polymarket US in-play micro book, sportsdaytrader SDT-017: $1 a bet moved
   only by the maker test's ladder on the sleeve's own graded fills, $50
   permanent stop (registration 2, the operator's 2026-12-22 instruction); decision code ported line for line, a parity test
@@ -84,9 +84,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `rule: sdt007` (the $50 paper book's entry test: one re-check after 3 s plus touch depth, no cooldown;
   `sdt017` kept for the parity test) and reads live prices from the venue's markets websocket once
   they have matched the public `/bbo`, which is a 30 s cached copy (`exchanges/polymarket_us_quotes.py`);
-  crypto15 lists the 12 coin series (real money goes nowhere else: `crypto15.COINS`, checked at the start and at the order; the other 38 run on paper as `other15`, `record_only`; operator, 2026-12-23), orders tagged `arm` `t967` (BTC/ETH/SOL, read
-  alone), `wide15` or `explore` (untested, never pooled; their own stop: $17 since the fresh start). UTR is in. Every match gets
-  one one-share order and every window an order ($0.50-$0.99 by the group's own 60 s markout; over $1 only on BTC/ETH/SOL after a run of three), tagged `explore`. Since the operator's instruction of 2026-12-23 a coin's own win rate on one kind of bet multiplies that size: over 54% x1.25, 75% or more x2.5 (`win_x_54`, `win_x_75`; stops unchanged; a win rate did NOT predict the next bet, `docs/COIN_WIN_RATE_SIZING_2026-12-23.md`). Coins with no run of three: arm `breakaway`, a no-fee bid behind a coin 20c+ away from the BTC/ETH/SOL average (`docs/COIN_BREAKAWAY_2026-12-23.md`; its taker version FAILED, the resting one is a candidate judged only on bets from now on; the older no-streak reversal had no edge at best fills). Everything outside the registered BTC/ETH/SOL test stops at that limit and
+  crypto15 lists the coin series (real money goes nowhere else: `crypto15.COINS`, checked at the start and at the order; the rest run on paper as `other15`, `record_only`; operator, 2026-12-23), orders tagged `arm` `t967` (BTC/ETH/SOL, read
+  alone), `wide15` or `explore` (untested, never pooled; their own stop: $34, was $17). UTR is in. Every match gets
+  one one-share order and every window an order ($0.50-$0.99 by the group's own 60 s markout; over $1 only on BTC/ETH/SOL after a run of three), tagged `explore`. Since the operator's instruction of 2026-12-23 a coin's own win rate on one kind of bet multiplies that size: over 55% x1.875, 75% or more x3.75 (both raised 1.5 times 2026-12-26, `win_x_55`, `win_x_75`; stops unchanged; a win rate did NOT predict the next bet, `docs/COIN_WIN_RATE_SIZING_2026-12-23.md`). On top of that (operator, 2026-12-24) the no-streak arm bets x1.5 (`breakaway_x`) and the smaller coins' streaks x0.5 (`wide_x`), and since 2026-12-28 BTC, SOL, ZEC and BNB x2 on both venues and both kinds of bet (`coin_x`), with the stops doubled to $100 / $34, and any coin over 60% won on one kind of bet bets at least $2.81 there on both venues (`floor_usd`), `docs/COIN_BET_SIZES_2026-12-24.md`. XRP and Dogecoin run on paper only since then (`crypto15.PAPER_COINS`, in `other15` with both rules). Coins with no run of three: arm `breakaway`, a no-fee bid behind a coin 20c+ away from the BTC/ETH/SOL average; arm `lean` (operator, 2026-12-27): BTC and SOL without that gap, flat $0.50 (Polymarket US $0.25), own stop $10 ($5), LOSES in history, OFF since 2026-12-28 by the operator (`lean_series: []`) (`docs/COIN_BREAKAWAY_2026-12-23.md`; its taker version FAILED, the resting one is a candidate judged only on bets from now on; the older no-streak reversal had no edge at best fills). `pmus15` (operator, 2026-12-26: "Go live with it on Polymarket with 1/2 bet sizes of current kalshi"): the same code on Polymarket US (`sleeves/coins_us.py`, only the venue and the sizes differ), six coins (no NEAR there), each bet half of the Kalshi bot's at that moment, read from its book read-only; own stops $100 / $34 (doubled on both venues 2026-12-28), streak bids only in a book 3c wide or less; same windows as Kalshi, so not an independent bet (`docs/COINS_POLYMARKET_US_2026-12-26.md`). Everything outside the registered BTC/ETH/SOL test stops at that limit and
   may exit or switch only while `sleeves/learner.py`'s own graded calls pay (they do not yet: holding beats selling, `docs/KALSHI_EXITS_2026-12-22.md`). Tennis: the $1-$8
   ladder, ONE bet a match (the rule's, else the one-share order in set two). Registration 4 (operator, 2026-12-23): `rule: sdt027`, the price-and-serve model (`sleeves/serve_model.py`), HELD to the end; only the operator sells (`deploy/sell_bet.sh` or the app); UTR one share only (`docs/TENNIS_HOLD_SERVE_2026-12-23.md`). An order row is written BEFORE the order is sent; an unclear
   answer is resolved from the venue, never booked as a miss. Kalshi serves a series' market LIST from a 15 s edge cache
@@ -127,6 +127,9 @@ mode; Kalshi client implements the same interface for the US-legal path.
   `prematch.py` (keyless top-of-book recorder for both venues' match-winner
   markets + the pre-registered T−30 forward test; the forward dataset for
   any later test, so verdicts stop depending on venue price-history feeds).
+  `updown_paper.py` + `updown_core.py`: Mandel's Polymarket US 5/15-minute coin test (T-1068, T-1069), PAPER ONLY, no order
+  route; the core is an exact copy pinned by hash, never edit it; `sportsbot updown-paper [--status]`,
+  `sportsbot-updown.service`, `docs/UPDOWN_PAPER_2026-12-25.md`. Its result is read once, at 600 / 300 fills.
 - `maker/` — standalone paper-only maker research scripts (L2 capture bot
   + replay optimizer), kept as verbatim consolidations with self-tests
   (`python3 maker/<file>.py --self-test`).
@@ -196,8 +199,10 @@ mode; Kalshi client implements the same interface for the US-legal path.
   via ESPN, public reads); `--odds +276 --price 0.75 --venue kalshi` prices one
   pair exactly (`core/hedge.py`). Operator-executed; log rows in `docs/PERKS_LEDGER.md`.
 - Sleeves (`docs/SLEEVES_2026-12-22.md`): `sportsbot sleeve-run|sleeve-status|sleeve-doctor
-  crypto15|other15|tennis|tabletennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
+  crypto15|other15|pmus15|tennis|tabletennis`; on the box `deploy/golive_sleeve.sh <name> [paper|stop]`,
   Kalshi key alone via `deploy/keys_kalshi.sh`.
+- The one registered read of T-967 (live BTC/ETH/SOL streaks, 150 fills): `sportsbot t967-read` (`docs/T967_READ_2026-12-25.md`);
+  `sleeves/fill_read.py` is Mandel's scorer copied unchanged (hash pinned). Read once, kept in `data/t967_read.json`.
 - Maker fill-share test: `sportsbot maker-report` (offline; fill share vs
   the tape rule, CLV per fill, adverse selection by wait; `docs/MAKER_TEST.md`).
 - Polymarket US tape: `sportsbot us-tape` (needs the US keys; data only),
@@ -205,6 +210,8 @@ mode; Kalshi client implements the same interface for the US-legal path.
   session: field names + YES price frame vs the public `/bbo` last trade).
 - Venue queue study: `sportsbot queue-log` (public reads, no keys) then
   `sportsbot queue-report` (offline).
+- All live money on one page: `sportsbot live-report [--notify]` (both coin bots + the sports maker, warnings; offline, read-only;
+  exported hourly as `telemetry/latest/live_report.txt`). `pmus15` halves a kind of bet on its own losing record (`own_x`), never raises one.
 - Operator: `sportsbot digest [--post]` (daily lines, Discord webhook via
   `SPORTSBOT_DISCORD_WEBHOOK`), `sportsbot board-serve` (board on localhost
   for Tailscale Serve; whitelisted pages only).
