@@ -45,10 +45,11 @@ to 60%. No sport was over 60% that day (football 58%), so no sports setting chan
 tested, and the smaller coins' streaks had no edge in history: an instruction, not an edge.
 
 Later that day, with $150 more in the accounts: "increase anything with >60% win rate to the 11.4 on Kalshi and 5.57 on
-Polymarket, set stop loss to $250 on Kalshi, $150 on Polymarket". `floor_usd` 11.14 on Kalshi (the figure in the table they
-answered) and 5.57 on Polymarket US; `stop_usd` 250 and 150. The $34 inside both limits was not mentioned and stays, and it now
-binds: everything outside the BTC/ETH/SOL streaks may have $34 at risk at once, so three $11.14 bets fit in a window and a fourth is
-refused. Still an instruction, not an edge.
+Polymarket, set stop loss to $250 on Kalshi, $150 on Polymarket", then "only do that increase for things over 65%". `floor_top_usd`
+11.14 on Kalshi (the figure in the table they answered) and 5.57 on Polymarket US, over `floor_top_win` 0.65; between 60% and 65% the
+$2.81 stays. `stop_usd` 250 and 150. The $34 inside both limits was not mentioned and stays, and it now binds: everything outside the
+BTC/ETH/SOL streaks may have $34 at risk at once, so three $11.14 bets fit in a window and a fourth is refused. Still an instruction,
+not an edge.
 
 ## A first look at a better smaller-coin streak rule
 
