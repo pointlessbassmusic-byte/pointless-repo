@@ -21,7 +21,7 @@
 2.0}
   wider_arms_stopped: None
   lean_stopped: None
-  windows_decided: {'no_streak': 568, 'unconfirmed': 2, 'wide_book': 25, 
+  windows_decided: {'no_streak': 574, 'unconfirmed': 2, 'wide_book': 25, 
 'breakaway_order': 38, 'order': 68, 'breakaway_rejected': 3, 
 'breakaway_already_in_market': 6, 'lean_order': 45, 'lean_rejected': 7, 
 'rejected': 3}
@@ -57,15 +57,15 @@ streak_other_coins': {'won': 57, 'of': 84, 'pct': 68, 'times': 0.9375, 'usd':
 1.875, 'usd': 5.57}, 'hype streak_other_coins': {'won': 52, 'of': 102, 'pct': 
 51, 'times': 0.5, 'usd': 0.12}, 'hype no_streak': {'won': 65, 'of': 99, 'pct': 
 66, 'times': 0.9375, 'usd': 2.81}}
-  feed: {'stream': {'connected': True, 'session_age_s': 838, 'watched': 6, 
-'subscriptions_used': 6, 'with_book': 6, 'connects': 28, 'subscribes': 168, 
-'markets_asked_again': 336, 'messages': 1059809, 'books': 997516, 'prints': 
-62237, 'side_ORDER_SIDE_BUY_yes': 23654, 'side_ORDER_SIDE_SELL_no': 23269, 
-'side_ORDER_SIDE_BUY_blank': 7462, 'prints_no_side': 15314, 
-'side_ORDER_SIDE_SELL_blank': 7852, 'errors': 56, 'already_subscribed': 56, 
-'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-28-1445z', 
-'first_book_s': {'n': 336, 'median': 29.06, 'p95': 30.97, 'max': 31.53}, 
-'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.07, 'max': 0.11}}, 
+  feed: {'stream': {'connected': True, 'session_age_s': 598, 'watched': 6, 
+'subscriptions_used': 6, 'with_book': 6, 'connects': 29, 'subscribes': 174, 
+'markets_asked_again': 348, 'messages': 1092523, 'books': 1027731, 'prints': 
+64734, 'side_ORDER_SIDE_BUY_yes': 24493, 'side_ORDER_SIDE_SELL_no': 24366, 
+'side_ORDER_SIDE_BUY_blank': 7754, 'prints_no_side': 15875, 
+'side_ORDER_SIDE_SELL_blank': 8121, 'errors': 58, 'already_subscribed': 58, 
+'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-28-1500z', 
+'first_book_s': {'n': 348, 'median': 29.06, 'p95': 30.96, 'max': 31.53}, 
+'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.06, 'max': 0.11}}, 
 'results_checked': 22, 'results_wrong': 0}
   own_results_check: {'no_streak': {'times': 1.0, 'fills': 33, 'windows': 29, 
 'after_60s_cents': 1.73, 'pnl': 12.39}, 'streak_other_coins': {'times': 1.0, 
