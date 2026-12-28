@@ -55,7 +55,7 @@
 'away15_next': {'trades': 82, 'settled': 82, 'won': 52, 'pnl': -0.2377, 
 'per_share': -0.0041, 't': -0.08}, 'toward15': {'trades': 3, 'settled': 3, 
 'won': 2, 'pnl': -0.073, 'per_share': -0.0243, 't': -0.1}, 'inverse': {'trades':
-1472, 'settled': 1469, 'won': 922, 'pnl': -33.1391, 'per_share': -0.0227, 't': 
+1473, 'settled': 1469, 'won': 922, 'pnl': -33.1391, 'per_share': -0.0227, 't': 
 -1.92}}
   sleeve: tabletennis
   last_start: paper at 2026-12-25T07:53:22Z: paper mode
@@ -131,11 +131,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-28T05:14:12Z skip aec-setkameua-fommyk-derart-2026-12-28 {"why": "no room under the cap", "side": "long", "price": 0.17, "shares": 2, "bid": 0.16, "ask": 0.17, "f": 0.2551, "score": "7-11, 10-11", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-28T05:33:40Z skip aec-setkameua-volyur-troand-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.27, "shares": 1, "bid": 0.73, "ask": 0.74, "f": 0.6661, "score": "7-6", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-28T05:33:40Z skip aec-setkameua-tremyk-chypav-2026-12-28 {"why": "no room under the cap", "side": "long", "price": 0.16, "shares": 3, "bid": 0.15, "ask": 0.16, "f": 0.2065, "score": "6-11, 7-9", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-28T05:37:43Z skip aec-setkameua-volyur-troand-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.28, "shares": 1, "bid": 0.72, "ask": 0.73, "f": 0.6141, "score": "12-12", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-28T05:37:58Z skip aec-ttelite-sr78217010 {"why": "no room under the cap", "side": "long", "price": 0.44, "shares": 1, "bid": 0.41, "ask": 0.44, "f": 0.5204, "score": "11-8, 6-11, 1-2", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-28T05:38:44Z skip aec-ttelite-sr78216852 {"why": "no room under the cap", "side": "short", "price": 0.32, "shares": 1, "bid": 0.68, "ask": 0.71, "f": 0.555, "score": "7-11, 11-7, 11-7, 1-0", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:47:51Z quotes aec-czechligapro-id2503634978103564 {"agree": true, "trusted": true, "public": [0.37, 0.55], "live": [0.37, 0.55]}
 2026-12-24T06:41:15Z quotes aec-czechligapro-id2503634978135094 {"agree": true, "trusted": true, "public": [0.4, 0.88], "live": [0.4, 0.88]}

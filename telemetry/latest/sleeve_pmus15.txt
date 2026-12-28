@@ -51,16 +51,16 @@ streak_other_coins': {'won': 50, 'of': 81, 'pct': 62, 'times': 0.9375}, 'bnb
 no_streak': {'won': 18, 'of': 22, 'pct': 82, 'times': 1.875}, 'hype 
 streak_other_coins': {'won': 47, 'of': 95, 'pct': 49, 'times': 0.5}, 'hype 
 no_streak': {'won': 62, 'of': 96, 'pct': 65, 'times': 0.9375}}
-  feed: {'stream': {'connected': True, 'session_age_s': 598, 'watched': 6, 
+  feed: {'stream': {'connected': True, 'session_age_s': 658, 'watched': 6, 
 'subscriptions_used': 6, 'with_book': 6, 'connects': 32, 'subscribes': 190, 
-'markets_asked_again': 381, 'messages': 1262983, 'books': 1150256, 'prints': 
-112663, 'side_ORDER_SIDE_BUY_blank': 13296, 'prints_no_side': 30046, 
-'side_ORDER_SIDE_SELL_no': 40133, 'side_ORDER_SIDE_BUY_yes': 42484, 
-'side_ORDER_SIDE_SELL_blank': 16750, 'errors': 64, 'already_subscribed': 64, 
+'markets_asked_again': 381, 'messages': 1266209, 'books': 1153011, 'prints': 
+113134, 'side_ORDER_SIDE_BUY_blank': 13325, 'prints_no_side': 30087, 
+'side_ORDER_SIDE_SELL_no': 40387, 'side_ORDER_SIDE_BUY_yes': 42660, 
+'side_ORDER_SIDE_SELL_blank': 16762, 'errors': 64, 'already_subscribed': 64, 
 'drops': 1, 'last_error': 'slug already subscribed: 
 cpc-btc-updown-15m-2026-12-28-0530z', 'first_book_s': {'n': 378, 'median': 0.21,
 'p95': 32.55, 'max': 38.3}, 'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 
-0.09, 'max': 0.16}}, 'results_checked': 57, 'results_wrong': 0}
+0.06, 'max': 0.28}}, 'results_checked': 57, 'results_wrong': 0}
   own_results_check: {'no_streak': {'times': 1.0, 'fills': 25, 'windows': 22, 
 'after_60s_cents': 1.98, 'pnl': 3.59}, 'streak_other_coins': {'times': 1.0, 
 'fills': 13, 'windows': 11, 'after_60s_cents': -3.08, 'pnl': 0.66}, 

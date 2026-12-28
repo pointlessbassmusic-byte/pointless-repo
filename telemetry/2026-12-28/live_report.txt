@@ -1,4 +1,4 @@
-Live money report, 2026-12-28T05:38:41Z
+Live money report, 2026-12-28T05:40:01Z
 
 No warnings.
 
@@ -19,7 +19,7 @@ Polymarket coins: $+1.96 since the first bet, stops at $50 lost
   no streak, no 20c gap    38 of   42 filled  won  13 of  37  $   -3.57  price after 60 s  -3.01c  paid 48c
 
 Polymarket sports: $+5.32 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-  218 of 220 bets finished; last cycle 2026-12-28T05:37:51Z
+  218 of 220 bets finished; last cycle 2026-12-28T05:39:51Z
   basketball               77 filled          won  38 of  77  $   -2.39  price after 60 s  -0.15c
   college_football         25 filled          won   9 of  25  $   -5.72  price after 60 s  -0.18c
   cricket                  19 filled          won   7 of  17  $   -3.67  price after 60 s  +0.84c

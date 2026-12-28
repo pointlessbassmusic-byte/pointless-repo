@@ -13,7 +13,7 @@
 == sportsbot-booklines
 == sportsbot-ustape
 == sportsbot
-  21944 gateway.polymarket.us 200
+  21941 gateway.polymarket.us 200
   13281 api.polymarket.us 200
-  12106 gateway.polymarket.us 404
+  12102 gateway.polymarket.us 404
       1 api.polymarket.us 500
