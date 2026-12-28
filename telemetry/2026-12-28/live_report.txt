@@ -1,27 +1,27 @@
-Live money report, 2026-12-28T20:31:25Z
+Live money report, 2026-12-28T21:12:16Z
 
 No warnings.
 
-All together $+237.18 since each one's own start date (finished bets)
+All together $+244.45 since each one's own start date (finished bets)
 
-Kalshi coins: $+206.00 since 2026-12-23T04:15:00Z, stops at $250 lost
-  last 24 h: $+0.05, 198 of 224 orders filled, answer in 0.1 s, 32 refused, 0 answers lost; last looked 2026-12-28T20:30:12Z
-  streaks, BTC/ETH/SOL    268 of  307 filled  won 159 of 267  $ +122.02  price after 60 s  -1.28c  paid 52c
+Kalshi coins: $+209.67 since 2026-12-23T04:15:00Z, stops at $250 lost
+  last 24 h: $+2.00, 193 of 219 orders filled, answer in 0.1 s, 31 refused, 0 answers lost; last looked 2026-12-28T21:00:16Z
+  streaks, BTC/ETH/SOL    268 of  307 filled  won 160 of 268  $ +125.70  price after 60 s  -1.20c  paid 52c
   streaks, other coins    431 of  481 filled  won 243 of 431  $  +40.98  price after 60 s  -1.00c  paid 51c
   no streak               391 of  425 filled  won 262 of 391  $  +47.49  price after 60 s  -0.41c  paid 63c
   no streak, no 20c gap    42 of   47 filled  won  18 of  42  $   -4.01  price after 60 s  -2.43c  paid 48c
 
-Polymarket coins: $+23.98 since the first bet, stops at $150 lost
-  last 24 h: $+12.61, 126 of 147 orders filled, answer in 1.1 s, 11 refused, 0 answers lost; last looked 2026-12-28T20:30:21Z
-  streaks, BTC/ETH/SOL     59 of   69 filled  won  30 of  58  $   +9.84  price after 60 s  -0.48c  paid 49c
+Polymarket coins: $+27.58 since the first bet, stops at $150 lost
+  last 24 h: $+16.21, 123 of 144 orders filled, answer in 1.1 s, 11 refused, 0 answers lost; last looked 2026-12-28T21:00:01Z
+  streaks, BTC/ETH/SOL     59 of   69 filled  won  31 of  59  $  +13.43  price after 60 s  -0.10c  paid 50c
   streaks, other coins     26 of   40 filled  won  15 of  26  $   +4.97  price after 60 s  +0.08c  paid 50c
   no streak                37 of   42 filled  won  31 of  37  $  +11.39  price after 60 s  +1.39c  paid 69c
   no streak, no 20c gap    41 of   45 filled  won  16 of  41  $   -2.21  price after 60 s  -3.17c  paid 48c
 
 Polymarket sports: $+7.20 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-  222 of 255 bets finished; last cycle 2026-12-28T20:29:57Z
-  basketball               89 filled          won  38 of  77  $   -2.39  price after 60 s  -0.14c
-  college_football         31 filled          won   9 of  25  $   -5.72  price after 60 s  -0.13c
+  222 of 257 bets finished; last cycle 2026-12-28T21:11:57Z
+  basketball               90 filled          won  38 of  77  $   -2.39  price after 60 s  -0.14c
+  college_football         32 filled          won   9 of  25  $   -5.72  price after 60 s  -0.12c
   cricket                  21 filled          won  10 of  21  $   -1.79  price after 60 s  +0.69c
   football                 56 filled          won  29 of  51  $   +7.14  price after 60 s  -0.01c
   hockey                   28 filled          won  10 of  18  $   +1.74  price after 60 s  -0.21c

@@ -1,40 +1,40 @@
-Dec 28 20:10:04 localhost sportsbot[243760]: Polymarket sports: $+7.20 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-Dec 28 20:10:04 localhost sportsbot[243760]:   222 of 251 bets finished; last cycle 2026-12-28T20:09:59Z
-Dec 28 20:10:04 localhost sportsbot[243760]:   basketball               89 filled          won  38 of  77  $   -2.39  price after 60 s  -0.14c
-Dec 28 20:10:04 localhost sportsbot[243760]:   college_football         31 filled          won   9 of  25  $   -5.72  price after 60 s  -0.13c
-Dec 28 20:10:04 localhost sportsbot[243760]:   cricket                  21 filled          won  10 of  21  $   -1.79  price after 60 s  +0.69c
-Dec 28 20:10:04 localhost sportsbot[243760]:   football                 52 filled          won  29 of  51  $   +7.14  price after 60 s  -0.01c
-Dec 28 20:10:04 localhost sportsbot[243760]:   hockey                   28 filled          won  10 of  18  $   +1.74  price after 60 s  -0.21c
-Dec 28 20:10:04 localhost sportsbot[243760]:   soccer                   30 filled          won  16 of  30  $   +8.22  price after 60 s  -0.27c
-Dec 28 20:10:04 localhost sportsbot[243760]: Phone alerts: OFF (no Discord webhook on this machine)
-Dec 28 20:10:04 localhost systemd[1]: sportsbot-livecheck.service: Deactivated successfully.
-Dec 28 20:10:04 localhost systemd[1]: Finished sportsbot-livecheck.service - sportsbot live check: both coin bots and the sports maker, warnings to Discord (reads only, places no order).
-Dec 28 20:10:04 localhost systemd[1]: sportsbot-livecheck.service: Consumed 2.797s CPU time.
-Dec 28 20:25:01 localhost systemd[1]: Starting sportsbot-livecheck.service - sportsbot live check: both coin bots and the sports maker, warnings to Discord (reads only, places no order)...
-Dec 28 20:25:04 localhost sportsbot[243947]: Live money report, 2026-12-28T20:25:01Z
-Dec 28 20:25:04 localhost sportsbot[243947]: No warnings.
-Dec 28 20:25:04 localhost sportsbot[243947]: All together $+278.24 since each one's own start date (finished bets)
-Dec 28 20:25:04 localhost sportsbot[243947]: Kalshi coins: $+233.00 since 2026-12-23T04:15:00Z, stops at $250 lost
-Dec 28 20:25:04 localhost sportsbot[243947]:   last 24 h: $+28.01, 197 of 220 orders filled, answer in 0.0 s, 31 refused, 0 answers lost; last looked 2026-12-28T20:19:01Z
-Dec 28 20:25:04 localhost sportsbot[243947]:   streaks, BTC/ETH/SOL    267 of  305 filled  won 159 of 264  $ +150.13  price after 60 s  -1.30c  paid 52c
-Dec 28 20:25:04 localhost sportsbot[243947]:   streaks, other coins    431 of  479 filled  won 243 of 430  $  +43.79  price after 60 s  -1.00c  paid 51c
-Dec 28 20:25:04 localhost sportsbot[243947]:   no streak               391 of  425 filled  won 261 of 390  $  +43.58  price after 60 s  -0.40c  paid 63c
-Dec 28 20:25:04 localhost sportsbot[243947]:   no streak, no 20c gap    42 of   47 filled  won  18 of  42  $   -4.01  price after 60 s  -2.43c  paid 48c
-Dec 28 20:25:04 localhost sportsbot[243947]: Polymarket coins: $+38.04 since the first bet, stops at $150 lost
-Dec 28 20:25:04 localhost sportsbot[243947]:   last 24 h: $+29.51, 125 of 144 orders filled, answer in 1.1 s, 11 refused, 0 answers lost; last looked 2026-12-28T20:15:21Z
-Dec 28 20:25:04 localhost sportsbot[243947]:   streaks, BTC/ETH/SOL     58 of   66 filled  won  30 of  55  $  +23.89  price after 60 s  -0.84c  paid 49c
-Dec 28 20:25:04 localhost sportsbot[243947]:   streaks, other coins     26 of   40 filled  won  15 of  26  $   +4.97  price after 60 s  +0.08c  paid 50c
-Dec 28 20:25:04 localhost sportsbot[243947]:   no streak                37 of   42 filled  won  31 of  37  $  +11.39  price after 60 s  +1.39c  paid 69c
-Dec 28 20:25:04 localhost sportsbot[243947]:   no streak, no 20c gap    41 of   45 filled  won  16 of  41  $   -2.21  price after 60 s  -3.17c  paid 48c
-Dec 28 20:25:04 localhost sportsbot[243947]: Polymarket sports: $+7.20 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-Dec 28 20:25:04 localhost sportsbot[243947]:   222 of 254 bets finished; last cycle 2026-12-28T20:23:59Z
-Dec 28 20:25:04 localhost sportsbot[243947]:   basketball               89 filled          won  38 of  77  $   -2.39  price after 60 s  -0.14c
-Dec 28 20:25:04 localhost sportsbot[243947]:   college_football         31 filled          won   9 of  25  $   -5.72  price after 60 s  -0.13c
-Dec 28 20:25:04 localhost sportsbot[243947]:   cricket                  21 filled          won  10 of  21  $   -1.79  price after 60 s  +0.69c
-Dec 28 20:25:04 localhost sportsbot[243947]:   football                 55 filled          won  29 of  51  $   +7.14  price after 60 s  -0.01c
-Dec 28 20:25:04 localhost sportsbot[243947]:   hockey                   28 filled          won  10 of  18  $   +1.74  price after 60 s  -0.21c
-Dec 28 20:25:04 localhost sportsbot[243947]:   soccer                   30 filled          won  16 of  30  $   +8.22  price after 60 s  -0.27c
-Dec 28 20:25:04 localhost sportsbot[243947]: Phone alerts: OFF (no Discord webhook on this machine)
-Dec 28 20:25:04 localhost systemd[1]: sportsbot-livecheck.service: Deactivated successfully.
-Dec 28 20:25:04 localhost systemd[1]: Finished sportsbot-livecheck.service - sportsbot live check: both coin bots and the sports maker, warnings to Discord (reads only, places no order).
-Dec 28 20:25:04 localhost systemd[1]: sportsbot-livecheck.service: Consumed 3.093s CPU time.
+Dec 28 20:55:04 localhost sportsbot[244577]: Polymarket sports: $+7.20 since 2026-12-23T04:15:00Z, stops at $100 below its best point
+Dec 28 20:55:04 localhost sportsbot[244577]:   222 of 255 bets finished; last cycle 2026-12-28T20:53:58Z
+Dec 28 20:55:04 localhost sportsbot[244577]:   basketball               89 filled          won  38 of  77  $   -2.39  price after 60 s  -0.14c
+Dec 28 20:55:04 localhost sportsbot[244577]:   college_football         31 filled          won   9 of  25  $   -5.72  price after 60 s  -0.13c
+Dec 28 20:55:04 localhost sportsbot[244577]:   cricket                  21 filled          won  10 of  21  $   -1.79  price after 60 s  +0.69c
+Dec 28 20:55:04 localhost sportsbot[244577]:   football                 56 filled          won  29 of  51  $   +7.14  price after 60 s  -0.01c
+Dec 28 20:55:04 localhost sportsbot[244577]:   hockey                   28 filled          won  10 of  18  $   +1.74  price after 60 s  -0.21c
+Dec 28 20:55:04 localhost sportsbot[244577]:   soccer                   30 filled          won  16 of  30  $   +8.22  price after 60 s  -0.27c
+Dec 28 20:55:04 localhost sportsbot[244577]: Phone alerts: OFF (no Discord webhook on this machine)
+Dec 28 20:55:04 localhost systemd[1]: sportsbot-livecheck.service: Deactivated successfully.
+Dec 28 20:55:04 localhost systemd[1]: Finished sportsbot-livecheck.service - sportsbot live check: both coin bots and the sports maker, warnings to Discord (reads only, places no order).
+Dec 28 20:55:04 localhost systemd[1]: sportsbot-livecheck.service: Consumed 2.985s CPU time.
+Dec 28 21:10:01 localhost systemd[1]: Starting sportsbot-livecheck.service - sportsbot live check: both coin bots and the sports maker, warnings to Discord (reads only, places no order)...
+Dec 28 21:10:04 localhost sportsbot[244743]: Live money report, 2026-12-28T21:10:01Z
+Dec 28 21:10:04 localhost sportsbot[244743]: No warnings.
+Dec 28 21:10:04 localhost sportsbot[244743]: All together $+244.45 since each one's own start date (finished bets)
+Dec 28 21:10:04 localhost sportsbot[244743]: Kalshi coins: $+209.67 since 2026-12-23T04:15:00Z, stops at $250 lost
+Dec 28 21:10:04 localhost sportsbot[244743]:   last 24 h: $+2.00, 193 of 219 orders filled, answer in 0.1 s, 31 refused, 0 answers lost; last looked 2026-12-28T21:00:16Z
+Dec 28 21:10:04 localhost sportsbot[244743]:   streaks, BTC/ETH/SOL    268 of  307 filled  won 160 of 268  $ +125.70  price after 60 s  -1.20c  paid 52c
+Dec 28 21:10:04 localhost sportsbot[244743]:   streaks, other coins    431 of  481 filled  won 243 of 431  $  +40.98  price after 60 s  -1.00c  paid 51c
+Dec 28 21:10:04 localhost sportsbot[244743]:   no streak               391 of  425 filled  won 262 of 391  $  +47.49  price after 60 s  -0.41c  paid 63c
+Dec 28 21:10:04 localhost sportsbot[244743]:   no streak, no 20c gap    42 of   47 filled  won  18 of  42  $   -4.01  price after 60 s  -2.43c  paid 48c
+Dec 28 21:10:04 localhost sportsbot[244743]: Polymarket coins: $+27.58 since the first bet, stops at $150 lost
+Dec 28 21:10:04 localhost sportsbot[244743]:   last 24 h: $+16.21, 123 of 144 orders filled, answer in 1.1 s, 11 refused, 0 answers lost; last looked 2026-12-28T21:00:01Z
+Dec 28 21:10:04 localhost sportsbot[244743]:   streaks, BTC/ETH/SOL     59 of   69 filled  won  31 of  59  $  +13.43  price after 60 s  -0.10c  paid 50c
+Dec 28 21:10:04 localhost sportsbot[244743]:   streaks, other coins     26 of   40 filled  won  15 of  26  $   +4.97  price after 60 s  +0.08c  paid 50c
+Dec 28 21:10:04 localhost sportsbot[244743]:   no streak                37 of   42 filled  won  31 of  37  $  +11.39  price after 60 s  +1.39c  paid 69c
+Dec 28 21:10:04 localhost sportsbot[244743]:   no streak, no 20c gap    41 of   45 filled  won  16 of  41  $   -2.21  price after 60 s  -3.17c  paid 48c
+Dec 28 21:10:04 localhost sportsbot[244743]: Polymarket sports: $+7.20 since 2026-12-23T04:15:00Z, stops at $100 below its best point
+Dec 28 21:10:04 localhost sportsbot[244743]:   222 of 257 bets finished; last cycle 2026-12-28T21:09:57Z
+Dec 28 21:10:04 localhost sportsbot[244743]:   basketball               90 filled          won  38 of  77  $   -2.39  price after 60 s  -0.14c
+Dec 28 21:10:04 localhost sportsbot[244743]:   college_football         32 filled          won   9 of  25  $   -5.72  price after 60 s  -0.12c
+Dec 28 21:10:04 localhost sportsbot[244743]:   cricket                  21 filled          won  10 of  21  $   -1.79  price after 60 s  +0.69c
+Dec 28 21:10:04 localhost sportsbot[244743]:   football                 56 filled          won  29 of  51  $   +7.14  price after 60 s  -0.01c
+Dec 28 21:10:04 localhost sportsbot[244743]:   hockey                   28 filled          won  10 of  18  $   +1.74  price after 60 s  -0.21c
+Dec 28 21:10:04 localhost sportsbot[244743]:   soccer                   30 filled          won  16 of  30  $   +8.22  price after 60 s  -0.27c
+Dec 28 21:10:04 localhost sportsbot[244743]: Phone alerts: OFF (no Discord webhook on this machine)
+Dec 28 21:10:04 localhost systemd[1]: sportsbot-livecheck.service: Deactivated successfully.
+Dec 28 21:10:04 localhost systemd[1]: Finished sportsbot-livecheck.service - sportsbot live check: both coin bots and the sports maker, warnings to Discord (reads only, places no order).
+Dec 28 21:10:04 localhost systemd[1]: sportsbot-livecheck.service: Consumed 2.847s CPU time.
