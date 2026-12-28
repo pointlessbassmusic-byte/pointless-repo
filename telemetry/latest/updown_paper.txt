@@ -1,32 +1,30 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '9 s ago',
+    'last_tick': '30 s ago',
     'up_since': '2026-12-28T16:00:50Z',
     'errors': 0,
     '5_minutes': {
         'verdict': {
             'state': 'collecting',
-            'fills': 195,
+            'fills': 198,
             'needed': 600,
             'counted_since': '2026-12-26T05:45:57Z',
             'orders': 522,
-            'fills_if_blank_trades_can_fill_us': 199,
-            'fills_if_they_cannot': 195,
+            'fills_if_blank_trades_can_fill_us': 202,
+            'fills_if_they_cannot': 198,
             'lost_orders': 2,
             'lost_pct_void_over_10': 0.4,
             'blank_side_orders': 82,
             'blank_side_pct_void_over_35': 15.7,
             'blank_side_left_out_books_not_kept': 36
         },
-        'windows': 2253,
+        'windows': 2256,
         'orders': 540,
         'by_state': {
             'no_tape': 56,
             'unfilled': 137,
-            'graded': 299,
-            'two_ways_graded': 45,
-            'two_ways': 1,
-            'filled': 2
+            'graded': 301,
+            'two_ways_graded': 46
         },
         'over_cap': 228,
         'no_tape_why': {
@@ -35,9 +33,9 @@
             'share counter rose but no trade arrived': 2
         },
         'no_mark_after_60_s': 2,
-        'run_check': {'ok': 536, 'waiting': 4},
+        'run_check': {'ok': 539, 'waiting': 1},
         'skips': {
-            'no run': 1692,
+            'no run': 1695,
             'no usable book in time: no two-sided live book': 19,
             'no usable book in time: crossed or wide book': 2
         },
@@ -92,32 +90,32 @@
         },
         'would_go_to': {'pmus': 117, 'kalshi': 6}
     },
-    'index_vs_published': {'checked': 1717, 'equal': 1717},
+    'index_vs_published': {'checked': 1720, 'equal': 1720},
     'stream': {
         'connected': True,
-        'session_age_s': 303,
+        'session_age_s': 247,
         'watched': 3,
-        'subscriptions_used': 6,
+        'subscriptions_used': 4,
         'with_book': 3,
-        'connects': 1,
-        'subscribes': 6,
-        'markets_asked_again': 6,
-        'messages': 22283,
-        'books': 16844,
-        'prints': 5437,
-        'side_ORDER_SIDE_BUY_yes': 2143,
-        'side_ORDER_SIDE_SELL_no': 2540,
-        'side_ORDER_SIDE_SELL_blank': 370,
-        'prints_no_side': 754,
-        'side_ORDER_SIDE_BUY_blank': 384,
-        'errors': 2,
-        'already_subscribed': 2,
+        'connects': 2,
+        'subscribes': 10,
+        'markets_asked_again': 12,
+        'messages': 29639,
+        'books': 21808,
+        'prints': 7827,
+        'side_ORDER_SIDE_BUY_yes': 3678,
+        'side_ORDER_SIDE_SELL_no': 3126,
+        'side_ORDER_SIDE_SELL_blank': 496,
+        'prints_no_side': 1023,
+        'side_ORDER_SIDE_BUY_blank': 527,
+        'errors': 4,
+        'already_subscribed': 4,
         'last_error': 'slug already subscribed: 
-cpc-btc-updown-5m-2026-12-28-1605z',
-        'first_book_s': {'n': 9, 'median': 0.02, 'p95': 29.62, 'max': 29.62},
-        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.07, 'max': 0.11}
+cpc-btc-updown-5m-2026-12-28-1610z',
+        'first_book_s': {'n': 12, 'median': 29.18, 'p95': 29.62, 'max': 29.62},
+        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.18, 'max': 0.19}
     },
-    'gateway': {'reads': 3},
+    'gateway': {'reads': 6},
     'newest_errors': [],
     'first_messages': {
         'book': [
@@ -222,6 +220,12 @@ cpc-btc-updown-5m-2026-12-28-1605z",
 "subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
             '{"requestId":"u1-5", "error":"slug already subscribed: 
 cpc-btc-updown-5m-2026-12-28-1605z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
+            '{"requestId":"u2-2", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-28-1610z", 
+"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
+            '{"requestId":"u2-3", "error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-28-1610z", 
 "subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}'
         ]
     }

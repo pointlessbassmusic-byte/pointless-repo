@@ -39,40 +39,38 @@
   markout60_per_fill: {'n': 133, 'weight': 133.0, 'clusters': 74, 'mean': 
 -0.008571428571428577, 'se': 0.01127481260875508, 't': -0.760228029401812}
   unconfirmed_orders: 0
-  stop_usd: 100.0
+  stop_usd: 150.0
   stopped: None
   cash: {'0': 'enough for a full window ($22.50)'}
   sizes_against_kalshi_base: {'btc streak_btc_eth_sol': {'won': 62, 'of': 99, 
 'pct': 63, 'times': 0.9375, 'usd': 5.62}, 'btc no_streak': {'won': 13, 'of': 19,
-'pct': 68, 'times': 0.9375, 'usd': 2.81}, 'eth streak_btc_eth_sol': {'won': 60, 
+'pct': 68, 'times': 0.9375, 'usd': 5.57}, 'eth streak_btc_eth_sol': {'won': 60, 
 'of': 101, 'pct': 59, 'times': 0.9375, 'usd': 2.81}, 'eth no_streak': {'won': 6,
 'of': 12, 'pct': 50, 'times': 0.5, 'usd': 0.38}, 'sol streak_btc_eth_sol': 
 {'won': 48, 'of': 85, 'pct': 56, 'times': 0.9375, 'usd': 5.62}, 'sol no_streak':
-{'won': 24, 'of': 31, 'pct': 77, 'times': 1.875, 'usd': 2.81}, 'zec 
+{'won': 24, 'of': 31, 'pct': 77, 'times': 1.875, 'usd': 5.57}, 'zec 
 streak_other_coins': {'won': 58, 'of': 86, 'pct': 67, 'times': 0.9375, 'usd': 
-2.81}, 'zec no_streak': {'won': 53, 'of': 77, 'pct': 69, 'times': 0.9375, 'usd':
-2.81}, 'bnb streak_other_coins': {'won': 55, 'of': 87, 'pct': 63, 'times': 
+5.57}, 'zec no_streak': {'won': 53, 'of': 77, 'pct': 69, 'times': 0.9375, 'usd':
+5.57}, 'bnb streak_other_coins': {'won': 55, 'of': 87, 'pct': 63, 'times': 
 0.9375, 'usd': 2.81}, 'bnb no_streak': {'won': 18, 'of': 22, 'pct': 82, 'times':
-1.875, 'usd': 2.81}, 'hype streak_other_coins': {'won': 52, 'of': 102, 'pct': 
+1.875, 'usd': 5.57}, 'hype streak_other_coins': {'won': 52, 'of': 102, 'pct': 
 51, 'times': 0.5, 'usd': 0.12}, 'hype no_streak': {'won': 65, 'of': 100, 'pct': 
 65, 'times': 0.9375, 'usd': 2.81}}
-  feed: {'stream': {'connected': True, 'session_age_s': 418, 'watched': 6, 
-'subscriptions_used': 6, 'with_book': 6, 'connects': 33, 'subscribes': 198, 
-'markets_asked_again': 396, 'messages': 1254098, 'books': 1175481, 'prints': 
-78551, 'side_ORDER_SIDE_BUY_yes': 29271, 'side_ORDER_SIDE_SELL_no': 29100, 
-'side_ORDER_SIDE_BUY_blank': 9859, 'prints_no_side': 20180, 
-'side_ORDER_SIDE_SELL_blank': 10321, 'errors': 66, 'already_subscribed': 66, 
-'last_error': 'slug already subscribed: cpc-btc-updown-15m-2026-12-28-1600z', 
-'first_book_s': {'n': 396, 'median': 29.06, 'p95': 30.97, 'max': 31.9}, 
-'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.07, 'max': 0.31}}, 
-'results_checked': 28, 'results_wrong': 0}
+  feed: {'stream': {'connected': True, 'session_age_s': 300, 'watched': 6, 
+'subscriptions_used': 2, 'with_book': 6, 'connects': 1, 'subscribes': 2, 
+'markets_asked_again': 0, 'messages': 14297, 'books': 13309, 'prints': 988, 
+'side_ORDER_SIDE_BUY_blank': 83, 'prints_no_side': 156, 
+'side_ORDER_SIDE_BUY_yes': 304, 'side_ORDER_SIDE_SELL_no': 528, 
+'side_ORDER_SIDE_SELL_blank': 73, 'last_error': None, 'first_book_s': {'n': 6, 
+'median': 0.02, 'p95': 0.02, 'max': 0.02}, 'print_lag_s': {'n': 500, 'median': 
+0.04, 'p95': 0.19, 'max': 0.55}}, 'results_checked': 0, 'results_wrong': 0}
   own_results_check: {'no_streak': {'times': 1.0, 'fills': 33, 'windows': 29, 
 'after_60s_cents': 1.73, 'pnl': 12.39}, 'streak_other_coins': {'times': 1.0, 
 'fills': 22, 'windows': 19, 'after_60s_cents': -1.02, 'pnl': 10.7}, 
 'streak_btc_eth_sol': {'times': 1.0, 'fills': 37, 'windows': 25, 
 'after_60s_cents': -0.5, 'pnl': 36.57}}
   sleeve: pmus15
-  last_start: live at 2026-12-28T07:51:54Z: armed at approved commit 87ac402069
+  last_start: live at 2026-12-28T16:05:52Z: armed at approved commit 9f4e2abcf6
   counted_from: the first bet
   counted_pnl: 57.4503
   blocked: None
@@ -130,11 +128,11 @@ streak_other_coins': {'won': 58, 'of': 86, 'pct': 67, 'times': 0.9375, 'usd':
     {"series": "KXBNB15M", "window_open": 1798471800, "streak": 4, "direction": "yes", "queue_ahead": 1.0, "s_into_window": 17.92, "arm": "wide15", "placed_ms": 1088, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 8.02, "cumQuantity": 0, "leavesQuantity": 8.02, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.65"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
 -- open live positions
 -- newest log rows
-2026-12-27T11:35:59Z start  {"mode": "live", "reason": "armed at approved commit bb127e9484", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
 2026-12-27T11:40:07Z start  {"mode": "live", "reason": "armed at approved commit c84a432ca8", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
 2026-12-27T21:56:55Z start  {"mode": "live", "reason": "armed at approved commit 5ccc745516", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
 2026-12-28T06:13:24Z start  {"mode": "live", "reason": "armed at approved commit 07f9b6efef", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
 2026-12-28T07:51:54Z start  {"mode": "live", "reason": "armed at approved commit 87ac402069", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
+2026-12-28T16:05:52Z start  {"mode": "live", "reason": "armed at approved commit 9f4e2abcf6", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
 2026-12-27T15:45:13Z error cpcsol-sol-updown-15m-2026-12-27-1545z {"err": "HTTPStatusError(\"Client error '404 Not Found' for url 'https://api.polymarket.us/v1/order/EK41YF2037S3'\\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404\")"}
 2026-12-27T17:34:01Z error cpcbnb-bnb-updown-15m-2026-12-27-1730z {"err": "HTTPStatusError(\"Client error '404 Not Found' for url 'https://api.polymarket.us/v1/order/EK5KRAJ017S7'\\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404\")"}
 2026-12-28T08:49:02Z error cpchype-hype-updown-15m-2026-12-28-0845z {"err": "HTTPStatusError(\"Client error '404 Not Found' for url 'https://api.polymarket.us/v1/order/EKJPKXC017S7'\\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404\")"}

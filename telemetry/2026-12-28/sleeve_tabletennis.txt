@@ -55,8 +55,8 @@
 'away15_next': {'trades': 88, 'settled': 88, 'won': 54, 'pnl': -1.7972, 
 'per_share': -0.0215, 't': -0.44}, 'toward15': {'trades': 3, 'settled': 3, 
 'won': 2, 'pnl': -0.073, 'per_share': -0.0243, 't': -0.1}, 'inverse': {'trades':
-1614, 'settled': 1608, 'won': 1009, 'pnl': -38.6871, 'per_share': -0.0243, 't': 
--2.17}}
+1617, 'settled': 1612, 'won': 1011, 'pnl': -39.5626, 'per_share': -0.0248, 't': 
+-2.21}}
   sleeve: tabletennis
   last_start: paper at 2026-12-25T07:53:22Z: paper mode
   counted_from: the first bet
@@ -131,11 +131,11 @@
 2026-12-22T15:38:10Z mismatch_cleared  {}
 2026-12-22T16:55:24Z mismatch_cleared  {}
 2026-12-22T17:48:13Z mismatch_cleared  {}
-2026-12-28T16:00:21Z skip aec-setkameua-strole-derand-2026-12-28 {"why": "no room under the cap", "side": "long", "price": 0.12, "shares": 4, "bid": 0.11, "ask": 0.12, "f": 0.1983, "score": "10-12, 8-11, 11-3, 7-8", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-28T16:01:37Z skip aec-setkameua-koziva-necvad-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.26, "shares": 1, "bid": 0.74, "ask": 0.75, "f": 0.6135, "score": "11-3, 6-6", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-28T16:02:08Z skip aec-setkameua-koziva-necvad-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.19, "shares": 2, "bid": 0.81, "ask": 0.82, "f": 0.6801, "score": "11-3, 8-7", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-28T16:02:53Z skip aec-setkameua-koziva-necvad-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.12, "shares": 4, "bid": 0.88, "ask": 0.89, "f": 0.8327, "score": "11-3, 11-7, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
-2026-12-28T16:03:24Z skip aec-setkameua-koziva-necvad-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.12, "shares": 4, "bid": 0.88, "ask": 0.89, "f": 0.8327, "score": "11-3, 11-7, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-28T16:06:42Z skip aec-setkamecz-dufjak-kruluk-2026-12-28 {"why": "no room under the cap", "side": "long", "price": 0.24, "shares": 2, "bid": 0.23, "ask": 0.24, "f": 0.3273, "score": "2-11, 5-6", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-28T16:08:59Z skip aec-setkameua-dannaz-bonole-2026-12-28-dh2 {"why": "no room under the cap", "side": "short", "price": 0.24, "shares": 2, "bid": 0.76, "ask": 0.77, "f": 0.6922, "score": "8-8", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-28T16:09:14Z skip aec-setkameua-aldden-bokrom-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.15, "shares": 3, "bid": 0.85, "ask": 0.86, "f": 0.7666, "score": "11-9, 10-9", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-28T16:09:59Z skip aec-setkameua-koziva-necvad-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.24, "shares": 2, "bid": 0.76, "ask": 0.77, "f": 0.6964, "score": "11-3, 11-7, 12-14, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
+2026-12-28T16:10:30Z skip aec-setkameua-koziva-necvad-2026-12-28 {"why": "no room under the cap", "side": "short", "price": 0.24, "shares": 2, "bid": 0.76, "ask": 0.77, "f": 0.6964, "score": "11-3, 11-7, 12-14, 0-0", "mode": "paper", "src": "live", "rule": "sdt018"}
 2026-12-23T06:20:27Z quotes aec-czechligapro-id2503634978103530 {"agree": true, "trusted": true, "public": [0.43, 0.68], "live": [0.43, 0.68]}
 2026-12-23T06:47:51Z quotes aec-czechligapro-id2503634978103564 {"agree": true, "trusted": true, "public": [0.37, 0.55], "live": [0.37, 0.55]}
 2026-12-24T06:41:15Z quotes aec-czechligapro-id2503634978135094 {"agree": true, "trusted": true, "public": [0.4, 0.88], "live": [0.4, 0.88]}
