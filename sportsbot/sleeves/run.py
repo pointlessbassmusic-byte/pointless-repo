@@ -169,7 +169,8 @@ def preflight(name: str, config_path: Optional[str] = None, offline: bool = Fals
         add(PASS, "book.own_file", db)
     try:
         sleeve = build(name, path)
-        add(PASS, "config.rule", f"stake ${sleeve.stake:.2f}, permanent stop ${sleeve.guard.stop_usd:.2f}")
+        add(PASS, "config.rule", f"stake ${sleeve.stake:.2f}, permanent stop ${sleeve.guard.stop_usd:.2f}"
+            + (f", at most ${u:.0f} in one window" if (u := getattr(sleeve, "window_usd", None)) else ""))
     except Exception as exc:                               # noqa: BLE001
         add(FAIL, "config.rule", str(exc))
         return rows

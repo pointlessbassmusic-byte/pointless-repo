@@ -76,7 +76,7 @@ def coin_book(label: str, name: str, cfg: dict, now: float) -> tuple[dict, list[
         lost = sum(r["ts"] > now - DAY for r in s.logs("unconfirmed"))
         out = {"live": live, "since": iso(s.count_from) if s.count_from else "the first bet", "pnl": round(pnl, 2),
                "pnl_24h": round(sum(float(p["pnl"] or 0) for p in done if p["closed"] > now - DAY), 2),
-               "stop_usd": stop, "left_before_stop": round(stop + min(pnl, 0.0), 2), "arms": arms,
+               "stop_usd": stop, "left_before_stop": round(stop + min(pnl, 0.0), 2), "window_usd": cfg.get("window_usd"), "arms": arms,
                "orders_24h": sum(o["ts"] > now - DAY for o in sent),
                "filled_24h": sum(o["ts"] > now - DAY and float(o["filled"] or 0) > 0 for o in sent),
                "refused_24h": sum(o["ts"] > now - DAY and o["status"] == "rejected" for o in orders),
@@ -248,6 +248,8 @@ def text(r: dict) -> str:
         how = "lost" if "arms" in b else "below its best point"
         out += ["", f"{label}: ${b['pnl']:+.2f} since {b['since']}, stops at ${b['stop_usd']:.0f} {how}"]
         if "arms" in b:
+            if b["window_usd"]:
+                out[-1] += f", at most ${b['window_usd']:.0f} in one window"
             wait = "-" if b["order_answer_ms"] is None else f"{b['order_answer_ms'] / 1000:.1f} s"
             out.append(f"  last 24 h: ${b['pnl_24h']:+.2f}, {b['filled_24h']} of {b['orders_24h']} orders filled, "
                        f"answer in {wait}, {b['refused_24h']} refused, {b['answers_lost_24h']} answers lost; last looked {b['last_looked']}")

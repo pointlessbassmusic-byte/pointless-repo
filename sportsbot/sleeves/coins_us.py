@@ -310,6 +310,7 @@ class CoinsUSSleeve(Crypto15Sleeve):
     name = "pmus15"
     CID = "us15"
     FLOOR_TOP_MAX = 5.57                                   # the least a coin over 65% won bets here (operator, 2026-12-28)
+    WINDOW_USD_MAX = 50.0                                  # this venue's share of the $150 one window may lose (same day)
     LEAN_MAX, LEAN_STOP_MAX = 0.25, 5.0                    # half of Kalshi's, as every bet here (operator, 2026-12-27)
     CASH_AT, CASH_FIX = "Polymarket US", "Add cash to the Polymarket US account"
 

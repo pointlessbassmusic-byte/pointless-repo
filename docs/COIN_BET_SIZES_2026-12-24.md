@@ -51,6 +51,11 @@ $2.81 stays. `stop_usd` 250 and 150. The $34 inside both limits would have held 
 three $11.14 bets at a time, so with the operator's yes it rose in step: `wide_stop_usd` $85 on Kalshi and $51 on Polymarket US. Still
 an instruction, not an edge.
 
+Then "keep approved sizes and add the $150 cap": the most both venues together may lose in one 15-minute window. `window_usd` $100 on
+Kalshi and $50 on Polymarket US, fixed shares so that neither bot has to read the other. It counts everything open or resting in that
+window at full cost; an order past it is not sent (`window_full`). At today's sizes a full round is about $64 and $31, so it changes no
+bet: it is there for the day win rates push the sizes up. The coins' streak bets win and lose together (Mandel T-1036: 0.56).
+
 ## A first look at a better smaller-coin streak rule
 
 51 days of one-minute quotes (4,856 windows, November and December, read apart), bid at the end of minute one, two

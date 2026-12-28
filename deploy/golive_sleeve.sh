@@ -45,6 +45,7 @@ if [ "$N" = "crypto15" ]; then
   echo "A coin that has won over 55% of one kind of bet gets 1.875 times that size, 75% or more gets 3.75 times (\$3 becomes \$5.62 or \$11.25)."
   echo "Bitcoin, Solana, Zcash and BNB then bet TWICE that, on both kinds of bet (\$3 becomes \$6, \$11.25 or \$22.50 on Bitcoin and Solana streaks)."
   echo "A coin that has won over 60% of one kind of bet bets at least \$2.81 on that kind, over 65% at least \$11.14."
+  echo "All bets in one 15-minute window together can lose at most \$100 here."
   echo "XRP, Dogecoin and every market that is not a coin run on paper only."
   read -rp "Dollars per order on BTC, ETH and SOL, 1 to 3 (one fixed size) [$CUR]: " ST; ST=${ST:-$CUR}
   echo "$ST" | grep -qE '^[123](\.[0-9]+)?$' || { echo "Not between 1 and 3; nothing changed."; exit 1; }
@@ -55,6 +56,7 @@ if [ "$N" = "pmus15" ]; then
   echo "Each bet is HALF of what the Kalshi bot bets on the same coin at that moment (the check below lists them in dollars),"
   echo "and at least \$2.81 on a kind of bet that coin has won over 60% of on Kalshi, \$5.57 over 65%."
   echo "Both bots bet on the same windows, so the two bets win and lose together."
+  echo "All bets in one 15-minute window together can lose at most \$50 here (and \$100 on Kalshi)."
   echo "Stops for good at \$150 lost, and at \$51 lost outside the Bitcoin, Ethereum and Solana streak bets."
   WHERE=" (6 coin markets, half of the Kalshi bot's bets)"
 fi

@@ -132,6 +132,9 @@ COIN_X_COINS, COIN_X_MAX = ("KXBTC15M", "KXSOL15M", "KXZEC15M", "KXBNB15M"), 2.0
 FLOOR_USD_MAX, FLOOR_WIN_MIN = 2.81, 0.60
 FLOOR_TOP_MAX, FLOOR_TOP_WIN_MIN = 11.14, 0.65
 STOP_MAX = 250.0                    # $50, then $100, then this; `wide_stop_usd` inside it went from $34 to $85
+# Same day: "Keep approved sizes and add the $150 cap", on what both venues together may lose in one 15-minute window. Each bot
+# holds its own fixed share, $100 here and $50 on Polymarket US, so the total holds without either having to read the other.
+WINDOW_USD_MAX = 100.0
 REGISTERED = ("KXBTC15M", "KXETH15M", "KXSOL15M")      # T-967 as registered; its 150-fill read counts these only
 
 
@@ -515,7 +518,7 @@ class KalshiCryptoVenue:
 class Crypto15Sleeve:
     name = "crypto15"
     CID = "c15"
-    FLOOR_TOP_MAX = FLOOR_TOP_MAX
+    FLOOR_TOP_MAX, WINDOW_USD_MAX = FLOOR_TOP_MAX, WINDOW_USD_MAX
     LEAN_MAX, LEAN_STOP_MAX = 0.50, 10.0                   # the operator's dollars a bet, and lost, for arm `lean`
     CASH_AT, CASH_FIX = "Kalshi", "Move cash at kalshi.com/account/exchange-indexes"
 
@@ -565,6 +568,9 @@ class Crypto15Sleeve:
         self.floor_top, self.floor_top_win = float(cfg.get("floor_top_usd", 0.0)), float(cfg.get("floor_top_win", FLOOR_TOP_WIN_MIN))
         if not (0.0 <= self.floor_top <= self.FLOOR_TOP_MAX and FLOOR_TOP_WIN_MIN <= self.floor_top_win < 1.0):
             raise ValueError(f"floor_top_usd is at most ${self.FLOOR_TOP_MAX}, for a win rate over {FLOOR_TOP_WIN_MIN:.0%} or more")
+        self.window_usd = None if cfg.get("window_usd") is None else float(cfg["window_usd"])     # None: no such cap
+        if self.window_usd is not None and not 0.0 < self.window_usd <= self.WINDOW_USD_MAX:
+            raise ValueError(f"window_usd is more than 0 and at most ${self.WINDOW_USD_MAX:.0f}")
         self.wide_stop = float(cfg.get("wide_stop_usd", 20.0))
         if not 0 < self.wide_stop <= WIDE_STOP_MAX:
             raise ValueError(f"wide_stop_usd above the agreed ${WIDE_STOP_MAX:.0f}")
@@ -900,6 +906,8 @@ class Crypto15Sleeve:
             return self._decide(series, w, "wide_stopped", cost=cost, **base)
         if not self.record_only and not self.guard.room(cost):
             return self._decide(series, w, "no_room", cost=cost, **base)
+        if not self.record_only and not self._window_room(w, cost):
+            return self._decide(series, w, "window_full", cost=cost, **base)
         sent_at = time.time() if self._real_clock else now # the reads above take time: judge the clock at the send
         if sent_at - w > self.latest_entry:
             return self._decide(series, w, "too_late_to_rest", waited_s=round(sent_at - w, 1), **base)
@@ -1022,6 +1030,8 @@ class Crypto15Sleeve:
             action = "wide_stopped"
         elif not self.record_only and not self.guard.room(cost):
             action = "no_room"
+        elif not self.record_only and not self._window_room(w, cost):
+            action = "window_full"
         else:
             at = time.time() if self._real_clock else now
             action = self._send(series, w, ticker, side, bid, size, arm, at + self.cancel_after, at, book,
@@ -1159,6 +1169,18 @@ class Crypto15Sleeve:
         lo = None if m is None or m["se"] is None else m["mean"] - 1.645 * m["se"]
         return {"n": len(rows), "windows": m["clusters"] if m else 0, "mean": m["mean"] if m else None, "lo": lo,
                 "pnl": round(pnl, 4)}
+
+    def _window_room(self, w: int, cost: float) -> bool:
+        """Can everything bet in the window that opened at `w`, plus this order, lose at most `window_usd`? Counts what is
+        open or resting on every coin at its full cost, and what a bet sold early already lost."""
+        if self.window_usd is None:
+            return True
+        here = {self._ticker(c, w + WINDOW_S) for c in self.series}
+        used = sum(float(p["cost"] or 0) if p["closed"] is None else max(0.0, -float(p["pnl"] or 0))
+                   for p in self.store.positions(self.mode) if p["market"] in here)
+        used += sum((float(o["size"]) - float(o["filled"] or 0)) * float(o["price"]) for o in self.store.orders(self.mode)
+                    if o["market"] in here and o["status"] in ("resting", "unknown") and o["purpose"] != "exit")
+        return used + cost <= self.window_usd + 1e-9
 
     def _wide_room(self, cost: float) -> bool:
         """Money the arms outside the registered test have lost, plus what
@@ -1623,7 +1645,9 @@ class Crypto15Sleeve:
         price = round(1.0 - now_bid, 4)
         each = price + taker_fee(price)
         size = math.floor(min(money, self.wide_stake) / each * 100 + 1e-9) / 100
-        if size < self.min_size or not self._wide_room(size * each) or not self.guard.room(size * each):
+        w = int(pos["raw"].get("window_open") or 0)
+        if size < self.min_size or not self._wide_room(size * each) or not self.guard.room(size * each) or \
+                not self._window_room(w, size * each):
             return
         got = self._take(pos, "switch", side, price, size, book.get(f"{pos['side']}_bid_size"), now)
         if got is not None:
