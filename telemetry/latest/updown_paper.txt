@@ -1,48 +1,49 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '9 s ago',
+    'last_tick': '17 s ago',
     'up_since': '2026-12-29T14:20:23Z',
     'errors': 0,
     '5_minutes': {
         'verdict': {
             'state': 'collecting',
-            'fills': 289,
+            'fills': 292,
             'needed': 600,
             'counted_since': '2026-12-26T05:45:57Z',
-            'orders': 772,
-            'fills_if_blank_trades_can_fill_us': 296,
-            'fills_if_they_cannot': 289,
+            'orders': 777,
+            'fills_if_blank_trades_can_fill_us': 299,
+            'fills_if_they_cannot': 292,
             'lost_orders': 3,
             'lost_pct_void_over_10': 0.4,
             'blank_side_orders': 110,
             'blank_side_pct_void_over_35': 14.2,
             'blank_side_left_out_books_not_kept': 36
         },
-        'windows': 3276,
-        'orders': 790,
+        'windows': 3303,
+        'orders': 795,
         'by_state': {
             'no_tape': 57,
             'unfilled': 216,
-            'graded': 443,
-            'two_ways_graded': 74
+            'graded': 447,
+            'two_ways_graded': 74,
+            'filled': 1
         },
-        'over_cap': 349,
+        'over_cap': 351,
         'no_tape_why': {
             'subscription refused': 18,
             'taker side missing on a trade that decides it': 36,
             'share counter rose but no trade arrived': 3
         },
         'no_mark_after_60_s': 2,
-        'run_check': {'ok': 790},
+        'run_check': {'ok': 794, 'waiting': 1},
         'skips': {
-            'no run': 2462,
+            'no run': 2484,
             'no usable book in time: no two-sided live book': 19,
             'no usable book in time: crossed or wide book': 5
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 790,
-            'median': 2.61,
+            'n': 795,
+            'median': 2.6,
             'p95': 10.6,
             'max': 28.6
         }
@@ -50,25 +51,26 @@
     '15_minutes': {
         'verdict': {
             'state': 'collecting',
-            'fills': 97,
+            'fills': 98,
             'needed': 300,
             'counted_since': '2026-12-26T05:45:57Z',
-            'orders': 214,
-            'fills_if_blank_trades_can_fill_us': 101,
-            'fills_if_they_cannot': 97,
+            'orders': 219,
+            'fills_if_blank_trades_can_fill_us': 103,
+            'fills_if_they_cannot': 98,
             'lost_orders': 0,
             'lost_pct_void_over_10': 0.0,
-            'blank_side_orders': 69,
-            'blank_side_pct_void_over_35': 32.2,
+            'blank_side_orders': 71,
+            'blank_side_pct_void_over_35': 32.4,
             'blank_side_left_out_books_not_kept': 15
         },
-        'windows': 1092,
-        'orders': 218,
+        'windows': 1101,
+        'orders': 223,
         'by_state': {
             'no_tape': 19,
             'graded': 82,
-            'unfilled': 61,
-            'two_ways_graded': 54,
+            'unfilled': 63,
+            'two_ways_graded': 56,
+            'filled': 1,
             'resting': 2
         },
         'over_cap': 63,
@@ -77,19 +79,19 @@
             'taker side missing on a trade that decides it': 15
         },
         'no_mark_after_60_s': 0,
-        'run_check': {'ok': 216, 'waiting': 2},
+        'run_check': {'ok': 220, 'waiting': 3},
         'skips': {
-            'no run': 871,
+            'no run': 875,
             'no usable book in time: no two-sided live book': 3
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 218,
+            'n': 223,
             'median': 1.61,
             'p95': 11.6,
             'max': 40.6
         },
-        'would_go_to': {'pmus': 188, 'kalshi': 30}
+        'would_go_to': {'pmus': 192, 'kalshi': 31}
     },
     '5_minute_streak_inside_a_15_minute_streak': {
         'state': 'collecting',
@@ -105,33 +107,33 @@
         'blank_side_pct_void_over_35': 10.5,
         'blank_side_left_out_books_not_kept': 0
     },
-    'index_vs_published': {'checked': 2568, 'equal': 2568},
+    'index_vs_published': {'checked': 2591, 'equal': 2591},
     'stream': {
         'connected': True,
-        'session_age_s': 284,
+        'session_age_s': 239,
         'watched': 6,
         'subscriptions_used': 4,
         'with_book': 6,
-        'connects': 76,
-        'subscribes': 302,
-        'markets_asked_again': 594,
-        'messages': 674782,
-        'books': 424736,
-        'prints': 249896,
-        'side_ORDER_SIDE_BUY_yes': 110987,
-        'side_ORDER_SIDE_SELL_no': 109739,
-        'side_ORDER_SIDE_SELL_blank': 15082,
-        'prints_no_side': 29170,
-        'side_ORDER_SIDE_BUY_blank': 14088,
-        'errors': 150,
-        'already_subscribed': 150,
+        'connects': 85,
+        'subscribes': 338,
+        'markets_asked_again': 666,
+        'messages': 762723,
+        'books': 472884,
+        'prints': 289671,
+        'side_ORDER_SIDE_BUY_yes': 126658,
+        'side_ORDER_SIDE_SELL_no': 130252,
+        'side_ORDER_SIDE_SELL_blank': 16758,
+        'prints_no_side': 32761,
+        'side_ORDER_SIDE_BUY_blank': 16003,
+        'errors': 168,
+        'already_subscribed': 168,
         'drops': 2,
         'last_error': 'slug already subscribed: 
-cpc-btc-updown-15m-2026-12-29-2030z',
-        'first_book_s': {'n': 300, 'median': 29.51, 'p95': 31.06, 'max': 35.0},
-        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.06, 'max': 0.27}
+cpc-btc-updown-15m-2026-12-29-2115z',
+        'first_book_s': {'n': 336, 'median': 29.49, 'p95': 30.96, 'max': 35.0},
+        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.22, 'max': 0.25}
     },
-    'gateway': {'reads': 248},
+    'gateway': {'reads': 278},
     'newest_errors': [],
     'first_messages': {
         'book': [

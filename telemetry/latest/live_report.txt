@@ -1,44 +1,44 @@
-Live money report, 2026-12-29T20:31:21Z
+Live money report, 2026-12-29T21:15:55Z
 
 No warnings.
 
-All together $+196.80 since each one's own start date (finished bets)
+All together $+163.06 since each one's own start date (finished bets)
 
-Kalshi coins: $+176.42 since 2026-12-23T04:15:00Z, stops at $250 lost
-  last 24 h: $-29.58, 157 of 173 orders filled, answer in 0.1 s, 27 refused, 0 answers lost; last looked 2026-12-29T20:30:11Z
-  streaks, BTC/ETH/SOL    323 of  369 filled  won 186 of 322  $ +128.44  price after 60 s  -1.46c  paid 52c
-  streaks, other coins    480 of  538 filled  won 271 of 480  $  +36.74  price after 60 s  -1.30c  paid 51c
-  no streak               444 of  479 filled  won 295 of 444  $  +15.74  price after 60 s  -0.41c  paid 64c
+Kalshi coins: $+153.21 since 2026-12-23T04:15:00Z, stops at $250 lost
+  last 24 h: $-56.46, 164 of 182 orders filled, answer in 0.1 s, 28 refused, 0 answers lost; last looked 2026-12-29T21:15:11Z
+  streaks, BTC/ETH/SOL    327 of  374 filled  won 187 of 326  $ +118.95  price after 60 s  -1.44c  paid 52c
+  streaks, other coins    482 of  541 filled  won 272 of 482  $  +25.82  price after 60 s  -1.30c  paid 51c
+  no streak               445 of  480 filled  won 295 of 445  $  +12.93  price after 60 s  -0.45c  paid 64c
   no streak, no 20c gap    42 of   47 filled  won  18 of  42  $   -4.01  price after 60 s  -2.43c  paid 48c
   Tracked groups (change no bet): since Dec 29 | before, for information
   steady streak                    won   6 of  12  $   -1.16  -6.00c a contract | won  72 of 112  $  +92.84 +13.62c a contract
-  choppy streak                    won  34 of  61  $   -0.19  +5.87c a contract | won 338 of 604  $  +78.40  +4.71c a contract
-  no streak, big gap or 2+ coins   won  12 of  22  $  -23.16 -11.45c a contract | won 144 of 213  $  +37.70  +4.68c a contract
+  choppy streak                    won  36 of  67  $  -20.60  +3.58c a contract | won 338 of 604  $  +78.40  +4.71c a contract
+  no streak, big gap or 2+ coins   won  12 of  23  $  -25.97 -13.43c a contract | won 144 of 213  $  +37.70  +4.68c a contract
   no streak, small gap alone       won  15 of  23  $   -8.49  -1.22c a contract | won 124 of 186  $   +9.69  +2.89c a contract
   13 bets not sorted yet
   steady streak against choppy streak: judged once at 800 bets in the smaller group, now 12
-  no streak, big gap or 2+ coins against no streak, small gap alone: judged once at 800 bets in the smaller group, now 22
+  no streak, big gap or 2+ coins against no streak, small gap alone: judged once at 800 bets in the smaller group, now 23
 
-Polymarket coins: $+21.03 since the first bet, stops at $150 lost
-  last 24 h: $-2.95, 98 of 109 orders filled, answer in 1.1 s, 7 refused, 0 answers lost; last looked 2026-12-29T20:30:05Z
-  streaks, BTC/ETH/SOL    115 of  133 filled  won  57 of 115  $   +7.07  price after 60 s  -0.63c  paid 49c
-  streaks, other coins     42 of   58 filled  won  25 of  42  $  +13.22  price after 60 s  -2.60c  paid 49c
+Polymarket coins: $+10.50 since the first bet, stops at $150 lost
+  last 24 h: $-17.08, 106 of 117 orders filled, answer in 1.1 s, 7 refused, 0 answers lost; last looked 2026-12-29T21:15:08Z
+  streaks, BTC/ETH/SOL    120 of  138 filled  won  58 of 118  $   +7.67  price after 60 s  -0.62c  paid 49c
+  streaks, other coins     45 of   61 filled  won  25 of  44  $   +2.09  price after 60 s  -2.80c  paid 49c
   no streak                63 of   69 filled  won  48 of  63  $   +2.95  price after 60 s  -0.62c  paid 70c
   no streak, no 20c gap    41 of   45 filled  won  16 of  41  $   -2.21  price after 60 s  -3.17c  paid 48c
   Tracked groups (change no bet): since Dec 29 | before, for information
-  steady streak                    won   6 of  11  $   +2.38  +1.64c a contract | won  12 of  16  $  +23.50 +26.44c a contract
-  choppy streak                    won  21 of  42  $  -12.75  +2.60c a contract | won  42 of  86  $   +7.27  -0.48c a contract
+  steady streak                    won   6 of  12  $   -3.19  -2.83c a contract | won  12 of  16  $  +23.50 +26.44c a contract
+  choppy streak                    won  22 of  46  $  -17.71  +0.30c a contract | won  42 of  86  $   +7.27  -0.48c a contract
   no streak, big gap or 2+ coins   won   9 of  16  $   -7.44 -12.25c a contract | won  18 of  19  $   +7.01 +18.79c a contract
   no streak, small gap alone       won   7 of   9  $   -2.96  +4.33c a contract | won  14 of  19  $   +6.33 +10.47c a contract
   2 bets not sorted yet
 
 Polymarket sports: $-0.65 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-  268 of 307 bets finished; last cycle 2026-12-29T20:29:59Z
+  268 of 308 bets finished; last cycle 2026-12-29T21:15:48Z
   basketball              107 filled          won  46 of  93  $   -0.32  price after 60 s  -0.13c
   college_football         40 filled          won  10 of  33  $  -12.48  price after 60 s  -0.14c
   cricket                  25 filled          won  13 of  25  $   +0.66  price after 60 s  +0.64c
   football                 57 filled          won  33 of  57  $   +7.58  price after 60 s  -0.01c
-  hockey                   37 filled          won  13 of  30  $   -4.31  price after 60 s  -0.23c
+  hockey                   38 filled          won  13 of  30  $   -4.31  price after 60 s  -0.24c
   soccer                   41 filled          won  16 of  30  $   +8.22  price after 60 s  -0.28c
 
 Phone alerts: OFF (no Discord webhook on this machine)

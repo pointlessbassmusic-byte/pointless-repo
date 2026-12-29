@@ -1,17 +1,17 @@
   mode: live
-  by_market: {'btc': {'filled': 66, 'pnl': 27.48, 'after_60s_cents': 0.27, 
-'lower_bound_cents': -2.22}, 'zec': {'filled': 31, 'pnl': 7.58, 
-'after_60s_cents': -2.79, 'lower_bound_cents': -6.28}, 'bnb': {'filled': 10, 
-'pnl': 2.22, 'after_60s_cents': 1.8, 'lower_bound_cents': -4.83}, 'sol': 
-{'filled': 63, 'pnl': -1.19, 'after_60s_cents': -2.24, 'lower_bound_cents': 
--4.89}, 'hype': {'filled': 42, 'pnl': -5.59, 'after_60s_cents': -2.4, 
-'lower_bound_cents': -5.16}, 'eth': {'filled': 49, 'pnl': -9.47, 
+  by_market: {'btc': {'filled': 67, 'pnl': 34.08, 'after_60s_cents': 0.39, 
+'lower_bound_cents': -2.07}, 'bnb': {'filled': 10, 'pnl': 2.22, 
+'after_60s_cents': 1.8, 'lower_bound_cents': -4.83}, 'zec': {'filled': 34, 
+'pnl': -3.56, 'after_60s_cents': -3.05, 'lower_bound_cents': -6.35}, 'hype': 
+{'filled': 42, 'pnl': -5.59, 'after_60s_cents': -2.4, 'lower_bound_cents': 
+-5.16}, 'sol': {'filled': 66, 'pnl': -7.19, 'after_60s_cents': -2.32, 
+'lower_bound_cents': -4.92}, 'eth': {'filled': 50, 'pnl': -9.47, 
 'after_60s_cents': -1.16, 'lower_bound_cents': -3.85}}
-  last_hour: {'windows_judged': 28, 'orders': 4, 'missed': 0}
-  by_arm: {'streak_other_coins': {'orders': 58, 'filled_orders': 42, 
-'realised_pnl': 13.2237}, 'no_streak': {'orders': 69, 'filled_orders': 63, 
-'realised_pnl': 2.9462}, 'streak_btc_eth_sol': {'orders': 133, 'filled_orders': 
-115, 'realised_pnl': 7.0681}, 'no_streak_no_gap': {'orders': 45, 
+  last_hour: {'windows_judged': 25, 'orders': 9, 'missed': 0}
+  by_arm: {'streak_other_coins': {'orders': 61, 'filled_orders': 45, 
+'realised_pnl': 2.0881}, 'no_streak': {'orders': 69, 'filled_orders': 63, 
+'realised_pnl': 2.9462}, 'streak_btc_eth_sol': {'orders': 138, 'filled_orders': 
+120, 'realised_pnl': 7.6691}, 'no_streak_no_gap': {'orders': 45, 
 'filled_orders': 41, 'realised_pnl': -2.2078}}
   breakaway: {'usd': 0.5, 'why': 'not proven either way over 444 graded fills', 
 'n': 444, 'windows': 302, 'mean': 0.02826576576576577, 'pnl': 15.7356, 'lo': 
@@ -21,79 +21,63 @@
 2.0}
   wider_arms_stopped: None
   lean_stopped: None
-  windows_decided: {'no_streak': 1112, 'unconfirmed': 2, 'wide_book': 68, 
-'breakaway_order': 69, 'order': 189, 'breakaway_rejected': 4, 
-'breakaway_already_in_market': 6, 'lean_order': 45, 'lean_rejected': 7, 
+  windows_decided: {'no_streak': 1122, 'unconfirmed': 2, 'wide_book': 68, 
+'breakaway_order': 69, 'order': 197, 'breakaway_rejected': 4, 
+'breakaway_already_in_market': 7, 'lean_order': 45, 'lean_rejected': 7, 
 'rejected': 9}
-  orders: 305
+  orders: 313
   rejected: 20
   resting: 1
-  fills: 261
-  contracts: 1297.02
-  settled: 261
-  wins: 146
-  realised_pnl: 21.0302
-  open_cost: 0.0
-  markout60_per_contract: {'n': 261, 'weight': 1297.02, 'clusters': 140, 'mean':
--0.015054702317620395, 'se': 0.013945816857984003, 't': -1.0795138406683975}
-  markout60_per_fill: {'n': 261, 'weight': 261.0, 'clusters': 140, 'mean': 
--0.013409961685823757, 'se': 0.010155537380791592, 't': -1.3204581090103271}
+  fills: 269
+  contracts: 1367.0
+  settled: 266
+  wins: 147
+  realised_pnl: 10.4956
+  open_cost: 9.9524
+  markout60_per_contract: {'n': 266, 'weight': 1342.79, 'clusters': 142, 'mean':
+-0.015315723232970162, 'se': 0.013507533813935605, 't': -1.1338652520839196}
+  markout60_per_fill: {'n': 266, 'weight': 266.0, 'clusters': 142, 'mean': 
+-0.013740601503759399, 'se': 0.009986757952191477, 't': -1.3758821000306896}
   unconfirmed_orders: 0
   stop_usd: 150.0
   stopped: None
   cash: {'0': 'enough for a full window ($26.64)'}
-  sizes_against_kalshi_base: {'btc streak_btc_eth_sol': {'won': 74, 'of': 120, 
-'pct': 62, 'times': 0.9375, 'usd': 5.62}, 'btc no_streak': {'won': 14, 'of': 22,
+  sizes_against_kalshi_base: {'btc streak_btc_eth_sol': {'won': 75, 'of': 123, 
+'pct': 61, 'times': 0.9375, 'usd': 5.62}, 'btc no_streak': {'won': 14, 'of': 22,
 'pct': 64, 'times': 0.9375, 'usd': 2.81}, 'eth streak_btc_eth_sol': {'won': 71, 
 'of': 133, 'pct': 53, 'times': 0.5, 'usd': 1.5}, 'eth no_streak': {'won': 6, 
 'of': 12, 'pct': 50, 'times': 0.5, 'usd': 0.38}, 'sol streak_btc_eth_sol': 
-{'won': 59, 'of': 108, 'pct': 55, 'times': 0.5, 'usd': 3.0}, 'sol no_streak': 
+{'won': 59, 'of': 109, 'pct': 54, 'times': 0.5, 'usd': 3.0}, 'sol no_streak': 
 {'won': 30, 'of': 38, 'pct': 79, 'times': 1.875, 'usd': 5.57}, 'zec 
-streak_other_coins': {'won': 63, 'of': 95, 'pct': 66, 'times': 0.9375, 'usd': 
+streak_other_coins': {'won': 63, 'of': 96, 'pct': 66, 'times': 0.9375, 'usd': 
 5.57}, 'zec no_streak': {'won': 61, 'of': 87, 'pct': 70, 'times': 0.9375, 'usd':
 5.57}, 'bnb streak_other_coins': {'won': 63, 'of': 107, 'pct': 59, 'times': 
 0.9375, 'usd': 0.47}, 'bnb no_streak': {'won': 19, 'of': 24, 'pct': 79, 'times':
 1.875, 'usd': 5.57}, 'hype streak_other_coins': {'won': 64, 'of': 119, 'pct': 
 54, 'times': 0.5, 'usd': 0.12}, 'hype no_streak': {'won': 75, 'of': 120, 'pct': 
 62, 'times': 0.9375, 'usd': 2.81}}
-  feed: {'stream': {'connected': True, 'session_age_s': 838, 'watched': 6, 
-'subscriptions_used': 6, 'with_book': 6, 'connects': 114, 'subscribes': 680, 
-'markets_asked_again': 1357, 'messages': 4539863, 'books': 4068326, 'prints': 
-471311, 'side_ORDER_SIDE_BUY_blank': 61917, 'prints_no_side': 129899, 
-'side_ORDER_SIDE_BUY_yes': 170811, 'side_ORDER_SIDE_SELL_no': 170601, 
-'side_ORDER_SIDE_SELL_blank': 67982, 'errors': 226, 'already_subscribed': 226, 
+  feed: {'stream': {'connected': True, 'session_age_s': 837, 'watched': 6, 
+'subscriptions_used': 6, 'with_book': 6, 'connects': 117, 'subscribes': 698, 
+'markets_asked_again': 1394, 'messages': 4662249, 'books': 4177835, 'prints': 
+484182, 'side_ORDER_SIDE_BUY_blank': 63596, 'prints_no_side': 132413, 
+'side_ORDER_SIDE_BUY_yes': 175718, 'side_ORDER_SIDE_SELL_no': 176051, 
+'side_ORDER_SIDE_SELL_blank': 68817, 'errors': 232, 'already_subscribed': 232, 
 'drops': 10, 'last_error': 'slug already subscribed: 
-cpc-btc-updown-15m-2026-12-29-2015z', 'first_book_s': {'n': 500, 'median': 0.37,
-'p95': 31.68, 'max': 36.84}, 'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 
-0.08, 'max': 0.21}}, 'results_checked': 127, 'results_wrong': 0}
+cpc-btc-updown-15m-2026-12-29-2100z', 'first_book_s': {'n': 500, 'median': 0.37,
+'p95': 31.79, 'max': 36.84}, 'print_lag_s': {'n': 500, 'median': 0.05, 'p95': 
+0.09, 'max': 0.14}}, 'results_checked': 131, 'results_wrong': 0}
   own_results_check: {'no_streak': {'times': 1.0, 'fills': 63, 'windows': 52, 
 'after_60s_cents': -0.62, 'pnl': 2.95}, 'streak_other_coins': {'times': 1.0, 
-'fills': 42, 'windows': 37, 'after_60s_cents': -2.6, 'pnl': 13.22}, 
-'streak_btc_eth_sol': {'times': 1.0, 'fills': 114, 'windows': 70, 
-'after_60s_cents': -0.53, 'pnl': 12.69}}
+'fills': 43, 'windows': 38, 'after_60s_cents': -2.78, 'pnl': 7.66}, 
+'streak_btc_eth_sol': {'times': 1.0, 'fills': 117, 'windows': 72, 
+'after_60s_cents': -0.5, 'pnl': 10.67}}
   sleeve: pmus15
   last_start: live at 2026-12-28T16:05:52Z: armed at approved commit 9f4e2abcf6
   counted_from: the first bet
-  counted_pnl: 21.0302
+  counted_pnl: 10.4956
   blocked: None
   db: data/sleeve_pmus15.sqlite
 -- last 25 live orders (newest last)
-2026-12-29T17:49:00Z filled    entry  cpcsol-sol-updown-15m-2026-12-29-1745z no px 0.84 size 6.63 filled 6.63 fill_px 0.84 fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798566300, "queue_ahead": 3.0, "s_into_window": 240.8, "arm": "breakaway", "placed_ms": 1090, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 6.63, "cumQuantity": 0, "leavesQuantity": 6.63, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.16"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
-2026-12-29T18:00:16Z filled    entry  cpchype-hype-updown-15m-2026-12-29-1800z yes px 0.46 size 0.27 filled 0.27 fill_px 0.46 fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798567200, "streak": 3, "direction": "no", "queue_ahead": 16.0, "s_into_window": 16.05, "arm": "wide15", "placed_ms": 1103, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 0.27, "cumQuantity": 0, "leavesQuantity": 0.27, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.46"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
-2026-12-29T18:15:01Z filled    entry  cpc-btc-updown-15m-2026-12-29-1815z yes px 0.47 size 11.96 filled 11.96 fill_px 0.47 fee 0.0
-    {"series": "KXBTC15M", "window_open": 1798568100, "streak": 3, "direction": "no", "queue_ahead": 135.0, "s_into_window": 1.5, "arm": "t967", "placed_ms": 1088, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 11.96, "cumQuantity": 0, "leavesQuantity": 11.96, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.47"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
-2026-12-29T18:15:03Z filled    entry  cpceth-eth-updown-15m-2026-12-29-1815z yes px 0.49 size 3.06 filled 3.06 fill_px 0.49 fee 0.0
-    {"series": "KXETH15M", "window_open": 1798568100, "streak": 3, "direction": "no", "queue_ahead": 27.0, "s_into_window": 3.72, "arm": "t967", "placed_ms": 1117, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 3.06, "cumQuantity": 0, "leavesQuantity": 3.06, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.49"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
-2026-12-29T18:15:06Z filled    entry  cpcsol-sol-updown-15m-2026-12-29-1815z yes px 0.54 size 5.55 filled 5.55 fill_px 0.54 fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798568100, "streak": 3, "direction": "no", "queue_ahead": 43.2, "s_into_window": 6.06, "arm": "t967", "placed_ms": 511, "response": {"response": {"executions": [{"lastShares": "5.4700", "type": "EXECUTION_TYPE_PARTIAL_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 5.55, "cumQuantity": 5.47, "leavesQuantity": 0.08, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_PARTIALLY_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.54"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.5400"}}, "lastPx": {"value": "0.5400"}}, {"lastShares": "0.0800", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 5.55, "cumQuantity": 5.55, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.54"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.5400"}}, "lastPx": {"value": "0.5400"}}]}}}
-2026-12-29T18:15:06Z filled    entry  cpcbnb-bnb-updown-15m-2026-12-29-1815z yes px 0.44 size 6.38 filled 6.38 fill_px 0.44 fee 0.0
-    {"series": "KXBNB15M", "window_open": 1798568100, "streak": 3, "direction": "no", "queue_ahead": 21.0, "s_into_window": 6.61, "arm": "wide15", "placed_ms": 1128, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 6.38, "cumQuantity": 0, "leavesQuantity": 6.38, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.44"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
-2026-12-29T18:18:00Z filled    entry  cpczec-zec-updown-15m-2026-12-29-1815z no px 0.86 size 6.47 filled 6.47 fill_px 0.86 fee 0.0
-    {"series": "KXZEC15M", "window_open": 1798568100, "queue_ahead": 1.96, "s_into_window": 180.95, "arm": "breakaway", "placed_ms": 1092, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 6.47, "cumQuantity": 0, "leavesQuantity": 6.47, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.14"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
-2026-12-29T18:18:02Z filled    entry  cpchype-hype-updown-15m-2026-12-29-1815z no px 0.71 size 3.95 filled 3.95 fill_px 0.71 fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798568100, "queue_ahead": 15.0, "s_into_window": 182.12, "arm": "breakaway", "placed_ms": 1087, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 3.95, "cumQuantity": 0, "leavesQuantity": 3.95, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.29"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
 2026-12-29T18:30:03Z filled    entry  cpc-btc-updown-15m-2026-12-29-1830z yes px 0.52 size 10.81 filled 10.81 fill_px 0.52 fee 0.0
     {"series": "KXBTC15M", "window_open": 1798569000, "streak": 4, "direction": "no", "queue_ahead": 528.02, "s_into_window": 3.37, "arm": "t967", "placed_ms": 1109, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 10.81, "cumQuantity": 0, "leavesQuantity": 10.81, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.52"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
 2026-12-29T18:30:04Z filled    entry  cpceth-eth-updown-15m-2026-12-29-1830z yes px 0.49 size 3.06 filled 3.06 fill_px 0.49 fee 0.0
@@ -124,11 +108,30 @@ cpc-btc-updown-15m-2026-12-29-2015z', 'first_book_s': {'n': 500, 'median': 0.37,
     {"series": "KXBNB15M", "window_open": 1798574400, "queue_ahead": 15.0, "s_into_window": 180.77, "arm": "breakaway", "placed_ms": 1120, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_BUY", "type": "ORDER_TYPE_LIMIT", "quantity": 8.7, "cumQuantity": 0, "leavesQuantity": 8.7, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_LONG", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.64"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
 2026-12-29T20:15:01Z filled    entry  cpc-btc-updown-15m-2026-12-29-2015z no px 0.49 size 11.47 filled 11.47 fill_px 0.49 fee 0.0
     {"series": "KXBTC15M", "window_open": 1798575300, "streak": 3, "direction": "yes", "queue_ahead": 25.0, "s_into_window": 1.1, "arm": "t967", "placed_ms": 1134, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 11.47, "cumQuantity": 0, "leavesQuantity": 11.47, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.51"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
-2026-12-29T20:30:01Z resting   entry  cpc-btc-updown-15m-2026-12-29-2030z no px 0.49 size 11.47 filled 0.0 fill_px None fee 0.0
+2026-12-29T20:30:01Z done      entry  cpc-btc-updown-15m-2026-12-29-2030z no px 0.49 size 11.47 filled 0.0 fill_px None fee 0.0
     {"series": "KXBTC15M", "window_open": 1798576200, "streak": 4, "direction": "yes", "queue_ahead": 60.0, "s_into_window": 1.5, "arm": "t967", "placed_ms": 1113, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 11.47, "cumQuantity": 0, "leavesQuantity": 11.47, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.51"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
 2026-12-29T20:30:05Z rejected  entry  cpcsol-sol-updown-15m-2026-12-29-2030z no px 0.57 size 5.26 filled 0.0 fill_px None fee 0.0
     {"series": "KXSOL15M", "window_open": 1798576200, "streak": 3, "direction": "yes", "queue_ahead": 16.0, "s_into_window": 5.85, "arm": "t967", "placed_ms": 100, "response": {"error": "Client error '400 Bad Request' for url 'https://api.polymarket.us/v1/orders'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"}}
+2026-12-29T20:45:01Z filled    entry  cpc-btc-updown-15m-2026-12-29-2045z no px 0.46 size 12.22 filled 12.22 fill_px 0.46 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798577100, "streak": 5, "direction": "yes", "queue_ahead": 10.0, "s_into_window": 1.92, "arm": "t967", "placed_ms": 1127, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 12.22, "cumQuantity": 0, "leavesQuantity": 12.22, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.54"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
+2026-12-29T20:45:06Z filled    entry  cpcsol-sol-updown-15m-2026-12-29-2045z no px 0.47 size 6.38 filled 6.38 fill_px 0.47 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798577100, "streak": 4, "direction": "yes", "queue_ahead": 54.2, "s_into_window": 6.3, "arm": "t967", "placed_ms": 1121, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 6.38, "cumQuantity": 0, "leavesQuantity": 6.38, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.53"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
+2026-12-29T20:45:18Z filled    entry  cpczec-zec-updown-15m-2026-12-29-2045z no px 0.56 size 9.94 filled 9.94 fill_px 0.56 fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798577100, "streak": 3, "direction": "yes", "queue_ahead": 2.0, "s_into_window": 18.57, "arm": "wide15", "placed_ms": 1109, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 9.94, "cumQuantity": 0, "leavesQuantity": 9.94, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.44"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
+2026-12-29T21:00:04Z filled    entry  cpczec-zec-updown-15m-2026-12-29-2100z no px 0.52 size 10.71 filled 10.71 fill_px 0.52 fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798578000, "streak": 4, "direction": "yes", "queue_ahead": 2.0, "s_into_window": 4.92, "arm": "wide15", "placed_ms": 1122, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 10.71, "cumQuantity": 0, "leavesQuantity": 10.71, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.48"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
+2026-12-29T21:00:06Z filled    entry  cpcsol-sol-updown-15m-2026-12-29-2100z no px 0.46 size 6.52 filled 6.52 fill_px 0.46 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798578000, "streak": 5, "direction": "yes", "queue_ahead": 72.2, "s_into_window": 6.45, "arm": "t967", "placed_ms": 1137, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 6.52, "cumQuantity": 0, "leavesQuantity": 6.52, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.54"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
+2026-12-29T21:15:01Z filled    entry  cpceth-eth-updown-15m-2026-12-29-2115z no px 0.44 size 3.4 filled 3.4 fill_px 0.44 fee 0.0
+    {"series": "KXETH15M", "window_open": 1798578900, "streak": 3, "direction": "yes", "queue_ahead": 33.0, "s_into_window": 1.85, "arm": "t967", "placed_ms": 1112, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 3.4, "cumQuantity": 0, "leavesQuantity": 3.4, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.56"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}]}}}
+2026-12-29T21:15:06Z filled    entry  cpcsol-sol-updown-15m-2026-12-29-2115z no px 0.44 size 6.81 filled 6.81 fill_px 0.44 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798578900, "streak": 6, "direction": "yes", "queue_ahead": 91.2, "s_into_window": 6.12, "arm": "t967", "placed_ms": 948, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 6.81, "cumQuantity": 0, "leavesQuantity": 6.81, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.56"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "6.8100", "type": "EXECUTION_TYPE_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 6.81, "cumQuantity": 6.81, "leavesQuantity": 0, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.56"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.5600"}}, "lastPx": {"value": "0.5600"}}]}}}
+2026-12-29T21:15:07Z resting   entry  cpczec-zec-updown-15m-2026-12-29-2115z no px 0.39 size 14.28 filled 14.0 fill_px 0.39 fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798578900, "streak": 5, "direction": "yes", "queue_ahead": 1.0, "s_into_window": 7.1, "arm": "wide15", "placed_ms": 1092, "response": {"response": {"executions": [{"lastShares": "0.0000", "type": "EXECUTION_TYPE_NEW", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 14.28, "cumQuantity": 0, "leavesQuantity": 14.28, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_NEW", "action": "ORDER_ACTION_BUY", "price": {"value": "0.61"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.0000"}}, "lastPx": {"value": "0.0000"}}, {"lastShares": "14.0000", "type": "EXECUTION_TYPE_PARTIAL_FILL", "text": "", "orderRejectReason": "ORD_REJECT_REASON_EXCHANGE_OPTION", "order": {"side": "ORDER_SIDE_SELL", "type": "ORDER_TYPE_LIMIT", "quantity": 14.28, "cumQuantity": 14, "leavesQuantity": 0.28, "tif": "TIME_IN_FORCE_GOOD_TILL_DATE", "intent": "ORDER_INTENT_BUY_SHORT", "state": "ORDER_STATE_PARTIALLY_FILLED", "action": "ORDER_ACTION_BUY", "price": {"value": "0.61"}, "commissionNotionalTotalCollected": {"value": "0.0000"}, "avgPx": {"value": "0.6100"}}, "lastPx": {"value": "0.6100"}}]}}}
 -- open live positions
+2026-12-29T21:15:04Z cpceth-eth-updown-15m-2026-12-29-2115z no size 3.4 px 0.44 cost 1.496
+2026-12-29T21:15:06Z cpcsol-sol-updown-15m-2026-12-29-2115z no size 6.81 px 0.44 cost 2.9964
+2026-12-29T21:15:07Z cpczec-zec-updown-15m-2026-12-29-2115z no size 14.0 px 0.39 cost 5.46
 -- newest log rows
 2026-12-27T11:40:07Z start  {"mode": "live", "reason": "armed at approved commit c84a432ca8", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
 2026-12-27T21:56:55Z start  {"mode": "live", "reason": "armed at approved commit 5ccc745516", "stake": 3.0, "series": ["KXBNB15M", "KXHYPE15M"]}
@@ -149,8 +152,8 @@ cpc-btc-updown-15m-2026-12-29-2015z', 'first_book_s': {'n': 500, 'median': 0.37,
 2026-12-27T11:30:07Z unconfirmed cpchype-hype-updown-15m-2026-12-27-1130z {"err": "The read operation timed out"}
 2026-12-27T11:15:18Z found cpczec-zec-updown-15m-2026-12-27-1115z {"filled": 0.0}
 2026-12-27T11:30:12Z found cpchype-hype-updown-15m-2026-12-27-1130z {"filled": 0.0}
-2026-12-29T07:30:51Z by_hand cpc-btc-updown-15m-2026-12-29-0730z {"detail": "+48.32 contracts from orders this test did not send"}
-2026-12-29T07:31:51Z by_hand cpceth-eth-updown-15m-2026-12-29-0730z {"detail": "+16.50 contracts from orders this test did not send"}
-2026-12-29T08:00:52Z by_hand cpc-btc-updown-15m-2026-12-29-0800z {"detail": "+18.30 contracts from orders this test did not send"}
-2026-12-29T08:01:52Z by_hand cpcbnb-bnb-updown-15m-2026-12-29-0800z {"detail": "+20.21 contracts from orders this test did not send"}
 2026-12-29T12:03:59Z by_hand cpchype-hype-updown-15m-2026-12-29-1200z {"detail": "+22.07 contracts from orders this test did not send"}
+2026-12-29T21:01:36Z by_hand cpczec-zec-updown-15m-2026-12-29-2100z {"detail": "-91.03 contracts from orders this test did not send"}
+2026-12-29T21:08:36Z by_hand cpczec-zec-updown-15m-2026-12-29-2100z {"detail": "-115.35 contracts from orders this test did not send"}
+2026-12-29T21:09:36Z by_hand cpczec-zec-updown-15m-2026-12-29-2100z {"detail": "-239.54 contracts from orders this test did not send"}
+2026-12-29T21:11:36Z by_hand cpczec-zec-updown-15m-2026-12-29-2100z {"detail": "-251.54 contracts from orders this test did not send"}

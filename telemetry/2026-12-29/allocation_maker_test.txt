@@ -1,5 +1,5 @@
- config/allocation.local.yaml: bankroll $213.66 (equity); allocated $92.52 of a 
-$106.83 cap
+ config/allocation.local.yaml: bankroll $213.62 (equity); allocated $92.52 of a 
+$106.81 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
 ┃ arm            ┃ budget ┃ source        ┃ running ┃ learn ┃ CLV n ┃ mean CLV ┃
