@@ -1,0 +1,40 @@
+Dec 28 05:39:06 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 05:39:07 localhost sportsbot[222801]: 2026-12-28 05:39:07,740 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 28 06:07:13 localhost sportsbot[222801]: 2026-12-28 06:07:13,124 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 28 06:52:30 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 28 06:52:31 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 28 06:52:31 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 06:52:31 localhost systemd[1]: sportsbot-updown.service: Consumed 1min 22.873s CPU time, 57.8M memory peak, 0B memory swap peak.
+Dec 28 06:52:31 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 06:52:32 localhost sportsbot[226240]: 2026-12-28 06:52:32,568 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 28 07:30:37 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 28 07:30:38 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 28 07:30:38 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 07:30:38 localhost systemd[1]: sportsbot-updown.service: Consumed 42.928s CPU time, 54.3M memory peak, 0B memory swap peak.
+Dec 28 07:30:38 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 07:30:39 localhost sportsbot[228356]: 2026-12-28 07:30:39,842 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 28 14:20:31 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 28 14:20:32 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 28 14:20:32 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 14:20:32 localhost systemd[1]: sportsbot-updown.service: Consumed 7min 50.236s CPU time, 52.9M memory peak, 0B memory swap peak.
+Dec 28 14:20:32 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 14:20:33 localhost sportsbot[235625]: 2026-12-28 14:20:33,490 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 28 16:00:49 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 28 16:00:49 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 28 16:00:49 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 16:00:49 localhost systemd[1]: sportsbot-updown.service: Consumed 1min 59.698s CPU time, 60.3M memory peak, 24.0K memory swap peak.
+Dec 28 16:00:49 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 16:00:50 localhost sportsbot[239272]: 2026-12-28 16:00:50,590 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 28 17:54:08 localhost sportsbot[239272]: 2026-12-28 17:54:08,750 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedError(None, None, None)
+Dec 28 23:28:03 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 28 23:28:04 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 28 23:28:04 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 23:28:04 localhost systemd[1]: sportsbot-updown.service: Consumed 9min 42.472s CPU time, 67.6M memory peak, 2.0M memory swap peak.
+Dec 28 23:28:04 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 23:28:04 localhost sportsbot[247603]: 2026-12-28 23:28:04,998 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 29 01:38:40 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 29 01:38:41 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 29 01:38:41 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 29 01:38:41 localhost systemd[1]: sportsbot-updown.service: Consumed 3min 4.584s CPU time, 62.6M memory peak, 3.3M memory swap peak.
+Dec 29 01:38:41 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 29 01:38:42 localhost sportsbot[251621]: 2026-12-29 01:38:42,784 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent

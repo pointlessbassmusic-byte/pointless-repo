@@ -1,3 +1,3 @@
-server HEAD:  c658b8c0e44a028b6e4d5031f0948508fb99577e 2026-12-28T23:26:06+00:00 Coin bots: one window can lose at most $150 across both venues (#202)
-origin/main:  c658b8c0e44a028b6e4d5031f0948508fb99577e
+server HEAD:  f4577417e65f369469f981512ea57e1edff4a96e 2026-12-29T01:36:38+00:00 Coins: paper test of combined 5- and 15-minute streaks, and tracking of live bet groups (#203)
+origin/main:  f4577417e65f369469f981512ea57e1edff4a96e
 local changes (block the ff-only pull if a merged commit touches them):
