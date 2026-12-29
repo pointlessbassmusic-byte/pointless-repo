@@ -1,42 +1,42 @@
-Live money report, 2026-12-29T03:31:39Z
+Live money report, 2026-12-29T04:40:42Z
 
 No warnings.
 
-All together $+237.93 since each one's own start date (finished bets)
+All together $+282.00 since each one's own start date (finished bets)
 
-Kalshi coins: $+207.94 since 2026-12-23T04:15:00Z, stops at $250 lost
-  last 24 h: $+11.84, 177 of 200 orders filled, answer in 0.0 s, 25 refused, 0 answers lost; last looked 2026-12-29T03:30:13Z
-  streaks, BTC/ETH/SOL    283 of  323 filled  won 166 of 283  $ +107.14  price after 60 s  -1.49c  paid 52c
-  streaks, other coins    449 of  500 filled  won 253 of 449  $  +57.90  price after 60 s  -1.30c  paid 51c
-  no streak               399 of  433 filled  won 268 of 399  $  +47.39  price after 60 s  -0.48c  paid 63c
+Kalshi coins: $+237.94 since 2026-12-23T04:15:00Z, stops at $250 lost
+  last 24 h: $+50.98, 174 of 196 orders filled, answer in 0.0 s, 27 refused, 0 answers lost; last looked 2026-12-29T04:30:15Z
+  streaks, BTC/ETH/SOL    288 of  328 filled  won 169 of 286  $ +120.43  price after 60 s  -1.33c  paid 52c
+  streaks, other coins    453 of  504 filled  won 257 of 453  $  +66.81  price after 60 s  -1.22c  paid 51c
+  no streak               403 of  437 filled  won 271 of 403  $  +55.19  price after 60 s  -0.47c  paid 63c
   no streak, no 20c gap    42 of   47 filled  won  18 of  42  $   -4.01  price after 60 s  -2.43c  paid 48c
   Tracked groups (change no bet): since Dec 29 | before, for information
-  steady streak                    won   0 of   0  $   +0.00       - a contract | won  72 of 112  $  +92.84 +13.62c a contract
-  choppy streak                    won   2 of   4  $   -4.30  +7.00c a contract | won 338 of 604  $  +78.40  +4.71c a contract
-  no streak, big gap or 2+ coins   won   0 of   0  $   +0.00       - a contract | won 144 of 213  $  +37.70  +4.68c a contract
-  no streak, small gap alone       won   0 of   0  $   +0.00       - a contract | won 124 of 186  $   +9.69  +2.89c a contract
+  steady streak                    won   4 of   4  $  +13.40 +35.25c a contract | won  72 of 112  $  +92.84 +13.62c a contract
+  choppy streak                    won   5 of   7  $   +4.50 +21.57c a contract | won 338 of 604  $  +78.40  +4.71c a contract
+  no streak, big gap or 2+ coins   won   3 of   3  $  +10.60 +34.00c a contract | won 144 of 213  $  +37.70  +4.68c a contract
+  no streak, small gap alone       won   0 of   1  $   -2.81 -54.00c a contract | won 124 of 186  $   +9.69  +2.89c a contract
   12 bets not sorted yet
-  steady streak against choppy streak: judged once at 800 bets in the smaller group, now 0
-  no streak, big gap or 2+ coins against no streak, small gap alone: judged once at 800 bets in the smaller group, now 0
+  steady streak against choppy streak: judged once at 800 bets in the smaller group, now 4
+  no streak, big gap or 2+ coins against no streak, small gap alone: judged once at 800 bets in the smaller group, now 1
 
-Polymarket coins: $+36.29 since the first bet, stops at $150 lost
-  last 24 h: $+34.12, 103 of 121 orders filled, answer in 1.1 s, 6 refused, 0 answers lost; last looked 2026-12-29T03:30:01Z
-  streaks, BTC/ETH/SOL     73 of   86 filled  won  37 of  73  $  +13.58  price after 60 s  -1.71c  paid 49c
-  streaks, other coins     31 of   45 filled  won  17 of  31  $  +11.57  price after 60 s  -2.74c  paid 48c
-  no streak                38 of   43 filled  won  32 of  38  $  +13.34  price after 60 s  +1.08c  paid 70c
+Polymarket coins: $+55.23 since the first bet, stops at $150 lost
+  last 24 h: $+53.90, 102 of 120 orders filled, answer in 1.1 s, 6 refused, 0 answers lost; last looked 2026-12-29T04:30:07Z
+  streaks, BTC/ETH/SOL     77 of   91 filled  won  39 of  75  $  +17.31  price after 60 s  -1.27c  paid 49c
+  streaks, other coins     33 of   47 filled  won  19 of  33  $  +15.50  price after 60 s  -1.92c  paid 49c
+  no streak                40 of   45 filled  won  34 of  40  $  +24.63  price after 60 s  +1.59c  paid 69c
   no streak, no 20c gap    41 of   45 filled  won  16 of  41  $   -2.21  price after 60 s  -3.17c  paid 48c
   Tracked groups (change no bet): since Dec 29 | before, for information
-  steady streak                    won   0 of   0  $   +0.00       - a contract | won  12 of  16  $  +23.50 +26.44c a contract
-  choppy streak                    won   0 of   2  $   -5.62 -29.00c a contract | won  42 of  86  $   +7.27  -0.48c a contract
-  no streak, big gap or 2+ coins   won   0 of   0  $   +0.00       - a contract | won  18 of  19  $   +7.01 +18.79c a contract
+  steady streak                    won   3 of   3  $   +3.79 +36.33c a contract | won  12 of  16  $  +23.50 +26.44c a contract
+  choppy streak                    won   1 of   3  $   -1.75  -5.67c a contract | won  42 of  86  $   +7.27  -0.48c a contract
+  no streak, big gap or 2+ coins   won   2 of   2  $  +11.29 +49.50c a contract | won  18 of  19  $   +7.01 +18.79c a contract
   no streak, small gap alone       won   0 of   0  $   +0.00       - a contract | won  14 of  19  $   +6.33 +10.47c a contract
 
-Polymarket sports: $-6.30 since 2026-12-23T04:15:00Z, stops at $100 below its best point
-  246 of 264 bets finished; last cycle 2026-12-29T03:29:52Z
-  basketball               93 filled          won  40 of  81  $   -3.08  price after 60 s  -0.15c
+Polymarket sports: $-11.17 since 2026-12-23T04:15:00Z, stops at $100 below its best point
+  260 of 264 bets finished; last cycle 2026-12-29T04:39:52Z
+  basketball               93 filled          won  42 of  89  $   -8.39  price after 60 s  -0.15c
   college_football         33 filled          won  10 of  33  $  -12.48  price after 60 s  -0.11c
   cricket                  21 filled          won  10 of  21  $   -1.79  price after 60 s  +0.69c
-  football                 57 filled          won  29 of  51  $   +7.14  price after 60 s  -0.01c
+  football                 57 filled          won  33 of  57  $   +7.58  price after 60 s  -0.01c
   hockey                   30 filled          won  13 of  30  $   -4.31  price after 60 s  -0.30c
   soccer                   30 filled          won  16 of  30  $   +8.22  price after 60 s  -0.27c
 
