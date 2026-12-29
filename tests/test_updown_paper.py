@@ -558,3 +558,12 @@ def test_already_subscribed_is_a_refusal_for_a_market_that_was_never_accepted():
     clock.t += 1000
     asyncio.run(st._subscribe(Ws(), st.s))
     assert [q["subscriptionType"] for q in sent[4:]] == ["SUBSCRIPTION_TYPE_TRADE"]      # the book is not asked for a third time
+
+
+def test_a_five_minute_order_keeps_the_fifteen_minute_run_it_was_placed_in(tmp_path):
+    host, _ = make(tmp_path, down)
+    drive(host, T0 + 5, quotes)
+    five = [o for o in host.store.orders() if o["minutes"] == 5]
+    assert five and all(o["way_15m"] == "down" and o["run_15m"] >= 3 and o["side"] == "up" for o in five)
+    assert not any("run_15m" in o for o in host.store.orders() if o["minutes"] == 15)
+    assert up.status(host.store, T0 + 5)["5_minute_streak_inside_a_15_minute_streak"]["orders"] == 0      # before the registered start

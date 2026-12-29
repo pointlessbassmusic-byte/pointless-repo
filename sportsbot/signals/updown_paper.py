@@ -49,6 +49,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Awaitable, Callable, Iterable, Optional
 
+from sportsbot.signals import updown_combo as combo
 from sportsbot.signals import updown_core as core
 
 log = logging.getLogger(__name__)
@@ -709,6 +710,8 @@ class Host:
             self.store.run("INSERT OR IGNORE INTO windows VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                            c, m, s, d["action"], why, run, int(gap), now)
             if d["action"] == "order":
+                if m == 5:                                 # only kept with the order: `updown_combo` counts by it later
+                    d.update(combo.tag(values, s))
                 self.store.put_order(d, "resting")
                 self.store.want_settlement(c, m, s)
                 for k in range(1, core.MIN_RUN + 1):       # the boundaries that made the run of three
@@ -833,13 +836,13 @@ class Host:
 
 
 # -------------------------------------------------------------------- report
-def progress(orders: list[dict], minutes: int, since: float) -> dict:
+def progress(orders: list[dict], minutes: int, since: float, capped: bool = True) -> dict:
     """Fills under the reading with fewer, and the two void counts. No mark and no result, not even at the end: with the
     fills there it says so, and the one read is made on purpose, under both readings on the same orders."""
     mine = [o for o in orders if o["placed"] >= since]
     lost = Counter("blank" if o.get("why") == BLANK else "other" for o in mine if o["state"] == "no_tape")
     two = [o for o in mine if "ways" in o]
-    fills = {n: sum(1 for o in mine if not o["over_cap"] and (
+    fills = {n: sum(1 for o in mine if not (capped and o["over_cap"]) and (
         o["state"] == "graded" or (o["state"] == "two_ways_graded" and o["graded_ways"][n]))) for n in "ab"}
     n, need, few = len(mine), core.MIN_FILLS[minutes], min(fills.values())
     blank = len(two) + lost["blank"]
@@ -849,6 +852,12 @@ def progress(orders: list[dict], minutes: int, since: float) -> dict:
             "lost_orders": lost["other"], "lost_pct_void_over_10": round(100 * lost["other"] / n, 1) if n else None,
             "blank_side_orders": blank, "blank_side_pct_void_over_35": round(100 * blank / n, 1) if n else None,
             "blank_side_left_out_books_not_kept": lost["blank"]}
+
+
+def combo_counts(orders: list[dict]) -> dict:
+    """The counts of `updown_combo`, by the same rules but without the price cap."""
+    mine = [o for o in orders if combo.ours(o)]
+    return progress(mine, 5, combo.COUNT_FROM, capped=False)
 
 
 def status(store: Store, now: Optional[float] = None, since: float = COUNT_FROM) -> dict:
@@ -879,6 +888,7 @@ def status(store: Store, now: Optional[float] = None, since: float = COUNT_FROM)
         if m == 15:
             out["15_minutes"]["would_go_to"] = dict(Counter(
                 o.get("route") or ("kalshi not read" if "kalshi_error" in o else "waiting") for o in mine))
+    out["5_minute_streak_inside_a_15_minute_streak"] = combo_counts(orders)
     pairs = store.all("SELECT value, official FROM idx WHERE value IS NOT NULL AND official IS NOT NULL")
     out["index_vs_published"] = {"checked": len(pairs), "equal": sum(1 for r in pairs if abs(r["value"] - r["official"]) < 1e-9)}
     out["stream"], out["gateway"] = run.get("stream"), run.get("gateway")

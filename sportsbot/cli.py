@@ -1164,6 +1164,7 @@ def us_tape(sports: str = typer.Option("baseball,hockey,football,basketball,coll
 @app.command("updown-paper")
 def updown_paper(db: str = typer.Option("data/updown_paper.sqlite", help="its own database"),
                  status: bool = typer.Option(False, "--status", help="print counts and the verdict state, then exit"),
+                 combo_read: bool = typer.Option(False, "--combo-read", help="the one read of the combined streak test, once it is due"),
                  seconds: float = typer.Option(0.0, help="how long to run; 0 = until stopped")):
     """Mandel's Polymarket US 5- and 15-minute crypto Up/Down test (T-1068,
     T-1069), ON PAPER ONLY: there is no order route in it
@@ -1175,9 +1176,15 @@ def updown_paper(db: str = typer.Option("data/updown_paper.sqlite", help="its ow
     from sportsbot.signals import updown_paper as up
 
     load_dotenv()
-    if status:
+    if status or combo_read:
         if not os.path.exists(db):
             console.print(f"updown-paper: nothing recorded yet at {db}")
+            return
+        if combo_read:
+            from sportsbot.signals import updown_combo
+            orders = up.Store(db).orders()
+            counts = up.combo_counts(orders)
+            console.print(updown_combo.read(orders, counts) or {"not due yet": counts}, markup=False)
             return
         console.print(up.status(up.Store(db)), markup=False)
         return
@@ -1673,10 +1680,13 @@ def sleeve_status(name: str, config: str = SLEEVE_CONFIG_OPT,
 @app.command("live-report")
 def live_report(notify: bool = typer.Option(False, "--notify", help="send the warnings to Discord when they changed")):
     """Everything that holds real money on one page: both coin bots and the
-    sports maker, with warnings. Offline, read-only."""
+    sports maker, with warnings. Read-only; with --notify it first reads the
+    public prices that sort the finished coin bets into groups."""
     load_dotenv()
     from sportsbot.sleeves import live_report as lr
 
+    if notify:
+        lr.label_bets()
     r = lr.collect()
     print(lr.text(r))
     if notify:

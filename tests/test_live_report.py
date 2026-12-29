@@ -170,3 +170,25 @@ def test_the_bets_without_a_gap_have_their_own_line_price_and_warning(box):
     assert (a["filled"], a["finished"], a["won"], a["pnl"], a["paid_cents"]) == (1, 1, 0, -0.5, 50)
     assert any("without a 20c gap are stopped at $9.7 lost" in w for w in r["warnings"])
     assert "paid 50c" in lr.text(r)
+
+
+def test_the_tracked_groups_are_shown_and_broken_labels_never_cost_the_report(box, monkeypatch):
+    from sportsbot.sleeves import bet_groups as bg
+    tmp, k, _, _ = box
+    w = bg.COUNT_FROM + 9000
+    raw = {"arm": "t967", "window_open": w, "window_close": w + 900, "series": "KXBTC15M", "direction": "yes"}
+    k.update_position(k.open_position("live", "g", "no", 1.0, 0.5, 0.5, w, "KXBTC15M", raw), closed=w + 900, pnl=0.5)
+    monkeypatch.setattr(bg, "_get", lambda *a: (_ for _ in ()).throw(OSError("no route")))
+    monkeypatch.setattr(bg.time, "sleep", lambda _: None)
+    lr.label_bets(str(tmp))
+    assert "1 bets not sorted yet" in lr.text(get(tmp))
+    known = bg._open(str(tmp / bg.DB))
+    known.execute("INSERT INTO seen VALUES (?, ?, 1)", (f"path:KXBTC15M:{w}", json.dumps(["yes"] * 3)))
+    known.commit()
+    r = get(tmp)
+    assert r["books"]["Kalshi coins"]["groups"]["steady streak"]["since"]["finished"] == 1
+    assert "judged" in r["books"]["Kalshi coins"] and "judged" not in r["books"]["Polymarket coins"]      # one venue is judged
+    t = lr.text(r)
+    assert "steady streak against choppy streak: judged once at 800 bets" in t
+    (tmp / bg.DB).write_text("not a database")
+    assert get(tmp)["warnings"] == r["warnings"]
