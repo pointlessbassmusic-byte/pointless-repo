@@ -1,42 +1,43 @@
- open exposure: $4.00 across 1 positions {'basketball': 4.0}
+ open exposure: $2.00 across 2 positions {'soccer': 1.0, 'college_football': 
+1.0}
 {
-    'n_bets': 280,
-    'n_settled': 280,
+    'n_bets': 288,
+    'n_settled': 288,
     'n_closed_early': 0,
-    'total_staked': 266.85,
-    'pnl': 3.77,
-    'roi': 0.0141,
-    'hit_rate': 0.4821,
-    'brier': 0.2248,
-    'log_loss': 0.6422,
+    'total_staked': 274.85,
+    'pnl': 14.29,
+    'roi': 0.052,
+    'hit_rate': 0.4931,
+    'brier': 0.2285,
+    'log_loss': 0.6498,
     'mean_clv': -0.0052,
-    'clv_positive_rate': 0.3723
+    'clv_positive_rate': 0.3688
 }
-max drawdown: $29.21
+max drawdown: $27.06
                       per category (adaptive layer state)                       
 ┏━━━━━━━━━━┳━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┓
 ┃          ┃      ┃         ┃          ┃       ┃          ┃          ┃ stake   ┃
 ┃ sport    ┃ bets ┃ PnL     ┃ mean CLV ┃ hit   ┃ state    ┃ min edge ┃ cap     ┃
 ┡━━━━━━━━━━╇━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━┩
-│ basketb… │ 89   │ $-8.39  │ -0.0026  │ 47.2% │ tighten… │ 0.050    │ $2      │
+│ basketb… │ 93   │ $-0.32  │ -0.0032  │ 49.5% │ tighten… │ 0.050    │ $2      │
 │ college… │ 33   │ $-12.48 │ -0.0195  │ 30.3% │ tighten… │ 0.050    │ $2      │
-│ cricket  │ 21   │ $-1.79  │ +0.0021  │ 47.6% │ normal   │ 0.030    │ $4      │
+│ cricket  │ 25   │ $0.66   │ +0.0022  │ 52.0% │ normal   │ 0.030    │ $4      │
 │ football │ 58   │ $12.93  │ -0.0055  │ 58.6% │ tighten… │ 0.050    │ $2      │
 │ hockey   │ 49   │ $5.28   │ -0.0039  │ 46.9% │ tighten… │ 0.050    │ $2      │
 │ soccer   │ 30   │ $8.22   │ -0.0040  │ 53.3% │ normal   │ 0.030    │ $4      │
 └──────────┴──────┴─────────┴──────────┴───────┴──────────┴──────────┴─────────┘
-effective Kelly multiplier: 0.1770 (drawdown $29.21 below peak)
-             fill markouts (cents/share after our fills; 273 fills)             
+effective Kelly multiplier: 0.2033 (drawdown $18.69 below peak)
+             fill markouts (cents/share after our fills; 279 fills)             
 ┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
 ┃ sport            ┃ +5s          ┃ +1m          ┃ +5m          ┃ +30m         ┃
 ┡━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
 │ basketball       │ -0.12 (n 93) │ -0.15 (n 93) │ -0.16 (n 93) │ -0.24 (n 93) │
-│ college_football │ -0.01 (n 33) │ -0.11 (n 33) │ -0.33 (n 33) │ -0.70 (n 33) │
-│ cricket          │ +0.71 (n 21) │ +0.69 (n 21) │ +0.74 (n 21) │ +1.59 (n 21) │
+│ college_football │ +0.00 (n 34) │ -0.10 (n 34) │ -0.31 (n 34) │ -0.70 (n 33) │
+│ cricket          │ +0.66 (n 25) │ +0.64 (n 25) │ +0.60 (n 25) │ +1.68 (n 25) │
 │ football         │ -0.01 (n 58) │ -0.02 (n 58) │ -0.04 (n 58) │ +0.61 (n 58) │
 │ hockey           │ -0.18 (n 38) │ -0.28 (n 38) │ -0.26 (n 38) │ -0.67 (n 38) │
-│ soccer           │ -0.13 (n 30) │ -0.27 (n 30) │ -0.58 (n 30) │ -0.75 (n 30) │
+│ soccer           │ -0.14 (n 31) │ -0.27 (n 31) │ -0.58 (n 31) │ -0.74 (n 31) │
 └──────────────────┴──────────────┴──────────────┴──────────────┴──────────────┘
-since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 260 
-bets, $-11.17
+since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 268 
+bets, $-0.65
 kill switch: clear
