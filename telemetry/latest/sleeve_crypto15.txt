@@ -1,42 +1,42 @@
   mode: live
-  by_market: {'KXZEC15M': {'filled': 213, 'pnl': 83.75, 'after_60s_cents': 
--0.19, 'lower_bound_cents': -1.5}, 'KXBTC15M': {'filled': 203, 'pnl': 81.37, 
-'after_60s_cents': 0.26, 'lower_bound_cents': -1.02}, 'KXSOL15M': {'filled': 
-202, 'pnl': 47.16, 'after_60s_cents': -0.68, 'lower_bound_cents': -2.01}, 
-'KXBNB15M': {'filled': 160, 'pnl': 26.56, 'after_60s_cents': -1.75, 
-'lower_bound_cents': -3.24}, 'KXUSDCAD15M': {'filled': 37, 'pnl': 5.93, 
+  by_market: {'KXZEC15M': {'filled': 214, 'pnl': 92.86, 'after_60s_cents': 
+-0.17, 'lower_bound_cents': -1.48}, 'KXBTC15M': {'filled': 208, 'pnl': 91.18, 
+'after_60s_cents': 0.23, 'lower_bound_cents': -1.02}, 'KXSOL15M': {'filled': 
+207, 'pnl': 26.84, 'after_60s_cents': -0.74, 'lower_bound_cents': -2.06}, 
+'KXBNB15M': {'filled': 165, 'pnl': 24.43, 'after_60s_cents': -1.75, 
+'lower_bound_cents': -3.2}, 'KXUSDCAD15M': {'filled': 37, 'pnl': 5.93, 
 'after_60s_cents': 0.26, 'lower_bound_cents': -3.04}, 'KXNATGAS15M': {'filled': 
 26, 'pnl': 3.31, 'after_60s_cents': 3.9, 'lower_bound_cents': 0.56}, 
 'KXAUDUSD15M': {'filled': 38, 'pnl': 1.84, 'after_60s_cents': -0.11, 
 'lower_bound_cents': -3.58}, 'KXEURUSD15M': {'filled': 48, 'pnl': 1.03, 
-'after_60s_cents': -2.33, 'lower_bound_cents': -5.07}, 'KXETH15M': {'filled': 
-179, 'pnl': 0.97, 'after_60s_cents': -1.51, 'lower_bound_cents': -2.98}, 
-'KXUSDMXN15M': {'filled': 12, 'pnl': 0.4, 'after_60s_cents': 4.21, 
-'lower_bound_cents': -1.79}, 'KXUSDJPY15M': {'filled': 44, 'pnl': 0.18, 
-'after_60s_cents': -0.26, 'lower_bound_cents': -2.91}, 'KX2YRRATE15M': 
-{'filled': 18, 'pnl': -0.64, 'after_60s_cents': -5.56, 'lower_bound_cents': 
--8.65}, 'KX5YRRATE15M': {'filled': 20, 'pnl': -1.27, 'after_60s_cents': -4.38, 
-'lower_bound_cents': -8.21}, 'KXINX15M': {'filled': 8, 'pnl': -1.47, 
-'after_60s_cents': 0.56, 'lower_bound_cents': -7.65}, 'KX10YRRATE15M': 
-{'filled': 21, 'pnl': -1.61, 'after_60s_cents': -1.62, 'lower_bound_cents': 
--6.06}, 'KXDOGE15M': {'filled': 68, 'pnl': -1.73, 'after_60s_cents': -2.85, 
-'lower_bound_cents': -4.9}, 'KX30YRRATE15M': {'filled': 12, 'pnl': -2.32, 
-'after_60s_cents': -2.83, 'lower_bound_cents': -9.02}, 'KXWTI15M': {'filled': 
-26, 'pnl': -2.35, 'after_60s_cents': 0.77, 'lower_bound_cents': -3.75}, 
-'KXXRP15M': {'filled': 91, 'pnl': -2.36, 'after_60s_cents': 0.12, 
-'lower_bound_cents': -1.55}, 'KXCOPPER15M': {'filled': 24, 'pnl': -2.41, 
-'after_60s_cents': -2.81, 'lower_bound_cents': -8.38}, 'KXPLATINUM15M': 
-{'filled': 23, 'pnl': -2.52, 'after_60s_cents': -4.02, 'lower_bound_cents': 
--8.49}, 'KXPALLADIUM15M': {'filled': 25, 'pnl': -2.95, 'after_60s_cents': -2.78,
-'lower_bound_cents': -6.96}, 'KXGOLD15M': {'filled': 30, 'pnl': -3.26, 
-'after_60s_cents': -2.2, 'lower_bound_cents': -6.04}, 'KXHYPE15M': {'filled': 
-273, 'pnl': -3.3, 'after_60s_cents': -0.27, 'lower_bound_cents': -1.38}, 
-'KXBRENT15M': {'filled': 26, 'pnl': -3.37, 'after_60s_cents': -2.73, 
-'lower_bound_cents': -6.89}, 'KXSILVER15M': {'filled': 20, 'pnl': -4.14, 
-'after_60s_cents': -2.33, 'lower_bound_cents': -6.02}, 'KXGBPUSD15M': {'filled':
-47, 'pnl': -5.61, 'after_60s_cents': -2.09, 'lower_bound_cents': -4.71}, 
-'KXNEAR15M': {'filled': 241, 'pnl': -26.7, 'after_60s_cents': -0.9, 
-'lower_bound_cents': -2.04}}
+'after_60s_cents': -2.33, 'lower_bound_cents': -5.07}, 'KXUSDMXN15M': {'filled':
+12, 'pnl': 0.4, 'after_60s_cents': 4.21, 'lower_bound_cents': -1.79}, 
+'KXUSDJPY15M': {'filled': 44, 'pnl': 0.18, 'after_60s_cents': -0.26, 
+'lower_bound_cents': -2.91}, 'KX2YRRATE15M': {'filled': 18, 'pnl': -0.64, 
+'after_60s_cents': -5.56, 'lower_bound_cents': -8.65}, 'KX5YRRATE15M': 
+{'filled': 20, 'pnl': -1.27, 'after_60s_cents': -4.38, 'lower_bound_cents': 
+-8.21}, 'KXINX15M': {'filled': 8, 'pnl': -1.47, 'after_60s_cents': 0.56, 
+'lower_bound_cents': -7.65}, 'KX10YRRATE15M': {'filled': 21, 'pnl': -1.61, 
+'after_60s_cents': -1.62, 'lower_bound_cents': -6.06}, 'KXDOGE15M': {'filled': 
+68, 'pnl': -1.73, 'after_60s_cents': -2.85, 'lower_bound_cents': -4.9}, 
+'KX30YRRATE15M': {'filled': 12, 'pnl': -2.32, 'after_60s_cents': -2.83, 
+'lower_bound_cents': -9.02}, 'KXWTI15M': {'filled': 26, 'pnl': -2.35, 
+'after_60s_cents': 0.77, 'lower_bound_cents': -3.75}, 'KXXRP15M': {'filled': 91,
+'pnl': -2.36, 'after_60s_cents': 0.12, 'lower_bound_cents': -1.55}, 
+'KXCOPPER15M': {'filled': 24, 'pnl': -2.41, 'after_60s_cents': -2.81, 
+'lower_bound_cents': -8.38}, 'KXPLATINUM15M': {'filled': 23, 'pnl': -2.52, 
+'after_60s_cents': -4.02, 'lower_bound_cents': -8.49}, 'KXPALLADIUM15M': 
+{'filled': 25, 'pnl': -2.95, 'after_60s_cents': -2.78, 'lower_bound_cents': 
+-6.96}, 'KXGOLD15M': {'filled': 30, 'pnl': -3.26, 'after_60s_cents': -2.2, 
+'lower_bound_cents': -6.04}, 'KXBRENT15M': {'filled': 26, 'pnl': -3.37, 
+'after_60s_cents': -2.73, 'lower_bound_cents': -6.89}, 'KXSILVER15M': {'filled':
+20, 'pnl': -4.14, 'after_60s_cents': -2.33, 'lower_bound_cents': -6.02}, 
+'KXHYPE15M': {'filled': 275, 'pnl': -5.17, 'after_60s_cents': -0.29, 
+'lower_bound_cents': -1.4}, 'KXGBPUSD15M': {'filled': 47, 'pnl': -5.61, 
+'after_60s_cents': -2.09, 'lower_bound_cents': -4.71}, 'KXETH15M': {'filled': 
+182, 'pnl': -6.03, 'after_60s_cents': -1.6, 'lower_bound_cents': -3.05}, 
+'KXNEAR15M': {'filled': 244, 'pnl': -25.58, 'after_60s_cents': -1.14, 
+'lower_bound_cents': -2.3}}
   markets: 7 of 10 listed series have a market now; none on Kalshi for: 
 KXADA15M, KXBCH15M, KXTON15M
   on_kalshi_not_traded: ['KX10YRRATE15M (10-year Treasury yield 15-minute)', 
@@ -60,130 +60,130 @@ USDJPY)', 'KXUSDKRW15M (15-minute USDKRW)', 'KXUSDMXN15M (15-minute USDMXN)',
 USDTHB)', 'KXUSDTRY15M (15-minute USDTRY)', 'KXUSDTWD15M (15-minute USDTWD)', 
 'KXUSDZAR15M (15-minute USDZAR)', 'KXWTI15M (WTI 15-minute)', 'KXXRP15M (XRP 15 
 min)']
-  last_hour: {'windows_judged': 7, 'orders': 2, 'missed': 0}
+  last_hour: {'windows_judged': 32, 'orders': 7, 'missed': 0}
   reads_refused_last_hour: 0
-  by_arm: {'t967': {'orders': 443, 'filled_orders': 388, 'realised_pnl': 
-129.2555}, 'wide15': {'orders': 686, 'filled_orders': 592, 'realised_pnl': 
-36.572}, 'explore': {'orders': 821, 'filled_orders': 642, 'realised_pnl': 
--9.3352}, 'breakaway': {'orders': 507, 'filled_orders': 471, 'realised_pnl': 
-32.0382}, 'lean': {'orders': 47, 'filled_orders': 42, 'realised_pnl': -4.0107}}
-  cash_by_exchange_index: {'2': 'enough for a full window ($25.28)'}
-  small_bet_size: {'run_of_3': {'usd': 0.5, 'why': 'its fills lose: -0.86c after
-60 s over 447', 'n': 447, 'windows': 315, 'mean': -0.008558165548098436, 'lo': 
--0.019210800200184244, 'pnl': 57.45}}
-  breakaway: {'usd': 0.5, 'why': 'not proven either way over 471 graded fills', 
-'n': 471, 'windows': 322, 'mean': 0.028450106157112527, 'pnl': 32.0382, 'lo': 
--0.00900764052895181}
-  win_rate_sizes: {'KXBTC15M t967': {'won': 78, 'of': 129, 'pct': 60, 'times': 
-1.875, 'usd': 11.25}, 'KXBTC15M breakaway': {'won': 14, 'of': 23, 'pct': 61, 
-'times': 1.875, 'usd': 2.81}, 'KXETH15M t967': {'won': 75, 'of': 140, 'pct': 54,
+  by_arm: {'t967': {'orders': 454, 'filled_orders': 399, 'realised_pnl': 
+109.5661}, 'wide15': {'orders': 695, 'filled_orders': 600, 'realised_pnl': 
+43.4706}, 'explore': {'orders': 821, 'filled_orders': 642, 'realised_pnl': 
+-9.3352}, 'breakaway': {'orders': 512, 'filled_orders': 476, 'realised_pnl': 
+33.555}, 'lean': {'orders': 47, 'filled_orders': 42, 'realised_pnl': -4.0107}}
+  cash_by_exchange_index: {'2': 'LOW: under the $53.29 a full window can need'}
+  small_bet_size: {'run_of_3': {'usd': 0.5, 'why': 'its fills lose: -0.94c after
+60 s over 454', 'n': 454, 'windows': 320, 'mean': -0.009372246696035244, 'lo': 
+-0.019925012852649353, 'pnl': 65.2828}}
+  breakaway: {'usd': 0.5, 'why': 'not proven either way over 475 graded fills', 
+'n': 475, 'windows': 326, 'mean': 0.027663157894736844, 'pnl': 32.352, 'lo': 
+-0.009661897544859268}
+  win_rate_sizes: {'KXBTC15M t967': {'won': 79, 'of': 131, 'pct': 60, 'times': 
+1.875, 'usd': 11.25}, 'KXBTC15M breakaway': {'won': 15, 'of': 25, 'pct': 60, 
+'times': 1.875, 'usd': 2.81}, 'KXETH15M t967': {'won': 76, 'of': 143, 'pct': 53,
 'times': 1.0, 'usd': 3.0}, 'KXETH15M breakaway': {'won': 6, 'of': 12, 'pct': 50,
-'times': 1.0, 'usd': 0.75}, 'KXSOL15M t967': {'won': 64, 'of': 117, 'pct': 55, 
+'times': 1.0, 'usd': 0.75}, 'KXSOL15M t967': {'won': 65, 'of': 121, 'pct': 54, 
 'times': 1.0, 'usd': 6.0}, 'KXSOL15M breakaway': {'won': 31, 'of': 39, 'pct': 
-79, 'times': 3.75, 'usd': 11.14}, 'KXNEAR15M wide15': {'won': 67, 'of': 113, 
+79, 'times': 3.75, 'usd': 11.14}, 'KXNEAR15M wide15': {'won': 68, 'of': 115, 
 'pct': 59, 'times': 1.875, 'usd': 0.47}, 'KXNEAR15M breakaway': {'won': 68, 
 'of': 113, 'pct': 60, 'times': 1.875, 'usd': 2.81}, 'KXZEC15M wide15': {'won': 
-66, 'of': 100, 'pct': 66, 'times': 1.875, 'usd': 11.14}, 'KXZEC15M breakaway': 
+67, 'of': 101, 'pct': 66, 'times': 1.875, 'usd': 11.14}, 'KXZEC15M breakaway': 
 {'won': 66, 'of': 94, 'pct': 70, 'times': 1.875, 'usd': 11.14}, 'KXBNB15M 
-wide15': {'won': 65, 'of': 111, 'pct': 59, 'times': 1.875, 'usd': 0.94}, 
+wide15': {'won': 66, 'of': 114, 'pct': 58, 'times': 1.875, 'usd': 0.94}, 
 'KXBNB15M breakaway': {'won': 20, 'of': 25, 'pct': 80, 'times': 3.75, 'usd': 
 11.14}, 'KXHYPE15M wide15': {'won': 68, 'of': 123, 'pct': 55, 'times': 1.875, 
-'usd': 0.47}, 'KXHYPE15M breakaway': {'won': 83, 'of': 130, 'pct': 64, 'times': 
+'usd': 0.47}, 'KXHYPE15M breakaway': {'won': 84, 'of': 132, 'pct': 64, 'times': 
 1.875, 'usd': 2.81}}
   times_by_kind_of_bet: {'breakaway': 1.5, 'wide15': 0.5}
   times_by_coin: {'KXBTC15M': 2.0, 'KXSOL15M': 2.0, 'KXZEC15M': 2.0, 'KXBNB15M':
 2.0}
   wider_arms_stopped: None
   lean_stopped: None
-  windows_decided: {'no_streak': 3962, 'order': 1950, 'rejected': 503, 
+  windows_decided: {'no_streak': 4022, 'order': 1970, 'rejected': 507, 
 'blocked': 48, 'wide_stopped': 620, 'no_result_in_time': 14, 'no_market': 14, 
-'breakaway_order': 507, 'breakaway_rejected': 101, 
-'breakaway_already_in_market': 160, 'lean_order': 47, 'lean_rejected': 6}
-  orders: 2504
-  rejected: 610
+'breakaway_order': 512, 'breakaway_rejected': 105, 
+'breakaway_already_in_market': 161, 'lean_order': 47, 'lean_rejected': 6}
+  orders: 2529
+  rejected: 618
   resting: 0
-  fills: 2135
-  contracts: 6674.54
-  settled: 2133
-  wins: 1149
-  realised_pnl: 184.5198
-  open_cost: 8.9949
-  markout60_per_contract: {'n': 2135, 'weight': 6674.54, 'clusters': 630, 
-'mean': -0.011015401061346549, 'se': 0.00665150534022492, 't': 
--1.65607640645359}
-  markout60_per_fill: {'n': 2135, 'weight': 2135.0, 'clusters': 630, 'mean': 
--0.008688056206088994, 'se': 0.0033202508861085445, 't': -2.616686661372061}
-  registered_read: 388/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2026-12-30T17:15:00Z', 'days_of_windows': 
-30, 'calls_graded_on_every_window': {'loose': {'calls': 6065, 'windows': 1695, 
-'gain_cents': -0.84, 'se_cents': 0.55, 'may': 'hold'}, 'strict': {'calls': 659, 
+  fills: 2159
+  contracts: 6869.1
+  settled: 2157
+  wins: 1159
+  realised_pnl: 173.2458
+  open_cost: 6.9356
+  markout60_per_contract: {'n': 2157, 'weight': 6853.93, 'clusters': 638, 
+'mean': -0.01120606936458353, 'se': 0.006484028195363439, 't': 
+-1.7282573466593962}
+  markout60_per_fill: {'n': 2157, 'weight': 2157.0, 'clusters': 638, 'mean': 
+-0.009125405656003711, 'se': 0.003293027231651843, 't': -2.7711297277752056}
+  registered_read: 399/150 filled orders of arm t967 (BTC/ETH/SOL)
+  learned_exits: {'learned_up_to': '2026-12-30T19:45:00Z', 'days_of_windows': 
+30, 'calls_graded_on_every_window': {'loose': {'calls': 6074, 'windows': 1700, 
+'gain_cents': -0.83, 'se_cents': 0.55, 'may': 'hold'}, 'strict': {'calls': 659, 
 'windows': 262, 'gain_cents': -1.81, 'se_cents': 0.99, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
-  minute_rows_for_exit_study: 26026
+  minute_rows_for_exit_study: 26288
   unconfirmed_orders: 0
   stop_usd: 250.0
   stopped: None
   sleeve: crypto15
   last_start: live at 2026-12-30T17:21:32Z: armed at approved commit f4577417e6
   counted_from: 2026-12-23T04:15:00Z
-  counted_pnl: 206.5368
+  counted_pnl: 195.2628
   blocked: None
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
-2026-12-30T04:00:11Z filled    entry  KXETH15M-26DEC292315-15 yes px 0.49 size 6.12 filled 6.12 fill_px 0.49 fee 0.0
-    {"series": "KXETH15M", "window_open": 1798603200, "streak": 3, "direction": "no", "queue_ahead": 869.78, "s_into_window": 11.49, "arm": "t967", "placed_ms": 25, "response": {"response": {}}}
-2026-12-30T04:00:11Z rejected  entry  KXSOL15M-26DEC292315-15 yes px 0.48 size 12.5 filled 0.0 fill_px None fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798603200, "streak": 3, "direction": "no", "queue_ahead": 463.0, "s_into_window": 11.75, "arm": "t967", "placed_ms": 27, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2026-12-30T04:00:12Z filled    entry  KXNEAR15M-26DEC292315-15 yes px 0.48 size 0.97 filled 0.97 fill_px 0.48 fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798603200, "streak": 4, "direction": "no", "queue_ahead": 1.03, "s_into_window": 12.03, "arm": "wide15", "placed_ms": 60, "response": {"response": {}}}
-2026-12-30T04:15:07Z filled    entry  KXETH15M-26DEC292330-30 yes px 0.59 size 5.08 filled 5.08 fill_px 0.59 fee 0.0
-    {"series": "KXETH15M", "window_open": 1798604100, "streak": 4, "direction": "no", "queue_ahead": 15.0, "s_into_window": 7.99, "arm": "t967", "placed_ms": 39, "response": {"response": {}}}
-2026-12-30T04:15:10Z filled    entry  KXBTC15M-26DEC292330-30 yes px 0.55 size 20.45 filled 20.45 fill_px 0.55 fee 0.0
-    {"series": "KXBTC15M", "window_open": 1798604100, "streak": 4, "direction": "no", "queue_ahead": 1041.63, "s_into_window": 10.08, "arm": "t967", "placed_ms": 26, "response": {"response": {}}}
-2026-12-30T04:15:13Z filled    entry  KXSOL15M-26DEC292330-30 yes px 0.58 size 10.34 filled 10.34 fill_px 0.58 fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798604100, "streak": 4, "direction": "no", "queue_ahead": 35.0, "s_into_window": 13.05, "arm": "t967", "placed_ms": 58, "response": {"response": {}}}
-2026-12-30T04:17:01Z filled    entry  KXHYPE15M-26DEC292330-30 no px 0.48 size 5.85 filled 5.85 fill_px 0.48 fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798604100, "queue_ahead": 2058.97, "s_into_window": 121.53, "arm": "breakaway", "placed_ms": 33, "response": {"response": {}}}
-2026-12-30T04:48:01Z done      entry  KXNEAR15M-26DEC300000-00 yes px 0.63 size 4.46 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798605900, "queue_ahead": 12.0, "s_into_window": 181.3, "arm": "breakaway", "placed_ms": 63, "response": {"response": {}}}
-2026-12-30T04:49:01Z filled    entry  KXHYPE15M-26DEC300000-00 yes px 0.65 size 4.32 filled 4.32 fill_px 0.65 fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798605900, "queue_ahead": 150.56, "s_into_window": 241.23, "arm": "breakaway", "placed_ms": 25, "response": {"response": {}}}
-2026-12-30T05:00:12Z filled    entry  KXETH15M-26DEC300015-15 no px 0.35 size 8.57 filled 8.57 fill_px 0.35 fee 0.0
-    {"series": "KXETH15M", "window_open": 1798606800, "streak": 3, "direction": "yes", "queue_ahead": 8.0, "s_into_window": 12.23, "arm": "t967", "placed_ms": 38, "response": {"response": {}}}
-2026-12-30T05:02:00Z filled    entry  KXNEAR15M-26DEC300015-15 no px 0.47 size 5.97 filled 5.97 fill_px 0.47 fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798606800, "queue_ahead": 175.0, "s_into_window": 120.82, "arm": "breakaway", "placed_ms": 26, "response": {"response": {}}}
-2026-12-30T05:15:07Z rejected  entry  KXETH15M-26DEC300030-30 no px 0.5 size 6.0 filled 0.0 fill_px None fee 0.0
-    {"series": "KXETH15M", "window_open": 1798607700, "streak": 4, "direction": "yes", "queue_ahead": 691.01, "s_into_window": 7.49, "arm": "t967", "placed_ms": 35, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2026-12-30T05:30:07Z filled    entry  KXNEAR15M-26DEC300045-45 no px 0.51 size 0.91 filled 0.91 fill_px 0.51 fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798608600, "streak": 3, "direction": "yes", "queue_ahead": 482.0, "s_into_window": 7.95, "arm": "wide15", "placed_ms": 34, "response": {"response": {}}}
-2026-12-30T05:30:08Z filled    entry  KXHYPE15M-26DEC300045-45 no px 0.45 size 0.55 filled 0.55 fill_px 0.45 fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798608600, "streak": 3, "direction": "yes", "queue_ahead": 222.0, "s_into_window": 8.6, "arm": "wide15", "placed_ms": 25, "response": {"response": {}}}
-2026-12-30T05:30:09Z filled    entry  KXETH15M-26DEC300045-45 no px 0.43 size 6.97 filled 6.97 fill_px 0.43 fee 0.0
-    {"series": "KXETH15M", "window_open": 1798608600, "streak": 5, "direction": "yes", "queue_ahead": 631.9, "s_into_window": 9.07, "arm": "t967", "placed_ms": 59, "response": {"response": {}}}
-2026-12-30T05:30:09Z filled    entry  KXSOL15M-26DEC300045-45 no px 0.46 size 13.04 filled 13.04 fill_px 0.46 fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798608600, "streak": 3, "direction": "yes", "queue_ahead": 386.0, "s_into_window": 9.38, "arm": "t967", "placed_ms": 59, "response": {"response": {}}}
-2026-12-30T05:33:00Z filled    entry  KXZEC15M-26DEC300045-45 yes px 0.7 size 15.91 filled 15.91 fill_px 0.7 fee 0.0
-    {"series": "KXZEC15M", "window_open": 1798608600, "queue_ahead": 896.43, "s_into_window": 180.53, "arm": "breakaway", "placed_ms": 42, "response": {"response": {}}}
-2026-12-30T05:45:10Z done      entry  KXNEAR15M-26DEC300100-00 no px 0.4 size 1.17 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798609500, "streak": 4, "direction": "yes", "queue_ahead": 206.0, "s_into_window": 10.09, "arm": "wide15", "placed_ms": 34, "response": {"response": {}}}
-2026-12-30T05:45:10Z done      entry  KXZEC15M-26DEC300100-00 no px 0.44 size 25.31 filled 0.0 fill_px None fee 0.0
-    {"series": "KXZEC15M", "window_open": 1798609500, "streak": 3, "direction": "yes", "queue_ahead": 224.92, "s_into_window": 10.48, "arm": "wide15", "placed_ms": 28, "response": {"response": {}}}
-2026-12-30T05:45:13Z filled    entry  KXSOL15M-26DEC300100-00 no px 0.42 size 14.28 filled 14.28 fill_px 0.42 fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798609500, "streak": 4, "direction": "yes", "queue_ahead": 311.0, "s_into_window": 13.14, "arm": "t967", "placed_ms": 26, "response": {"response": {}}}
-2026-12-30T05:47:01Z rejected  entry  KXHYPE15M-26DEC300100-00 yes px 0.62 size 4.53 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798609500, "queue_ahead": 117.0, "s_into_window": 121.35, "arm": "breakaway", "placed_ms": 63, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2026-12-30T06:15:25Z done      entry  KXBNB15M-26DEC300130-30 yes px 0.56 size 1.67 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBNB15M", "window_open": 1798611300, "streak": 3, "direction": "no", "queue_ahead": 1153.08, "s_into_window": 25.49, "arm": "wide15", "placed_ms": 94, "response": {"response": {}}}
-2026-12-30T17:30:08Z filled    entry  KXSOL15M-26DEC301245-45 yes px 0.61 size 9.83 filled 9.83 fill_px 0.61 fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798651800, "streak": 4, "direction": "no", "queue_ahead": 1040.9, "s_into_window": 8.35, "arm": "t967", "placed_ms": 35, "response": {"response": {}}}
-2026-12-30T17:30:12Z filled    entry  KXETH15M-26DEC301245-45 yes px 0.58 size 5.17 filled 5.17 fill_px 0.58 fee 0.0
-    {"series": "KXETH15M", "window_open": 1798651800, "streak": 4, "direction": "no", "queue_ahead": 641.0, "s_into_window": 12.31, "arm": "t967", "placed_ms": 28, "response": {"response": {}}}
-2026-12-30T17:30:12Z rejected  entry  KXBNB15M-26DEC301245-45 yes px 0.64 size 1.46 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBNB15M", "window_open": 1798651800, "streak": 4, "direction": "no", "queue_ahead": 1.89, "s_into_window": 12.97, "arm": "wide15", "placed_ms": 58, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2026-12-30T18:15:07Z filled    entry  KXZEC15M-26DEC301330-30 yes px 0.55 size 20.25 filled 20.25 fill_px 0.55 fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798654500, "streak": 3, "direction": "no", "queue_ahead": 14.85, "s_into_window": 7.56, "arm": "wide15", "placed_ms": 71, "response": {"response": {}}}
+2026-12-30T18:15:09Z filled    entry  KXBNB15M-26DEC301330-30 yes px 0.58 size 1.61 filled 1.61 fill_px 0.58 fee 0.0
+    {"series": "KXBNB15M", "window_open": 1798654500, "streak": 7, "direction": "no", "queue_ahead": 194.0, "s_into_window": 9.58, "arm": "wide15", "placed_ms": 54, "response": {"response": {}}}
+2026-12-30T18:15:10Z done      entry  KXHYPE15M-26DEC301330-30 yes px 0.48 size 0.97 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798654500, "streak": 3, "direction": "no", "queue_ahead": 128.0, "s_into_window": 10.39, "arm": "wide15", "placed_ms": 51, "response": {"response": {}}}
+2026-12-30T18:15:11Z filled    entry  KXETH15M-26DEC301330-30 yes px 0.6 size 5.0 filled 5.0 fill_px 0.6 fee 0.0
+    {"series": "KXETH15M", "window_open": 1798654500, "streak": 7, "direction": "no", "queue_ahead": 991.5, "s_into_window": 11.15, "arm": "t967", "placed_ms": 51, "response": {"response": {}}}
+2026-12-30T18:15:11Z filled    entry  KXSOL15M-26DEC301330-30 yes px 0.62 size 9.67 filled 9.67 fill_px 0.62 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798654500, "streak": 7, "direction": "no", "queue_ahead": 428.0, "s_into_window": 11.52, "arm": "t967", "placed_ms": 56, "response": {"response": {}}}
+2026-12-30T18:15:11Z filled    entry  KXNEAR15M-26DEC301330-30 yes px 0.55 size 0.85 filled 0.85 fill_px 0.55 fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798654500, "streak": 4, "direction": "no", "queue_ahead": 107.0, "s_into_window": 11.87, "arm": "wide15", "placed_ms": 26, "response": {"response": {}}}
+2026-12-30T18:15:12Z filled    entry  KXBTC15M-26DEC301330-30 yes px 0.57 size 19.73 filled 19.73 fill_px 0.57 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798654500, "streak": 4, "direction": "no", "queue_ahead": 9568.95, "s_into_window": 12.56, "arm": "t967", "placed_ms": 22, "response": {"response": {}}}
+2026-12-30T18:32:01Z rejected  entry  KXSOL15M-26DEC301345-45 yes px 0.76 size 14.65 filled 0.0 fill_px None fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798655400, "queue_ahead": 587.0, "s_into_window": 121.64, "arm": "breakaway", "placed_ms": 63, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2026-12-30T18:32:02Z rejected  entry  KXZEC15M-26DEC301345-45 yes px 0.82 size 13.58 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798655400, "queue_ahead": 288.0, "s_into_window": 122.35, "arm": "breakaway", "placed_ms": 58, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2026-12-30T18:33:01Z filled    entry  KXBTC15M-26DEC301345-45 no px 0.56 size 5.02 filled 5.02 fill_px 0.56 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798655400, "queue_ahead": 8844.29, "s_into_window": 181.09, "arm": "breakaway", "placed_ms": 60, "response": {"response": {}}}
+2026-12-30T18:33:01Z rejected  entry  KXNEAR15M-26DEC301345-45 no px 0.62 size 4.53 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798655400, "queue_ahead": 76.0, "s_into_window": 181.53, "arm": "breakaway", "placed_ms": 58, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2026-12-30T18:47:00Z filled    entry  KXHYPE15M-26DEC301400-00 yes px 0.59 size 4.76 filled 4.76 fill_px 0.59 fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798656300, "queue_ahead": 586.32, "s_into_window": 120.99, "arm": "breakaway", "placed_ms": 71, "response": {"response": {}}}
+2026-12-30T19:04:00Z rejected  entry  KXNEAR15M-26DEC301415-15 yes px 0.86 size 3.26 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798657200, "queue_ahead": 4022.29, "s_into_window": 240.8, "arm": "breakaway", "placed_ms": 72, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2026-12-30T19:34:00Z filled    entry  KXBTC15M-26DEC301445-45 yes px 0.36 size 7.81 filled 7.81 fill_px 0.36 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798659000, "queue_ahead": 4813.42, "s_into_window": 240.82, "arm": "breakaway", "placed_ms": 73, "response": {"response": {}}}
+2026-12-30T19:45:07Z filled    entry  KXNEAR15M-26DEC301500-00 no px 0.41 size 1.14 filled 1.14 fill_px 0.41 fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798659900, "streak": 3, "direction": "yes", "queue_ahead": 50.0, "s_into_window": 7.43, "arm": "wide15", "placed_ms": 36, "response": {"response": {}}}
+2026-12-30T19:48:00Z filled    entry  KXHYPE15M-26DEC301500-00 yes px 0.75 size 3.74 filled 3.74 fill_px 0.75 fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798659900, "queue_ahead": 676.48, "s_into_window": 181.0, "arm": "breakaway", "placed_ms": 53, "response": {"response": {}}}
+2026-12-30T20:00:13Z rejected  entry  KXNEAR15M-26DEC301515-15 no px 0.38 size 1.23 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798660800, "streak": 4, "direction": "yes", "queue_ahead": 171.0, "s_into_window": 13.81, "arm": "wide15", "placed_ms": 36, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2026-12-30T20:15:07Z filled    entry  KXSOL15M-26DEC301530-30 no px 0.57 size 10.52 filled 10.52 fill_px 0.57 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798661700, "streak": 3, "direction": "yes", "queue_ahead": 267.65, "s_into_window": 7.89, "arm": "t967", "placed_ms": 68, "response": {"response": {}}}
+2026-12-30T20:15:08Z filled    entry  KXBNB15M-26DEC301530-30 no px 0.54 size 1.73 filled 1.73 fill_px 0.54 fee 0.0
+    {"series": "KXBNB15M", "window_open": 1798661700, "streak": 3, "direction": "yes", "queue_ahead": 51.31, "s_into_window": 8.41, "arm": "wide15", "placed_ms": 27, "response": {"response": {}}}
+2026-12-30T20:15:10Z filled    entry  KXBTC15M-26DEC301530-30 no px 0.52 size 21.63 filled 21.63 fill_px 0.52 fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798661700, "streak": 3, "direction": "yes", "queue_ahead": 2252.25, "s_into_window": 10.14, "arm": "t967", "placed_ms": 25, "response": {"response": {}}}
+2026-12-30T20:15:12Z filled    entry  KXETH15M-26DEC301530-30 no px 0.53 size 5.66 filled 5.66 fill_px 0.53 fee 0.0
+    {"series": "KXETH15M", "window_open": 1798661700, "streak": 3, "direction": "yes", "queue_ahead": 200.0, "s_into_window": 12.14, "arm": "t967", "placed_ms": 55, "response": {"response": {}}}
+2026-12-30T20:17:00Z filled    entry  KXNEAR15M-26DEC301530-30 no px 0.7 size 4.01 filled 4.01 fill_px 0.7 fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798661700, "queue_ahead": 37.51, "s_into_window": 120.69, "arm": "breakaway", "placed_ms": 62, "response": {"response": {}}}
+2026-12-30T20:30:11Z rejected  entry  KXETH15M-26DEC301545-45 no px 0.5 size 6.0 filled 0.0 fill_px None fee 0.0
+    {"series": "KXETH15M", "window_open": 1798662600, "streak": 4, "direction": "yes", "queue_ahead": 471.0, "s_into_window": 11.6, "arm": "t967", "placed_ms": 36, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2026-12-30T20:30:12Z filled    entry  KXSOL15M-26DEC301545-45 no px 0.46 size 13.04 filled 13.04 fill_px 0.46 fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798662600, "streak": 4, "direction": "yes", "queue_ahead": 186.08, "s_into_window": 12.09, "arm": "t967", "placed_ms": 24, "response": {"response": {}}}
+2026-12-30T20:30:12Z filled    entry  KXBNB15M-26DEC301545-45 no px 0.44 size 2.13 filled 2.13 fill_px 0.44 fee 0.0
+    {"series": "KXBNB15M", "window_open": 1798662600, "streak": 4, "direction": "yes", "queue_ahead": 643.08, "s_into_window": 12.71, "arm": "wide15", "placed_ms": 53, "response": {"response": {}}}
 -- open live positions
-2026-12-30T17:30:09Z KXSOL15M-26DEC301245-45 yes size 9.83 px 0.61 cost 5.9963
-2026-12-30T17:30:13Z KXETH15M-26DEC301245-45 yes size 5.17 px 0.58 cost 2.9986
+2026-12-30T20:30:13Z KXBNB15M-26DEC301545-45 no size 2.13 px 0.44 cost 0.9372
+2026-12-30T20:30:14Z KXSOL15M-26DEC301545-45 no size 13.04 px 0.46 cost 5.9984
 -- newest log rows
 2026-12-28T06:12:33Z start  {"mode": "live", "reason": "armed at approved commit 07f9b6efef", "stake": 3.0, "series": ["KXBCH15M", "KXTON15M"]}
 2026-12-28T07:51:11Z start  {"mode": "live", "reason": "armed at approved commit 87ac402069", "stake": 3.0, "series": ["KXBCH15M", "KXTON15M"]}
@@ -196,11 +196,11 @@ wide15': {'won': 65, 'of': 111, 'pct': 59, 'times': 1.875, 'usd': 0.94},
 2026-12-22T09:15:08Z mismatch_cleared  {}
 2026-12-22T11:15:24Z mismatch_cleared  {}
 2026-12-22T11:45:31Z mismatch_cleared  {}
-2026-12-30T05:30:10Z error KXETH15M-26DEC300045-45 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c56d-5ee8-7305-99b2-79ad4da92a78: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
-2026-12-30T05:30:10Z error KXSOL15M-26DEC300045-45 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c56d-5ee8-7b9e-9781-813ded485d76: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
-2026-12-30T05:33:01Z error KXZEC15M-26DEC300045-45 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c56f-fae0-7afe-8d16-76d888801973: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
-2026-12-30T05:45:11Z error KXZEC15M-26DEC300100-00 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c57b-1e70-7d98-b762-7023db2e0bad: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
-2026-12-30T05:45:14Z error KXSOL15M-26DEC300100-00 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c57b-2a28-7934-97e7-b1a1fdb12e97: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
+2026-12-30T20:15:11Z error KXBTC15M-26DEC301530-30 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c897-a0b0-7c02-9198-b12178d0689c: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
+2026-12-30T20:15:13Z error KXETH15M-26DEC301530-30 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c897-a880-7b29-926a-fd59626e18df: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
+2026-12-30T20:17:01Z error KXNEAR15M-26DEC301530-30 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c899-4e60-7a18-904d-34aa5ab7f649: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
+2026-12-30T20:30:13Z error KXBNB15M-26DEC301545-45 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c8a5-6808-7ad2-8a35-6a25de5237d3: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
+2026-12-30T20:30:14Z error KXBNB15M-26DEC301545-45 {"err": "KalshiClientError('kalshi 404 on GET /trade-api/v2/portfolio/orders/01a2c8a5-6808-7ad2-8a35-6a25de5237d3: {\"error\":{\"code\":\"not_found\",\"message\":\"not found\"}}')"}
 2026-12-30T17:21:34Z ladder  {"stake": 1.0, "why": "KXSOL15M t967: won 64 of 117", "n": 117}
 2026-12-30T17:21:34Z ladder  {"stake": 1.875, "why": "KXZEC15M wide15: won 66 of 100", "n": 100}
 2026-12-30T17:21:34Z ladder  {"stake": 1.875, "why": "KXZEC15M breakaway: won 66 of 94", "n": 94}
@@ -215,13 +215,13 @@ wide15': {'won': 65, 'of': 111, 'pct': 59, 'times': 1.875, 'usd': 0.94},
 2026-12-23T05:56:02Z coverage  {"on_venue": 53, "not_traded": [{"ticker": "KXUSDZAR15M", "title": "15-minute USDZAR", "category": "Financials"}, {"ticker": "KXWTI15M", "title": "WTI 15-minute", "category": "Commodities"}]}
 2026-12-25T02:39:57Z coverage  {"on_venue": 53, "not_traded": [{"ticker": "KXWTI15M", "title": "WTI 15-minute", "category": "Commodities"}, {"ticker": "KXXRP15M", "title": "XRP 15 min", "category": "Crypto"}]}
 2026-12-30T06:16:42Z left_live  {"detail": "sleeve crypto15 started NOT LIVE (checkout is at f4577417e6 but the operator approved 9f4e2abcf6 (SPORTSBOT_LIVE_COMMIT): re-run deploy/golive.sh after reading the change) with 0 open live position(s) and 1 live order(s): no new orders; run deploy/golive_sleeve.sh crypto15 to arm it"}
-2026-12-23T08:52:00Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $14.94 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
-2026-12-28T17:37:00Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $56.02 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
-2026-12-29T00:07:01Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $55.91 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
 2026-12-30T00:37:00Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $53.29 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
 2026-12-30T00:52:00Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $53.29 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
-2026-12-30T04:25:51Z by_hand KXHYPE15M-26DEC292330-30 {"detail": "-94.38 contracts from orders this test did not send"}
-2026-12-30T05:37:03Z by_hand KXZEC15M-26DEC300045-45 {"detail": "+158.64 contracts from orders this test did not send"}
-2026-12-30T05:38:03Z by_hand KXZEC15M-26DEC300045-45 {"detail": "+202.83 contracts from orders this test did not send"}
-2026-12-30T05:39:04Z by_hand KXZEC15M-26DEC300045-45 {"detail": "+38.78 contracts from orders this test did not send"}
-2026-12-30T05:41:04Z by_hand KXZEC15M-26DEC300045-45 {"detail": "-15.91 contracts from orders this test did not send"}
+2026-12-30T18:07:00Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $39.34 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
+2026-12-30T18:22:00Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $53.29 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
+2026-12-30T18:52:00Z cash_low  {"detail": "Kalshi cash is short on index 2 (needs up to $53.29 a window): orders there will be refused. Move cash at kalshi.com/account/exchange-indexes"}
+2026-12-30T18:01:46Z by_hand KXSOL15M-26DEC301315-15 {"detail": "+43.73 contracts from orders this test did not send"}
+2026-12-30T18:03:47Z by_hand KXBTC15M-26DEC301315-15 {"detail": "+45.21 contracts from orders this test did not send"}
+2026-12-30T18:03:47Z by_hand KXETH15M-26DEC301315-15 {"detail": "+33.70 contracts from orders this test did not send"}
+2026-12-30T18:03:47Z by_hand KXBNB15M-26DEC301315-15 {"detail": "+29.92 contracts from orders this test did not send"}
+2026-12-30T18:48:52Z by_hand KXHYPE15M-26DEC301400-00 {"detail": "+41.19 contracts from orders this test did not send"}
