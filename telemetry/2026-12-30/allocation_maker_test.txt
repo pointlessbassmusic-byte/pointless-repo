@@ -1,20 +1,20 @@
- config/allocation.local.yaml: bankroll $207.78 (equity); allocated $91.88 of a 
-$103.89 cap
+ config/allocation.local.yaml: bankroll $207.12 (equity); allocated $91.88 of a 
+$103.56 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
 ┃ arm            ┃ budget ┃ source        ┃ running ┃ learn ┃ CLV n ┃ mean CLV ┃
 ┡━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━┩
-│ basketball/to… │ $15.00 │ fixed budget  │ yes     │ no    │ 93    │ -0.0032  │
+│ basketball/to… │ $15.00 │ fixed budget  │ yes     │ no    │ 105   │ -0.0029  │
 │                │        │ $15.00        │         │       │       │          │
 │ football/touc… │ $15.00 │ fixed budget  │ yes     │ no    │ 45    │ -0.0053  │
 │                │        │ $15.00        │         │       │       │          │
-│ hockey/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 43    │ -0.0031  │
+│ hockey/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 44    │ -0.0030  │
 │                │        │ $15.00        │         │       │       │          │
 │ soccer/touch/… │ $15.00 │ fixed budget  │ yes     │ no    │ 40    │ -0.0030  │
 │                │        │ $15.00        │         │       │       │          │
 │ cricket/touch… │ $10.00 │ fixed budget  │ yes     │ no    │ 25    │ +0.0022  │
 │                │        │ $10.00        │         │       │       │          │
-│ college_footb… │ $6.88  │ fixed budget  │ yes     │ no    │ 36    │ -0.0172  │
+│ college_footb… │ $6.88  │ fixed budget  │ yes     │ no    │ 39    │ -0.0210  │
 │                │        │ $10.00        │         │       │       │          │
 │ baseball/touc… │ $5.00  │ fixed budget  │ yes     │ no    │ 0     │ —        │
 │                │        │ $5.00         │         │       │       │          │
