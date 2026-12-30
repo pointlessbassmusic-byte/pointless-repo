@@ -1,40 +1,40 @@
-Dec 30 09:12:00 localhost sportsbot[280608]: Traceback (most recent call last):
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 1392, in _paper_finish
-Dec 30 09:12:00 localhost sportsbot[280608]:     prints = self.venue.trades(rec["market"], float(rec["ts"]), float(rec["raw"]["deadline"]))
-Dec 30 09:12:00 localhost sportsbot[280608]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/coins_us.py", line 193, in trades
-Dec 30 09:12:00 localhost sportsbot[280608]:     raise RuntimeError(why)
-Dec 30 09:12:00 localhost sportsbot[280608]: RuntimeError: connection dropped during the rest
-Dec 30 09:12:00 localhost sportsbot[280608]: 2026-12-30 09:12:00,883 ERROR sportsbot.sleeves.crypto15: shadow tape read failed for cpczec-zec-updown-15m-2026-12-30-0900z
-Dec 30 09:12:00 localhost sportsbot[280608]: Traceback (most recent call last):
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 1392, in _paper_finish
-Dec 30 09:12:00 localhost sportsbot[280608]:     prints = self.venue.trades(rec["market"], float(rec["ts"]), float(rec["raw"]["deadline"]))
-Dec 30 09:12:00 localhost sportsbot[280608]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/coins_us.py", line 193, in trades
-Dec 30 09:12:00 localhost sportsbot[280608]:     raise RuntimeError(why)
-Dec 30 09:12:00 localhost sportsbot[280608]: RuntimeError: connection dropped during the rest
-Dec 30 09:12:00 localhost sportsbot[280608]: 2026-12-30 09:12:00,884 ERROR sportsbot.sleeves.crypto15: shadow tape read failed for cpchype-hype-updown-15m-2026-12-30-0900z
-Dec 30 09:12:00 localhost sportsbot[280608]: Traceback (most recent call last):
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 1392, in _paper_finish
-Dec 30 09:12:00 localhost sportsbot[280608]:     prints = self.venue.trades(rec["market"], float(rec["ts"]), float(rec["raw"]["deadline"]))
-Dec 30 09:12:00 localhost sportsbot[280608]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/coins_us.py", line 193, in trades
-Dec 30 09:12:00 localhost sportsbot[280608]:     raise RuntimeError(why)
-Dec 30 09:12:00 localhost sportsbot[280608]: RuntimeError: connection dropped during the rest
-Dec 30 09:12:00 localhost sportsbot[280608]: 2026-12-30 09:12:00,886 ERROR sportsbot.sleeves.crypto15: shadow tape read failed for cpcbnb-bnb-updown-15m-2026-12-30-0900z
-Dec 30 09:12:00 localhost sportsbot[280608]: Traceback (most recent call last):
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/crypto15.py", line 1392, in _paper_finish
-Dec 30 09:12:00 localhost sportsbot[280608]:     prints = self.venue.trades(rec["market"], float(rec["ts"]), float(rec["raw"]["deadline"]))
-Dec 30 09:12:00 localhost sportsbot[280608]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 30 09:12:00 localhost sportsbot[280608]:   File "/opt/sportsbot/sportsbot/sleeves/coins_us.py", line 193, in trades
-Dec 30 09:12:00 localhost sportsbot[280608]:     raise RuntimeError(why)
-Dec 30 09:12:00 localhost sportsbot[280608]: RuntimeError: connection dropped during the rest
-Dec 30 09:15:00 localhost sportsbot[280608]: 2026-12-30 09:15:00,928 INFO httpx: HTTP Request: GET https://gateway.polymarket.us/v1/asset-prices/history?assets=crypto%3Abnb&assets=crypto%3Abtc&assets=crypto%3Aeth&assets=crypto%3Ahype&assets=crypto%3Asol&assets=crypto%3Azec&from=1798622098&to=1798622100&bucket=ASSET_PRICE_BUCKET_1S "HTTP/1.1 200 OK"
-Dec 30 09:15:01 localhost sportsbot[280608]: 2026-12-30 09:15:01,915 INFO sportsbot.sleeves.crypto15: [paper] KXBTC15M 2026-12-30T09:15:00Z: no_streak {'streak': 1, 'direction': 'no'}
-Dec 30 09:15:01 localhost sportsbot[280608]: 2026-12-30 09:15:01,919 INFO sportsbot.sleeves.crypto15: [paper] KXETH15M 2026-12-30T09:15:00Z: no_streak {'streak': 1, 'direction': 'no'}
-Dec 30 09:15:01 localhost sportsbot[280608]: 2026-12-30 09:15:01,922 INFO sportsbot.sleeves.crypto15: [paper] KXSOL15M 2026-12-30T09:15:00Z: no_streak {'streak': 1, 'direction': 'no'}
-Dec 30 09:15:01 localhost sportsbot[280608]: 2026-12-30 09:15:01,926 INFO sportsbot.sleeves.crypto15: [paper] KXZEC15M 2026-12-30T09:15:00Z: no_streak {'streak': 1, 'direction': 'no'}
-Dec 30 09:15:01 localhost sportsbot[280608]: 2026-12-30 09:15:01,930 INFO sportsbot.sleeves.crypto15: [paper] KXBNB15M 2026-12-30T09:15:00Z: no_streak {'streak': 1, 'direction': 'no'}
-Dec 30 09:15:01 localhost sportsbot[280608]: 2026-12-30 09:15:01,936 INFO sportsbot.sleeves.crypto15: [paper] KXHYPE15M 2026-12-30T09:15:00Z: no_streak {'streak': 1, 'direction': 'no'}
-Dec 30 09:19:00 localhost sportsbot[280608]: 2026-12-30 09:19:00,969 INFO sportsbot.sleeves.crypto15: [paper] KXZEC15M breakaway +0.38 at minute 4: order yes at 0.540
-Dec 30 09:21:01 localhost sportsbot[280608]: 2026-12-30 09:21:01,929 INFO sportsbot.sleeves.crypto15: [paper] FILL cpczec-zec-updown-15m-2026-12-30-0915z yes 10.31 @ 0.540
+Dec 30 17:30:20 localhost sportsbot[288772]: 2026-12-30 17:30:20,921 INFO httpx: HTTP Request: POST https://api.polymarket.us/v1/orders "HTTP/1.1 200 OK"
+Dec 30 17:30:20 localhost sportsbot[288772]: 2026-12-30 17:30:20,927 INFO sportsbot.sleeves.crypto15: [live] KXBNB15M 2026-12-30T17:30:00Z: order {'price': 0.55, 'size': 0.85, 'cost': 0.4675, 'streak': 4, 'direction': 'no', 'side': 'yes', 'book': {'yes_bid': 0.55, 'yes_bid_size': 20.0, 'no_bid': 0.43, 'no_bid_size': 1.0}, 'arm': 'wide15'}
+Dec 30 17:30:21 localhost sportsbot[288772]: 2026-12-30 17:30:21,034 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:22 localhost sportsbot[288772]: 2026-12-30 17:30:22,034 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:23 localhost sportsbot[288772]: 2026-12-30 17:30:23,041 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:24 localhost sportsbot[288772]: 2026-12-30 17:30:24,035 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:25 localhost sportsbot[288772]: 2026-12-30 17:30:25,035 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:26 localhost sportsbot[288772]: 2026-12-30 17:30:26,037 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:27 localhost sportsbot[288772]: 2026-12-30 17:30:27,030 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:28 localhost sportsbot[288772]: 2026-12-30 17:30:28,040 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:29 localhost sportsbot[288772]: 2026-12-30 17:30:29,026 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:31 localhost sportsbot[288772]: 2026-12-30 17:30:31,025 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:32 localhost sportsbot[288772]: 2026-12-30 17:30:32,036 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:34 localhost sportsbot[288772]: 2026-12-30 17:30:34,034 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:35 localhost sportsbot[288772]: 2026-12-30 17:30:35,035 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:37 localhost sportsbot[288772]: 2026-12-30 17:30:37,040 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:39 localhost sportsbot[288772]: 2026-12-30 17:30:39,033 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:40 localhost sportsbot[288772]: 2026-12-30 17:30:40,030 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:41 localhost sportsbot[288772]: 2026-12-30 17:30:41,031 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:43 localhost sportsbot[288772]: 2026-12-30 17:30:43,048 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:44 localhost sportsbot[288772]: 2026-12-30 17:30:44,032 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:45 localhost sportsbot[288772]: 2026-12-30 17:30:45,031 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:47 localhost sportsbot[288772]: 2026-12-30 17:30:47,040 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:48 localhost sportsbot[288772]: 2026-12-30 17:30:48,034 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:50 localhost sportsbot[288772]: 2026-12-30 17:30:50,033 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/order/EN3BKPWG17S1 "HTTP/1.1 200 OK"
+Dec 30 17:30:50 localhost sportsbot[288772]: 2026-12-30 17:30:50,038 INFO sportsbot.sleeves.crypto15: [live] FILL cpcbnb-bnb-updown-15m-2026-12-30-1730z yes 0.85 @ 0.550
+Dec 30 17:31:07 localhost sportsbot[288772]: 2026-12-30 17:31:07,045 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:32:07 localhost sportsbot[288772]: 2026-12-30 17:32:07,089 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:33:07 localhost sportsbot[288772]: 2026-12-30 17:33:07,090 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:34:07 localhost sportsbot[288772]: 2026-12-30 17:34:07,104 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:35:07 localhost sportsbot[288772]: 2026-12-30 17:35:07,088 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:36:07 localhost sportsbot[288772]: 2026-12-30 17:36:07,120 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:37:00 localhost sportsbot[288772]: 2026-12-30 17:37:00,112 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/account/balances "HTTP/1.1 200 OK"
+Dec 30 17:37:07 localhost sportsbot[288772]: 2026-12-30 17:37:07,103 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:38:07 localhost sportsbot[288772]: 2026-12-30 17:38:07,128 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:39:07 localhost sportsbot[288772]: 2026-12-30 17:39:07,115 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:40:07 localhost sportsbot[288772]: 2026-12-30 17:40:07,137 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:41:07 localhost sportsbot[288772]: 2026-12-30 17:41:07,142 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:42:07 localhost sportsbot[288772]: 2026-12-30 17:42:07,171 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"
+Dec 30 17:43:07 localhost sportsbot[288772]: 2026-12-30 17:43:07,160 INFO httpx: HTTP Request: GET https://api.polymarket.us/v1/portfolio/positions?limit=100 "HTTP/1.1 200 OK"

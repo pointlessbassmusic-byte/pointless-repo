@@ -1,4 +1,4 @@
- config/allocation.yaml: bankroll $93.33 (equity); allocated $46.62 of a $46.66 
+ config/allocation.yaml: bankroll $93.36 (equity); allocated $46.62 of a $46.68 
 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
@@ -32,7 +32,7 @@ cap
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ cricket/touch… │ $2.59  │ paper:        │ yes     │ no    │ 69    │ +0.0048  │
+│ cricket/touch… │ $2.59  │ paper:        │ yes     │ no    │ 72    │ +0.0053  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
