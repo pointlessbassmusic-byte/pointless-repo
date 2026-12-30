@@ -1,0 +1,3 @@
+server HEAD:  f4577417e65f369469f981512ea57e1edff4a96e 2026-12-29T01:36:38+00:00 Coins: paper test of combined 5- and 15-minute streaks, and tracking of live bet groups (#203)
+origin/main:  f4577417e65f369469f981512ea57e1edff4a96e
+local changes (block the ff-only pull if a merged commit touches them):

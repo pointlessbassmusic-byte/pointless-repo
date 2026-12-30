@@ -24,8 +24,8 @@
   fees_paid: 2.8813
   realised_pnl: -5.5859
   open_cost: 0.0
-  mid_5min_after_entry_minus_price: -0.0058
-  n_mid5: 180
+  mid_5min_after_entry_minus_price: -0.0061
+  n_mid5: 181
   stop_usd: 50.0
   stopped: None
   exits: {'exit': {'n': 21, 'pnl': 4.8124}, 'exit_half': {'n': 39, 'pnl': 
@@ -144,11 +144,11 @@
 2026-12-27T03:21:30Z miss aec-itfme-egoaga-rensal-2026-12-27 {"price2": 0.4, "depth": 1.0, "why": "depth", "side": "long", "price": 0.4, "shares": 2, "bid": 0.39, "ask": 0.4, "f": 0.4767, "score": "1-3:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-28T08:13:48Z miss aec-itfwo-sonpat-anjrat-2026-12-28 {"price2": 0.6, "depth": 0.01, "why": "depth", "side": "long", "price": 0.6, "shares": 1, "bid": 0.59, "ask": 0.6, "f": 0.6503, "score": "5-7, 3-0:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-29T11:51:55Z miss aec-itfwo-kselas-yoamon-2026-12-29 {"price2": null, "depth": null, "why": "no longer cheap", "side": "long", "price": 0.85, "shares": 1, "bid": 0.82, "ask": 0.85, "f": 0.9246, "score": "5-5:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
-2026-12-29T15:54:53Z score aec-itfme-amifahyanmou-javfusnicris-2026-12-29 {"score": "4-6, 2-6:0-0", "why": "live score reads as finished"}
 2026-12-29T16:34:10Z score aec-itfme-hugmaupiecar-amiomakasrah-2026-12-29 {"score": "7-6, 6-2:0-0", "why": "live score reads as finished"}
 2026-12-29T16:58:44Z score aec-itfme-youlalbrunav-kirkivsankop-2026-12-29 {"score": "4-6, 6-3, 7-10:0-0", "why": "live score reads as finished"}
 2026-12-29T17:06:51Z score aec-itfme-redaouyouhas-egokhopiepin-2026-12-29 {"score": "6-2, 6-3:0-0", "why": "live score reads as finished"}
 2026-12-29T17:39:33Z score aec-itfme-karbenzannur-asiperianmil-2026-12-29 {"score": "4-6, 6-2, 10-1:0-0", "why": "live score reads as finished"}
+2026-12-29T23:33:23Z score aec-utr-bhatej-warmic-2026-12-28 {"score": "7-6(7-5), 7-6:0-0", "why": "live score reads as finished"}
 2026-12-23T03:35:14Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:29Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:44Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
