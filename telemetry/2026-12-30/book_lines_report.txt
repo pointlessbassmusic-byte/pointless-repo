@@ -1,20 +1,20 @@
-book-lines forward record: 794 games, 2379 snapshots, 779 settled
-PRIMARY (Polymarket US, T-15, 2c margin, at the ask, net of the US taker fee): -11.26 ± 9.69c (t -1.16) on 21 -> collecting (21/100 trades)
-  us T-60 margin 1c      -4.73 ± 4.31c (t -1.10) on 103
-  us T-60 margin 2c      -8.93 ± 10.22c (t -0.87) on 18
-  us T-60 margin 3c      -10.52 ± 27.13c (t -0.39) on 4
-  us T-30 margin 1c      +0.76 ± 4.26c (t +0.18) on 104
-  us T-30 margin 2c      -11.87 ± 10.18c (t -1.17) on 16
-  us T-30 margin 3c      -3.21 ± 26.71c (t -0.12) on 4
-  us T-15 margin 1c      -2.54 ± 4.03c (t -0.63) on 121
-  us T-15 margin 2c      -11.26 ± 9.69c (t -1.16) on 21
+book-lines forward record: 794 games, 2381 snapshots, 794 settled
+PRIMARY (Polymarket US, T-15, 2c margin, at the ask, net of the US taker fee): -12.91 ± 9.38c (t -1.38) on 22 -> collecting (22/100 trades)
+  us T-60 margin 1c      -5.13 ± 4.23c (t -1.21) on 107
+  us T-60 margin 2c      -13.00 ± 9.59c (t -1.36) on 20
+  us T-60 margin 3c      -18.73 ± 22.56c (t -0.83) on 5
+  us T-30 margin 1c      +0.92 ± 4.15c (t +0.22) on 109
+  us T-30 margin 2c      -14.33 ± 9.24c (t -1.55) on 18
+  us T-30 margin 3c      -6.64 ± 20.97c (t -0.32) on 5
+  us T-15 margin 1c      -2.47 ± 3.95c (t -0.63) on 126
+  us T-15 margin 2c      -12.91 ± 9.38c (t -1.38) on 22
   us T-15 margin 3c      -25.10 ± 11.38c (t -2.21) on 3
-  pm T-60 margin 1c      -4.85 ± 4.78c (t -1.02) on 78
-  pm T-60 margin 2c      -7.03 ± 12.27c (t -0.57) on 13
-  pm T-60 margin 3c      +20.13 ± 21.49c (t +0.94) on 5
-  pm T-30 margin 1c      +3.35 ± 4.39c (t +0.76) on 105
-  pm T-30 margin 2c      -7.86 ± 11.13c (t -0.71) on 11
-  pm T-30 margin 3c      -19.25 ± 3.61c (t -5.33) on 2
-  pm T-15 margin 1c      -1.36 ± 4.19c (t -0.33) on 115
+  pm T-60 margin 1c      -5.98 ± 4.72c (t -1.27) on 80
+  pm T-60 margin 2c      -10.22 ± 11.80c (t -0.87) on 14
+  pm T-60 margin 3c      +8.15 ± 21.25c (t +0.38) on 6
+  pm T-30 margin 1c      +3.10 ± 4.33c (t +0.72) on 108
+  pm T-30 margin 2c      -8.83 ± 10.20c (t -0.87) on 12
+  pm T-30 margin 3c      -19.32 ± 2.09c (t -9.26) on 3
+  pm T-15 margin 1c      -2.25 ± 4.12c (t -0.55) on 118
   pm T-15 margin 2c      -8.08 ± 9.87c (t -0.82) on 19
   pm T-15 margin 3c      -32.52 ± 11.50c (t -2.83) on 4

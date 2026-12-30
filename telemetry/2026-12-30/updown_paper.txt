@@ -1,47 +1,49 @@
 {
     'what': 'paper only, no order is ever sent',
-    'last_tick': '21 s ago',
-    'up_since': '2026-12-29T14:20:23Z',
+    'last_tick': '28 s ago',
+    'up_since': '2026-12-30T06:16:41Z',
     'errors': 0,
     '5_minutes': {
         'verdict': {
             'state': 'collecting',
-            'fills': 312,
+            'fills': 338,
             'needed': 600,
             'counted_since': '2026-12-26T05:45:57Z',
-            'orders': 820,
-            'fills_if_blank_trades_can_fill_us': 319,
-            'fills_if_they_cannot': 312,
-            'lost_orders': 3,
-            'lost_pct_void_over_10': 0.4,
-            'blank_side_orders': 119,
+            'orders': 880,
+            'fills_if_blank_trades_can_fill_us': 346,
+            'fills_if_they_cannot': 338,
+            'lost_orders': 5,
+            'lost_pct_void_over_10': 0.6,
+            'blank_side_orders': 128,
             'blank_side_pct_void_over_35': 14.5,
             'blank_side_left_out_books_not_kept': 36
         },
-        'windows': 3501,
-        'orders': 838,
+        'windows': 3741,
+        'orders': 898,
         'by_state': {
-            'no_tape': 57,
-            'unfilled': 225,
-            'graded': 473,
-            'two_ways_graded': 83
+            'no_tape': 59,
+            'unfilled': 241,
+            'graded': 504,
+            'two_ways_graded': 92,
+            'filled': 2
         },
-        'over_cap': 367,
+        'over_cap': 390,
         'no_tape_why': {
             'subscription refused': 18,
             'taker side missing on a trade that decides it': 36,
-            'share counter rose but no trade arrived': 3
+            'share counter rose but no trade arrived': 3,
+            'connection dropped during the rest': 2
         },
         'no_mark_after_60_s': 2,
-        'run_check': {'ok': 838},
+        'run_check': {'ok': 895, 'waiting': 3},
         'skips': {
-            'no run': 2639,
+            'no run': 2818,
             'no usable book in time: no two-sided live book': 19,
-            'no usable book in time: crossed or wide book': 5
+            'no usable book in time: crossed or wide book': 6
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 838,
+            'n': 898,
             'median': 2.61,
             'p95': 10.6,
             'max': 28.6
@@ -50,216 +52,206 @@
     '15_minutes': {
         'verdict': {
             'state': 'collecting',
-            'fills': 106,
+            'fills': 117,
             'needed': 300,
             'counted_since': '2026-12-26T05:45:57Z',
-            'orders': 232,
-            'fills_if_blank_trades_can_fill_us': 111,
-            'fills_if_they_cannot': 106,
+            'orders': 251,
+            'fills_if_blank_trades_can_fill_us': 122,
+            'fills_if_they_cannot': 117,
             'lost_orders': 0,
             'lost_pct_void_over_10': 0.0,
-            'blank_side_orders': 73,
-            'blank_side_pct_void_over_35': 31.5,
+            'blank_side_orders': 80,
+            'blank_side_pct_void_over_35': 31.9,
             'blank_side_left_out_books_not_kept': 15
         },
-        'windows': 1167,
-        'orders': 236,
+        'windows': 1245,
+        'orders': 255,
         'by_state': {
             'no_tape': 19,
-            'graded': 90,
-            'unfilled': 69,
-            'two_ways_graded': 58
+            'graded': 99,
+            'unfilled': 72,
+            'two_ways_graded': 65
         },
-        'over_cap': 67,
+        'over_cap': 73,
         'no_tape_why': {
             'subscription refused': 4,
             'taker side missing on a trade that decides it': 15
         },
         'no_mark_after_60_s': 0,
-        'run_check': {'ok': 236},
+        'run_check': {'ok': 255},
         'skips': {
-            'no run': 928,
+            'no run': 987,
             'no usable book in time: no two-sided live book': 3
         },
         'skips_with_an_index_gap': 0,
         'seconds_from_open_to_order': {
-            'n': 236,
+            'n': 255,
             'median': 1.61,
             'p95': 11.6,
             'max': 40.6
         },
-        'would_go_to': {'pmus': 205, 'kalshi': 31}
+        'would_go_to': {'pmus': 223, 'kalshi': 32}
     },
     '5_minute_streak_inside_a_15_minute_streak': {
         'state': 'collecting',
-        'fills': 29,
+        'fills': 39,
         'needed': 600,
         'counted_since': '2026-12-29T02:00:00Z',
-        'orders': 42,
-        'fills_if_blank_trades_can_fill_us': 30,
-        'fills_if_they_cannot': 29,
+        'orders': 58,
+        'fills_if_blank_trades_can_fill_us': 40,
+        'fills_if_they_cannot': 39,
         'lost_orders': 0,
         'lost_pct_void_over_10': 0.0,
-        'blank_side_orders': 6,
-        'blank_side_pct_void_over_35': 14.3,
+        'blank_side_orders': 8,
+        'blank_side_pct_void_over_35': 13.8,
         'blank_side_left_out_books_not_kept': 0
     },
-    'index_vs_published': {'checked': 2748, 'equal': 2748},
+    'index_vs_published': {'checked': 2939, 'equal': 2939},
     'stream': {
         'connected': True,
-        'session_age_s': 346,
+        'session_age_s': 229,
         'watched': 3,
         'subscriptions_used': 4,
         'with_book': 3,
-        'connects': 151,
-        'subscribes': 602,
-        'markets_asked_again': 1194,
-        'messages': 1506539,
-        'books': 838743,
-        'prints': 667496,
-        'side_ORDER_SIDE_BUY_yes': 331667,
-        'side_ORDER_SIDE_SELL_no': 268969,
-        'side_ORDER_SIDE_SELL_blank': 33845,
-        'prints_no_side': 66860,
-        'side_ORDER_SIDE_BUY_blank': 33015,
-        'errors': 300,
-        'already_subscribed': 300,
+        'connects': 38,
+        'subscribes': 158,
+        'markets_asked_again': 300,
+        'messages': 492441,
+        'books': 226679,
+        'prints': 265686,
+        'side_ORDER_SIDE_BUY_yes': 134420,
+        'side_ORDER_SIDE_SELL_no': 112248,
+        'side_ORDER_SIDE_SELL_blank': 10416,
+        'prints_no_side': 19018,
+        'side_ORDER_SIDE_BUY_blank': 8602,
+        'errors': 76,
+        'already_subscribed': 76,
         'drops': 2,
         'last_error': 'slug already subscribed: 
-cpc-btc-updown-15m-2026-12-30-0245z',
-        'first_book_s': {'n': 500, 'median': 29.49, 'p95': 30.99, 'max': 35.0},
-        'print_lag_s': {'n': 500, 'median': 0.03, 'p95': 0.06, 'max': 0.1}
+cpc-btc-updown-5m-2026-12-30-0925z',
+        'first_book_s': {
+            'n': 165,
+            'median': 29.47,
+            'p95': 30.05,
+            'max': 31.51
+        },
+        'print_lag_s': {'n': 500, 'median': 0.04, 'p95': 0.06, 'max': 0.11}
     },
-    'gateway': {'reads': 479},
+    'gateway': {'reads': 104},
     'newest_errors': [],
     'first_messages': {
         'book': [
-            '{"requestId":"u1-0", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA", 
-"marketData":{"marketSlug":"cpc-btc-updown-5m-2026-12-29-1420z", 
-"bids":[{"px":{"value":"0.5200", "currency":"USD"}, "qty":"178.0000"}, 
-{"px":{"value":"0.5100", "currency":"USD"}, "qty":"180.0000"}, 
-{"px":{"value":"0.5000", "currency":"USD"}, "qty":"402.0000"}, 
-{"px":{"value":"0.4900", "currency":"USD"}, "qty":"397.0000"}, 
-{"px":{"value":"0.4800", "currency":"USD"}, "qty":"840.0000"}, 
-{"px":{"value":"0.4700", "currency":"USD"}, "qty":"385.0000"}, 
-{"px":{"value":"0.4600", "currency":"USD"}, "qty":"385.0000"}, 
-{"px":{"value":"0.4500", "currency":"USD"}, "qty":"385.0000"}, 
-{"px":{"value":"0.4400", "currency":"USD"}, "qty":',
-            '{"requestId":"u1-0", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA", 
-"marketData":{"marketSlug":"cpceth-eth-updown-5m-2026-12-29-1420z", 
-"bids":[{"px":{"value":"0.5600", "currency":"USD"}, "qty":"22.0000"}, 
-{"px":{"value":"0.5500", "currency":"USD"}, "qty":"18.0000"}, 
-{"px":{"value":"0.5400", "currency":"USD"}, "qty":"16.0000"}, 
-{"px":{"value":"0.5300", "currency":"USD"}, "qty":"167.0000"}, 
-{"px":{"value":"0.5200", "currency":"USD"}, "qty":"154.1000"}, 
-{"px":{"value":"0.5100", "currency":"USD"}, "qty":"171.0000"}, 
-{"px":{"value":"0.5000", "currency":"USD"}, "qty":"171.0000"}, 
-{"px":{"value":"0.4900", "currency":"USD"}, "qty":"171.0000"}, 
-{"px":{"value":"0.4800", "currency":"USD"}, "qty":',
-            '{"requestId":"u1-0", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA", 
-"marketData":{"marketSlug":"cpcsol-sol-updown-5m-2026-12-29-1420z", 
-"bids":[{"px":{"value":"0.6500", "currency":"USD"}, "qty":"1.0000"}, 
-{"px":{"value":"0.6400", "currency":"USD"}, "qty":"1.0000"}, 
-{"px":{"value":"0.6300", "currency":"USD"}, "qty":"11.0000"}, 
-{"px":{"value":"0.6200", "currency":"USD"}, "qty":"26.0000"}, 
-{"px":{"value":"0.6100", "currency":"USD"}, "qty":"11.0000"}, 
-{"px":{"value":"0.6000", "currency":"USD"}, "qty":"11.0000"}, 
-{"px":{"value":"0.5900", "currency":"USD"}, "qty":"22.1100"}, 
-{"px":{"value":"0.5800", "currency":"USD"}, "qty":"11.0000"}, 
-{"px":{"value":"0.5700", "currency":"USD"}, "qty":"11.000'
+            '{"requestId":"u1-0","subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DA
+TA","marketData":{"marketSlug":"cpc-btc-updown-15m-2026-12-30-0615z","bids":[{"p
+x":{"value":"0.7400","currency":"USD"},"qty":"613.4600"},{"px":{"value":"0.7300"
+,"currency":"USD"},"qty":"658.8000"},{"px":{"value":"0.7200","currency":"USD"},"
+qty":"1824.8000"},{"px":{"value":"0.7100","currency":"USD"},"qty":"1157.8100"},{
+"px":{"value":"0.7000","currency":"USD"},"qty":"2094.6200"},{"px":{"value":"0.69
+00","currency":"USD"},"qty":"811.0000"},{"px":{"value":"0.6800","currency":"USD"
+},"qty":"1260.0000"},{"px":{"value":"0.6700","currency":"USD"},"qty":"240.8100"}
+,{"px":{"value":"0.6600","currency":"USD"},"qty":"1427.3000"},{"px":{"val',
+            '{"requestId":"u1-0","subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DA
+TA","marketData":{"marketSlug":"cpc-btc-updown-5m-2026-12-30-0615z","bids":[{"px
+":{"value":"0.9500","currency":"USD"},"qty":"1521.9900"},{"px":{"value":"0.9400"
+,"currency":"USD"},"qty":"2501.4600"},{"px":{"value":"0.9300","currency":"USD"},
+"qty":"2292.0100"},{"px":{"value":"0.9200","currency":"USD"},"qty":"1998.8800"},
+{"px":{"value":"0.9100","currency":"USD"},"qty":"1672.9200"},{"px":{"value":"0.9
+000","currency":"USD"},"qty":"279.2700"},{"px":{"value":"0.8900","currency":"USD
+"},"qty":"315.3700"},{"px":{"value":"0.8800","currency":"USD"},"qty":"219.0000"}
+,{"px":{"value":"0.8700","currency":"USD"},"qty":"411.0000"},{"px":{"valu',
+            '{"requestId":"u1-0","subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DA
+TA","marketData":{"marketSlug":"cpceth-eth-updown-15m-2026-12-30-0615z","bids":[
+{"px":{"value":"0.7300","currency":"USD"},"qty":"177.4000"},{"px":{"value":"0.72
+00","currency":"USD"},"qty":"214.4000"},{"px":{"value":"0.7100","currency":"USD"
+},"qty":"40.0000"},{"px":{"value":"0.7000","currency":"USD"},"qty":"40.0000"},{"
+px":{"value":"0.6900","currency":"USD"},"qty":"50.0000"},{"px":{"value":"0.6800"
+,"currency":"USD"},"qty":"40.0000"},{"px":{"value":"0.6700","currency":"USD"},"q
+ty":"42.0000"},{"px":{"value":"0.6600","currency":"USD"},"qty":"42.0000"},{"px":
+{"value":"0.6500","currency":"USD"},"qty":"42.0000"},{"px":{"value":"0.64'
         ],
         'trade': [
-            '{"requestId":"u1-1", "subscriptionType":"SUBSCRIPTION_TYPE_TRADE", 
-"trade":{"marketSlug":"cpc-btc-updown-5m-2026-12-29-1420z", 
-"price":{"value":"0.5300", "currency":"USD"}, "quantity":{"value":"180.9000", 
-"currency":"USD"}, "tradeTime":"2026-12-29T14:20:23.773913042Z", 
-"maker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
-"outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
-"taker":{"side":"ORDER_SIDE_BUY", "intent":"ORDER_INTENT_BUY_LONG", 
-"outcomeSide":"OUTCOME_SIDE_YES", "action":"ORDER_ACTION_BUY"}, 
-"id":"EMC1FPQ0B72Y", "state":"TRADE_STATE_NEW"}}',
-            '{"requestId":"u1-1", "subscriptionType":"SUBSCRIPTION_TYPE_TRADE", 
-"trade":{"marketSlug":"cpc-btc-updown-5m-2026-12-29-1420z", 
-"price":{"value":"0.5300", "currency":"USD"}, "quantity":{"value":"0.0100", 
-"currency":"USD"}, "tradeTime":"2026-12-29T14:20:23.784662343Z", 
-"maker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
-"outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
-"taker":{"side":"ORDER_SIDE_BUY", "intent":"ORDER_INTENT_BUY_LONG", 
-"outcomeSide":"OUTCOME_SIDE_YES", "action":"ORDER_ACTION_BUY"}, 
-"id":"EMC1FPT0572Y", "state":"TRADE_STATE_NEW"}}',
-            '{"requestId":"u1-1", "subscriptionType":"SUBSCRIPTION_TYPE_TRADE", 
-"trade":{"marketSlug":"cpc-btc-updown-5m-2026-12-29-1420z", 
-"price":{"value":"0.5300", "currency":"USD"}, "quantity":{"value":"8.6300", 
-"currency":"USD"}, "tradeTime":"2026-12-29T14:20:23.784662343Z", 
-"maker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
-"outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
-"taker":{"side":"ORDER_SIDE_BUY", "intent":"ORDER_INTENT_BUY_LONG", 
-"outcomeSide":"OUTCOME_SIDE_YES", "action":"ORDER_ACTION_BUY"}, 
-"id":"EMC1FPT0772X", "state":"TRADE_STATE_NEW"}}'
+            '{"requestId":"u1-1","subscriptionType":"SUBSCRIPTION_TYPE_TRADE","t
+rade":{"marketSlug":"cpc-btc-updown-15m-2026-12-30-0615z","price":{"value":"0.75
+00","currency":"USD"},"quantity":{"value":"10.0000","currency":"USD"},"tradeTime
+":"2026-12-30T06:16:43.771324274Z","maker":{"side":"ORDER_SIDE_SELL","intent":"O
+RDER_INTENT_UNDEFINED","outcomeSide":"OUTCOME_SIDE_UNSPECIFIED","action":"ORDER_
+ACTION_UNSPECIFIED"},"taker":{"side":"ORDER_SIDE_BUY","intent":"ORDER_INTENT_BUY
+_LONG","outcomeSide":"OUTCOME_SIDE_YES","action":"ORDER_ACTION_BUY"},"id":"EMSQ8
+FYGB72Y","state":"TRADE_STATE_NEW"}}',
+            '{"requestId":"u1-1","subscriptionType":"SUBSCRIPTION_TYPE_TRADE","t
+rade":{"marketSlug":"cpc-btc-updown-15m-2026-12-30-0615z","price":{"value":"0.75
+00","currency":"USD"},"quantity":{"value":"25.6400","currency":"USD"},"tradeTime
+":"2026-12-30T06:16:43.771324274Z","maker":{"side":"ORDER_SIDE_SELL","intent":"O
+RDER_INTENT_UNDEFINED","outcomeSide":"OUTCOME_SIDE_UNSPECIFIED","action":"ORDER_
+ACTION_UNSPECIFIED"},"taker":{"side":"ORDER_SIDE_BUY","intent":"ORDER_INTENT_BUY
+_LONG","outcomeSide":"OUTCOME_SIDE_YES","action":"ORDER_ACTION_BUY"},"id":"EMSQ8
+FYGD72X","state":"TRADE_STATE_NEW"}}',
+            '{"requestId":"u1-1","subscriptionType":"SUBSCRIPTION_TYPE_TRADE","t
+rade":{"marketSlug":"cpc-btc-updown-15m-2026-12-30-0615z","price":{"value":"0.74
+00","currency":"USD"},"quantity":{"value":"0.8200","currency":"USD"},"tradeTime"
+:"2026-12-30T06:16:43.816554114Z","maker":{"side":"ORDER_SIDE_BUY","intent":"ORD
+ER_INTENT_UNDEFINED","outcomeSide":"OUTCOME_SIDE_UNSPECIFIED","action":"ORDER_AC
+TION_UNSPECIFIED"},"taker":{"side":"ORDER_SIDE_SELL","intent":"ORDER_INTENT_SELL
+_LONG","outcomeSide":"OUTCOME_SIDE_YES","action":"ORDER_ACTION_SELL"},"id":"EMSQ
+8GA0972Y","state":"TRADE_STATE_NEW"}}'
         ],
         'trade_no_side': [
-            '{"requestId":"u1-1", "subscriptionType":"SUBSCRIPTION_TYPE_TRADE", 
-"trade":{"marketSlug":"cpc-btc-updown-5m-2026-12-29-1420z", 
-"price":{"value":"0.4900", "currency":"USD"}, "quantity":{"value":"3.0000", 
-"currency":"USD"}, "tradeTime":"2026-12-29T14:20:25.102947240Z", 
-"maker":{"side":"ORDER_SIDE_BUY", "intent":"ORDER_INTENT_SELL_SHORT", 
-"outcomeSide":"OUTCOME_SIDE_NO", "action":"ORDER_ACTION_SELL"}, 
-"taker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
-"outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
-"id":"EMC1G13GD72W", "state":"TRADE_STATE_NEW"}}',
-            '{"requestId":"u1-1", "subscriptionType":"SUBSCRIPTION_TYPE_TRADE", 
-"trade":{"marketSlug":"cpc-btc-updown-5m-2026-12-29-1420z", 
-"price":{"value":"0.4700", "currency":"USD"}, "quantity":{"value":"5.0000", 
-"currency":"USD"}, "tradeTime":"2026-12-29T14:20:28.468808315Z", 
-"maker":{"side":"ORDER_SIDE_BUY", "intent":"ORDER_INTENT_BUY_LONG", 
-"outcomeSide":"OUTCOME_SIDE_YES", "action":"ORDER_ACTION_BUY"}, 
-"taker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
-"outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
-"id":"EMC1GVD0772X", "state":"TRADE_STATE_NEW"}}',
-            '{"requestId":"u1-1", "subscriptionType":"SUBSCRIPTION_TYPE_TRADE", 
-"trade":{"marketSlug":"cpc-btc-updown-5m-2026-12-29-1420z", 
-"price":{"value":"0.4700", "currency":"USD"}, "quantity":{"value":"74.2100", 
-"currency":"USD"}, "tradeTime":"2026-12-29T14:20:28.468808315Z", 
-"maker":{"side":"ORDER_SIDE_BUY", "intent":"ORDER_INTENT_BUY_LONG", 
-"outcomeSide":"OUTCOME_SIDE_YES", "action":"ORDER_ACTION_BUY"}, 
-"taker":{"side":"ORDER_SIDE_SELL", "intent":"ORDER_INTENT_UNDEFINED", 
-"outcomeSide":"OUTCOME_SIDE_UNSPECIFIED", "action":"ORDER_ACTION_UNSPECIFIED"}, 
-"id":"EMC1GVD0972W", "state":"TRADE_STATE_NEW"}}'
+            '{"requestId":"u1-1","subscriptionType":"SUBSCRIPTION_TYPE_TRADE","t
+rade":{"marketSlug":"cpc-btc-updown-5m-2026-12-30-0615z","price":{"value":"0.950
+0","currency":"USD"},"quantity":{"value":"5.0000","currency":"USD"},"tradeTime":
+"2026-12-30T06:16:44.571544366Z","maker":{"side":"ORDER_SIDE_BUY","intent":"ORDE
+R_INTENT_BUY_LONG","outcomeSide":"OUTCOME_SIDE_YES","action":"ORDER_ACTION_BUY"}
+,"taker":{"side":"ORDER_SIDE_SELL","intent":"ORDER_INTENT_UNDEFINED","outcomeSid
+e":"OUTCOME_SIDE_UNSPECIFIED","action":"ORDER_ACTION_UNSPECIFIED"},"id":"EMSQ8P6
+GN72X","state":"TRADE_STATE_NEW"}}',
+            '{"requestId":"u1-1","subscriptionType":"SUBSCRIPTION_TYPE_TRADE","t
+rade":{"marketSlug":"cpc-btc-updown-5m-2026-12-30-0615z","price":{"value":"0.950
+0","currency":"USD"},"quantity":{"value":"10.0000","currency":"USD"},"tradeTime"
+:"2026-12-30T06:16:44.571544366Z","maker":{"side":"ORDER_SIDE_BUY","intent":"ORD
+ER_INTENT_BUY_LONG","outcomeSide":"OUTCOME_SIDE_YES","action":"ORDER_ACTION_BUY"
+},"taker":{"side":"ORDER_SIDE_SELL","intent":"ORDER_INTENT_UNDEFINED","outcomeSi
+de":"OUTCOME_SIDE_UNSPECIFIED","action":"ORDER_ACTION_UNSPECIFIED"},"id":"EMSQ8P
+6GS72V","state":"TRADE_STATE_NEW"}}',
+            '{"requestId":"u1-1","subscriptionType":"SUBSCRIPTION_TYPE_TRADE","t
+rade":{"marketSlug":"cpc-btc-updown-5m-2026-12-30-0615z","price":{"value":"0.950
+0","currency":"USD"},"quantity":{"value":"18.7600","currency":"USD"},"tradeTime"
+:"2026-12-30T06:16:44.571544366Z","maker":{"side":"ORDER_SIDE_BUY","intent":"ORD
+ER_INTENT_BUY_LONG","outcomeSide":"OUTCOME_SIDE_YES","action":"ORDER_ACTION_BUY"
+},"taker":{"side":"ORDER_SIDE_SELL","intent":"ORDER_INTENT_UNDEFINED","outcomeSi
+de":"OUTCOME_SIDE_UNSPECIFIED","action":"ORDER_ACTION_UNSPECIFIED"},"id":"EMSQ8P
+6GS72Y","state":"TRADE_STATE_NEW"}}'
         ],
         'error': [
-            '{"requestId":"u1-4", "error":"slug already subscribed: 
-cpc-btc-updown-5m-2026-12-29-1425z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
-            '{"requestId":"u1-5", "error":"slug already subscribed: 
-cpc-btc-updown-5m-2026-12-29-1425z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
-            '{"requestId":"u2-2", "error":"slug already subscribed: 
-cpc-btc-updown-15m-2026-12-29-1430z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
-            '{"requestId":"u2-3", "error":"slug already subscribed: 
-cpc-btc-updown-15m-2026-12-29-1430z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
-            '{"requestId":"u3-2", "error":"slug already subscribed: 
-cpc-btc-updown-5m-2026-12-29-1435z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
-            '{"requestId":"u3-3", "error":"slug already subscribed: 
-cpc-btc-updown-5m-2026-12-29-1435z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
-            '{"requestId":"u4-2", "error":"slug already subscribed: 
-cpc-btc-updown-5m-2026-12-29-1440z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
-            '{"requestId":"u4-3", "error":"slug already subscribed: 
-cpc-btc-updown-5m-2026-12-29-1440z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}',
-            '{"requestId":"u5-2", "error":"slug already subscribed: 
-cpc-btc-updown-15m-2026-12-29-1445z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_MARKET_DATA"}',
-            '{"requestId":"u5-3", "error":"slug already subscribed: 
-cpc-btc-updown-15m-2026-12-29-1445z", 
-"subscriptionType":"SUBSCRIPTION_TYPE_TRADE"}'
+            '{"requestId":"u1-4","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0620z","subscriptionType":"SUBSCRIPTION_TYPE_MARKET
+_DATA"}',
+            '{"requestId":"u1-5","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0620z","subscriptionType":"SUBSCRIPTION_TYPE_TRADE"
+}',
+            '{"requestId":"u2-2","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0625z","subscriptionType":"SUBSCRIPTION_TYPE_MARKET
+_DATA"}',
+            '{"requestId":"u2-3","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0625z","subscriptionType":"SUBSCRIPTION_TYPE_TRADE"
+}',
+            '{"requestId":"u3-2","error":"slug already subscribed: 
+cpc-btc-updown-15m-2026-12-30-0630z","subscriptionType":"SUBSCRIPTION_TYPE_MARKE
+T_DATA"}',
+            '{"requestId":"u3-3","error":"slug already subscribed: 
+cpc-btc-updown-15m-2026-12-30-0630z","subscriptionType":"SUBSCRIPTION_TYPE_TRADE
+"}',
+            '{"requestId":"u4-2","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0635z","subscriptionType":"SUBSCRIPTION_TYPE_MARKET
+_DATA"}',
+            '{"requestId":"u4-3","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0635z","subscriptionType":"SUBSCRIPTION_TYPE_TRADE"
+}',
+            '{"requestId":"u5-2","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0640z","subscriptionType":"SUBSCRIPTION_TYPE_MARKET
+_DATA"}',
+            '{"requestId":"u5-3","error":"slug already subscribed: 
+cpc-btc-updown-5m-2026-12-30-0640z","subscriptionType":"SUBSCRIPTION_TYPE_TRADE"
+}'
         ]
     }
 }

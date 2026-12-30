@@ -1,78 +1,78 @@
- config/allocation.yaml: bankroll $96.08 (equity); allocated $48.06 of a $48.04 
+ config/allocation.yaml: bankroll $93.33 (equity); allocated $46.62 of a $46.66 
 cap
                               arms (funded first)                               
 ┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━┓
 ┃ arm            ┃ budget ┃ source        ┃ running ┃ learn ┃ CLV n ┃ mean CLV ┃
 ┡━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━┩
-│ baseball/mode… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ baseball/mode… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ baseball/mode… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ baseball/mode… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ baseball/touc… │ $2.67  │ paper:        │ yes     │ no    │ 26    │ +0.0181  │
+│ baseball/touc… │ $2.59  │ paper:        │ yes     │ no    │ 26    │ +0.0181  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ basketball/sh… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ basketball/sh… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ basketball/sh… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ basketball/sh… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ basketball/to… │ $2.67  │ paper:        │ yes     │ no    │ 115   │ +0.0034  │
+│ basketball/to… │ $2.59  │ paper:        │ yes     │ no    │ 119   │ +0.0039  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ college_footb… │ $2.67  │ paper:        │ yes     │ no    │ 54    │ -0.0003  │
+│ college_footb… │ $2.59  │ paper:        │ yes     │ no    │ 58    │ -0.0006  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ cricket/touch… │ $2.67  │ paper:        │ yes     │ no    │ 68    │ +0.0040  │
+│ cricket/touch… │ $2.59  │ paper:        │ yes     │ no    │ 69    │ +0.0048  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ esports/touch… │ $2.67  │ paper:        │ yes     │ no    │ 80    │ +0.0017  │
+│ esports/touch… │ $2.59  │ paper:        │ yes     │ no    │ 80    │ +0.0017  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ football/shar… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ football/shar… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ football/shar… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ football/shar… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ football/touc… │ $2.67  │ paper:        │ yes     │ no    │ 51    │ +0.0028  │
+│ football/touc… │ $2.59  │ paper:        │ yes     │ no    │ 51    │ +0.0028  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ hockey/sharp/… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ hockey/sharp/… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ hockey/sharp/… │ $2.67  │ paper:        │ yes     │ no    │ 0     │ —        │
+│ hockey/sharp/… │ $2.59  │ paper:        │ yes     │ no    │ 0     │ —        │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ hockey/touch/… │ $2.67  │ paper:        │ yes     │ no    │ 74    │ +0.0064  │
+│ hockey/touch/… │ $2.59  │ paper:        │ yes     │ no    │ 78    │ +0.0068  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ mma/touch/mak… │ $2.67  │ paper:        │ yes     │ no    │ 12    │ +0.0013  │
+│ mma/touch/mak… │ $2.59  │ paper:        │ yes     │ no    │ 12    │ +0.0013  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ soccer/touch/… │ $2.67  │ paper:        │ yes     │ no    │ 108   │ +0.0031  │
+│ soccer/touch/… │ $2.59  │ paper:        │ yes     │ no    │ 108   │ +0.0031  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
-│ tennis/touch/… │ $2.67  │ paper:        │ yes     │ no    │ 155   │ +0.0061  │
+│ tennis/touch/… │ $2.59  │ paper:        │ yes     │ no    │ 158   │ +0.0064  │
 │                │        │ accruing      │         │       │       │          │
 │                │        │ evidence      │         │       │       │          │
 │                │        │ (equal share) │         │       │       │          │
