@@ -1,7 +1,3 @@
-Dec 25 06:44:29 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
-Dec 25 06:44:29 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
-Dec 25 06:44:29 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
-Dec 25 06:44:29 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 25.032s CPU time, 51.4M memory peak, 12.9M memory swap peak.
 Dec 25 06:44:29 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
 Dec 25 07:53:14 localhost systemd[1]: Stopping sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders)...
 Dec 25 07:53:14 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated successfully.
@@ -38,3 +34,7 @@ Dec 30 06:16:33 localhost systemd[1]: sportsbot-freshwatch.service: Deactivated 
 Dec 30 06:16:33 localhost systemd[1]: Stopped sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
 Dec 30 06:16:33 localhost systemd[1]: sportsbot-freshwatch.service: Consumed 26.895s CPU time, 50.0M memory peak, 11.4M memory swap peak.
 Dec 30 06:16:33 localhost systemd[1]: Started sportsbot-freshwatch.service - sportsbot fresh-wallet fade forward test (public reads; a paper record, no orders).
+Dec 31 20:21:43 localhost sportsbot[280514]: fresh-watch poll failed: Client error '429 Too Many Requests' for url 'https://data-api.polymarket.com/v2/trades?filter_type=CASH&filter_amount=1000&taker_only=true&limit=500'
+Dec 31 20:21:43 localhost sportsbot[280514]: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+Dec 31 20:26:53 localhost sportsbot[280514]: fresh-watch poll failed: Client error '429 Too Many Requests' for url 'https://gamma-api.polymarket.com/markets?condition_ids=0x174ea87d011bfd0b230efc45e0b4d0756d38af91f0ffbab70013a582603c2be8&closed=false'
+Dec 31 20:26:53 localhost sportsbot[280514]: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
