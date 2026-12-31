@@ -1,40 +1,40 @@
-Dec 30 08:26:50 localhost python[280530]: 2026-12-30 08:26:50,748 INFO lip: 6604 active liquidity programs
-Dec 30 08:58:10 localhost python[280530]: 2026-12-30 08:58:10,954 INFO lip: 6604 active liquidity programs
-Dec 30 09:33:09 localhost python[280530]: 2026-12-30 09:33:09,087 INFO lip: 6604 active liquidity programs
-Dec 30 10:04:30 localhost python[280530]: 2026-12-30 10:04:30,817 INFO lip: 6604 active liquidity programs
-Dec 30 10:39:56 localhost python[280530]: 2026-12-30 10:39:56,684 INFO lip: 6609 active liquidity programs
-Dec 30 11:11:11 localhost python[280530]: 2026-12-30 11:11:11,275 INFO lip: 6609 active liquidity programs
-Dec 30 11:52:16 localhost python[280530]: 2026-12-30 11:52:16,044 INFO lip: 6612 active liquidity programs
-Dec 30 12:27:02 localhost python[280530]: 2026-12-30 12:27:02,242 INFO lip: 6622 active liquidity programs
-Dec 30 12:58:33 localhost python[280530]: 2026-12-30 12:58:33,895 INFO lip: 6625 active liquidity programs
-Dec 30 13:30:22 localhost python[280530]: 2026-12-30 13:30:22,698 INFO lip: 6625 active liquidity programs
-Dec 30 14:04:28 localhost python[280530]: 2026-12-30 14:04:28,705 INFO lip: 6625 active liquidity programs
-Dec 30 14:36:09 localhost python[280530]: 2026-12-30 14:36:09,632 INFO lip: 6628 active liquidity programs
-Dec 30 15:06:15 localhost python[280530]: 2026-12-30 15:06:15,239 INFO lip: 6628 active liquidity programs
-Dec 30 15:38:03 localhost python[280530]: 2026-12-30 15:38:03,041 INFO lip: 6616 active liquidity programs
-Dec 30 16:13:05 localhost python[280530]: 2026-12-30 16:13:05,466 INFO lip: 6842 active liquidity programs
-Dec 30 16:43:09 localhost python[280530]: 2026-12-30 16:43:09,987 INFO lip: 6842 active liquidity programs
-Dec 30 17:13:15 localhost python[280530]: 2026-12-30 17:13:15,802 INFO lip: 6862 active liquidity programs
-Dec 30 17:46:52 localhost python[280530]: 2026-12-30 17:46:52,278 INFO lip: 6870 active liquidity programs
-Dec 30 18:20:22 localhost python[280530]: 2026-12-30 18:20:22,109 INFO lip: 6999 active liquidity programs
-Dec 30 18:52:06 localhost python[280530]: 2026-12-30 18:52:06,252 INFO lip: 6998 active liquidity programs
-Dec 30 19:29:02 localhost python[280530]: 2026-12-30 19:29:02,425 INFO lip: 7004 active liquidity programs
-Dec 30 20:04:14 localhost python[280530]: 2026-12-30 20:04:14,135 INFO lip: 7007 active liquidity programs
-Dec 30 20:37:31 localhost python[280530]: 2026-12-30 20:37:31,194 INFO lip: 7007 active liquidity programs
-Dec 30 21:07:46 localhost python[280530]: 2026-12-30 21:07:46,184 INFO lip: 7007 active liquidity programs
-Dec 30 21:45:36 localhost python[280530]: 2026-12-30 21:45:36,084 INFO lip: 7007 active liquidity programs
-Dec 30 22:16:19 localhost python[280530]: 2026-12-30 22:16:19,732 INFO lip: 7007 active liquidity programs
-Dec 30 22:48:11 localhost python[280530]: 2026-12-30 22:48:11,394 INFO lip: 7007 active liquidity programs
-Dec 30 23:18:23 localhost python[280530]: 2026-12-30 23:18:23,433 INFO lip: 7013 active liquidity programs
-Dec 30 23:51:53 localhost python[280530]: 2026-12-30 23:51:53,659 INFO lip: 7013 active liquidity programs
-Dec 31 00:22:17 localhost python[280530]: 2026-12-31 00:22:17,385 INFO lip: 7035 active liquidity programs
-Dec 31 00:58:16 localhost python[280530]: 2026-12-31 00:58:16,576 INFO lip: 7035 active liquidity programs
-Dec 31 01:28:32 localhost python[280530]: 2026-12-31 01:28:32,385 INFO lip: 7037 active liquidity programs
-Dec 31 02:04:15 localhost python[280530]: 2026-12-31 02:04:15,031 INFO lip: 7058 active liquidity programs
-Dec 31 02:38:18 localhost python[280530]: 2026-12-31 02:38:18,766 INFO lip: 7056 active liquidity programs
-Dec 31 03:09:12 localhost python[280530]: 2026-12-31 03:09:12,505 INFO lip: 7054 active liquidity programs
-Dec 31 03:46:29 localhost python[280530]: 2026-12-31 03:46:29,577 INFO lip: 7054 active liquidity programs
-Dec 31 04:24:27 localhost python[280530]: 2026-12-31 04:24:27,373 INFO lip: 7053 active liquidity programs
-Dec 31 05:01:02 localhost python[280530]: 2026-12-31 05:01:02,270 INFO lip: 6894 active liquidity programs
-Dec 31 05:33:17 localhost python[280530]: 2026-12-31 05:33:17,247 INFO lip: 6894 active liquidity programs
-Dec 31 06:07:33 localhost python[280530]: 2026-12-31 06:07:33,528 INFO lip: 6894 active liquidity programs
+Dec 31 08:30:04 localhost python[280530]:     d = self._get(f"/markets/{ticker}/orderbook", {"depth": 30}).get("orderbook_fp") or {}
+Dec 31 08:30:04 localhost python[280530]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 31 08:30:04 localhost python[280530]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 154, in _get
+Dec 31 08:30:04 localhost python[280530]:     r.raise_for_status()
+Dec 31 08:30:04 localhost python[280530]:   File "/opt/sportsbot/.venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+Dec 31 08:30:04 localhost python[280530]:     raise HTTPStatusError(message, request=request, response=self)
+Dec 31 08:30:04 localhost python[280530]: httpx.HTTPStatusError: Client error '401 Unauthorized' for url 'https://api.elections.kalshi.com/trade-api/v2/markets/KXUALA-28JANPAX-178000000/orderbook?depth=30'
+Dec 31 08:30:04 localhost python[280530]: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+Dec 31 08:33:38 localhost python[280530]: 2026-12-31 08:33:38,581 WARNING lip: trades failed KXCAVAFT-06JAN27-T112
+Dec 31 08:33:38 localhost python[280530]: Traceback (most recent call last):
+Dec 31 08:33:38 localhost python[280530]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 266, in run
+Dec 31 08:33:38 localhost python[280530]:     self.pull_trades(t)
+Dec 31 08:33:38 localhost python[280530]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 221, in pull_trades
+Dec 31 08:33:38 localhost python[280530]:     d = self._get("/markets/trades", p)
+Dec 31 08:33:38 localhost python[280530]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 31 08:33:38 localhost python[280530]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 158, in _get
+Dec 31 08:33:38 localhost python[280530]:     raise RuntimeError(f"GET {path} failed")
+Dec 31 08:33:38 localhost python[280530]: RuntimeError: GET /markets/trades failed
+Dec 31 08:34:07 localhost python[280530]: 2026-12-31 08:34:07,271 WARNING lip: trades failed KXCTMFPERMITS-27MAY03-T3000
+Dec 31 08:34:07 localhost python[280530]: Traceback (most recent call last):
+Dec 31 08:34:07 localhost python[280530]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 266, in run
+Dec 31 08:34:07 localhost python[280530]:     self.pull_trades(t)
+Dec 31 08:34:07 localhost python[280530]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 221, in pull_trades
+Dec 31 08:34:07 localhost python[280530]:     d = self._get("/markets/trades", p)
+Dec 31 08:34:07 localhost python[280530]:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 31 08:34:07 localhost python[280530]:   File "/opt/sportsbot/sportsbot/signals/lip.py", line 158, in _get
+Dec 31 08:34:07 localhost python[280530]:     raise RuntimeError(f"GET {path} failed")
+Dec 31 08:34:07 localhost python[280530]: RuntimeError: GET /markets/trades failed
+Dec 31 08:48:05 localhost python[280530]: 2026-12-31 08:48:05,881 INFO lip: 6894 active liquidity programs
+Dec 31 09:19:41 localhost python[280530]: 2026-12-31 09:19:41,443 INFO lip: 6894 active liquidity programs
+Dec 31 09:53:20 localhost python[280530]: 2026-12-31 09:53:20,579 INFO lip: 6894 active liquidity programs
+Dec 31 10:31:28 localhost python[280530]: 2026-12-31 10:31:28,484 INFO lip: 6894 active liquidity programs
+Dec 31 11:09:36 localhost python[280530]: 2026-12-31 11:09:36,061 INFO lip: 6894 active liquidity programs
+Dec 31 11:44:29 localhost python[280530]: 2026-12-31 11:44:28,999 INFO lip: 6894 active liquidity programs
+Dec 31 12:15:00 localhost python[280530]: 2026-12-31 12:15:00,963 INFO lip: 6894 active liquidity programs
+Dec 31 12:53:08 localhost python[280530]: 2026-12-31 12:53:08,992 INFO lip: 6894 active liquidity programs
+Dec 31 13:28:36 localhost python[280530]: 2026-12-31 13:28:36,757 INFO lip: 6894 active liquidity programs
+Dec 31 14:03:33 localhost python[280530]: 2026-12-31 14:03:33,499 INFO lip: 6894 active liquidity programs
+Dec 31 14:35:11 localhost python[280530]: 2026-12-31 14:35:11,126 INFO lip: 6894 active liquidity programs
+Dec 31 15:06:39 localhost python[280530]: 2026-12-31 15:06:39,535 INFO lip: 6856 active liquidity programs
