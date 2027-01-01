@@ -60,7 +60,7 @@ USDJPY)', 'KXUSDKRW15M (15-minute USDKRW)', 'KXUSDMXN15M (15-minute USDMXN)',
 USDTHB)', 'KXUSDTRY15M (15-minute USDTRY)', 'KXUSDTWD15M (15-minute USDTWD)', 
 'KXUSDZAR15M (15-minute USDZAR)', 'KXWTI15M (WTI 15-minute)', 'KXXRP15M (XRP 15 
 min)']
-  last_hour: {'windows_judged': 34, 'orders': 0, 'missed': 0}
+  last_hour: {'windows_judged': 37, 'orders': 0, 'missed': 0}
   reads_refused_last_hour: 0
   by_arm: {'t967': {'orders': 529, 'filled_orders': 469, 'realised_pnl': 
 67.9376}, 'wide15': {'orders': 791, 'filled_orders': 677, 'realised_pnl': 
@@ -95,12 +95,12 @@ wide15': {'won': 73, 'of': 132, 'pct': 55, 'times': 1.875, 'usd': 0.94},
 2.0}
   wider_arms_stopped: None
   lean_stopped: None
-  windows_decided: {'no_streak': 4787, 'order': 2141, 'rejected': 585, 
+  windows_decided: {'no_streak': 4953, 'order': 2141, 'rejected': 636, 
 'blocked': 48, 'wide_stopped': 620, 'no_result_in_time': 22, 'no_market': 14, 
-'breakaway_order': 636, 'breakaway_rejected': 175, 
-'breakaway_already_in_market': 221, 'lean_order': 47, 'lean_rejected': 6}
+'breakaway_order': 636, 'breakaway_rejected': 216, 
+'breakaway_already_in_market': 232, 'lean_order': 47, 'lean_rejected': 6}
   orders: 2824
-  rejected: 766
+  rejected: 858
   resting: 0
   fills: 2419
   contracts: 9422.37
@@ -114,10 +114,10 @@ wide15': {'won': 73, 'of': 132, 'pct': 55, 'times': 1.875, 'usd': 0.94},
   markout60_per_fill: {'n': 2419, 'weight': 2419.0, 'clusters': 753, 'mean': 
 -0.00942000826787929, 'se': 0.0030680075622400342, 't': -3.070399298820988}
   registered_read: 469/150 filled orders of arm t967 (BTC/ETH/SOL)
-  learned_exits: {'learned_up_to': '2027-01-01T10:15:00Z', 'days_of_windows': 
-31, 'calls_graded_on_every_window': {'loose': {'calls': 6272, 'windows': 1789, 
-'gain_cents': -0.77, 'se_cents': 0.53, 'may': 'hold'}, 'strict': {'calls': 720, 
-'windows': 296, 'gain_cents': -1.83, 'se_cents': 0.92, 'may': 'hold'}}, 
+  learned_exits: {'learned_up_to': '2027-01-01T18:15:00Z', 'days_of_windows': 
+31, 'calls_graded_on_every_window': {'loose': {'calls': 6312, 'windows': 1809, 
+'gain_cents': -0.76, 'se_cents': 0.53, 'may': 'hold'}, 'strict': {'calls': 739, 
+'windows': 303, 'gain_cents': -1.75, 'se_cents': 0.9, 'may': 'hold'}}, 
 'sold_early': {'n': 0, 'pnl': 0, 'if_held': 0}, 'switched': {'n': 0, 'pnl': 0}, 
 'own_record': {'calls': 0, 'gain_per_contract': None, 'may_act': True}}
   minute_rows_for_exit_study: 29313
@@ -131,56 +131,56 @@ wide15': {'won': 73, 'of': 132, 'pct': 55, 'times': 1.875, 'usd': 0.94},
   blocked: None
   db: data/sleeve_crypto15.sqlite
 -- last 25 live orders (newest last)
-2027-01-01T09:00:12Z rejected  entry  KXHYPE15M-27JAN010415-15 no px 0.5 size 0.5 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798794000, "streak": 3, "direction": "yes", "queue_ahead": 134.0, "s_into_window": 12.93, "arm": "wide15", "placed_ms": 32, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:02:01Z rejected  entry  KXNEAR15M-27JAN010415-15 no px 0.68 size 4.13 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798794000, "queue_ahead": 306.46, "s_into_window": 121.54, "arm": "breakaway", "placed_ms": 33, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2027-01-01T09:15:16Z rejected  entry  KXHYPE15M-27JAN010430-30 no px 0.35 size 0.71 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798794900, "streak": 4, "direction": "yes", "queue_ahead": 260.0, "s_into_window": 16.45, "arm": "wide15", "placed_ms": 61, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:17:01Z rejected  entry  KXZEC15M-27JAN010430-30 yes px 0.68 size 16.38 filled 0.0 fill_px None fee 0.0
-    {"series": "KXZEC15M", "window_open": 1798794900, "queue_ahead": 278.02, "s_into_window": 121.41, "arm": "breakaway", "placed_ms": 37, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2027-01-01T09:30:10Z rejected  entry  KXBNB15M-27JAN010445-45 no px 0.38 size 2.46 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBNB15M", "window_open": 1798795800, "streak": 3, "direction": "yes", "queue_ahead": 515.67, "s_into_window": 10.69, "arm": "wide15", "placed_ms": 64, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:30:11Z rejected  entry  KXHYPE15M-27JAN010445-45 no px 0.56 size 0.44 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798795800, "streak": 5, "direction": "yes", "queue_ahead": 226.0, "s_into_window": 11.29, "arm": "wide15", "placed_ms": 51, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:34:00Z rejected  entry  KXETH15M-27JAN010445-45 no px 0.66 size 2.13 filled 0.0 fill_px None fee 0.0
-    {"series": "KXETH15M", "window_open": 1798795800, "queue_ahead": 225.0, "s_into_window": 240.96, "arm": "breakaway", "placed_ms": 64, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2027-01-01T09:45:05Z rejected  entry  KXETH15M-27JAN010500-00 no px 0.49 size 6.12 filled 0.0 fill_px None fee 0.0
-    {"series": "KXETH15M", "window_open": 1798796700, "streak": 3, "direction": "yes", "queue_ahead": 800.0, "s_into_window": 5.32, "arm": "t967", "placed_ms": 34, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:45:05Z rejected  entry  KXSOL15M-27JAN010500-00 no px 0.46 size 13.04 filled 0.0 fill_px None fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798796700, "streak": 3, "direction": "yes", "queue_ahead": 450.0, "s_into_window": 5.86, "arm": "t967", "placed_ms": 24, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:45:11Z rejected  entry  KXBNB15M-27JAN010500-00 no px 0.39 size 2.4 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBNB15M", "window_open": 1798796700, "streak": 4, "direction": "yes", "queue_ahead": 241.0, "s_into_window": 11.55, "arm": "wide15", "placed_ms": 58, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:45:15Z rejected  entry  KXBTC15M-27JAN010500-00 no px 0.42 size 26.78 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBTC15M", "window_open": 1798796700, "streak": 3, "direction": "yes", "queue_ahead": 11234.97, "s_into_window": 15.54, "arm": "t967", "placed_ms": 52, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:45:17Z rejected  entry  KXHYPE15M-27JAN010500-00 no px 0.47 size 0.53 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798796700, "streak": 6, "direction": "yes", "queue_ahead": 184.09, "s_into_window": 17.55, "arm": "wide15", "placed_ms": 22, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T09:49:01Z rejected  entry  KXZEC15M-27JAN010500-00 no px 0.36 size 30.94 filled 0.0 fill_px None fee 0.0
-    {"series": "KXZEC15M", "window_open": 1798796700, "queue_ahead": 333.01, "s_into_window": 241.28, "arm": "breakaway", "placed_ms": 32, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T10:00:07Z rejected  entry  KXETH15M-27JAN010515-15 no px 0.48 size 6.25 filled 0.0 fill_px None fee 0.0
-    {"series": "KXETH15M", "window_open": 1798797600, "streak": 4, "direction": "yes", "queue_ahead": 920.33, "s_into_window": 7.13, "arm": "t967", "placed_ms": 67, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T10:00:07Z rejected  entry  KXHYPE15M-27JAN010515-15 no px 0.56 size 0.44 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798797600, "streak": 7, "direction": "yes", "queue_ahead": 191.0, "s_into_window": 7.89, "arm": "wide15", "placed_ms": 54, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T10:00:10Z rejected  entry  KXNEAR15M-27JAN010515-15 no px 0.39 size 1.2 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798797600, "streak": 3, "direction": "yes", "queue_ahead": 224.0, "s_into_window": 10.57, "arm": "wide15", "placed_ms": 53, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T10:00:12Z rejected  entry  KXSOL15M-27JAN010515-15 no px 0.43 size 13.95 filled 0.0 fill_px None fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798797600, "streak": 4, "direction": "yes", "queue_ahead": 517.0, "s_into_window": 12.56, "arm": "t967", "placed_ms": 24, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2027-01-01T10:15:05Z rejected  entry  KXSOL15M-27JAN010530-30 no px 0.54 size 11.11 filled 0.0 fill_px None fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798798500, "streak": 5, "direction": "yes", "queue_ahead": 479.64, "s_into_window": 5.2, "arm": "t967", "placed_ms": 41, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T10:15:15Z rejected  entry  KXETH15M-27JAN010530-30 no px 0.56 size 5.35 filled 0.0 fill_px None fee 0.0
-    {"series": "KXETH15M", "window_open": 1798798500, "streak": 5, "direction": "yes", "queue_ahead": 1117.51, "s_into_window": 15.14, "arm": "t967", "placed_ms": 58, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T10:30:04Z rejected  entry  KXBNB15M-27JAN010545-45 yes px 0.42 size 2.23 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBNB15M", "window_open": 1798799400, "streak": 3, "direction": "no", "queue_ahead": 425.0, "s_into_window": 4.98, "arm": "wide15", "placed_ms": 61, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T10:47:01Z rejected  entry  KXNEAR15M-27JAN010600-00 yes px 0.75 size 3.74 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798800300, "queue_ahead": 23.02, "s_into_window": 121.07, "arm": "breakaway", "placed_ms": 63, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2027-01-01T11:00:05Z rejected  entry  KXHYPE15M-27JAN010615-15 no px 0.47 size 0.53 filled 0.0 fill_px None fee 0.0
-    {"series": "KXHYPE15M", "window_open": 1798801200, "streak": 3, "direction": "yes", "queue_ahead": 80.52, "s_into_window": 5.2, "arm": "wide15", "placed_ms": 62, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T11:00:07Z rejected  entry  KXNEAR15M-27JAN010615-15 no px 0.36 size 1.3 filled 0.0 fill_px None fee 0.0
-    {"series": "KXNEAR15M", "window_open": 1798801200, "streak": 3, "direction": "yes", "queue_ahead": 168.0, "s_into_window": 7.16, "arm": "wide15", "placed_ms": 53, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
-2027-01-01T11:02:00Z rejected  entry  KXBTC15M-27JAN010615-15 yes px 0.66 size 2.27 filled 0.0 fill_px None fee 0.0
-    {"series": "KXBTC15M", "window_open": 1798801200, "queue_ahead": 3754.14, "s_into_window": 120.86, "arm": "breakaway", "placed_ms": 64, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
-2027-01-01T11:03:00Z rejected  entry  KXSOL15M-27JAN010615-15 no px 0.55 size 20.25 filled 0.0 fill_px None fee 0.0
-    {"series": "KXSOL15M", "window_open": 1798801200, "queue_ahead": 63.72, "s_into_window": 180.93, "arm": "breakaway", "placed_ms": 40, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T16:30:06Z rejected  entry  KXZEC15M-27JAN011145-45 no px 0.5 size 5.62 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798821000, "streak": 3, "direction": "yes", "queue_ahead": 102.72, "s_into_window": 6.1, "arm": "wide15", "placed_ms": 55, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T16:30:10Z rejected  entry  KXBTC15M-27JAN011145-45 no px 0.58 size 19.39 filled 0.0 fill_px None fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798821000, "streak": 4, "direction": "yes", "queue_ahead": 9263.07, "s_into_window": 10.83, "arm": "t967", "placed_ms": 23, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T16:32:01Z rejected  entry  KXHYPE15M-27JAN011145-45 yes px 0.45 size 24.75 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798821000, "queue_ahead": 661.0, "s_into_window": 121.72, "arm": "breakaway", "placed_ms": 63, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2027-01-01T17:02:01Z rejected  entry  KXHYPE15M-27JAN011215-15 yes px 0.78 size 14.28 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798822800, "queue_ahead": 386.0, "s_into_window": 121.47, "arm": "breakaway", "placed_ms": 34, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T17:17:00Z rejected  entry  KXNEAR15M-27JAN011230-30 yes px 0.56 size 5.01 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798823700, "queue_ahead": 141.01, "s_into_window": 120.95, "arm": "breakaway", "placed_ms": 67, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T17:30:07Z rejected  entry  KXNEAR15M-27JAN011245-45 no px 0.33 size 1.42 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798824600, "streak": 3, "direction": "yes", "queue_ahead": 204.0, "s_into_window": 7.67, "arm": "wide15", "placed_ms": 66, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2027-01-01T17:33:01Z rejected  entry  KXZEC15M-27JAN011245-45 no px 0.48 size 23.2 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798824600, "queue_ahead": 3.02, "s_into_window": 181.37, "arm": "breakaway", "placed_ms": 65, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2027-01-01T17:48:00Z rejected  entry  KXSOL15M-27JAN011300-00 no px 0.64 size 17.4 filled 0.0 fill_px None fee 0.0
+    {"series": "KXSOL15M", "window_open": 1798825500, "queue_ahead": 459.0, "s_into_window": 181.0, "arm": "breakaway", "placed_ms": 59, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T17:49:00Z rejected  entry  KXZEC15M-27JAN011300-00 no px 0.75 size 14.85 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798825500, "queue_ahead": 1.02, "s_into_window": 240.88, "arm": "breakaway", "placed_ms": 63, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:00:07Z rejected  entry  KXETH15M-27JAN011315-15 yes px 0.41 size 7.31 filled 0.0 fill_px None fee 0.0
+    {"series": "KXETH15M", "window_open": 1798826400, "streak": 3, "direction": "no", "queue_ahead": 77.61, "s_into_window": 7.43, "arm": "t967", "placed_ms": 33, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:00:11Z rejected  entry  KXHYPE15M-27JAN011315-15 yes px 0.41 size 0.6 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798826400, "streak": 3, "direction": "no", "queue_ahead": 227.0, "s_into_window": 11.43, "arm": "wide15", "placed_ms": 54, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:00:16Z rejected  entry  KXBTC15M-27JAN011315-15 yes px 0.5 size 22.5 filled 0.0 fill_px None fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798826400, "streak": 3, "direction": "no", "queue_ahead": 10832.26, "s_into_window": 16.43, "arm": "t967", "placed_ms": 52, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:02:01Z rejected  entry  KXZEC15M-27JAN011315-15 yes px 0.87 size 12.8 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798826400, "queue_ahead": 1.02, "s_into_window": 121.13, "arm": "breakaway", "placed_ms": 64, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:15:05Z rejected  entry  KXBTC15M-27JAN011330-30 yes px 0.41 size 27.43 filled 0.0 fill_px None fee 0.0
+    {"series": "KXBTC15M", "window_open": 1798827300, "streak": 4, "direction": "no", "queue_ahead": 8551.37, "s_into_window": 5.52, "arm": "t967", "placed_ms": 31, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:15:06Z rejected  entry  KXETH15M-27JAN011330-30 yes px 0.46 size 6.52 filled 0.0 fill_px None fee 0.0
+    {"series": "KXETH15M", "window_open": 1798827300, "streak": 4, "direction": "no", "queue_ahead": 393.79, "s_into_window": 6.15, "arm": "t967", "placed_ms": 29, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:15:06Z rejected  entry  KXHYPE15M-27JAN011330-30 yes px 0.42 size 0.59 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798827300, "streak": 4, "direction": "no", "queue_ahead": 44.0, "s_into_window": 6.72, "arm": "wide15", "placed_ms": 25, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:15:10Z rejected  entry  KXNEAR15M-27JAN011330-30 yes px 0.48 size 0.97 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798827300, "streak": 3, "direction": "no", "queue_ahead": 46.0, "s_into_window": 10.36, "arm": "wide15", "placed_ms": 23, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2027-01-01T18:18:01Z rejected  entry  KXZEC15M-27JAN011330-30 no px 0.84 size 13.26 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798827300, "queue_ahead": 185.45, "s_into_window": 181.2, "arm": "breakaway", "placed_ms": 31, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:30:10Z rejected  entry  KXNEAR15M-27JAN011345-45 yes px 0.48 size 0.97 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798828200, "streak": 4, "direction": "no", "queue_ahead": 220.0, "s_into_window": 10.69, "arm": "wide15", "placed_ms": 37, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:30:11Z rejected  entry  KXZEC15M-27JAN011345-45 yes px 0.43 size 6.53 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798828200, "streak": 3, "direction": "no", "queue_ahead": 243.0, "s_into_window": 11.34, "arm": "wide15", "placed_ms": 55, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:30:11Z rejected  entry  KXBNB15M-27JAN011345-45 yes px 0.43 size 2.18 filled 0.0 fill_px None fee 0.0
+    {"series": "KXBNB15M", "window_open": 1798828200, "streak": 3, "direction": "no", "queue_ahead": 248.0, "s_into_window": 11.92, "arm": "wide15", "placed_ms": 24, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:34:01Z rejected  entry  KXHYPE15M-27JAN011345-45 yes px 0.74 size 15.05 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798828200, "queue_ahead": 357.66, "s_into_window": 241.27, "arm": "breakaway", "placed_ms": 63, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"invalid_order\",\"message\":\"invalid order\",\"details\":\"post only cross\"}}"}}
+2027-01-01T18:47:01Z rejected  entry  KXNEAR15M-27JAN011400-00 no px 0.76 size 3.69 filled 0.0 fill_px None fee 0.0
+    {"series": "KXNEAR15M", "window_open": 1798829100, "queue_ahead": 648.22, "s_into_window": 121.77, "arm": "breakaway", "placed_ms": 60, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:47:02Z rejected  entry  KXZEC15M-27JAN011400-00 no px 0.7 size 15.91 filled 0.0 fill_px None fee 0.0
+    {"series": "KXZEC15M", "window_open": 1798829100, "queue_ahead": 1027.85, "s_into_window": 122.29, "arm": "breakaway", "placed_ms": 57, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
+2027-01-01T18:47:02Z rejected  entry  KXHYPE15M-27JAN011400-00 no px 0.74 size 15.05 filled 0.0 fill_px None fee 0.0
+    {"series": "KXHYPE15M", "window_open": 1798829100, "queue_ahead": 201.01, "s_into_window": 122.83, "arm": "breakaway", "placed_ms": 55, "response": {"error": "kalshi 400 on POST /trade-api/v2/portfolio/events/orders: {\"error\":{\"code\":\"insufficient_balance\",\"message\":\"insufficient balance\"}}"}}
 -- open live positions
 -- newest log rows
 2026-12-28T06:12:33Z start  {"mode": "live", "reason": "armed at approved commit 07f9b6efef", "stake": 3.0, "series": ["KXBCH15M", "KXTON15M"]}
