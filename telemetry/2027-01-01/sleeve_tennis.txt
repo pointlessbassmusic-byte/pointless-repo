@@ -24,8 +24,8 @@
   fees_paid: 2.8813
   realised_pnl: -5.5859
   open_cost: 0.0
-  mid_5min_after_entry_minus_price: -0.0041
-  n_mid5: 246
+  mid_5min_after_entry_minus_price: -0.0046
+  n_mid5: 253
   stop_usd: 50.0
   stopped: None
   exits: {'exit': {'n': 21, 'pnl': 4.8124}, 'exit_half': {'n': 39, 'pnl': 
@@ -144,11 +144,11 @@
 2026-12-30T05:25:36Z miss aec-itfme-ryotag-piebai-2026-12-30 {"price2": null, "depth": null, "why": "no longer cheap", "side": "short", "price": 0.69, "shares": 1, "bid": 0.31, "ask": 0.32, "f": 0.261, "score": "2-2:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-31T08:43:18Z miss aec-itfwo-micozemaiuch-margolelinep-2026-12-31 {"price2": null, "depth": null, "why": "no longer cheap", "side": "short", "price": 0.71, "shares": 1, "bid": 0.29, "ask": 0.31, "f": 0.2336, "score": "2-2:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-31T12:32:27Z miss aec-itfme-kirkiv-seacue-2026-12-31 {"price2": 0.55, "depth": 0.01, "why": "depth", "side": "short", "price": 0.57, "shares": 1, "bid": 0.43, "ask": 0.46, "f": 0.3773, "score": "6-3, 0-0:0-15", "mode": "paper", "src": "live", "rule": "sdt027"}
-2026-12-31T15:25:08Z score aec-itfme-giocioivador-omaknasydzic-2026-12-31 {"score": "4-6, 4-6:0-0", "why": "live score reads as finished"}
-2026-12-31T15:57:00Z score aec-itfme-yasdli-tiaper-2026-12-31 {"score": "6-7, 7-5, 2-6:0-0", "why": "live score reads as finished"}
-2026-12-31T16:41:01Z score aec-itfme-kirkivsankop-javfusnicris-2026-12-31 {"score": "6-4, 6-4:0-0", "why": "live score reads as finished"}
-2026-12-31T16:56:42Z score aec-itfme-redaouyouhas-marmartadrad-2026-12-31 {"score": "6-7, 4-6:0-0", "why": "live score reads as finished"}
-2026-12-31T18:39:58Z score aec-itfme-walahoyasdli-jayclayassmi-2026-12-31 {"score": "7-5, 7-5:0-0", "why": "live score reads as finished"}
+2027-01-01T06:08:05Z score aec-itfme-luckurguntri-ryumatryotag-2027-01-01 {"score": "0-6, 2-6:0-0", "why": "live score reads as finished"}
+2027-01-01T07:29:48Z score aec-itfwo-sahyam-zuzpaw-2027-01-01 {"score": "7-6, 6-2:0-0", "why": "live score reads as finished"}
+2027-01-01T07:44:27Z score aec-itfwo-elinep-ekayas-2027-01-01 {"score": "6-3, 3-6, 4-6:0-0", "why": "live score reads as finished"}
+2027-01-01T09:35:24Z score aec-itfwo-ellsei-shrbha-2027-01-01 {"score": "4-6, 5-7:0-0", "why": "live score reads as finished"}
+2027-01-01T10:57:24Z score aec-itfwo-riybhasahyam-micozemaiuch-2027-01-01 {"score": "6-2, 6-4:0-0", "why": "live score reads as finished"}
 2026-12-23T03:35:14Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:29Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:44Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}

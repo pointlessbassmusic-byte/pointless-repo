@@ -40,4 +40,5 @@ effective Kelly multiplier: 0.1628 (drawdown $34.89 below peak)
 └───────────────┴───────────────┴───────────────┴───────────────┴──────────────┘
 since the fresh start (2026-12-23 04:15 UTC), what the loss limits count: 327 
 bets, $-16.85
-kill switch: clear
+kill switch: {'reason': 'max drawdown 36.23 >= 32.91', 'at': 
+'2027-01-01T05:00:48.236845+00:00'}
