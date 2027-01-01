@@ -1,0 +1,40 @@
+Dec 28 16:00:49 localhost systemd[1]: sportsbot-updown.service: Consumed 1min 59.698s CPU time, 60.3M memory peak, 24.0K memory swap peak.
+Dec 28 16:00:49 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 16:00:50 localhost sportsbot[239272]: 2026-12-28 16:00:50,590 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 28 17:54:08 localhost sportsbot[239272]: 2026-12-28 17:54:08,750 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedError(None, None, None)
+Dec 28 23:28:03 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 28 23:28:04 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 28 23:28:04 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 23:28:04 localhost systemd[1]: sportsbot-updown.service: Consumed 9min 42.472s CPU time, 67.6M memory peak, 2.0M memory swap peak.
+Dec 28 23:28:04 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 28 23:28:04 localhost sportsbot[247603]: 2026-12-28 23:28:04,998 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 29 01:38:40 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 29 01:38:41 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 29 01:38:41 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 29 01:38:41 localhost systemd[1]: sportsbot-updown.service: Consumed 3min 4.584s CPU time, 62.6M memory peak, 3.3M memory swap peak.
+Dec 29 01:38:41 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 29 01:38:42 localhost sportsbot[251621]: 2026-12-29 01:38:42,784 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 29 03:19:41 localhost sportsbot[251621]: 2026-12-29 03:19:41,084 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 29 06:49:19 localhost sportsbot[251621]: 2026-12-29 06:49:19,167 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 29 09:01:32 localhost sportsbot[251621]: 2026-12-29 09:01:32,211 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 29 09:40:07 localhost sportsbot[251621]: 2026-12-29 09:40:07,196 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedError(None, None, None)
+Dec 29 13:56:18 localhost sportsbot[251621]: 2026-12-29 13:56:18,466 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 29 14:20:21 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 29 14:20:22 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 29 14:20:22 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 29 14:20:22 localhost systemd[1]: sportsbot-updown.service: Consumed 18min 38.092s CPU time, 34.5M memory peak, 0B memory swap peak.
+Dec 29 14:20:22 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 29 14:20:23 localhost sportsbot[263141]: 2026-12-29 14:20:23,337 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 29 14:49:29 localhost sportsbot[263141]: 2026-12-29 14:49:29,771 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 29 15:58:36 localhost sportsbot[263141]: 2026-12-29 15:58:36,267 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 30 06:16:34 localhost systemd[1]: Stopping sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route)...
+Dec 30 06:16:38 localhost systemd[1]: sportsbot-updown.service: Deactivated successfully.
+Dec 30 06:16:38 localhost systemd[1]: Stopped sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 30 06:16:38 localhost systemd[1]: sportsbot-updown.service: Consumed 25min 4.716s CPU time, 65.9M memory peak, 15.1M memory swap peak.
+Dec 30 06:16:38 localhost systemd[1]: Started sportsbot-updown.service - sportsbot Polymarket US 5- and 15-minute crypto test, PAPER ONLY (T-1068, T-1069; reads only, no order route).
+Dec 30 06:16:41 localhost sportsbot[280604]: 2026-12-30 06:16:41,760 WARNING sportsbot.signals.updown_paper: updown paper test starting: btc,eth,sol, 5 and 15 minutes, no orders are sent
+Dec 30 06:40:34 localhost sportsbot[280604]: 2026-12-30 06:40:34,005 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 30 06:45:34 localhost sportsbot[280604]: 2026-12-30 06:45:34,327 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 30 17:45:47 localhost sportsbot[280604]: 2026-12-30 17:45:47,559 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedError(None, None, None)
+Dec 31 06:18:30 localhost sportsbot[280604]: 2026-12-31 06:18:30,610 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
+Dec 31 22:28:26 localhost sportsbot[280604]: 2026-12-31 22:28:26,455 WARNING sportsbot.signals.updown_paper: updown stream: connection ended: ConnectionClosedOK(Close(code=1001, reason='server shutting down'), Close(code=1001, reason='server shutting down'), True)
