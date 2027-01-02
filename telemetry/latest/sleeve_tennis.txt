@@ -130,11 +130,11 @@
 2026-12-23T04:38:29Z exit aec-itfwo-vaicha-hirkuw-2026-12-23 {"side": "short", "shares": 5.0, "value": 0.29, "pnl": 0.355575, "f": 0.7557, "mode": "paper"}
 2026-12-23T05:11:40Z exit aec-itfwo-mutze-ekayas-2026-12-23 {"side": "short", "shares": 5.0, "value": 0.36, "pnl": 0.745675, "f": 0.6816, "mode": "paper"}
 2027-01-01T13:11:42Z error  {"err": "ConnectError('[Errno -3] Temporary failure in name resolution')"}
-2027-01-01T14:05:22Z skip aec-itfme-nicrobalatri-mohabiessqab-2027-01-01 {"why": "ladder off: mean CLV -0.01462627093596059 <= 0 on 203 fills", "side": "long", "price": 0.89, "mode": "paper"}
-2027-01-01T14:49:07Z skip aec-itfme-omaknasydzic-hugmaupiecar-2027-01-01 {"why": "ladder off: mean CLV -0.01462627093596059 <= 0 on 203 fills", "side": "long", "price": 0.69, "mode": "paper"}
-2027-01-01T14:57:28Z skip aec-itfme-omaknasydzic-hugmaupiecar-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.69, "mode": "paper"}
-2027-01-01T15:02:01Z skip aec-itfme-omaknasydzic-hugmaupiecar-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.72, "mode": "paper"}
-2027-01-01T18:13:41Z skip aec-itfme-kirkivsankop-karbenzannur-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.77, "mode": "paper"}
+2027-01-01T23:47:38Z skip aec-wta-ireesc-maihon-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.75, "mode": "paper"}
+2027-01-01T23:53:12Z skip aec-wta-ireesc-maihon-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.82, "mode": "paper"}
+2027-01-01T23:58:16Z skip aec-wta-ireesc-maihon-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.86, "mode": "paper"}
+2027-01-02T00:21:51Z skip aec-atp-sookwo-henroc-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.86, "mode": "paper"}
+2027-01-02T00:24:24Z skip aec-atp-sookwo-henroc-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.85, "mode": "paper"}
 2027-01-01T12:45:27Z ladder  {"stake": 0.0, "state": "off", "why": "off: mean CLV -0.019877715 <= 0 on 200 fills", "n": 200, "mean": -0.019877715, "lo": -0.07714933500000007, "pnl": -6.07}
 2026-12-23T06:47:58Z quotes aec-itfwo-kambarvicmil-anakupmarmik-2026-12-23 {"agree": true, "trusted": true, "public": [0.81, 0.93], "live": [0.81, 0.93]}
 2026-12-24T06:41:14Z quotes aec-itfme-gabbos-chrdjo-2026-12-23 {"agree": true, "trusted": true, "public": [0.73, 0.74], "live": [0.73, 0.74]}
