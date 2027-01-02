@@ -130,11 +130,11 @@
 2026-12-23T04:38:29Z exit aec-itfwo-vaicha-hirkuw-2026-12-23 {"side": "short", "shares": 5.0, "value": 0.29, "pnl": 0.355575, "f": 0.7557, "mode": "paper"}
 2026-12-23T05:11:40Z exit aec-itfwo-mutze-ekayas-2026-12-23 {"side": "short", "shares": 5.0, "value": 0.36, "pnl": 0.745675, "f": 0.6816, "mode": "paper"}
 2027-01-01T13:11:42Z error  {"err": "ConnectError('[Errno -3] Temporary failure in name resolution')"}
-2027-01-02T02:56:47Z skip aec-atp-cruhew-yunbu-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.77, "mode": "paper"}
-2027-01-02T02:58:49Z skip aec-atp-jacfea-alemul-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.71, "mode": "paper"}
-2027-01-02T02:59:35Z skip aec-atp-cruhew-yunbu-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.73, "mode": "paper"}
-2027-01-02T03:02:37Z skip aec-atp-jacfea-alemul-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.66, "mode": "paper"}
-2027-01-02T03:06:56Z skip aec-atp-jacfea-alemul-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "long", "price": 0.71, "mode": "paper"}
+2027-01-02T07:20:33Z skip aec-atp-shoshi-nisbas-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.87, "mode": "paper"}
+2027-01-02T07:26:38Z skip aec-atp-shoshi-nisbas-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.85, "mode": "paper"}
+2027-01-02T07:28:55Z skip aec-atp-shoshi-nisbas-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.87, "mode": "paper"}
+2027-01-02T07:32:12Z skip aec-atp-shoshi-nisbas-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.86, "mode": "paper"}
+2027-01-02T07:44:21Z skip aec-atp-shoshi-nisbas-2027-01-01 {"why": "ladder off: mean CLV -0.01833214705882353 <= 0 on 204 fills", "side": "short", "price": 0.85, "mode": "paper"}
 2027-01-01T12:45:27Z ladder  {"stake": 0.0, "state": "off", "why": "off: mean CLV -0.019877715 <= 0 on 200 fills", "n": 200, "mean": -0.019877715, "lo": -0.07714933500000007, "pnl": -6.07}
 2026-12-23T06:47:58Z quotes aec-itfwo-kambarvicmil-anakupmarmik-2026-12-23 {"agree": true, "trusted": true, "public": [0.81, 0.93], "live": [0.81, 0.93]}
 2026-12-24T06:41:14Z quotes aec-itfme-gabbos-chrdjo-2026-12-23 {"agree": true, "trusted": true, "public": [0.73, 0.74], "live": [0.73, 0.74]}
@@ -146,11 +146,11 @@
 2026-12-30T05:25:36Z miss aec-itfme-ryotag-piebai-2026-12-30 {"price2": null, "depth": null, "why": "no longer cheap", "side": "short", "price": 0.69, "shares": 1, "bid": 0.31, "ask": 0.32, "f": 0.261, "score": "2-2:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-31T08:43:18Z miss aec-itfwo-micozemaiuch-margolelinep-2026-12-31 {"price2": null, "depth": null, "why": "no longer cheap", "side": "short", "price": 0.71, "shares": 1, "bid": 0.29, "ask": 0.31, "f": 0.2336, "score": "2-2:0-0", "mode": "paper", "src": "live", "rule": "sdt027"}
 2026-12-31T12:32:27Z miss aec-itfme-kirkiv-seacue-2026-12-31 {"price2": 0.55, "depth": 0.01, "why": "depth", "side": "short", "price": 0.57, "shares": 1, "bid": 0.43, "ask": 0.46, "f": 0.3773, "score": "6-3, 0-0:0-15", "mode": "paper", "src": "live", "rule": "sdt027"}
-2027-01-01T14:50:38Z score aec-itfwo-maruojiatia-jiahankatman-2027-01-01 {"score": "6-3, 6-4:0-0", "why": "live score reads as finished"}
-2027-01-01T15:10:36Z score aec-itfme-nicrobalatri-mohabiessqab-2027-01-01 {"score": "6-3, 7-6:0-0", "why": "live score reads as finished"}
-2027-01-01T17:06:11Z score aec-itfme-walahoyasdli-marmartadrad-2027-01-01 {"score": "7-6, 6-7, 9-11:0-0", "why": "live score reads as finished"}
 2027-01-02T01:32:44Z score aec-wta-diapar-emmrad-2027-01-01 {"score": "5-7, 4-6:15-40", "why": "live score reads as finished"}
 2027-01-02T02:46:39Z score aec-atp-geobla-artfer-2027-01-01 {"score": "0-6, 0-6:15-40", "why": "live score reads as finished"}
+2027-01-02T03:52:23Z score aec-itfme-ryumatryotag-alechasasmuk-2027-01-02 {"score": "6-4, 6-3:0-0", "why": "live score reads as finished"}
+2027-01-02T04:26:22Z score aec-itfme-mandha-robstr-2027-01-02 {"score": "6-4, 6-4:0-0", "why": "live score reads as finished"}
+2027-01-02T05:30:43Z score aec-itfme-azidou-moeech-2027-01-02 {"score": "6-7, 6-7:0-0", "why": "live score reads as finished"}
 2026-12-23T03:35:14Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:29Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}
 2026-12-23T03:35:44Z exit_blocked aec-utr-maetoa-waktai-2026-12-22 {"why": "the venue holds less than the book"}

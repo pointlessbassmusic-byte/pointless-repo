@@ -1,5 +1,5 @@
 {
- "n_obs": 2070,
+ "n_obs": 2071,
  "cells": {
   "polymarket_us/tennis/LONG-NO": {
    "n": 110,
@@ -27,8 +27,8 @@
    "diff_cents": -3.56
   },
   "polymarket_us/tennis/<.35": {
-   "n": 406,
-   "diff_cents": -1.88
+   "n": 407,
+   "diff_cents": -1.96
   },
   "polymarket_us/tennis/<.15": {
    "n": 110,
@@ -48,5 +48,5 @@
   }
  },
  "verdict": "PENDING",
- "no_winner_settled": 45
+ "no_winner_settled": 46
 }

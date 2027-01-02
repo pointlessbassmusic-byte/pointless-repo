@@ -1,6 +1,6 @@
-games: 3693
-samples    13504211  2026-10-20 11:50Z .. 2027-01-02 03:46Z
-prints      2978438  2026-10-20 11:50Z .. 2027-01-02 03:40Z
+games: 3696
+samples    13509611  2026-10-20 11:50Z .. 2027-01-02 07:49Z
+prints      2979520  2026-10-20 11:50Z .. 2027-01-02 07:45Z
 gap     last 2026-11-17 17:47Z  resumed 2026-12-10 01:21Z  (22.3 days)
 gap     last 2026-12-21 02:59Z  resumed 2026-12-21 04:00Z  (0.0 days)
 gap     last 2026-12-22 03:29Z  resumed 2026-12-22 06:46Z  (0.1 days)
@@ -13,4 +13,4 @@ gap     last 2026-12-28 01:59Z  resumed 2026-12-28 07:03Z  (0.2 days)
 gap     last 2026-12-29 03:29Z  resumed 2026-12-29 07:06Z  (0.2 days)
 gap     last 2026-12-30 03:29Z  resumed 2026-12-30 04:39Z  (0.0 days)
 gap     last 2026-12-31 02:59Z  resumed 2026-12-31 05:19Z  (0.1 days)
-gap     last 2027-01-01 06:21Z  resumed 2027-01-01 06:22Z  (0.0 days)
+gap     last 2027-01-01 06:52Z  resumed 2027-01-01 06:52Z  (0.0 days)

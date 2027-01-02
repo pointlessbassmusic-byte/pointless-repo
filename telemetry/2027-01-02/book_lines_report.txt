@@ -1,20 +1,20 @@
-book-lines forward record: 834 games, 2501 snapshots, 832 settled
+book-lines forward record: 834 games, 2501 snapshots, 834 settled
 PRIMARY (Polymarket US, T-15, 2c margin, at the ask, net of the US taker fee): -13.29 ± 8.59c (t -1.55) on 24 -> collecting (24/100 trades)
-  us T-60 margin 1c      -5.65 ± 4.00c (t -1.41) on 115
+  us T-60 margin 1c      -5.82 ± 3.97c (t -1.47) on 116
   us T-60 margin 2c      -14.00 ± 9.17c (t -1.53) on 21
   us T-60 margin 3c      -18.73 ± 22.56c (t -0.83) on 5
-  us T-30 margin 1c      -0.96 ± 3.89c (t -0.25) on 120
+  us T-30 margin 1c      -0.46 ± 3.90c (t -0.12) on 122
   us T-30 margin 2c      -13.60 ± 8.62c (t -1.58) on 22
   us T-30 margin 3c      +5.22 ± 20.83c (t +0.25) on 6
-  us T-15 margin 1c      -2.93 ± 3.75c (t -0.78) on 136
+  us T-15 margin 1c      -2.46 ± 3.75c (t -0.66) on 138
   us T-15 margin 2c      -13.29 ± 8.59c (t -1.55) on 24
   us T-15 margin 3c      -25.10 ± 11.38c (t -2.21) on 3
   pm T-60 margin 1c      -6.99 ± 4.53c (t -1.54) on 84
   pm T-60 margin 2c      -10.22 ± 11.80c (t -0.87) on 14
   pm T-60 margin 3c      +8.15 ± 21.25c (t +0.38) on 6
-  pm T-30 margin 1c      +1.77 ± 4.13c (t +0.43) on 116
+  pm T-30 margin 1c      +2.49 ± 4.16c (t +0.60) on 117
   pm T-30 margin 2c      -6.78 ± 10.80c (t -0.63) on 14
   pm T-30 margin 3c      +1.84 ± 21.21c (t +0.09) on 4
-  pm T-15 margin 1c      -1.84 ± 3.94c (t -0.47) on 127
+  pm T-15 margin 1c      -1.15 ± 3.97c (t -0.29) on 128
   pm T-15 margin 2c      -8.08 ± 9.87c (t -0.82) on 19
   pm T-15 margin 3c      -32.52 ± 11.50c (t -2.83) on 4
